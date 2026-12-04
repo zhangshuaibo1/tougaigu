@@ -1,4 +1,5 @@
 import { getActiveFestivals, getFestival, getFestivalOccurrenceKey } from './dream-festivals.js';
+import { composeWalletWrite, PAYMENT_ORDER_NO, projectWallet, rememberWalletWrite, WALLET_MUTATION_LOCK } from './paid-delivery.js';
 
 // Both games share this small local ledger. Only engine time is counted.
 export const REWARD_SAVE_KEY = 'tougaigu.rewards.v1';
@@ -30,6 +31,7 @@ export const REWARD_ITEMS = Object.freeze([
   { id:'feather_charm',name:'轻羽护符',desc:'抵消下一次跌落的计数，仍会回到检查点。',color:'#c6e0b7',price:12 },
 ]);
 const ITEM_IDS = new Set(REWARD_ITEMS.map(item => item.id));
+const REWARD_WALLET = [['stardust', null, MAX_STACK], ...REWARD_ITEMS.map(item => [item.id, 'inventory', MAX_STACK])];
 const payload = (stardust, items = {}, outfits = [], badges = []) => ({stardust,items,outfits,badges});
 export const BASE_MILESTONES = Object.freeze([
   {id:'base-2',title:'第一束光',seconds:120,rewards:payload(8,{glow_candy:1})},
@@ -68,6 +70,9 @@ export function validateRewardSave(value) {
   clean.totalSeconds=seconds(value.totalSeconds);
   clean.supplyClaims=Math.min(bounded(value.supplyClaims,MAX_SUPPLY_PACKS),earnedSupplyPacks(clean.totalSeconds));
   clean.stardust=bounded(value.stardust,MAX_STACK);
+  if (typeof value.lastPaymentOrder === 'string' && PAYMENT_ORDER_NO.test(value.lastPaymentOrder)) {
+    clean.lastPaymentOrder = value.lastPaymentOrder;
+  }
   for(const id of ITEM_IDS)if(plain(value.inventory)&&own(value.inventory,id))clean.inventory[id]=bounded(value.inventory[id],MAX_STACK);
   if(Array.isArray(value.claimedBase))clean.claimedBase=BASE_MILESTONES.filter(t=>t.seconds<=clean.totalSeconds&&value.claimedBase.includes(t.id)).map(t=>t.id);
   if(plain(value.festivals))for(const key of Object.keys(value.festivals).filter(key=>eventIdFromKey(key)).sort((a,b)=>Number(b.split(':')[1])-Number(a.split(':')[1])||a.localeCompare(b)).slice(0,MAX_EVENT_RECORDS)){
@@ -86,11 +91,26 @@ export function validateRewardSave(value) {
 }
 
 const resolveStorage = storage => {try{return storage===undefined?globalThis.localStorage:storage;}catch{return null;}};
+// 读取时长、免费奖励状态与独立付款权益合成的邮包数量。
 export function loadRewardSave(storage) {
-  try{const target=resolveStorage(storage),raw=target?.getItem(REWARD_SAVE_KEY);return raw&&raw.length<=200000?validateRewardSave(JSON.parse(raw)):createRewardSave();}catch{return createRewardSave();}
+  try {
+    const target = resolveStorage(storage);
+    const text = target?.getItem(REWARD_SAVE_KEY);
+    const raw = text && text.length <= 200000 ? JSON.parse(text) : null;
+    return projectWallet(validateRewardSave(raw), raw?.version === 1 ? raw : null, target, REWARD_WALLET);
+  } catch { return createRewardSave(); }
 }
+// 普通游戏写回只记录本次免费奖励或消耗差额，跑动计时不会覆盖现金购买物品。
 export function persistRewardSave(save,storage) {
-  try{const target=resolveStorage(storage);if(!target)return false;target.setItem(REWARD_SAVE_KEY,JSON.stringify(validateRewardSave(save)));return true;}catch{return false;}
+  try {
+    const target = resolveStorage(storage);
+    if (!target) return false;
+    const latest = JSON.parse(target.getItem(REWARD_SAVE_KEY) ?? 'null');
+    const next = composeWalletWrite(save, validateRewardSave(save), latest, validateRewardSave, target, REWARD_WALLET);
+    target.setItem(REWARD_SAVE_KEY, JSON.stringify(next));
+    rememberWalletWrite(save, next, REWARD_WALLET);
+    return true;
+  } catch { return false; }
 }
 
 let calendarCache=null;
@@ -206,6 +226,9 @@ export function createRewardTracker({gameId,storage,ownerId}={}){
   const owner=validSessionId(ownerId)?ownerId:'reward-'+(globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2));
   let current=loadRewardSave(target),blocked=false,lastSample=null,volatile=!target;
   let transactionActive=false,pendingWrite=false;
+  const locks = storage === undefined ? globalThis.navigator?.locks : null;
+  let queuedSample = null;
+  let sampleQueued = false;
   // Item effects may synchronously emit a HUD sample. Keep that sample on the
   // transaction's live object and persist once, after the effect has succeeded.
   const read=()=>{if(!transactionActive&&!volatile)current=loadRewardSave(target);return current;};
@@ -233,24 +256,50 @@ export function createRewardTracker({gameId,storage,ownerId}={}){
       if(shouldWrite)write();
     }
   };
+  // 在当前事务或同源写锁中记录一次有效采样，时钟只修改游玩进度。
+  function trackNow(sample, moment) {
+    const running = sample.playing === true && sample.visible === true;
+    if (running && lastSample?.sessionId === sample.sessionId && lastSample.running && sample.time >= lastSample.time && sample.time - lastSample.time < .25) {
+      return { added:0, festivalsAdded:{}, reason:'sampling' };
+    }
+    if (running && !lease(moment.getTime())) {
+      blocked=true; lastSample=null;
+      return { added:0, festivalsAdded:{}, reason:'another-window' };
+    }
+    read();
+    if(blocked){const key=gameId+':'+sample.sessionId;if(validSessionId(key))delete current.sessions[key];blocked=false;}
+    const result=accruePlayTime(current,{...sample,gameId,date:moment});
+    lastSample={sessionId:sample.sessionId,time:sample.time,running};write();
+    if(!running)release();
+    return result;
+  }
+
   return {
+    // 浏览器的普通计时写回与商城共用写锁，相邻动画帧最多保留一个待办采样。
     track(sample={}){
       const moment=dateOf(sample.date);if(!moment)return {added:0,festivalsAdded:{},reason:'invalid-date'};
-      const running=sample.playing===true&&sample.visible===true;
-      // No need to synchronously write localStorage on every animation/HUD frame.
-      if(running&&lastSample?.sessionId===sample.sessionId&&lastSample.running&&sample.time>=lastSample.time&&sample.time-lastSample.time<.25)return {added:0,festivalsAdded:{},reason:'sampling'};
-      const allowed=!running||lease(moment.getTime());
-      if(!allowed){blocked=true;lastSample=null;return {added:0,festivalsAdded:{},reason:'another-window'};}
-      read();
-      if(blocked){const key=gameId+':'+sample.sessionId;if(validSessionId(key))delete current.sessions[key];blocked=false;}
-      const result=accruePlayTime(current,{...sample,gameId,date:moment});
-      lastSample={sessionId:sample.sessionId,time:sample.time,running};write();
-      if(!running)release();
-      return result;
+      if (!locks || transactionActive) return trackNow(sample, moment);
+      const running = sample.playing === true && sample.visible === true;
+      if (running && lastSample?.sessionId === sample.sessionId && lastSample.running && sample.time >= lastSample.time && sample.time - lastSample.time < .25) {
+        return { added:0, festivalsAdded:{}, reason:'sampling' };
+      }
+      queuedSample = { sample, moment };
+      if (!sampleQueued) {
+        sampleQueued = true;
+        // 锁内重读普通账户，保证之前的免费领取或消费不会被单纯计时覆盖。
+        void locks.request(WALLET_MUTATION_LOCK, () => {
+          const pending = queuedSample;
+          sampleQueued = false;
+          queuedSample = null;
+          if (pending) trackNow(pending.sample, pending.moment);
+        }).catch(() => { sampleQueued = false; queuedSample = null; });
+      }
+      return { added:0, festivalsAdded:{}, reason:'queued' };
     },
     getSave(){return validateRewardSave(current);},
     refresh(){read();return validateRewardSave(current);},
-    flush(){read();return write();},
+    // 已排队的采样拥有自己的写锁，空刷新不额外提交旧快照。
+    flush(){read();return !volatile;},
     claimBase(tierId){return transact(save=>claimBaseReward(save,tierId));},
     claimSupply(){return transact(save=>claimTravelSupply(save));},
     claimWelcome(festivalId,date){return transact(save=>claimFestivalWelcome(save,festivalId,date));},
@@ -266,7 +315,7 @@ export function createRewardTracker({gameId,storage,ownerId}={}){
       },false);
     },
     purchase(itemId){return transact(save=>purchaseRewardItem(save,itemId));},
-    replace(next){if(transactionActive)return false;release();current=validateRewardSave(next);current.sessions={};lastSample=null;blocked=false;return write();},
-    destroy(){release();lastSample=null;},
+    replace(next){if(transactionActive)return false;queuedSample=null;release();current=validateRewardSave(next);current.sessions={};lastSample=null;blocked=false;return write();},
+    destroy(){queuedSample=null;release();lastSample=null;},
   };
 }

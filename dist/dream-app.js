@@ -1,10 +1,13 @@
 import { DreamGame } from './dream-engine.js';
+import { attachDream3DStage } from './dream-3d-stage.js';
 import { createStoryPortraitController } from './dream-story-portrait.js';
 import { renderEndingScene as renderEndingArtwork } from './dream-ending-art.js';
 import { getEndingScene, renderEndingScene } from './dream-ending-scene.js';
 import { mountGameShell } from './game-shell.js';
 import { createFestivalHub } from './festival-hub.js';
-import { getFestival, getFestivalPuzzle } from './dream-festivals.js';
+import { createCommerceStore } from './commerce-ui.js';
+import { REWARD_ITEMS, loadRewardSave } from './play-rewards.js';
+import { FESTIVALS, getFestival, getFestivalPuzzle, getFestivalPostscript, loadFestivalSave, getFestivalStats } from './dream-festivals.js';
 import { getCapScene } from './dream-cap-story.js';
 import { createCapBook } from './cap-book.js';
 import { getCapActivity } from './dream-cap-activities.js';
@@ -19,6 +22,7 @@ import { createModalInputGuard } from './dream-modal-input.js';
 import { LOST_SAVE_KEY, lostRevision, loadLostSave, persistLostSave, validateLostSave, mergeLostSaves, replaceLostSave, getLostRecord, getLostStats, recordLostEvent } from './lost-progress.js';
 import {
   CHAPTERS, CAST, STORY_CHOICES, ENDINGS, STAMPS, STORY_ITEMS, PUZZLES, DREAM_SAVE_KEY,
+  CHAPTER_LETTER_NOTES, KEEPSAKE_WHISPERS, CHAPTER_PAUSE_WHISPERS, getPauseCompanionshipWhisper, getStoryChoiceEcho, getStoryChoiceAftermath, getStampInscription, getStampOriginVignette, getEndingPostscript, getChapterPostcardEpigraph, getLetterTrailHint, getChapterPerformancePraise, getJourneyEchoSummary, getCompanionBonds, getEndingConstellationView, getSolvedRiddleArchive, getChapterMapMotto, getChapterReturnVisitNote, getLetterCompletionSeal, getTravelerPostmanRank, getKeepsakeResonanceCouplet, getKeepsakeOriginVignette, getChapterReunionTeaNote, getEndingSealBenediction, getFlawlessChapterCitation, getDetectivePostmanRank, getCapTroupeRank, getStampCuratorRank, getRiddlePoetRank, getCompanionFellowshipRank, getMemoryArchivistRank, getEndingSkyCuratorRank, getEpistolaryHeartRank, getKeepsakeCuratorRank, getStarlightCollectorRank, getCapCuratorRank, getCentennialDawnSovereignRank, getSeasonalPilgrimRank, getWardrobeTailorRank, getFestivalRelicRank, getFlawlessStrideRank, getChapterCrownScholarRank, getFestivalGrandmasterRank, getSoulConfidantRank, getWonderGardenerRank, getWaystonePilgrimRank, getRelicLorekeeperRank, getEpistolaryChroniclerRank, getDawnHorizonHeraldRank, getReunionTeaHostRank, getLanternKeeperPoetRank, getPostmarkHistorianRank, getHeartCorrespondentRank, getHomecomingWandererRank, getLostOwnerGratitudeRank, getBorrowedStageLaureateRank, getJubileeDawnVoyagerRank, getStarlightAtelierRank,
   loadDreamSave, persistDreamSave, validateDreamSave, getUnlockedChapter, getJourneyStats,
   earnedStampIds, completeDreamChapter, chooseStoryReply, getEnding, rememberEnding,
   nextPendingChoice, getPuzzle, checkPuzzleAnswer, recordPuzzleSolve,
@@ -59,6 +63,7 @@ let suppressPauseDialog = false;
 let overlayReturnToPause = false;
 let hub = null;
 let hubSummary = null;
+let commerceStore = null;
 let currentFestival = null;
 let pendingTalk = false;
 let runSessionId = '';
@@ -70,6 +75,8 @@ let capActivityStorageWarned = false;
 let lostSave = loadLostSave();
 let lostStorageWarned = false;
 let lastLostEvidence = '';
+const STEREO_3D_KEY = 'tougaigu-stereo-3d-v1';
+let stereo3DEnabled = (() => { try { return localStorage.getItem(STEREO_3D_KEY) !== '0'; } catch { return true; } })();
 
 function journeyFacts(chapterIndex) {
   const facts = getJourneyFacts({ stationRecord: capBook?.getRecord('story-0'), greenhouseRecord: capBook?.getRecord('story-1') });
@@ -142,7 +149,11 @@ function updateCapSummary() {
   const stats = capBook?.stats() || { opened: 0 };
   const activities = getCapActivityStats(capActivitySave);
   const lost = getLostStats(lostSave);
-  $('#journal-cap-summary').textContent = stats.opened + ' / 16 个脑洞 · 借景 ' + activities.completed + ' / 16' + (lost.variants ? ' · 回执 ' + lost.variants + ' / ' + LOST_CASE_TOTALS.variants : '');
+  const troupe = getCapTroupeRank(activities);
+  const capCurator = getCapCuratorRank(stats.opened, 16);
+  const summaryEl = $('#journal-cap-summary');
+  summaryEl.textContent = stats.opened + ' / 16 个脑洞 · 借景 ' + activities.completed + ' / 16' + (lost.variants ? ' · 回执 ' + lost.variants + ' / ' + LOST_CASE_TOTALS.variants : '') + ' · ' + capCurator.rank + ' · ' + troupe.rank;
+  summaryEl.title = capCurator.motto + ' | ' + troupe.motto;
 }
 
 function currentLostCase() {
@@ -248,7 +259,37 @@ function onCapActivity(event) {
 function updateShell() {
   const stats = getJourneyStats(save);
   const soul = currentHud?.form === 'soul';
-  shell?.update({ role: soul ? '拾光' : '阿拾', progress: currentFestival ? currentFestival.name + ' · ' + (currentHud?.gifts || 0) + '/3 礼物' : stats.completed + '/6 章 · ' + stats.memories + '/18 记忆', portrait: hub?.portrait(currentFestival, soul ? 'light' : 'ashi'), rewards: hubSummary?.claimable || 0 });
+  shell?.update({ role: soul ? '拾光' : '阿拾', progress: currentFestival ? currentFestival.name + ' · ' + (currentHud?.gifts || 0) + '/3 礼物' : stats.completed + '/6 章 · ' + stats.memories + '/18 记忆', portrait: hub?.portrait(currentFestival, soul ? 'light' : 'ashi'), rewards: hubSummary?.claimable || 0, promoBadge: commerceStore?.hasStarterPromo?.() });
+}
+
+const QUICK_ITEM_ICONS = { glow_candy: 'pouch-candy', star_compass: 'pouch-compass', feather_charm: 'pouch-feather' };
+function renderDreamQuickItems() {
+  const bar = $('#dream-quick-items');
+  if (!bar) return;
+  const inv = loadRewardSave().inventory || {};
+  const html = REWARD_ITEMS.map((item, idx) => {
+    const count = inv[item.id] || 0;
+    const sym = QUICK_ITEM_ICONS[item.id] || 'star';
+    return '<button type="button" class="dream-quick-pill' + (count <= 0 ? ' is-empty' : '') + '" data-dream-quick-item="' + item.id + '" title="' + escapeHtml(item.name + '（持有 ' + count + '）：' + item.desc + (count <= 0 ? ' 点击前往星海商城补充' : ' 按 ' + (idx + 1) + ' 键或点击立即使用')) + '"><kbd>' + (idx + 1) + '</kbd><i style="color:' + item.color + '">' + icon(sym, 'quick-item-svg') + '</i><span>' + escapeHtml(item.name) + '</span><b>' + (count > 0 ? '×' + count : '+') + '</b></button>';
+  }).join('');
+  if (bar.innerHTML !== html) bar.innerHTML = html;
+}
+function triggerDreamQuickItem(itemId) {
+  if (!gameplayAvailable() || !hub) return false;
+  const count = loadRewardSave().inventory?.[itemId] || 0;
+  if (count <= 0) {
+    commerceStore?.open('items');
+    return false;
+  }
+  const ok = hub.useRewardItem(itemId);
+  if (!ok) {
+    toast('当前状态暂无需消耗该道具，已为你留在随身邮包。');
+    return false;
+  }
+  if (game) game.emoteTime = Math.max(game.emoteTime || 0, 1.9);
+  renderDreamQuickItems();
+  $('#dream-canvas').focus({ preventScroll: true });
+  return true;
 }
 
 function updateSeasonLabel() {
@@ -257,6 +298,7 @@ function updateSeasonLabel() {
   $('#stage-season-note').textContent = currentFestival ? '节日支线' : season ? '进行中 · 有礼物' : '故事与礼物';
   $('#stage-back-story').hidden = !currentFestival;
   $('#journal-dialog .profile-identity img').src = hub?.portrait(currentFestival) || './assets/portrait-hero.svg';
+  renderDreamQuickItems();
   updateShell();
 }
 
@@ -311,6 +353,7 @@ function continueFromMap() {
 }
 
 function handleShellAction(action) {
+  if (action === 'shop') commerceStore?.open('bundles');
   if (action === 'map') openMap();
   if (action === 'profile') openJournal();
   if (action === 'events') openFestivalHub();
@@ -355,12 +398,24 @@ function openDialog(id) {
 }
 
 function renderSettings() {
+  const pref3D = $('#dream-pref-3d');
+  if (pref3D) pref3D.checked = stereo3DEnabled;
   $('#dream-pref-sound').checked = save.settings.sound;
   $('#dream-pref-motion').checked = save.settings.reducedMotion;
   document.body.classList.toggle('reduced-motion', save.settings.reducedMotion);
+  document.body.classList.toggle('stereo-3d-on', stereo3DEnabled);
+  game?.stage3D?.setEnabled(stereo3DEnabled);
   game?.setSound(save.settings.sound);
   game?.setReducedMotion(save.settings.reducedMotion);
   capBook?.setReducedMotion(save.settings.reducedMotion);
+}
+
+function currentEchoFacts() {
+  const gh = capBook?.getRecord('story-1');
+  return {
+    firstTicketCollected: capBook?.getRecord('story-0')?.memories?.includes(0) === true,
+    greenhouseBloomed: Boolean(gh && (gh.stage >= 3 || gh.bloomed)),
+  };
 }
 
 function renderLobby() {
@@ -368,12 +423,20 @@ function renderLobby() {
   const unlocked = getUnlockedChapter(save);
   $('#journey-progress-label').textContent = stats.completed + ' / 6 章已完成';
   $('#journey-progress-fill').style.width = (stats.completed / 6 * 100) + '%';
+  const mapEchoEl = $('#map-story-echo');
+  if (mapEchoEl) {
+    const echo = getJourneyEchoSummary(save, currentEchoFacts());
+    mapEchoEl.innerHTML = '<span class="echo-badge">✦ ' + escapeHtml(echo.badge) + '</span><strong>' + escapeHtml(echo.title) + '</strong><p>' + escapeHtml(echo.lead) + '</p>';
+  }
   $('#chapter-grid').innerHTML = CHAPTERS.map((chapter, index) => {
     const record = save.chapters[index];
     const locked = index > unlocked;
     const state = locked ? 'locked' : record.completed ? 'completed' : 'current';
     const status = locked ? icon('lock') + '未解锁' : !currentFestival && index === currentChapter && !settled ? '当前章节' : record.completed ? '已完成' : '可出发';
-    return '<button class="chapter-card ' + state + '" data-chapter="' + index + '" style="--chapter-color:' + chapter.color + '"' + (locked ? ' disabled' : '') + ' aria-label="' + escapeHtml(chaptersInChinese[index] + '，' + chapter.title + '，' + (locked ? '尚未解锁' : record.completed ? '重新游玩，最好' + record.bestStars + '星' : '开始章节')) + '"><div class="chapter-topline"><span class="chapter-number">CHAPTER 0' + (index + 1) + '</span><span class="chapter-status">' + status + '</span></div>' + icon(chapter.icon, 'chapter-icon') + '<h3>' + chapter.title + '</h3><span class="chapter-subtitle">' + chapter.subtitle + '</span><p>' + chapter.summary + '</p><div class="chapter-bottom"><span class="chapter-stars" aria-label="最好成绩' + record.bestStars + '星">' + stars(record.bestStars) + '</span><span class="chapter-memories">' + icon('letter') + record.bestMemories + ' / 3 记忆</span>' + icon(locked ? 'lock' : 'arrow', 'chapter-arrow') + '</div></button>';
+    const motto = !locked ? getChapterMapMotto(index) : '';
+    const flawless = !locked ? getFlawlessChapterCitation(index, save) : '';
+    const returnNote = record.completed ? getChapterReturnVisitNote(index, save) : '';
+    return '<button class="chapter-card ' + state + '" data-chapter="' + index + '" style="--chapter-color:' + chapter.color + '"' + (locked ? ' disabled' : '') + ' aria-label="' + escapeHtml(chaptersInChinese[index] + '，' + chapter.title + '，' + (locked ? '尚未解锁' : record.completed ? '重新游玩，最好' + record.bestStars + '星' : '开始章节')) + '"><div class="chapter-topline"><span class="chapter-number">CHAPTER 0' + (index + 1) + '</span><span class="chapter-status">' + status + '</span></div>' + icon(chapter.icon, 'chapter-icon') + '<h3>' + chapter.title + '</h3><span class="chapter-subtitle">' + chapter.subtitle + '</span><p>' + chapter.summary + '</p>' + (motto ? '<small class="chapter-lantern-motto">✦ ' + escapeHtml(motto) + '</small>' : '') + (flawless ? '<small class="chapter-lantern-motto">✧ ' + escapeHtml(flawless) + '</small>' : '') + (returnNote ? '<small class="chapter-lantern-motto">🕊 ' + escapeHtml(returnNote) + '</small>' : '') + '<div class="chapter-bottom"><span class="chapter-stars" aria-label="最好成绩' + record.bestStars + '星">' + stars(record.bestStars) + '</span><span class="chapter-memories">' + icon('letter') + record.bestMemories + ' / 3 记忆</span>' + icon(locked ? 'lock' : 'arrow', 'chapter-arrow') + '</div></button>';
   }).join('');
   renderSettings();
 }
@@ -385,23 +448,87 @@ function renderJournal() {
     [stats.completed + ' / 6', '完成章节'], [stats.memories + ' / 18', '记忆残页'],
     [stats.riddles + ' / 12', '解开谜灯'], [stats.stars + ' / 18', '收集星星'],
   ].map(([value, label]) => '<div><b>' + value + '</b><span>' + label + '</span></div>').join('');
+  const facts = currentEchoFacts();
+  const bonds = getCompanionBonds(save, facts);
+  const echoBox = $('#journal-echo-chronicle');
+  if (echoBox) {
+    const echo = getJourneyEchoSummary(save, facts);
+    const postmanRank = getTravelerPostmanRank(save);
+    const lostStatsObj = getLostStats(lostSave);
+    const detectiveRank = getDetectivePostmanRank(lostStatsObj);
+    const stampRank = getStampCuratorRank(stampIds.size, STAMPS.length);
+    const riddleRank = getRiddlePoetRank(stats.riddles, 12);
+    const unlockedBondsCount = bonds.filter(b => b.unlocked).length;
+    const fellowshipRank = getCompanionFellowshipRank(unlockedBondsCount, bonds.length);
+    const memoryRank = getMemoryArchivistRank(stats.memories, 18);
+    const epistolaryRank = getEpistolaryHeartRank(save.choices, save.discoveredEndings.length);
+    const keepsakeRank = getKeepsakeCuratorRank(stats.completed, STORY_ITEMS.length);
+    const starlightRank = getStarlightCollectorRank(stats.stars, 18);
+    const centennialDawn = getCentennialDawnSovereignRank(save);
+    const festStats = getFestivalStats(loadFestivalSave());
+    const seasonalRank = getSeasonalPilgrimRank(festStats.completed, FESTIVALS.length);
+    const tailorRank = getWardrobeTailorRank(festStats.outfitCount, FESTIVALS.length);
+    const relicRank = getFestivalRelicRank(festStats.itemCount, FESTIVALS.length);
+    const festGrandRank = getFestivalGrandmasterRank(festStats, FESTIVALS.length);
+    const strideRank = getFlawlessStrideRank(save);
+    const crownRank = getChapterCrownScholarRank(save);
+    const confidantRank = getSoulConfidantRank({ unlockedBonds: unlockedBondsCount, repliedChoices: Object.values(save.choices || {}).filter(Boolean).length, solvedLost: lostStatsObj.solved });
+    const gardenerRank = getWonderGardenerRank({ firstTicketCollected: facts.firstTicketCollected, greenhouseBloomed: facts.greenhouseBloomed, openedCaps: (capBook?.stats() || { opened: 0 }).opened, completedChapters: stats.completed });
+    const pilgrimRank = getWaystonePilgrimRank({ completedChapters: stats.completed, solvedRiddles: stats.riddles, collectedStars: stats.stars, discoveredEndings: save.discoveredEndings.length });
+    const lorekeeperRank = getRelicLorekeeperRank({ keepsakesOwned: stats.completed, festivalItems: festStats.itemCount, solvedLost: lostStatsObj.solved });
+    const epistolaryChronicler = getEpistolaryChroniclerRank({ memories: stats.memories, repliedChoices: Object.values(save.choices || {}).filter(Boolean).length, discoveredEndings: save.discoveredEndings.length, unlockedBonds: unlockedBondsCount });
+    const dawnHerald = getDawnHorizonHeraldRank({ discoveredEndings: save.discoveredEndings.length, completedChapters: stats.completed, festivalCompleted: festStats.completed });
+    const teaHostRank = getReunionTeaHostRank({ completedChapters: stats.completed, unlockedBonds: unlockedBondsCount, festivalCompleted: festStats.completed });
+    const lanternPoet = getLanternKeeperPoetRank({ solvedRiddles: stats.riddles, completedChapters: stats.completed, memories: stats.memories });
+    const postmarkHist = getPostmarkHistorianRank({ earnedStamps: stampIds.size, completedChapters: stats.completed, festivalCompleted: festStats.completed });
+    const correspondentRank = getHeartCorrespondentRank({ repliedChoices: Object.values(save.choices || {}).filter(Boolean).length, discoveredEndings: save.discoveredEndings.length, memories: stats.memories });
+    const homecomingRank = getHomecomingWandererRank({ completedChapters: stats.completed, stars: stats.stars, solvedLost: lostStatsObj.solved });
+    const gratitudeRank = getLostOwnerGratitudeRank({ solvedCases: lostStatsObj.solved, variants: lostStatsObj.variants, completedChapters: stats.completed });
+    const actStatsObj = getCapActivityStats(capActivitySave);
+    const stageLaureate = getBorrowedStageLaureateRank({ completedActivities: actStatsObj.completed, activityVariants: actStatsObj.variants, openedCaps: (capBook?.stats() || { opened: 0 }).opened });
+    const jubileeRank = getJubileeDawnVoyagerRank({ completedChapters: stats.completed, festivalCompleted: festStats.completed, solvedLost: lostStatsObj.solved, completedActivities: actStatsObj.completed });
+    const rewardOutfits = loadRewardSave().outfits || [];
+    const atelierRank = getStarlightAtelierRank({ outfitCount: festStats.outfitCount, hasStarlight: rewardOutfits.includes('starlight'), completedChapters: stats.completed });
+    echoBox.innerHTML = '<div class="echo-topline"><span>邮差手记 · ♛ ' + escapeHtml(centennialDawn.rank) + ' · ' + escapeHtml(jubileeRank.rank) + ' · ' + escapeHtml(postmanRank.rank) + ' · ' + escapeHtml(detectiveRank.rank) + ' · ' + escapeHtml(stampRank.rank) + ' · ' + escapeHtml(riddleRank.rank) + ' · ' + escapeHtml(fellowshipRank.rank) + ' · ' + escapeHtml(memoryRank.rank) + ' · ' + escapeHtml(epistolaryRank.rank) + ' · ' + escapeHtml(keepsakeRank.rank) + ' · ' + escapeHtml(starlightRank.rank) + ' · ' + escapeHtml(seasonalRank.rank) + ' · ' + escapeHtml(tailorRank.rank) + ' · ' + escapeHtml(relicRank.rank) + ' · ' + escapeHtml(festGrandRank.rank) + ' · ' + escapeHtml(strideRank.rank) + ' · ' + escapeHtml(crownRank.rank) + ' · ' + escapeHtml(confidantRank.rank) + ' · ' + escapeHtml(gardenerRank.rank) + ' · ' + escapeHtml(pilgrimRank.rank) + ' · ' + escapeHtml(lorekeeperRank.rank) + ' · ' + escapeHtml(epistolaryChronicler.rank) + ' · ' + escapeHtml(dawnHerald.rank) + ' · ' + escapeHtml(teaHostRank.rank) + ' · ' + escapeHtml(lanternPoet.rank) + ' · ' + escapeHtml(postmarkHist.rank) + ' · ' + escapeHtml(correspondentRank.rank) + ' · ' + escapeHtml(homecomingRank.rank) + ' · ' + escapeHtml(gratitudeRank.rank) + ' · ' + escapeHtml(stageLaureate.rank) + ' · ' + escapeHtml(atelierRank.rank) + '</span><small>' + escapeHtml(echo.badge) + '</small></div><h4>' + escapeHtml(echo.title) + '</h4><p>' + escapeHtml(echo.lead) + '</p><small class="choice-heart-echo">♛ ' + escapeHtml(centennialDawn.motto) + '<br>🎊 ' + escapeHtml(jubileeRank.motto) + '<br>✧ ' + escapeHtml(postmanRank.motto) + '<br>✦ ' + escapeHtml(detectiveRank.motto) + '<br>❖ ' + escapeHtml(stampRank.motto) + '<br>☾ ' + escapeHtml(riddleRank.motto) + '<br>♥ ' + escapeHtml(fellowshipRank.motto) + '<br>✉ ' + escapeHtml(memoryRank.motto) + '<br>✒ ' + escapeHtml(epistolaryRank.motto) + '<br>◈ ' + escapeHtml(keepsakeRank.motto) + '<br>★ ' + escapeHtml(starlightRank.motto) + '<br>❀ ' + escapeHtml(seasonalRank.motto) + '<br>✂ ' + escapeHtml(tailorRank.motto) + '<br>◇ ' + escapeHtml(relicRank.motto) + '<br>❂ ' + escapeHtml(festGrandRank.motto) + '<br>✵ ' + escapeHtml(strideRank.motto) + '<br>♕ ' + escapeHtml(crownRank.motto) + '<br>❦ ' + escapeHtml(confidantRank.motto) + '<br>✿ ' + escapeHtml(gardenerRank.motto) + '<br>⛩ ' + escapeHtml(pilgrimRank.motto) + '<br>🏺 ' + escapeHtml(lorekeeperRank.motto) + '<br>📜 ' + escapeHtml(epistolaryChronicler.motto) + '<br>☀ ' + escapeHtml(dawnHerald.motto) + '<br>☕ ' + escapeHtml(teaHostRank.motto) + '<br>🕯 ' + escapeHtml(lanternPoet.motto) + '<br>📮 ' + escapeHtml(postmarkHist.motto) + '<br>🌅 ' + escapeHtml(correspondentRank.motto) + '<br>🕊 ' + escapeHtml(homecomingRank.motto) + '<br>💌 ' + escapeHtml(gratitudeRank.motto) + '<br>🎭 ' + escapeHtml(stageLaureate.motto) + '<br>🪡 ' + escapeHtml(atelierRank.motto) + '</small><ul>' + echo.whispers.map(w => '<li>✦ ' + escapeHtml(w) + '</li>').join('') + '</ul>';
+  }
+  const bondGrid = $('#companion-bond-grid');
+  if (bondGrid) {
+    bondGrid.innerHTML = bonds.map(b => '<article class="companion-bond-card' + (b.unlocked ? '' : ' locked') + '" style="--bond-color:' + b.color + '"><img src="' + b.portrait + '" width="48" height="48" alt="' + escapeHtml(b.name) + '"><div><div class="bond-head"><strong>' + escapeHtml(b.name) + '</strong><span>' + escapeHtml(b.unlocked ? b.role : ('在“' + b.unlockChapterTitle + '”相遇')) + '</span></div><p>' + escapeHtml(b.unlocked ? b.bio : '继续沿着铁轨与星光向下一站出发，就能在夜色里遇见这位同行朋友。') + '</p>' + (b.unlocked ? '<small>✦ ' + escapeHtml(b.echo) + '</small>' + (b.letter ? '<br><small class="bond-personal-letter">✉ ' + escapeHtml(b.letter) + '</small>' : '') : '') + '</div></article>').join('');
+  }
   $('#memory-grid').innerHTML = CHAPTERS.map((chapter, index) => {
     const letter = discoveredLetter(index), amount = letter.fragments.length, available = amount > 0 || letter.legacyOnly;
     const label = amount ? '已确认 ' + amount + ' / 3 片 · 拆开看看' : letter.legacyOnly ? '旧信已有记录 · 重访确认页码' : '还在等你找回';
-    return '<button class="memory-card" data-letter="' + index + '"' + (!available ? ' disabled' : '') + '><small>0' + (index + 1) + ' · ' + chapter.title + '</small><h4>' + chapter.letterTitle + '</h4><span>' + icon(available ? 'letter' : 'lock') + label + '</span></button>';
+    const epigraph = available ? getChapterPostcardEpigraph(index) : '';
+    return '<button class="memory-card" data-letter="' + index + '"' + (!available ? ' disabled' : '') + '><small>0' + (index + 1) + ' · ' + chapter.title + '</small><h4>' + chapter.letterTitle + '</h4>' + (epigraph ? '<em class="memory-epigraph">' + escapeHtml(epigraph) + '</em>' : '') + '<span>' + icon(available ? 'letter' : 'lock') + label + '</span></button>';
   }).join('');
+  const riddleGrid = $('#riddle-echo-grid');
+  if (riddleGrid) {
+    riddleGrid.innerHTML = getSolvedRiddleArchive(save).map(r => '<article class="riddle-echo-card' + (r.solved ? ' solved' : ' locked') + '"><div class="riddle-head"><span>' + String(r.index + 1).padStart(2, '0') + ' · ' + escapeHtml(r.chapterTitle) + '</span><small>' + (r.solved ? ('谜底：' + escapeHtml(r.answer)) : '待点亮') + '</small></div><strong>' + escapeHtml(r.title) + '</strong><p>' + escapeHtml(r.solved ? r.reflection : ('在“' + r.chapterTitle + '”用拾光共鸣诗灯后，这段灯芯私语便会收录进诗笺。')) + '</p>' + (r.postscript ? '<small class="choice-heart-echo">🕯 ' + escapeHtml(r.postscript) + '</small>' : '') + '</article>').join('');
+  }
   $('#keepsake-grid').innerHTML = STORY_ITEMS.map(item => {
     const owned = save.chapters[item.chapterIndex].completed;
-    return '<article class="keepsake-card' + (owned ? '' : ' locked') + '" style="--item-color:' + item.color + '">' + icon(owned ? item.icon : 'lock') + '<div><h4>' + item.title + '</h4><p>' + (owned ? item.text : '完成“' + CHAPTERS[item.chapterIndex].title + '”后，阿拾会把它收进邮包。') + '</p></div></article>';
+    const whisper = owned ? (KEEPSAKE_WHISPERS[item.chapterIndex] || '') : '';
+    const couplet = owned ? getKeepsakeResonanceCouplet(item.chapterIndex, save) : '';
+    const origin = owned ? getKeepsakeOriginVignette(item.chapterIndex, save) : '';
+    return '<article class="keepsake-card' + (owned ? '' : ' locked') + '" style="--item-color:' + item.color + '">' + icon(owned ? ('relic-' + item.chapterIndex) : 'lock', owned ? 'keepsake-relic-svg' : '') + '<div><h4>' + item.title + '</h4><p>' + (owned ? item.text : '完成“' + CHAPTERS[item.chapterIndex].title + '”后，阿拾会把它收进邮包。') + '</p>' + (whisper ? '<em class="keepsake-whisper">✦ ' + escapeHtml(whisper) + '</em>' : '') + (origin ? '<small class="keepsake-origin">📜 ' + escapeHtml(origin) + '</small>' : '') + (couplet ? '<small class="choice-heart-echo">✧ ' + escapeHtml(couplet) + '</small>' : '') + '</div></article>';
   }).join('');
-  $('#stamp-grid').innerHTML = STAMPS.map(stamp => '<article class="stamp-card' + (stampIds.has(stamp.id) ? ' earned' : '') + '">' + icon(stamp.icon) + '<b>' + stamp.title + '</b><small>' + (stampIds.has(stamp.id) ? '✓ 已盖上邮戳' : stamp.text) + '</small></article>').join('');
+  $('#stamp-grid').innerHTML = STAMPS.map(stamp => {
+    const earned = stampIds.has(stamp.id);
+    const inscription = earned ? getStampInscription(stamp.id) : '';
+    const vignette = earned ? getStampOriginVignette(stamp.id) : '';
+    return '<article class="stamp-card' + (earned ? ' earned' : '') + '">' + icon(stamp.icon) + '<b>' + stamp.title + '</b><small>' + (earned ? '✓ 已盖上邮戳' : stamp.text) + '</small>' + (inscription ? '<em class="stamp-inscription">✦ ' + escapeHtml(inscription) + '</em>' : '') + (vignette ? '<small class="choice-heart-echo">📮 ' + escapeHtml(vignette) + '</small>' : '') + '</article>';
+  }).join('');
   $('#journal-choices').innerHTML = Object.entries(STORY_CHOICES).map(([key, choice]) => {
     const selected = choice.options.find(option => option.id === save.choices[key]);
     const available = save.chapters[choice.chapterIndex].completed;
-    return '<div class="journal-choice"><div><h4>' + choice.title + '</h4><p>' + (selected ? selected.title : available ? '这封信，正等着你的回音' : '故事将在“' + CHAPTERS[choice.chapterIndex].title + '”抵达这里') + '</p></div><button data-reply="' + key + '"' + (available ? '' : ' disabled') + '>' + (selected ? '重新回信' : '写下回信') + '</button></div>';
+    const heartEcho = selected ? getStoryChoiceEcho(key, selected.id) : '';
+    const aftermath = selected ? getStoryChoiceAftermath(key, selected.id) : '';
+    return '<div class="journal-choice"><div><h4>' + choice.title + '</h4><p>' + (selected ? selected.title : available ? '这封信，正等着你的回音' : '故事将在“' + CHAPTERS[choice.chapterIndex].title + '”抵达这里') + '</p>' + (heartEcho ? '<small class="choice-heart-echo">✦ ' + escapeHtml(heartEcho) + '</small>' : '') + (aftermath ? '<br><small class="choice-heart-echo">🌅 ' + escapeHtml(aftermath) + '</small>' : '') + '</div><button data-reply="' + key + '"' + (available ? '' : ' disabled') + '>' + (selected ? '重新回信' : '写下回信') + '</button></div>';
   }).join('');
   const ending = getEnding(save);
-  $('#journal-ending').innerHTML = ending ? '<button class="dream-secondary" id="journal-ending-open">' + icon('sun') + '重读最后的回信 · ' + ending.title + '</button><p class="dialog-note">已发现 ' + save.discoveredEndings.length + ' / 3 种结局。不同回信，会留下不同的天色。</p>' : '<p class="dialog-note">走完六个夜晚后，你写下的回信，会变成最后的天色。</p>';
+  const skyRank = getEndingSkyCuratorRank(save.discoveredEndings.length);
+  const skyAtlas = '<div class="ending-sky-atlas">' + getEndingConstellationView(save).map(sky => '<article class="ending-sky-card' + (sky.discovered ? ' discovered' : '') + (sky.current ? ' current' : '') + '" style="--sky-color:' + sky.color + '"><div class="sky-head"><span>' + escapeHtml(sky.badge + ' · ' + sky.name) + '</span><small>' + (sky.current ? '✦ 当前天色' : sky.discovered ? '✓ 已收存' : '待探索') + '</small></div><strong>' + escapeHtml(sky.title) + '</strong><p>' + escapeHtml(sky.summary) + '</p>' + (sky.morningLetter ? '<small class="ending-morning-letter">☀ ' + escapeHtml(sky.morningLetter) + '</small>' : '') + '</article>').join('') + '</div>';
+  $('#journal-ending').innerHTML = (ending ? '<button class="dream-secondary" id="journal-ending-open">' + icon('sun') + '重读最后的回信 · ' + ending.title + '</button><p class="dialog-note" title="' + escapeHtml(skyRank.motto) + '">已发现 ' + save.discoveredEndings.length + ' / 3 种结局 · ' + escapeHtml(skyRank.rank) + '。不同回信，会留下不同的天色。</p>' : '<p class="dialog-note" title="' + escapeHtml(skyRank.motto) + '">走完六个夜晚后，你写下的回信，会变成最后的天色 · ' + escapeHtml(skyRank.rank) + '。</p>') + skyAtlas;
 }
 
 function openJournal() {
@@ -417,7 +544,22 @@ function openLetter(index) {
   $('#letter-chapter').textContent = chaptersInChinese[index] + ' · ' + chapter.title;
   $('#letter-title').textContent = chapter.letterTitle;
   $('#letter-fragments').innerHTML = letter.fragments.map(fragment => '<p data-fragment-index="' + fragment.index + '"><small>第 ' + (fragment.index + 1) + ' 片</small>' + escapeHtml(fragment.text) + '</p>').join('');
-  $('#letter-missing').textContent = letter.legacyOnly ? '旧存档记下了收集数量，还没有每片残页的页码。重访这一章，找到的文字就会出现在这里。' : letter.missing.length === 0 ? '三片残页已经拼好。这一段记忆，没有再寄丢。' : '还差第 ' + letter.missing.map(value => value + 1).join('、') + ' 片残页。重访这一章，可以把这封信拼完整。';
+  const noteEl = $('#letter-postman-note');
+  const postscript = CHAPTER_LETTER_NOTES[index];
+  const complete = !letter.legacyOnly && letter.missing.length === 0;
+  const trailHint = !complete ? getLetterTrailHint(index) : '';
+  if (noteEl) {
+    noteEl.hidden = !((complete && postscript) || trailHint);
+    if (complete && postscript) {
+      const seal = getLetterCompletionSeal(index);
+      const relicEcho = getKeepsakeOriginVignette(index, save);
+      const reunionTea = getChapterReunionTeaNote(index, save);
+      noteEl.innerHTML = '<strong>✦ ' + escapeHtml(postscript.signer) + '</strong><span>' + escapeHtml(postscript.note) + (seal ? '<br><em>✧ ' + escapeHtml(seal) + '</em>' : '') + (relicEcho ? '<br><small>🏺 ' + escapeHtml(relicEcho) + '</small>' : '') + (reunionTea ? '<br><small>☕ ' + escapeHtml(reunionTea) + '</small>' : '') + '</span>';
+    } else if (trailHint) {
+      noteEl.innerHTML = '<strong>✦ 阿拾的寻信手记</strong><span>' + escapeHtml(trailHint) + '</span>';
+    }
+  }
+  $('#letter-missing').textContent = letter.legacyOnly ? '旧存档记下了收集数量，还没有每片残页的页码。重访这一章，找到的文字就会出现在这里。' : complete ? '三片残页已经拼好。这一段记忆，没有再寄丢。' : '还差第 ' + letter.missing.map(value => value + 1).join('、') + ' 片残页。重访这一章，可以把这封信拼完整。';
   openDialog('#letter-dialog');
 }
 
@@ -519,7 +661,9 @@ function showEnding() {
   $('#ending-title').textContent = ending.title;
   $('#ending-text').innerHTML = ending.text.map(text => '<p>' + escapeHtml(text) + '</p>').join('');
   $('#ending-last-line').textContent = ending.lastLine;
-  $('#ending-collection').textContent = '你已收好 ' + save.discoveredEndings.length + ' / ' + Object.keys(ENDINGS).length + ' 种天色';
+  const postscript = getEndingPostscript(ending.id);
+  const sealBenediction = getEndingSealBenediction(ending.id, save.discoveredEndings.length);
+  $('#ending-collection').textContent = '你已收好 ' + save.discoveredEndings.length + ' / ' + Object.keys(ENDINGS).length + ' 种天色' + (postscript ? ' · ' + postscript : '') + (sealBenediction ? ' · ' + sealBenediction : '');
   openDialog('#ending-dialog');
   // Start the letter at its heading on short screens. The sole action at the
   // bottom must not pull the initial modal focus past the story and scene.
@@ -577,6 +721,7 @@ function launchScene(index, festival) {
   const capScene = getCapScene({ chapterIndex: index, festivalId: festival?.id });
   const lost = getLostCase(capScene.id);
   game = new DreamGame($('#dream-canvas'), { onHud, onComplete: finishChapter, onPause: showPause, onEvent: announce, onPuzzle: showPuzzle, onTalk: showEncounter, onCapEvent, onCapActivity, onLostCase });
+  attachDream3DStage(game, { enabled: stereo3DEnabled });
   game.start({ chapterIndex: index, festival, capScene, letterChoice: save.choices.letter, clockChoice: save.choices.clock, firstTicketCollected: capBook?.getRecord('story-0')?.memories.includes(0) === true, greenhouseRecord: capBook?.getRecord('story-1'), capActivityRecord: getCapActivityRecord(capActivitySave, capScene.id), capActivityRevision: capActivityRevision(capActivitySave), lostCaseRecord: lost ? getLostRecord(lostSave, lost.id) : null, lostCaseRevision: lostRevision(lostSave), season: hub?.getSeason(), outfit: hub?.getOutfit() || 'auto', sound: save.settings.sound, reducedMotion: save.settings.reducedMotion });
   updateSeasonLabel();
   $('#dream-canvas').focus({ preventScroll: true });
@@ -697,7 +842,9 @@ function announce(event) {
 function showPause(reason) {
   resetInput();
   if (suppressPauseDialog || shellOverlayOpen || !game || settled || activePuzzle || pendingTalk || storySequence || document.querySelector('dialog[open]')) return;
-  $('#pause-detail').textContent = reason === 'visibility' || reason === 'blur' ? '离开页面时，游戏已自动暂停。' : currentFestival?.title || CHAPTERS[currentChapter].title;
+  $('#pause-detail').textContent = reason === 'visibility' || reason === 'blur'
+    ? '离开页面时，游戏已自动暂停。'
+    : getPauseCompanionshipWhisper(currentChapter, currentFestival);
   openDialog('#pause-dialog');
 }
 
@@ -751,9 +898,11 @@ function finishChapter(result) {
   $('#result-memories').textContent = result.memories + ' / 3';
   $('#result-time').textContent = timeLabel(result.time);
   $('#result-falls').textContent = result.deaths;
+  const relicWhisper = KEEPSAKE_WHISPERS[result.chapterIndex] || '';
   $('#result-keepsake').style.setProperty('--item-color', item.color);
-  $('#result-keepsake').innerHTML = icon(item.icon) + '<div><b>收进邮包 · ' + item.title + '</b><span>' + item.text + '</span></div>';
-  $('#result-new-stamps').textContent = recorded.newStamps.length ? '新邮戳：' + recorded.newStamps.map(id => STAMPS.find(stamp => stamp.id === id).title).join(' · ') : '更好的章节成绩与记忆收集，已经记进信箱。';
+  $('#result-keepsake').innerHTML = icon('relic-' + item.chapterIndex, 'keepsake-relic-svg') + '<div><b>收进邮包 · ' + item.title + '</b><span>' + item.text + '</span>' + (relicWhisper ? '<em class="keepsake-whisper">✦ ' + escapeHtml(relicWhisper) + '</em>' : '') + '</div>';
+  const perfPraise = getChapterPerformancePraise(result.stars, result.deaths);
+  $('#result-new-stamps').textContent = (recorded.newStamps.length ? '新邮戳：' + recorded.newStamps.map(id => STAMPS.find(stamp => stamp.id === id).title).join(' · ') + ' · ' : '') + perfPraise;
   openDialog('#result-dialog');
 }
 
@@ -774,8 +923,9 @@ function finishFestival(result) {
   $('#result-memories-label').textContent = '节日礼物';
   $('#result-time').textContent = timeLabel(result.time);
   $('#result-falls').textContent = result.deaths;
+  const festPostscript = getFestivalPostscript(festival.id);
   $('#result-keepsake').style.setProperty('--item-color', festival.color);
-  $('#result-keepsake').innerHTML = '<img src="./assets/festival-item-' + festival.id + '.svg" width="76" height="76" alt=""><div><b>收进邮包 · ' + escapeHtml(festival.item.name) + '</b><span>' + escapeHtml(festival.item.description) + '</span></div>';
+  $('#result-keepsake').innerHTML = '<img src="./assets/festival-item-' + festival.id + '.svg" width="76" height="76" alt=""><div><b>收进邮包 · ' + escapeHtml(festival.item.name) + '</b><span>' + escapeHtml(festival.item.description) + '</span>' + (festPostscript ? '<em class="keepsake-whisper">✦ ' + escapeHtml(festPostscript) + '</em>' : '') + '</div>';
   $('#result-new-stamps').textContent = recorded.newOutfit ? '新装扮已解锁：' + festival.name + '装扮 · 全年可穿' : '更好的成绩已经收好，随时可以回来重访。';
   $('#result-map').textContent = '返回主线';
   openDialog('#result-dialog');
@@ -900,6 +1050,8 @@ function resetInput() {
 function gameplayAvailable() { return game && !settled && game.state === 'playing' && !document.querySelector('dialog[open]'); }
 
 document.addEventListener('click', event => {
+  const quickBtn = event.target.closest('[data-dream-quick-item]');
+  if (quickBtn) { triggerDreamQuickItem(quickBtn.dataset.dreamQuickItem); return; }
   const chapter = event.target.closest('[data-chapter]');
   if (chapter && !chapter.disabled) { beginChapter(Number(chapter.dataset.chapter)); return; }
   const close = event.target.closest('[data-close]');
@@ -1008,11 +1160,20 @@ document.addEventListener('keydown', event => {
   if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) game.jump(); }
   if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) { resetInput(); game.toggleSoul(); } }
   if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) game.interact(); }
+  if (!event.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+    const targetItem = REWARD_ITEMS[Number(event.code.slice(-1)) - 1];
+    if (targetItem) { event.preventDefault(); triggerDreamQuickItem(targetItem.id); }
+  }
 });
 document.addEventListener('keyup', event => { if (heldKeys.delete(event.code)) syncInput(); });
 window.addEventListener('blur', () => { resetInput(); modalInput.reset(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { resetInput(); modalInput.reset(); } else resumeAfterOverlay(); });
 
+$('#dream-pref-3d')?.addEventListener('change', event => {
+  stereo3DEnabled = Boolean(event.target.checked);
+  try { localStorage.setItem(STEREO_3D_KEY, stereo3DEnabled ? '1' : '0'); } catch { /* Optional visual preference */ }
+  renderSettings();
+});
 $('#dream-pref-sound').addEventListener('change', event => { save.settings.sound = event.target.checked; persist(); renderSettings(); });
 $('#dream-pref-motion').addEventListener('change', event => { save.settings.reducedMotion = event.target.checked; persist(); renderSettings(); });
 $('#dream-export').addEventListener('click', () => {
@@ -1087,8 +1248,18 @@ hub = createFestivalHub({
   onUseItem(id) { return Boolean(game && !settled && !activePuzzle && !pendingTalk && game.useItem(id)); },
   onSummary(summary) { hubSummary = summary; updateSeasonLabel(); },
   onNotice: toast,
+  onOpenShop(tab = 'items') { commerceStore?.open(tab); },
+});
+commerceStore = createCommerceStore({
+  gameId: 'dream',
+  onSyncRewards() { hub?.refresh?.(); updateSeasonLabel(); },
+  onUseDreamItem(id) { return hub?.useRewardItem?.(id) === true; },
+  onOpen: openDialog,
+  onClose: resumeAfterOverlay,
+  onNotice: toast,
 });
 hub.summary();
+updateShell();
 capBook = createCapBook({
   onOpen: openDialog,
   onClose: resumeAfterOverlay,
@@ -1165,4 +1336,4 @@ renderLobby();
 const requestedFestival = getFestival(new URLSearchParams(location.search).get('festival'));
 if (requestedFestival) launchFestival(requestedFestival.id);
 else launchChapter(Math.min(save.lastChapter, getUnlockedChapter(save)));
-window.addEventListener('pagehide', event => { hub.flush(); if (!event.persisted) { hideCapBubble(); capBook.destroy(); hub.destroy(); game?.destroy(); } });
+window.addEventListener('pagehide', event => { hub.flush(); if (!event.persisted) { hideCapBubble(); capBook.destroy(); commerceStore?.destroy(); hub.destroy(); game?.destroy(); } });

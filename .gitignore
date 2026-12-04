@@ -4,9 +4,13 @@ node_modules/
 .env
 .env.*
 !.env.example
+payments/.private/
 .sites/
 test-results/
 playwright-report/
 
 verification/
 __pycache__/
+
+# WorkBuddy 会话工作区数据（非源码）
+.workbuddy/

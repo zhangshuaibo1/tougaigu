@@ -493,3 +493,20 @@ export function equipFestivalOutfit(save, idOrAuto) {
   save.settings.selectedOutfit = idOrAuto;
   return true;
 }
+
+export const FESTIVAL_MEMORY_POSTSCRIPTS = Object.freeze({
+  halloween: '佳节附言：南瓜先生把灯芯拨亮了一寸——哪怕只是轻轻站在门外，今晚的糖果也留有你的一份。',
+  thanksgiving: '佳节附言：栗栗在汤锅旁添了一副碗筷，长路再冷，也总有人替你留着热腾腾的座位。',
+  christmas: '佳节附言：铃铛在松枝间摇出清脆回音，愿你急着赶路时，也能听见雪落下来的安静。',
+  newyear: '佳节附言：分针叔替你校好第一秒钟声，旧岁没来得及说的话，新的一年可以慢慢写。',
+  spring: '佳节附言：小年敲响迎春小鼓，红纸上的福字已经晒干，替你把春风先贴上窗棂。',
+  lantern: '佳节附言：汤圆婆婆把兔灯挂上桥头，只要抬头看见花灯，走散的心愿就认得回家的路。',
+  valentine: '佳节附言：阿翎把半心邮戳轻轻合拢，真正重要的心意，从不怕晚一点再寄出。',
+  dragonboat: '佳节附言：粽队长吹响回航船哨，顺水而行的鼓点里，总有一支桨在替你分担风浪。',
+  qixi: '佳节附言：点点在星桥栏杆系好银扣，隔着银河的想念，终会在同一阵夜风里重逢。',
+  midautumn: '佳节附言：桂桂拂去月饼模上的桂花糖霜，无论身在哪一站，头顶那轮圆月都算团圆。',
+});
+
+export function getFestivalPostscript(id) {
+  return FESTIVAL_MEMORY_POSTSCRIPTS[id] || '';
+}

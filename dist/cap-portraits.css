@@ -91,3 +91,59 @@
   color: #dccbad; font-size: 46px; opacity: .5;
   pointer-events: none;
 }
+
+/* 3D Diorama Portrait Rim-Glow & Dimensional Presence */
+.story-portrait-wrap {
+  perspective: 560px;
+}
+.story-portrait-wrap > img {
+  filter: drop-shadow(0 14px 20px rgba(6, 7, 16, 0.46)) drop-shadow(0 -1px 10px rgba(255, 232, 192, 0.14));
+}
+.story-portrait-light {
+  opacity: .22;
+  transition: background 320ms ease, opacity 320ms ease;
+  animation: cap-portrait-aura 4.2s ease-in-out infinite;
+}
+.story-portrait-wrap[data-mood="curious"] .story-portrait-light,
+.story-portrait-wrap[data-mood="peek"] .story-portrait-light {
+  background: radial-gradient(circle, rgba(162, 238, 217, 0.55) 0%, rgba(162, 238, 217, 0) 70%);
+  opacity: .28;
+}
+.story-portrait-wrap[data-mood="open"] .story-portrait-light,
+.story-portrait-wrap[data-mood="brave"] .story-portrait-light {
+  background: radial-gradient(circle, rgba(255, 224, 152, 0.58) 0%, rgba(255, 224, 152, 0) 70%);
+  opacity: .30;
+}
+.story-portrait-wrap[data-mood="joy"] .story-portrait-light {
+  background: radial-gradient(circle, rgba(255, 196, 178, 0.62) 0%, rgba(255, 228, 162, 0) 72%);
+  opacity: .32;
+}
+.story-portrait-wrap[data-mood="tender"] .story-portrait-light,
+.story-portrait-wrap[data-mood="sleep"] .story-portrait-light {
+  background: radial-gradient(circle, rgba(214, 198, 245, 0.52) 0%, rgba(214, 198, 245, 0) 70%);
+  opacity: .26;
+}
+.story-little-star {
+  animation: cap-little-star-twinkle 3.4s ease-in-out infinite;
+}
+.cap-bubble > img {
+  filter: drop-shadow(0 5px 10px rgba(5, 7, 16, 0.44)) drop-shadow(0 0 10px rgba(175, 238, 214, 0.22));
+}
+@keyframes cap-portrait-aura {
+  0%, 100% { transform: scale(0.94); opacity: .18; }
+  50% { transform: scale(1.06); opacity: .28; }
+}
+@keyframes cap-little-star-twinkle {
+  0%, 100% { transform: scale(0.92) rotate(-4deg); opacity: .78; }
+  50% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+}
+.reduced-motion .story-portrait-light,
+.reduced-motion .story-little-star {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-portrait-light,
+  .story-little-star {
+    animation: none;
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "tougaigu-payments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node http.mjs",
+    "start:local": "node --env-file=.env.local http.mjs --local-closed",
+    "check:materials": "node --env-file=.env.local http.mjs --check",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "qrcode-generator": "2.0.4" }
+}

@@ -1,3 +1,7 @@
+【2026-12-03 · 正式部署通道变更（优先于下文 Pages 部署描述）】游戏站已迁至自有服务器：正式地址 `https://olmi.cn/tougaigu/`，由 `122.51.2.136` 的 nginx 以 `location ^~ /tougaigu/` 托管 `dist/`；微信支付侧车以 systemd 服务 `tougaigu-payments.service` 常驻，仅绑定 `127.0.0.1:8129`，经同站 `/api/payments/tougaigu/` 反代，回调地址为 `https://olmi.cn/api/payments/tougaigu/wechat-notify`。`gh-pages` 与 `https://tougaigu.com/` 不再是正式发布通道；下文及《项目约束》中涉及 Pages 部署、main HTTPS 验收、逐文件 artifact 审计的条款仅作历史流程记录，当前发布以服务器快照部署与线上核验为准。**main-only 开发规则仍然有效。**
+
+【2026-12-03 · 旧 Pages 退役与支付运维加固】`gh-pages` 的三个 HTML 入口已替换为静态导流页（提交 `8fb9043`；原 34.2.1 部署提交 `bcc9995` 可随时恢复），`https://tougaigu.com/` 与 `https://zhangshuaibo1.github.io/tougaigu/` 均跳转至正式站；`CNAME`、`.nojekyll` 保留。支付侧车已修复「预下单明确拒绝卡单」与「请求体超限错误分类」两项缺陷，本地 9/9 与 810/810 测试通过。运维：nginx 对 `/api/payments/tougaigu/` 施加 10r/s（burst=30）限流；`tougaigu-pay-backup.service` 由 timer 每日 04:20 生成 SQLite 一致性快照并保留 14 天；`commerce-ui.js` 设 `Cache-Control: no-cache` 保证修复即时生效。账本继续采用 SQLite WAL：122 服务器上的 PostgreSQL 是四个业务隔离的 Unix-socket 实例，全机未发现 Redis 服务，单进程单节点下不引入额外状态依赖。域名解析后台需会员登录；当前 `olmi.cn` / `tougaigu.cn` 均已指向 `122.51.2.136`，正式站无需改动解析记录。
+
 【2026-11-18 · main-only 开发规则生效】唯一可写源码分支为 `main`；所有代码、美术、测试、文档和配置修改均直接基于最新 main 提交。**禁止创建任何新分支**，包括 iteration、release、prestudy、agent、候选或临时分支；不使用 PR/分支合并流程。
 
 本仓库的正式 Pages 部署产物使用 `gh-pages`，它不是源码开发分支。每批 main 修改必须完成全量逻辑/资源/真实 Chromium 1280/390/320 验收，通过后同一轮立即部署到 `https://tougaigu.com/`，并完成新的 main HTTPS 与 Pages/live artifact 逐文件审计。具体规则见 [项目约束](docs/PROJECT-CONSTRAINTS.md) 和 [当前迭代任务](docs/ITERATION.md)。

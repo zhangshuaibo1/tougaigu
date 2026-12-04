@@ -736,21 +736,24 @@ export class DreamGame {
     drawLostCase(c,this.lostCase?.getView(),t,this.options.reducedMotion);
     drawMoonPlay(c,this.moonPlay?.getView(),t,this.options.reducedMotion);
     this.drawExit(c,t);
-    for(const memory of this.memories)if(!memory.collected){if(this.mode==='festival')drawFestivalGift(this,c,memory,t);else this.drawMemory(c,memory,t);}
+    const stereo=Boolean(this.stage3D?.isEnabled?.());
+    for(const memory of this.memories)if(!memory.collected){if(this.mode==='festival'){if(!stereo)drawFestivalGift(this,c,memory,t);}else this.drawMemory(c,memory,t);}
     for(let i=0;i<this.lanterns.length;i++)this.drawLantern(c,this.lanterns[i],i,t);
     for(const hazard of this.hazards)this.drawHazard(c,hazard,t);
     drawSoulVision(this,c,t);
     this.drawSigns(c);
-    for(const npc of this.level.npcs||[]){if(this.mode==='festival')drawFestivalNPC(this,c,npc,t);else drawStoryNPC(c,this.getStoryNPCView(npc),t,this.options.reducedMotion);}
+    if(!stereo)for(const npc of this.level.npcs||[]){if(this.mode==='festival')drawFestivalNPC(this,c,npc,t);else drawStoryNPC(c,this.getStoryNPCView(npc),t,this.options.reducedMotion);}
     this.drawCompanion(c,this.companion.x,this.companion.y,t);
-    if(this.form==='soul')this.drawTether(c,t,presentedSoul,character);
-    drawCapTheatre(this,c,t);
+    if(this.form==='soul'&&!stereo)this.drawTether(c,t,presentedSoul,character);
+    if(!stereo)drawCapTheatre(this,c,t);
     this.drawCharacter(c,this.body,t,presentedSoul,character);
     if(presentedSoul?.layer==='world')this.drawSoul(c,presentedSoul,t);
-    for(const p of this.particles){c.globalAlpha=Math.max(0,p.life/p.maxLife)*.75;ellipse(c,p.x,p.y,p.size,p.size*.75,p.color);}
-    c.globalAlpha=1;
-    for(const p of this.pulses){c.globalAlpha=Math.max(0,1-p.age/.8)*.5;c.strokeStyle=theme.spirit;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.85,0,0,TAU);c.stroke();}
-    c.globalAlpha=1;c.restore();
+    if(!stereo){
+      for(const p of this.particles){c.globalAlpha=Math.max(0,p.life/p.maxLife)*.75;ellipse(c,p.x,p.y,p.size,p.size*.75,p.color);}
+      c.globalAlpha=1;
+      for(const p of this.pulses){c.globalAlpha=Math.max(0,1-p.age/.8)*.5;c.strokeStyle=theme.spirit;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.85,0,0,TAU);c.stroke();}
+      c.globalAlpha=1;
+    }c.restore();
     this.drawForeground(c,w,h,t);
     drawFestivalWeather(this,c,w,h,t);
     drawCompass(this,c,w,t);
