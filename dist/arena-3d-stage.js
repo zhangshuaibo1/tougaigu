@@ -346,7 +346,13 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
     s.push().translate(pSide * 5.8, 13.8, 0).rotateZ(pSide * -pFlap).scale(pSide * 4.2, 2.2, 1.1);
     r.draw('wing', '#fff6e8', { emissive: 0.84, roughness: 0.18 });
     s.pop();
+    s.push().translate(pSide * 8.6, 11.4, 0).scale(1.65, 1.35, 1.65);
+    r.draw('bellDome', '#ffe8a4', { roughness: 0.18, emissive: 0.84 });
+    s.pop();
   }
+  s.push().translate(0, 14.2, 0).rotateZ(-spin * 1.4).rotateX(HALF_PI).scale(6.6, 1.0, 6.6);
+  r.draw('ringedDisc', '#9ef6ff', { alpha: 0.62, emissive: 0.92, doubleSided: true, depthWrite: false });
+  s.pop();
   s.push().translate(0, 15.6, 0).rotateY(spin * 1.8).scale(5.4);
   r.draw('star3d', '#7ee8ff', { emissive: 0.96, roughness: 0.12 });
   s.pop();
@@ -393,6 +399,9 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   s.push().scale(7.6, 7.2, 7.4);
   r.draw('sphere', '#fff7eb', { roughness: 0.32, subsurface: 0.55, rim: 0.45 });
   s.pop();
+  s.push().translate(0, -3.8, 0).rotateX(HALF_PI).rotateZ(reducedMotion ? 0.2 : -t * 1.8).scale(8.2, 8.2, 1.0);
+  r.draw('ringedDisc', royal ? '#ffe89c' : '#9ef6ff', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
+  s.pop();
   s.push().translate(0, -3.8, 0).scale(6.2, 1.6, 6.2);
   r.draw('torus', royal ? '#ffc857' : '#7ec8ff', { roughness: 0.22, emissive: 0.35 });
   s.pop();
@@ -430,6 +439,11 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
     s.push().translate(side * 3.8, -4.7, 6.9).scale(0.82, 0.65, 0.45);
     r.draw('lowSphere', '#ff9cb5', { roughness: 0.45 });
     s.pop();
+    if (celebrating || royal) {
+      s.push().translate(side * 4.8, -3.4, 7.1).rotateZ(reducedMotion ? 0.2 : t * 3.2 * side).scale(0.72);
+      r.draw('star3d', '#fff4be', { emissive: 0.94 });
+      s.pop();
+    }
   }
   // R028 + v81: Starfarer Lunar Ear-Bridge Diadem + Moon-Collar Bell + Twin Jetpack Ion Exhaust Rings
   s.push().translate(0, 7.4, 2.4).rotateZ(HALF_PI).scale(2.2, 2.2, 0.95);
@@ -1434,8 +1448,14 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       s.push().translate(0, 36, 2.5).scale(16.8, 16.4, 15.8);
       r.draw('head', tint('#fff4e2'), { roughness: 0.34, subsurface: 0.32, rim: 0.5, rimColor: '#ff5263' });
       s.pop();
+      s.push().translate(0, 50.2, 3.0).rotateX(HALF_PI).rotateZ(reduced ? 0.2 : age * 2.0).scale(6.2, 6.2, 1.0);
+      r.draw('ringedDisc', '#ffe488', { alpha: 0.58, emissive: 0.88, doubleSided: true, depthWrite: false });
+      s.pop();
       s.push().translate(0, 52.8, 3.2).rotateZ(HALF_PI).scale(4.2, 4.2, 1.3);
       r.draw('crescent3d', '#ffd478', { roughness: 0.18, emissive: 0.72 });
+      s.pop();
+      s.push().translate(0, 55.4, 3.4).rotateY(reduced ? 0.2 : age * 2.6).scale(2.1);
+      r.draw('star3d', '#fff4be', { emissive: 0.94 });
       s.pop();
       s.push().translate(0, 50.6, 3.0).scale(3.4, 2.6, 3.4);
       r.draw('bellDome', '#f4cb72', { roughness: 0.18, emissive: 0.68 });
@@ -1521,6 +1541,9 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       s.pop();
       s.pop();
       // Stage 2 Corrupt Knight's Streaming Crimson Helm Plume + Lunar-Star Helm Crest
+      s.push().translate(0, 52.0, 4.2).rotateX(HALF_PI).scale(7.2, 7.2, 1.1);
+      r.draw('thinTorus', '#ffd468', { alpha: 0.72, emissive: 0.88, depthWrite: false });
+      s.pop();
       s.push().translate(0, 54.5, 4.5).rotateZ(HALF_PI).scale(4.6, 4.6, 1.4);
       r.draw('crescent3d', '#ffd468', { roughness: 0.18, emissive: 0.76 });
       s.pop();
@@ -1530,6 +1553,9 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       for (const hSide of [-1, 1]) {
         s.push().translate(hSide * 6.8, 54.8, 4.4).rotateZ(hSide * -0.28).scale(hSide * 4.4, 2.2, 1.2);
         r.draw('wing', '#ffe078', { roughness: 0.18, emissive: 0.74 });
+        s.pop();
+        s.push().translate(hSide * 14.8, 32.5, 9.8).scale(1.85);
+        r.draw('star3d', '#ffe898', { emissive: 0.92 });
         s.pop();
       }
       s.push().translate(0, 57.2, 4.8).rotateY(reduced ? 0.2 : age * 2.6).scale(2.6);
@@ -1642,6 +1668,12 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       }
       s.pop();
       s.push().translate(0, 55.5, 1);
+      s.push().translate(0, 12.2, 0).rotateX(HALF_PI).rotateZ(reduced ? 0.2 : -age * 2.2).scale(12.6, 12.6, 1.1);
+      r.draw('ringedDisc', '#ffe89c', { alpha: 0.62, emissive: 0.92, doubleSided: true, depthWrite: false });
+      s.pop();
+      s.push().translate(0, 14.8, 0).rotateY(reduced ? 0.2 : age * 2.8).scale(3.4);
+      r.draw('star3d', '#fff6dc', { emissive: 0.98 });
+      s.pop();
       s.push().scale(13.8, 7.8, 13.8);
       r.draw('taperCyl', '#ffbe4d', { roughness: 0.18, rim: 0.65 });
       s.pop();
@@ -3360,6 +3392,9 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
         r.draw('star3d', '#fff6e0', { alpha: 0.94, emissive: 0.99, depthWrite: false });
         s.pop();
         for (const hPole of [-1, 1]) {
+          s.push().translate(0, 0, hPole * 7.8).rotateX(HALF_PI).scale(2.6, 2.0, 2.6);
+          r.draw('bellDome', '#ffe8c2', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
+          s.pop();
           s.push().translate(hPole * 12.6, 0, hPole * 6.8).rotateX(HALF_PI).rotateZ(hPole * -0.26).scale(hPole * 6.4, 3.0, 1.2);
           r.draw('wing', '#ffe8c2', { alpha: 0.62, emissive: 0.92, doubleSided: true, depthWrite: false });
           s.pop();
@@ -3372,7 +3407,7 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
         }
         s.pop();
       } else if (pick === 23) {
-        // R020 + v86: Resolved Globular Star Cluster (`M13` Ancient Halo Disc & Blue-Straggler Core Flare)!
+        // R020 + v86 + v123: Resolved Globular Star Cluster (`M13` Ancient Halo Disc & Blue-Straggler Companion Stars)!
         const gcz = -132 - (hash % 46);
         s.push().translate(tx, -ty, gcz);
         r.drawHalo?.(0, 0, 0, 24, 24, '#ffe2a8', 0.26);
@@ -3391,6 +3426,12 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
         s.push().translate(0, 0, 2.2).rotateZ(reduced ? 0.2 : animT * 1.4).scale(2.8);
         r.draw('star3d', '#dff2ff', { alpha: 0.94, emissive: 0.98, depthWrite: false });
         s.pop();
+        for (const bSide of [-1, 1]) {
+          const bAng = (reduced ? 0.6 : animT * 0.85) + (bSide > 0 ? Math.PI : 0);
+          s.push().translate(Math.cos(bAng) * 8.4, Math.sin(bAng) * 8.4, 1.8).rotateZ(-bAng).scale(1.65);
+          r.draw('star3d', '#9ef6ff', { alpha: 0.88, emissive: 0.98, depthWrite: false });
+          s.pop();
+        }
         s.push().translate(0, 0, 1.6).rotateZ(0.52).scale(6.2, 6.2, 1.2);
         r.draw('crescent3d', '#cfe8ff', { alpha: 0.64, emissive: 0.94, depthWrite: false });
         s.pop();
@@ -3431,6 +3472,14 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
           r.draw('twistedRibbon', '#d8c2ff', { alpha: 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
           s.pop();
         }
+        for (const pSide of [-1, 1]) {
+          s.push().translate(0, pSide * 18.2, 0.9).rotateZ(pSide > 0 ? Math.PI : 0).scale(2.6, 2.0, 2.6);
+          r.draw('bellDome', '#ffe8b8', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
+          s.pop();
+          s.push().translate(pSide * 11.4, pSide * 6.2, 1.4).rotateZ(reduced ? 0.2 : animT * 1.6 * pSide).scale(1.85);
+          r.draw('star3d', '#9ef6ff', { alpha: 0.90, emissive: 0.98, depthWrite: false });
+          s.pop();
+        }
         s.push().scale(3.4);
         r.draw('sphere', '#e8faff', { emissive: 0.99, roughness: 0.06 });
         s.pop();
@@ -3445,13 +3494,16 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
         s.pop();
         s.pop();
       } else if (pick === 25) {
-        // v67 + v85: Cat's Eye Multi-Shell Planetary Nebula (`NGC 6543` Concentric Ejection Disc & Helical Polar Micro-Jets)!
+        // v67 + v85 + v124: Cat's Eye Multi-Shell Planetary Nebula (`NGC 6543` Concentric Ejection Disc & Polar Micro-Jet Stars)!
         const cez = -134 - (hash % 40);
         const ceRot = reduced ? 0.5 : animT * 0.38 + gy;
         s.push().translate(tx, -ty, cez).rotateZ(ceRot * 0.4);
         r.drawHalo?.(0, 0, 0, 28, 28, '#6ef6d8', 0.26);
         s.push().scale(19.2, 19.2, 1.2);
         r.draw('ringedDisc', '#72f6e8', { alpha: 0.34, emissive: 0.88, doubleSided: true, depthWrite: false });
+        s.pop();
+        s.push().rotateZ(-ceRot * 0.8).scale(9.2, 9.2, 1.0);
+        r.draw('ringedDisc', '#ffe8a8', { alpha: 0.44, emissive: 0.92, doubleSided: true, depthWrite: false });
         s.pop();
         for (const [rx, ry, col] of [[0.65, 0.2, '#6ef6d8'], [-0.65, 0.85, '#ff8ec8']]) {
           s.push().rotateX(rx).rotateY(ry).scale(15.5, 15.5, 1.8);
@@ -3467,6 +3519,9 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
           s.pop();
           s.push().translate(0, dir * 18.8, 0.4).rotateZ(dir > 0 ? HALF_PI : -HALF_PI).scale(4.2, 4.2, 1.1);
           r.draw('crescent3d', '#ffe8b8', { alpha: 0.72, emissive: 0.94, depthWrite: false });
+          s.pop();
+          s.push().translate(0, dir * 20.6, 0.8).rotateZ(ceRot * 2.2 * dir).scale(1.95);
+          r.draw('star3d', '#fff4d2', { alpha: 0.92, emissive: 0.98, depthWrite: false });
           s.pop();
           s.push().translate(0, dir * 13.5, 0).rotateZ(dir > 0 ? 0 : Math.PI).scale(2.4, 9.5, 2.4);
           r.draw('crystalSpire', '#aefaff', { alpha: 0.62, emissive: 0.94, aniso: 1.05, depthWrite: false });
@@ -4116,6 +4171,12 @@ export function attachArena3DStage(game, options = {}) {
             s.push().translate(p.x, -p.y, 1.6).rotateZ(animT * 3.2).rotateX(HALF_PI).scale(32 * (1.15 - heroCelebrate * 0.25), 2.0, 32 * (1.15 - heroCelebrate * 0.25));
             r.draw('ringedDisc', '#ffe478', { alpha: heroCelebrate * 0.52, emissive: 0.94, aniso: 1.05, doubleSided: true, depthWrite: false });
             s.pop();
+            s.push().translate(p.x, -p.y, 34 + riseZ * 0.8).rotateZ(-animT * 3.6).rotateX(HALF_PI).scale(18 * heroCelebrate + 6, 1.6, 18 * heroCelebrate + 6);
+            r.draw('thinTorus', '#9ef6ff', { alpha: heroCelebrate * 0.78, emissive: 0.96, depthWrite: false });
+            s.pop();
+            s.push().translate(p.x, -p.y, 44 + riseZ).rotateZ(animT * 4.4).scale(3.8 * heroCelebrate + 1.1);
+            r.draw('star3d', '#fff6dc', { alpha: heroCelebrate * 0.96, emissive: 0.98, depthWrite: false });
+            s.pop();
             for (const hSide of [-1, 1]) {
               s.push().translate(p.x + hSide * 16, -p.y, 18 + riseZ * 0.6).rotateX(HALF_PI).rotateY(animT * 4 * hSide).scale(3.2, 18 * heroCelebrate + 4, 3.2);
               r.draw('twistedRibbon', hSide > 0 ? '#7ee8ff' : '#ffe478', { alpha: heroCelebrate * 0.72, emissive: 0.95, doubleSided: true, depthWrite: false });
@@ -4281,6 +4342,9 @@ export function attachArena3DStage(game, options = {}) {
               s.push().translate(side * 8.2, 0, 3.6).rotateX(HALF_PI).rotateZ(side * -0.25).scale(side * 5.4, 3.2, 1.2);
               r.draw('wing', '#fff6e0', { alpha: 0.84, emissive: 0.88, depthWrite: false });
               s.pop();
+              s.push().translate(side * 6.4, 0, 1.8).rotateX(HALF_PI).scale(1.45, 1.15, 1.45);
+              r.draw('bellDome', '#ffe8a2', { alpha: 0.90, emissive: 0.90, depthWrite: false });
+              s.pop();
             }
             s.push().translate(0, 0, 5.2).rotateX(HALF_PI).rotateY(animT * 2.4).scale(2.9);
             r.draw('star3d', '#fff0a6', { alpha: 0.92, emissive: 0.98, depthWrite: false });
@@ -4312,6 +4376,9 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
             s.push().translate(0, 0, 1.8).rotateX(HALF_PI).scale(2.5, 2.0, 2.5);
             r.draw('bellDome', '#ffd452', { alpha: auraAlpha * 0.92, emissive: 0.94, depthWrite: false });
+            s.pop();
+            s.push().translate(0, 0, 3.8).rotateZ(-animT * 4.2).scale(isFrenzy ? 2.65 : 2.05);
+            r.draw('star3d', '#fff6c4', { alpha: auraAlpha * 0.96, emissive: 0.98, depthWrite: false });
             s.pop();
             for (const cSide of [-1, 1]) {
               s.push().translate(cSide * 7.2, 0, 2.2).rotateX(HALF_PI).rotateZ(cSide * -0.26).scale(cSide * 4.6, 2.3, 1.1);
@@ -4924,6 +4991,9 @@ export function attachArena3DStage(game, options = {}) {
           }
           s.push().rotateZ(-animT * 2.8).rotateX(HALF_PI).scale(ring.r * 0.52, 1.6, ring.r * 0.52);
           r.draw('ringedDisc', '#fff4c8', { alpha: ra * 0.34, emissive: 0.92, doubleSided: true, depthWrite: false });
+          s.pop();
+          s.push().translate(0, 0, 5.5).rotateZ(animT * 3.6).scale(Math.min(4.8, ring.r * 0.08));
+          r.draw('star3d', '#fff6d8', { alpha: ra * 0.92, emissive: 0.98, depthWrite: false });
           s.pop();
           s.push().rotateX(HALF_PI).scale(ring.r * 0.68, 3.2, ring.r * 0.68);
           r.draw('thinTorus', '#fff2c2', { alpha: ra * 0.68, emissive: 0.92, depthWrite: false });

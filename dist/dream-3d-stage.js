@@ -227,6 +227,9 @@ export function draw3DPlatform(r, p, game, time) {
     s.push().translate(p.w * 0.12 + 1.2, -17.2, depth * 0.46).scale(1.35);
     r.draw('star3d', '#ffe8a2', { roughness: 0.16, emissive: 0.84 });
     s.pop();
+    s.push().translate(0, 0.2, depth * 0.5 + 0.6).scale(4.2, 4.2, 0.85);
+    r.draw('thinTorus', '#ffe8a8', { roughness: 0.16, emissive: 0.72 });
+    s.pop();
     s.push().translate(0, 0.2, depth * 0.5 + 0.8).rotateZ(Math.PI * 0.5).scale(3.4, 3.4, 1.1);
     r.draw('crescent3d', '#ffe69c', { roughness: 0.18, emissive: 0.66 });
     s.pop();
@@ -234,6 +237,9 @@ export function draw3DPlatform(r, p, game, time) {
       const flap = reduced ? 0.24 : 0.24 + Math.sin(t * 3.2 + p.x * 0.02) * 0.14;
       s.push().translate(wSide * (p.w * 0.5 + 3.2), 2.4, 0).rotateZ(wSide * -flap).scale(wSide * 5.2, 2.6, 1.4);
       r.draw('wing', '#fff6de', { roughness: 0.22, emissive: 0.58 });
+      s.pop();
+      s.push().translate(wSide * (p.w * 0.5 - 3), -7.6, depth * 0.46).scale(1.45, 1.15, 1.45);
+      r.draw('bellDome', '#f6d588', { roughness: 0.18, emissive: 0.68 });
       s.pop();
     }
     if (p.w >= 84) {
@@ -437,6 +443,9 @@ export function draw3DMushroom(r, pad, game, time) {
   s.push().translate(0, 1.2, 0).rotateX(Math.PI * 0.5).rotateZ(reduced ? 0.2 : t * 0.8).scale(22.5, 22.5, 1.2);
   r.draw('ringedDisc', '#ffd2e4', { alpha: 0.36, emissive: 0.84, doubleSided: true, depthWrite: false });
   s.pop();
+  s.push().translate(0, 1.5, 0).rotateX(Math.PI * 0.5).scale(24.2, 24.2, 1.0);
+  r.draw('thinTorus', '#b8fae6', { alpha: 0.58, emissive: 0.86, depthWrite: false });
+  s.pop();
   s.push().translate(0, 2.4, 0).scale(18.5, 2.6, 18.5);
   r.draw('torus', '#74b888', { roughness: 0.52, subsurface: 0.38 });
   s.pop();
@@ -452,6 +461,9 @@ export function draw3DMushroom(r, pad, game, time) {
     s.pop();
     s.push().translate(side * (pad.w * 0.38), 39.2, 4).rotateZ(side * -0.26).scale(side * 3.8, 1.85, 1.1);
     r.draw('wing', '#fff6de', { roughness: 0.22, emissive: 0.58 });
+    s.pop();
+    s.push().translate(side * (pad.w * 0.46), 37.2, 5.5).scale(1.45, 1.15, 1.45);
+    r.draw('bellDome', '#ffd86b', { roughness: 0.18, emissive: 0.68 });
     s.pop();
   }
   s.push().translate(0, 19.8, 13.9).rotateZ(Math.PI).scale(2.3, 1.1, 0.9);
@@ -771,6 +783,14 @@ export function draw3DLantern(r, lamp, index, game, time) {
   s.push().translate(0, 22.0, 0).scale(20.6, 1.6, 20.6);
   r.draw('torus', '#f0d79e', { roughness: 0.18, emissive: lit ? 0.22 : 0.05 });
   s.pop();
+  s.push().translate(0, 22.4, 0).rotateX(Math.PI * 0.5).scale(22.4, 22.4, 1.1);
+  r.draw('thinTorus', lit ? '#ffe8a4' : '#8cd8cc', { alpha: 0.68, emissive: lit ? 0.88 : 0.42, depthWrite: false });
+  s.pop();
+  for (const lSide of [-1, 1]) {
+    s.push().translate(lSide * 19.6, 18.8, 0).scale(1.65, 1.35, 1.65);
+    r.draw('bellDome', lit ? '#ffd86b' : '#7b9896', { roughness: 0.18, emissive: lit ? 0.76 : 0.22 });
+    s.pop();
+  }
   s.push().translate(0, 30.6, 0).scale(15.2, 8.6, 15.2);
   r.draw('bellDome', '#cfa96e', { roughness: 0.18, rim: 0.55, aniso: 0.72 });
   s.pop();
@@ -882,6 +902,14 @@ export function draw3DFestivalGift(r, m, index, game, time) {
   s.push().translate(m.x, -(m.y + bob) - 13.5, 10).rotateX(Math.PI * 0.5).rotateZ(reduced ? 0.2 : -t * 1.2).scale(16.5, 16.5, 1.2);
   r.draw('ringedDisc', '#ffe8a6', { alpha: 0.38, emissive: 0.86, aniso: 0.96, doubleSided: true, depthWrite: false });
   s.pop();
+  s.push().translate(m.x, -(m.y + bob) + 16.5, 10).rotateX(Math.PI * 0.5).rotateZ(reduced ? -0.2 : t * 1.5).scale(11.8, 11.8, 0.95);
+  r.draw('thinTorus', '#ffd0e4', { alpha: 0.66, emissive: 0.88, depthWrite: false });
+  s.pop();
+  for (const gSide of [-1, 1]) {
+    s.push().translate(m.x + gSide * 13.8, -(m.y + bob) + 9.5, 10).scale(1.45, 1.15, 1.45);
+    r.draw('bellDome', '#ffd86b', { roughness: 0.18, emissive: 0.78 });
+    s.pop();
+  }
   s.push().translate(m.x, -(m.y + bob), 10).rotateY(spin).rotateZ(reduced ? 0.08 : Math.sin(t + index) * 0.08);
   if (id === 'halloween') {
     for (let k = 0; k < 3; k++) {
@@ -2460,8 +2488,14 @@ export function draw3DSpiritTether(r, character, soul, spiritHex, time, reduced)
   s.push().translate(0, -2.2, 0.2).rotateZ(Math.PI * 0.5).scale(2.4, 2.4, 0.85);
   r.draw('crescent3d', '#ffe8a4', { alpha: 0.88 * soul.alpha, emissive: 0.90, depthWrite: false });
   s.pop();
+  s.push().rotateZ(reduced ? -0.25 : -t * 1.9).scale(4.6, 4.6, 0.85);
+  r.draw('thinTorus', '#ffd0e2', { alpha: 0.72 * soul.alpha, emissive: 0.92, depthWrite: false });
+  s.pop();
   s.push().translate(0, 2.4, 0.2).scale(1.45, 1.35, 1.45);
   r.draw('bellDome', '#f6d588', { alpha: 0.88 * soul.alpha, emissive: 0.84, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 4.1, 0.3).rotateY(reduced ? 0.2 : t * 2.4).scale(1.25);
+  r.draw('star3d', '#fff6dc', { alpha: 0.94 * soul.alpha, emissive: 0.96, depthWrite: false });
   s.pop();
   for (const tSide of [-1, 1]) {
     s.push().translate(tSide * 3.4, 0.4, 0).rotateZ(tSide * -anchorFlap).scale(tSide * 2.8, 1.45, 0.9);
@@ -2548,8 +2582,16 @@ export function draw3DTrailSignposts(r, game, time, reduced) {
     s.push().translate(1.5, 42.2, 1.5).scale(28, 7.5, 10.5);
     r.draw('gableRoof', '#8c5d58', { roughness: 0.46 });
     s.pop();
+    if (near) {
+      s.push().translate(0, 1.5, 0).rotateX(Math.PI * 0.5).scale(12.5, 12.5, 0.95);
+      r.draw('thinTorus', '#b8fae6', { alpha: 0.62, emissive: 0.86, depthWrite: false });
+      s.pop();
+    }
     s.push().translate(1.5, 47.2, 1.5).rotateZ(Math.PI * 0.5).scale(3.1, 3.1, 1.1);
     r.draw('crescent3d', '#f4d48e', { roughness: 0.18, emissive: near ? 0.68 : 0.24 });
+    s.pop();
+    s.push().translate(1.5, 49.4, 1.5).rotateY(reduced ? 0.2 : t * 2.1).scale(1.45);
+    r.draw('star3d', '#fff6dc', { emissive: near ? 0.92 : 0.36 });
     s.pop();
     for (const sSide of [-1, 1]) {
       s.push().translate(1.5 + sSide * 5.4, 46.2, 1.6).rotateZ(sSide * -0.26).scale(sSide * 3.2, 1.6, 0.95);

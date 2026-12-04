@@ -1972,3 +1972,114 @@ export function getReunionTeaHostRank({ completedChapters = 0, unlockedBonds = 0
   if (chs >= 2 || bnd >= 3) return REUNION_TEA_HOST_RANKS[2];
   return REUNION_TEA_HOST_RANKS[3];
 }
+
+export const PUZZLE_LANTERN_ECHOES = Object.freeze({
+  'platform-0': '守灯回音：第一盏站台诗灯点亮时，铁轨尽头的夜雾便退开了半寸，替晚班旅人照见脚下第一块枕木。',
+  'platform-1': '守灯回音：候车长椅旁的灯芯轻轻跃动，把没来得及说出口的道别温成一张随时可以启程的车票。',
+  'greenhouse-0': '守灯回音：玻璃花房的暖雾顺着铜灯丝蔓开，连沉睡了一冬的种子都听见了破土的节拍。',
+  'greenhouse-1': '守灯回音：第二盏花房诗灯亮起金辉，叶片上的露珠折射出微光，替怯生生的新芽留住了春信。',
+  'theater-0': '守灯回音：丝绒帷幕后的脚光灯应声亮起，空荡的观众席仿佛响起了温柔而笃定的掌声。',
+  'theater-1': '守灯回音：舞台天桥上的提灯摇曳生姿，把每一次忘词与怯场都排练成独一无二的即兴谢幕。',
+  'library-0': '守灯回音：高耸书架间的黄铜阅览灯缓缓苏醒，泛黄纸页里的墨迹化作游弋星海的蓝页鲸歌。',
+  'library-1': '守灯回音：藏书阁深处的诗灯映亮空白扉页，提醒每位读书人：未写完的明天才是最珍贵的馆藏。',
+  'coast-0': '守灯回音：潮声岸边的防风航标灯穿透海雾，将远航的星影稳稳系在潮汐涨落的礁石旁。',
+  'coast-1': '守灯回音：灯塔回廊的第二盏诗灯与海平线遥相呼应，让每一封漂洋过海的信都有了归航坐标。',
+  'postoffice-0': '守灯回音：黎明邮局门廊的迎客灯暖黄如初，分拣台上的万千邮戳在同一刻轻轻落定。',
+  'postoffice-1': '守灯回音：最后一盏守夜诗灯化作晨星微光，把写给明天的整封长信稳稳递进破晓的邮筒。',
+});
+
+export function getPuzzleLanternEcho(puzzleId = '') {
+  const key = String(puzzleId || '').trim();
+  return PUZZLE_LANTERN_ECHOES[key] || '';
+}
+
+export const LANTERN_RIDDLE_SAGE_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'riddle-sage-grandmaster',
+    rank: '十二诗灯通明大司灯',
+    motto: '司灯勋阶：六章十二盏诗谜灯尽数通明，字里行间的星火已为你照亮整条通往黎明邮局的铁轨。',
+  }),
+  Object.freeze({
+    id: 'riddle-sage-warden',
+    rank: '八盏星灯破谜官',
+    motto: '司灯勋阶：大半驿站的铜丝诗灯已被你与拾光唤醒，继续点亮剩余谜灯即可集齐全部守灯回音。',
+  }),
+  Object.freeze({
+    id: 'riddle-sage-seeker',
+    rank: '四灯初明寻句客',
+    motto: '司灯勋阶：已在夜色中解开多道灯芯诗谜，每解开一盏诗灯都会在手账诗笺留下专属守灯回音。',
+  }),
+  Object.freeze({
+    id: 'riddle-sage-novice',
+    rank: '提灯叩字见习生',
+    motto: '司灯勋阶：让拾光靠近沿途悬挂的黄铜诗谜灯共鸣，即可聆听灯芯诗句并点亮前行路标。',
+  }),
+]);
+
+export function getLanternRiddleSageRank({ solvedRiddles = 0, unassistedRiddles = 0, completedChapters = 0 } = {}) {
+  const sr = Math.max(0, Math.floor(Number(solvedRiddles) || 0));
+  const ur = Math.max(0, Math.floor(Number(unassistedRiddles) || 0));
+  const ch = Math.max(0, Math.floor(Number(completedChapters) || 0));
+  if (sr >= 12 && (ur >= 8 || ch >= 6)) return LANTERN_RIDDLE_SAGE_RANKS[0];
+  if (sr >= 8 || (sr >= 6 && ch >= 4)) return LANTERN_RIDDLE_SAGE_RANKS[1];
+  if (sr >= 3 || ch >= 2) return LANTERN_RIDDLE_SAGE_RANKS[2];
+  return LANTERN_RIDDLE_SAGE_RANKS[3];
+}
+
+export const CAP_SCENE_CURTAIN_POSTSCRIPTS = Object.freeze({
+  'story-0': '谢幕手记：微缩站台的发条齿轮轻轻停稳，第一张检过孔的车票已把胆怯化作向前的汽笛。',
+  'story-1': '谢幕手记：玻璃花房展台的暖灯微微收拢，泥土里那粒慢半拍的种子终于长出了迎风的叶尖。',
+  'story-2': '谢幕手记：丝绒小剧场的纸月亮徐徐谢幕，留在追光里的掌声会陪你走过下一段夜路。',
+  'story-3': '谢幕手记：藏书阁八音盒合上最后一页浪花，蓝页替你把没说完的心事折成了平稳的纸船。',
+  'story-4': '谢幕手记：潮声海岸的微缩航标灯长明不熄，每一次退潮都在为下一次起跳积蓄星光。',
+  'story-5': '谢幕手记：黎明邮局的黄铜门铃余音袅袅，写给明天的信终于盖上了破晓的第一枚邮戳。',
+  halloween: '谢幕手记：南瓜小舞台的烛光眨了眨眼，原来黑夜里最甜的糖果都藏在敢于敲门的那一刻。',
+  thanksgiving: '谢幕手记：秋收长桌的微缩汤锅冒着暖气，每一句认真的道谢都让旅途多了一盏不灭的炉火。',
+  christmas: '谢幕手记：雪铃招领处的铜铃轻轻回响，所有走散在风雪里的温柔都在今晚重逢归位。',
+  newyear: '谢幕手记：跨年钟楼的纸花落在展台边缘，旧岁的遗憾已被悄悄翻成崭新的扉页。',
+  spring: '谢幕手记：红灯笼展台的春鼓余韵悠长，愿你揣着这声暖融融的新雷大步迈向春光。',
+  lantern: '谢幕手记：元宵兔灯的耳朵轻轻晃动，万家灯火里的每一道谜面都写着团圆的归途。',
+  valentine: '谢幕手记：双翼邮筒的玫瑰火漆刚刚凝定，最珍贵的心意从来不怕路远风长。',
+  dragonboat: '谢幕手记：艾草龙舟的微缩船桨稳稳收拢，同舟共济的鼓点总能护送慢念头抵达彼岸。',
+  qixi: '谢幕手记：星河鹊桥的银辉流转不息，两颗隔海相望的心事已在脑洞星空搭起长桥。',
+  midautumn: '谢幕手记：桂香月台的圆月映亮八音盒底座，无论身在何处，抬头便有一轮满月与你同行。',
+});
+
+export function getCapSceneCurtainPostscript(sceneId = '', memoryCount = 0) {
+  const key = String(sceneId || '').trim();
+  if ((Number(memoryCount) || 0) < 1) return '';
+  return CAP_SCENE_CURTAIN_POSTSCRIPTS[key] || '';
+}
+
+export const CAP_DRAMATURGE_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'dramaturge-grand-laureate',
+    rank: '十六幕脑洞大编剧长',
+    motto: '掌幕勋阶：六章主线与十封节庆来信的十六座立体脑洞剧场尽数上演，每座八音盒都镌刻下你的谢幕手记。',
+  }),
+  Object.freeze({
+    id: 'dramaturge-star-director',
+    rank: '十幕星台掌幕官',
+    motto: '掌幕勋阶：多座脑洞微缩剧场与念头已被点亮，继续探索四季来信即可集齐全部十六幕谢幕手记。',
+  }),
+  Object.freeze({
+    id: 'dramaturge-stage-scribe',
+    rank: '四幕初启编剧生',
+    motto: '掌幕勋阶：已在多幕旅途中掀开头盖骨放飞拾光，收集念头后可在脑洞画册细读专属谢幕手记。',
+  }),
+  Object.freeze({
+    id: 'dramaturge-curious-viewer',
+    rank: '掀盖观戏见习客',
+    motto: '掌幕勋阶：在关卡中按 E 掀开头盖骨并收集念头，即可在脑洞画册解锁 3D 旋转剧场与谢幕手记。',
+  }),
+]);
+
+export function getCapDramaturgeRank({ openedCaps = 0, capMemories = 0, completedActivities = 0 } = {}) {
+  const oc = Math.max(0, Math.floor(Number(openedCaps) || 0));
+  const cm = Math.max(0, Math.floor(Number(capMemories) || 0));
+  const ca = Math.max(0, Math.floor(Number(completedActivities) || 0));
+  if (oc >= 14 && cm >= 30) return CAP_DRAMATURGE_RANKS[0];
+  if (oc >= 8 || cm >= 18 || ca >= 6) return CAP_DRAMATURGE_RANKS[1];
+  if (oc >= 3 || cm >= 6) return CAP_DRAMATURGE_RANKS[2];
+  return CAP_DRAMATURGE_RANKS[3];
+}

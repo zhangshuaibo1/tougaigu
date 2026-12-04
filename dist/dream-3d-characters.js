@@ -964,6 +964,17 @@ export function draw3DAshi(r, {
     s.push().translate(0, 26, 0).rotateX(Math.PI * 0.46).rotateZ(t * 0.9).scale(24.5, 24.5, 2.0);
     r.draw('thinTorus', '#aef4df', { alpha: opacity * 0.56, emissive: 0.82, depthWrite: false });
     s.pop();
+    for (const fSide of [-1, 1]) {
+      const fa = -t * 1.35 + (fSide > 0 ? Math.PI : 0);
+      s.push().translate(Math.cos(fa) * 23.5, 26.5, Math.sin(fa) * 20.5);
+      s.push().scale(1.25, 1.05, 1.25);
+      r.draw('bellDome', '#b8fae6', { alpha: opacity * 0.88, roughness: 0.18, emissive: 0.78, depthWrite: false });
+      s.pop();
+      s.push().translate(0, 1.8, 0).scale(1.15);
+      r.draw('star3d', '#e8fff8', { alpha: opacity * 0.92, emissive: 0.92, depthWrite: false });
+      s.pop();
+      s.pop();
+    }
     if (!reducedMotion) {
       for (const bSide of [-1, 1]) {
         s.push().translate(bSide * 18.5, 24, -4).rotateY(t * 1.8 * bSide).scale(2.2, 16.5, 2.2);
@@ -2555,8 +2566,15 @@ export function draw3DFestivalNPC(r, {
     s.push().translate(0, 1.2, 0).rotateX(Math.PI * 0.5).rotateZ(reducedMotion ? 0.25 : t * 1.1).scale(19.5, 19.5, 1.2);
     r.draw('ringedDisc', lightCol, { alpha: 0.36, emissive: 0.86, doubleSided: true, depthWrite: false });
     s.pop();
-    s.push().translate(-18.5, 58 + (reducedMotion ? 0 : Math.sin(t * 3.0) * 1.8), 6.5).scale(2.1, 1.65, 2.1);
+    s.push().translate(0, 1.6, 0).rotateX(Math.PI * 0.5).scale(21.6, 21.6, 1.1);
+    r.draw('thinTorus', '#b8fae6', { alpha: 0.62, emissive: 0.88, depthWrite: false });
+    s.pop();
+    const bellY = 58 + (reducedMotion ? 0 : Math.sin(t * 3.0) * 1.8);
+    s.push().translate(-18.5, bellY, 6.5).scale(2.1, 1.65, 2.1);
     r.draw('bellDome', '#ffd874', { roughness: 0.18, emissive: 0.78 });
+    s.pop();
+    s.push().translate(-18.5, bellY + 2.4, 6.5).rotateY(reducedMotion ? 0.2 : t * 2.4).scale(1.35);
+    r.draw('star3d', '#fff4be', { emissive: 0.92 });
     s.pop();
   }
   s.push().translate(0, 32, 0).scale(16.8, 40, 13.4);
@@ -2587,8 +2605,14 @@ export function draw3DFestivalNPC(r, {
     s.pop();
     s.pop();
   }
+  s.push().translate(0, 48.8, 11.9).scale(3.6, 3.6, 0.75);
+  r.draw('ringedDisc', '#ffe8a8', { alpha: 0.58, emissive: near ? 0.86 : 0.42, doubleSided: true, depthWrite: false });
+  s.pop();
   s.push().translate(0, 48.8, 12.2).rotateZ(-Math.PI * 0.5).scale(2.8, 2.8, 1.5);
   r.draw('crescent3d', '#ffe69c', { roughness: 0.18, emissive: near ? 0.68 : 0.32 });
+  s.pop();
+  s.push().translate(0, 46.2, 12.3).scale(1.25);
+  r.draw('star3d', '#fff6dc', { emissive: near ? 0.90 : 0.45 });
   s.pop();
   for (const bSide of [-1, 1]) {
     s.push().translate(bSide * 3.1, 49.0, 12.0).rotateZ(bSide * -0.26).scale(bSide * 2.4, 1.25, 0.82);
@@ -3159,6 +3183,9 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
       s.push().translate(side * 13.6, 10.8, 0.72).rotateZ(Math.PI * 0.5).scale(2.15, 2.15, 0.68);
       r.draw('crescent3d', '#fff2c4', { roughness: 0.18, emissive: 0.82 });
       s.pop();
+      s.push().translate(side * 18.2, 16.4, -1.2).scale(1.25, 1.0, 1.25);
+      r.draw('bellDome', '#ffd86b', { roughness: 0.18, emissive: view.near || open ? 0.78 : 0.46 });
+      s.pop();
       s.push().translate(side * 9, -10, -2.5).scale(11.5, 14.5, 2.8);
       r.draw('wing', theatre ? '#c4b0d1' : '#d8bfa4', { roughness: 0.44, subsurface: 0.48 });
       s.pop();
@@ -3217,6 +3244,9 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
     s.pop();
     s.push().translate(0, -1.8, 5.6).rotateX(0.18).scale(11.6, 1.2, 5.8);
     r.draw('softBox', '#2e3c46', { roughness: 0.34 });
+    s.pop();
+    s.push().translate(0, 5.2, 0).rotateY(reducedMotion ? 0.2 : t * 1.8).scale(1.65);
+    r.draw('star3d', '#fff4be', { emissive: 0.88 });
     s.pop();
     s.push().translate(0, -0.2, 10.55).rotateZ(Math.PI * 0.5).scale(1.95, 1.95, 0.72);
     r.draw('crescent3d', '#ffe69c', { roughness: 0.16, emissive: 0.74 });
@@ -3408,14 +3438,25 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   s.push().scale(2.1, 2.1, 0.75);
   r.draw('ringedDisc', '#f6dc9c', { roughness: 0.16, emissive: 0.38, aniso: 0.82 });
   s.pop();
+  s.push().scale(2.55, 2.55, 0.65);
+  r.draw('thinTorus', '#ffe8a4', { roughness: 0.16, emissive: 0.62 });
+  s.pop();
   s.push().translate(0, 2.2, 0.2).rotateZ(Math.PI * 0.5).scale(1.8, 1.8, 0.7);
   r.draw('crescent3d', '#ffe69c', { roughness: 0.18, emissive: 0.64 });
   s.pop();
   s.push().translate(0, -2.1, 0.2).scale(1.4, 1.2, 1.4);
   r.draw('bellDome', '#f6d588', { roughness: 0.18, emissive: 0.52 });
   s.pop();
+  s.push().translate(0, -3.5, 0.25).scale(1.05);
+  r.draw('star3d', '#fff6dc', { emissive: 0.86 });
+  s.pop();
   s.pop();
   if (view.near || view.talking || open) {
+    for (const kSide of [-1, 1]) {
+      s.push().translate(kSide * 12.2, 48.8, 4.2).scale(1.25);
+      r.draw('star3d', '#ffe8a2', { emissive: 0.88 });
+      s.pop();
+    }
     s.push().translate(0, 1.2, 0).rotateX(Math.PI * 0.5).rotateZ(reducedMotion ? 0.2 : -t * 0.72).scale(20.5, 20.5, 1.4);
     r.draw('ringedDisc', '#f4dc9e', { alpha: 0.36, emissive: 0.84, aniso: 0.94, doubleSided: true, depthWrite: false });
     s.pop();

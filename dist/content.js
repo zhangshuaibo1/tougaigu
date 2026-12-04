@@ -1927,3 +1927,106 @@ export function getConstellationWeaverRank({ maxLevel = 1, wins = 0, runs = 0, a
   if (ml >= 4 || rn >= 2) return CONSTELLATION_WEAVER_RANKS[2];
   return CONSTELLATION_WEAVER_RANKS[3];
 }
+
+export const DAILY_WEEKDAY_CONSTELLATIONS = Object.freeze({
+  0: '七曜星宿：日曜金乌宿当值——炽金日冕照彻深空星盘，今日试炼宜稳守走位节奏、借超武星环一举荡平骨潮。',
+  1: '七曜星宿：月曜玉兔宿当值——清辉银弧萦绕陨石航道，今日试炼宜巧用无敌冲刺穿梭弹幕，静候流星礼匣降临。',
+  2: '七曜星宿：火曜荧惑宿当值——赤焰星风鼓荡猎户旋臂，今日试炼宜优先淬炼暴击与投射物威能，速破首领护盾。',
+  3: '七曜星宿：水曜辰星宿当值——极光寒流掠过冰晶彗尾，今日试炼宜搭配霜冻与连锁闪电控场，化险境为通途。',
+  4: '七曜星宿：木曜岁星宿当值——苍翠星云滋养九喵星锚，今日试炼宜广纳经验星晶提前升阶，构筑不灭续航星阵。',
+  5: '七曜星宿：金曜太白宿当值——启明晨星高悬破晓天幕，今日试炼宜精准卡位点亮星海圣坛，赢取狂热双倍高分。',
+  6: '七曜星宿：土曜镇星宿当值——卡西尼金环稳镇引力漩涡，今日试炼宜步步为营积攒护盾与再生，决胜三阶骨王。',
+});
+
+export function getDailyWeekdayConstellation(dailyKey = '') {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dailyKey || '').trim());
+  if (!match) return DAILY_WEEKDAY_CONSTELLATIONS[0];
+  const utcDay = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
+  return DAILY_WEEKDAY_CONSTELLATIONS[utcDay] || DAILY_WEEKDAY_CONSTELLATIONS[0];
+}
+
+export const CELESTIAL_ARBITER_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'arbiter-grand-sovereign',
+    rank: '七曜巡天大司辰',
+    motto: '司辰勋阶：历经多日固定种子星试并屡创高分捷报，七曜星宿的潮汐律动皆在你掌心推演之中。',
+  }),
+  Object.freeze({
+    id: 'arbiter-quadrant-judge',
+    rank: '四象执星试炼官',
+    motto: '司辰勋阶：已在每日试炼与深空突围中斩获亮眼纪录，每天零点更新的七曜星盘都在静候你刷新榜首。',
+  }),
+  Object.freeze({
+    id: 'arbiter-twin-star-seeker',
+    rank: '双曜叩关巡星客',
+    motto: '司辰勋阶：已踏足每日固定种子试炼场，在无永久加成的纯粹星盘中磨砺真正的走位锋芒。',
+  }),
+  Object.freeze({
+    id: 'arbiter-novice-watcher',
+    rank: '初踏星坛观象生',
+    motto: '司辰勋阶：备战页可随时切换每日试炼，体验当日七曜星宿当值星盘并留下你的今日最高分。',
+  }),
+]);
+
+export function getCelestialArbiterRank({ dailyCount = 0, bestDailyScore = 0, runs = 0, wins = 0 } = {}) {
+  const dc = Math.max(0, Math.floor(Number(dailyCount) || 0));
+  const bs = Math.max(0, Math.floor(Number(bestDailyScore) || 0));
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  if ((dc >= 5 && bs >= 1800) || (dc >= 3 && wn >= 2 && bs >= 1200)) return CELESTIAL_ARBITER_RANKS[0];
+  if (dc >= 2 || bs >= 900 || wn >= 1) return CELESTIAL_ARBITER_RANKS[1];
+  if (dc >= 1 || rn >= 2) return CELESTIAL_ARBITER_RANKS[2];
+  return CELESTIAL_ARBITER_RANKS[3];
+}
+
+export const WAVE_MILESTONE_DISPATCHES = Object.freeze({
+  1: '星潮战报：第一波启明星雨初落，巡逻小骷髅刚刚苏醒，正是拾取经验星晶点亮核心星技的黄金窗口。',
+  2: '星潮战报：第二波插翅圆炸弹掠过陨石带，保持环绕走位即可将散落星晶尽数收入囊中。',
+  3: '星潮战报：第三波提灯守墓人率领前哨骨潮逼近，留意地面蓄力红圈并用冲刺无敌帧稳稳破阵。',
+  4: '星潮战报：第四波尖刺海胆雷编队合围，建议构筑环绕星刃或霜冻星环撑起近身安全屏障。',
+  5: '星潮战报：第五波星海圣坛光柱频现，立于光圈充能即可唤醒星怒狂飙与遍地星晶雨。',
+  6: '星潮战报：第六波腐败骑士挥舞战戟降临，高阶穿透与连锁闪电可迅速瓦解其重甲护卫。',
+  7: '星潮战报：第七波双尾彗星划破深空，流星礼匣携满阶进化契机坠入星盘中央。',
+  8: '星潮战报：第八波 TNT 火药桶与星骨巫师交织齐射，借超武星轨反制弹幕即可连斩破百。',
+  9: '星潮战报：第九波破晓前最浓重的永夜星雾翻涌，稳住护盾与再生迎接最终决战。',
+  10: '星潮战报：第十波永夜骨王张开深渊双翼亲临星盘，跨越此关即向黎明邮局发回破晓捷报！',
+});
+
+export function getWaveMilestoneDispatch(wave = 1) {
+  const w = Math.max(1, Math.min(10, Math.floor(Number(wave) || 1)));
+  return WAVE_MILESTONE_DISPATCHES[w] || WAVE_MILESTONE_DISPATCHES[1];
+}
+
+export const STAR_WAVE_COMMANDER_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'wave-commander-supreme',
+    rank: '十波破晓星舰大统帅',
+    motto: '统帅勋阶：正面击穿十波永夜星潮与三阶炸弹骨王，深空航道每一波星潮战报皆冠以你的破晓军功。',
+  }),
+  Object.freeze({
+    id: 'wave-commander-vanguard',
+    rank: '六波镇海先锋官',
+    motto: '统帅勋阶：已深入中高波次星潮并多次重创首领，凑齐超武配方即可一举突破第十波迎回黎明。',
+  }),
+  Object.freeze({
+    id: 'wave-commander-ensign',
+    rank: '三波迎潮巡航尉',
+    motto: '统帅勋阶：已稳步度过前哨骨潮考验，结算战报将为你记录每次推进的最高波次纪事。',
+  }),
+  Object.freeze({
+    id: 'wave-commander-cadet',
+    rank: '初入星潮新锐兵',
+    motto: '统帅勋阶：每推进 30 秒将迈入新一波星潮，坚持越久解锁的星潮战报越恢弘。',
+  }),
+]);
+
+export function getStarWaveCommanderRank({ bestTime = 0, bosses = 0, wins = 0, runs = 0 } = {}) {
+  const bt = Math.max(0, Number(bestTime) || 0);
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  if (wn >= 1 && (bt >= 300 || bs >= 3)) return STAR_WAVE_COMMANDER_RANKS[0];
+  if (bt >= 180 || bs >= 1 || wn >= 1) return STAR_WAVE_COMMANDER_RANKS[1];
+  if (bt >= 60 || rn >= 2) return STAR_WAVE_COMMANDER_RANKS[2];
+  return STAR_WAVE_COMMANDER_RANKS[3];
+}

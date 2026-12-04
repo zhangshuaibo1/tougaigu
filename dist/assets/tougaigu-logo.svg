@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="tg-logo-title tg-logo-desc">
+  <title id="tg-logo-title">头盖骨 TOUGAIGU 官方标志</title>
+  <desc id="tg-logo-desc">午夜群青星盘徽章中央，象牙白Q版小骨微掀头顶金冠，薄荷极光精灵拾光携金星新月与风铃腾空跃出，下方丝带铭刻头盖骨 TOUGAIGU。</desc>
+  <defs>
+    <radialGradient id="tg-cosmos" cx="50%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#2d2668"/>
+      <stop offset="52%" stop-color="#18173c"/>
+      <stop offset="100%" stop-color="#0b0c20"/>
+    </radialGradient>
+    <radialGradient id="tg-nebula" cx="44%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#7c6bff" stop-opacity=".52"/>
+      <stop offset="55%" stop-color="#3a68d8" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#18173c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tg-gold-rim" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#fff4c6"/>
+      <stop offset="36%" stop-color="#f4ca74"/>
+      <stop offset="72%" stop-color="#d59a45"/>
+      <stop offset="100%" stop-color="#fbe09c"/>
+    </linearGradient>
+    <linearGradient id="tg-crown" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5c8"/>
+      <stop offset="50%" stop-color="#f7c868"/>
+      <stop offset="100%" stop-color="#c98632"/>
+    </linearGradient>
+    <linearGradient id="tg-spirit" x1="45%" y1="5%" x2="55%" y2="98%">
+      <stop offset="0%" stop-color="#eafff7"/>
+      <stop offset="48%" stop-color="#8ef7de"/>
+      <stop offset="100%" stop-color="#42bfa8"/>
+    </linearGradient>
+    <linearGradient id="tg-skull" x1="30%" y1="12%" x2="72%" y2="95%">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="62%" stop-color="#f7ead0"/>
+      <stop offset="100%" stop-color="#d7bc95"/>
+    </linearGradient>
+    <linearGradient id="tg-ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22234e"/>
+      <stop offset="100%" stop-color="#121330"/>
+    </linearGradient>
+    <filter id="tg-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Champagne-Gold Astrolabe Medallion -->
+  <circle cx="256" cy="256" r="240" fill="url(#tg-cosmos)" stroke="url(#tg-gold-rim)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="218" fill="none" stroke="url(#tg-gold-rim)" stroke-width="3.2" stroke-opacity=".82"/>
+  <circle cx="256" cy="256" r="202" fill="none" stroke="#ffeab2" stroke-width="1.5" stroke-dasharray="8 10" stroke-opacity=".45"/>
+  <circle cx="256" cy="236" r="184" fill="url(#tg-nebula)"/>
+
+  <!-- Cardinal Astrolabe Compass Finials -->
+  <g fill="url(#tg-gold-rim)">
+    <path d="M256 26l8 18-8 10-8-10Z"/>
+    <path d="M256 486l8-18-8-10-8 10Z"/>
+    <path d="M26 256l18-8 10 8-10 8Z"/>
+    <path d="M486 256l-18-8-10 8 10 8Z"/>
+  </g>
+
+  <!-- Swirling Cosmic Star-Orbits -->
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="252" cy="238" rx="162" ry="74" transform="rotate(-24 252 238)" stroke="#9b8cff" stroke-opacity=".44" stroke-width="2.6"/>
+    <ellipse cx="258" cy="242" rx="142" ry="54" transform="rotate(-24 258 242)" stroke="#ffe596" stroke-opacity=".55" stroke-width="1.8"/>
+    <ellipse cx="256" cy="232" rx="126" ry="96" transform="rotate(19 256 232)" stroke="#7ce8ff" stroke-opacity=".28" stroke-width="1.8" stroke-dasharray="5 9"/>
+  </g>
+
+  <!-- Crescent Moon & Starlight Motes -->
+  <path d="M318 122a22 22 0 1 0 18 35 17 17 0 1 1-18-35Z" fill="url(#tg-gold-rim)"/>
+  <g fill="#ffe999">
+    <path d="m146 164 6 13 14 5-13 6-5 14-6-13-14-5 13-6Z"/>
+    <path d="m282 152 5 11 11 4-11 5-4 11-5-11-11-4 11-5Z"/>
+    <path d="m182 214 5 10 10 4-10 5-4 10-5-10-10-4 10-5Z"/>
+    <path d="m368 258 4.5 9.5 9.5 4-9.5 4.5-4 9.5-4.5-9.5-9.5-4 9.5-4.5Z"/>
+    <circle cx="128" cy="252" r="4.2" fill="#9ef6ff"/>
+    <circle cx="382" cy="196" r="4.5" fill="#ffd86b"/>
+    <circle cx="152" cy="306" r="3.6" fill="#ffe8a2"/>
+    <circle cx="348" cy="302" r="3.6" fill="#9ef6ff"/>
+  </g>
+
+  <!-- Glowing Mint-Aurora Spirit Wisp (Shiguang 拾光) -->
+  <g filter="url(#tg-glow)">
+    <path d="M255 244c-6-20-38-28-43-58-4-24 12-46 31-49 5-16 21-24 31-14 7 7 4 19-3 26 9 0 17 8 14 19-3 11-15 16-14 29 1 14 12 24 2 45-6 9-13 9-18 2Z" fill="url(#tg-spirit)" stroke="#eafff8" stroke-width="2.5"/>
+  </g>
+  <circle cx="233" cy="176" r="5.2" fill="#183b3a"/>
+  <circle cx="256" cy="179" r="5.2" fill="#183b3a"/>
+  <circle cx="231.5" cy="174" r="1.8" fill="#ffffff"/>
+  <circle cx="254.5" cy="177" r="1.8" fill="#ffffff"/>
+  <path d="M240 186q4.5 5.5 9.5.5" fill="none" stroke="#183b3a" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="225" cy="183" rx="4.5" ry="2.5" fill="#7ce8d4" opacity=".7"/>
+  <ellipse cx="263" cy="186" rx="4.5" ry="2.5" fill="#7ce8d4" opacity=".7"/>
+
+  <!-- Tilted Royal Gold Crown + Swinging Chime Bell -->
+  <g transform="translate(322 206) rotate(28)">
+    <path d="M-44 16-38-24l20 17L0-32l18 25 20-17 6 40Z" fill="url(#tg-crown)" stroke="#68431b" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="16" rx="44" ry="9.5" fill="#d9963d" stroke="#68431b" stroke-width="3.2"/>
+    <circle cx="-38" cy="-26" r="4.5" fill="#fff6d6"/>
+    <circle cx="0" cy="-35" r="5.2" fill="#fff6d6"/>
+    <circle cx="38" cy="-26" r="4.5" fill="#fff6d6"/>
+    <path d="M36 18l14 20" stroke="#ffe596" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(51 42) rotate(-18)">
+      <path d="M-9 6c0-8 4-13 9-13s9 5 9 13Z" fill="url(#tg-crown)" stroke="#68431b" stroke-width="2.6"/>
+      <circle cx="0" cy="8" r="3.4" fill="#fff2be"/>
+    </g>
+  </g>
+
+  <!-- Adorable Ivory Open-Capped Chibi Skull (小骨 / 阿拾脑洞剧场) -->
+  <g>
+    <path d="M188 316c-16-24-11-64 18-80 24-13 69-10 94 9 23 18 25 56 3 77l-3 18c-1 7-7 12-14 12h-74c-7 0-13-5-14-12l-2-11c-4-3-6-7-8-13Z" fill="url(#tg-skull)" stroke="#4c3930" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Open Skull Cap Rim & Warm Starlit Interior -->
+    <ellipse cx="258" cy="242" rx="46" ry="13.5" transform="rotate(8 258 242)" fill="#fff5dc" stroke="#4c3930" stroke-width="3.6"/>
+    <ellipse cx="258" cy="243" rx="37" ry="8.8" transform="rotate(8 258 243)" fill="#5c3e33"/>
+    <path d="m268 238 3.5 7 7.5 2.5-7 3.5-2.5 7.5-3.5-7-7.5-2.5 7-3.5Z" fill="#ffe688"/>
+    <!-- Expressive Eyes, Heart-Nose & Cute Skull Teeth -->
+    <ellipse cx="222" cy="292" rx="17.5" ry="20.5" transform="rotate(-6 222 292)" fill="#221c35"/>
+    <ellipse cx="277" cy="295" rx="17.5" ry="20.5" transform="rotate(6 277 295)" fill="#221c35"/>
+    <circle cx="216" cy="285" r="5.2" fill="#fff9ec"/>
+    <circle cx="271" cy="288" r="5.2" fill="#fff9ec"/>
+    <ellipse cx="199" cy="308" rx="8" ry="4.4" fill="#ff9bb4" opacity=".52"/>
+    <ellipse cx="299" cy="311" rx="8" ry="4.4" fill="#ff9bb4" opacity=".52"/>
+    <path d="M249 308c-4 5-7 10-5 13 2 2 5 0 5-2 0 2 3 4 5 2 2-3-1-8-5-13Z" fill="#221c35"/>
+    <path d="M228 336v14m20-14v14m20-14v14" stroke="#4c3930" stroke-width="4.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Royal Ribbon Wordmark Banner -->
+  <g>
+    <path d="M126 376h42v58h-42l14-29Zm260 0h-42v58h42l-14-29Z" fill="#18193d" stroke="url(#tg-gold-rim)" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M154 358q102-18 204 0v72q-102 18-204 0Z" fill="url(#tg-ribbon)" stroke="url(#tg-gold-rim)" stroke-width="4.5" stroke-linejoin="round"/>
+    <text x="256" y="402" text-anchor="middle" fill="#fff5dc" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="42" font-weight="900" letter-spacing="5">头盖骨</text>
+    <text x="256" y="425" text-anchor="middle" fill="#f3cb78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" font-weight="700" letter-spacing="5.5">TOUGAIGU</text>
+  </g>
+</svg>

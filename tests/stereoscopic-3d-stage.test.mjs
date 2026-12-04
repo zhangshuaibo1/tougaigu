@@ -10085,3 +10085,398 @@ test('v121.0.0 upgrades Ashi Starlight crown & hair-clips, 3-Hero bespoke headge
   assert.equal(getConstellationWeaverRank({ maxLevel: 14, wins: 2, runs: 8, achievementsCount: 7 }), CONSTELLATION_WEAVER_RANKS[0]);
 });
 
+test('v123.0.0 wires official Tougaigu emblem logo suite across HTML/shell/manifest and upgrades NPCs, Star-Mew, book-bridges, M104/M13, lanterns, pods, animations & Lantern/Weekday lore', async () => {
+  // 1. Official Project Logo Suite & Multi-Surface Wiring
+  const faviconSvg = fs.readFileSync(new URL('../dist/favicon.svg', import.meta.url), 'utf8');
+  const logoSvg = fs.readFileSync(new URL('../dist/assets/tougaigu-logo.svg', import.meta.url), 'utf8');
+  const ogSvg = fs.readFileSync(new URL('../dist/assets/tougaigu-og-card.svg', import.meta.url), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(new URL('../dist/manifest.webmanifest', import.meta.url), 'utf8'));
+  const shellJs = fs.readFileSync(new URL('../dist/game-shell.js', import.meta.url), 'utf8');
+  const indexHtml = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const survivorHtml = fs.readFileSync(new URL('../dist/survivor.html', import.meta.url), 'utf8');
+  const dreamHtml = fs.readFileSync(new URL('../dist/dream.html', import.meta.url), 'utf8');
+
+  assert.match(faviconSvg, /aria-label="头盖骨 TOUGAIGU"/);
+  assert.match(logoSvg, /头盖骨/);
+  assert.match(logoSvg, /TOUGAIGU/);
+  assert.match(ogSvg, /TOUGAIGU UNIVERSE/);
+  assert.equal(manifest.start_url, './index.html');
+  assert.ok(manifest.icons.some(i => i.src === './assets/tougaigu-logo.svg'));
+  assert.match(shellJs, /class="shell-brand"[\s\S]*tougaigu-logo\.svg/);
+  assert.equal(indexHtml, survivorHtml);
+  for (const html of [indexHtml, dreamHtml]) {
+    assert.match(html, /href="\.\/favicon\.svg"/);
+    assert.match(html, /rel="apple-touch-icon"\s+href="\.\/assets\/tougaigu-logo\.svg"/);
+    assert.match(html, /rel="manifest"\s+href="\.\/manifest\.webmanifest"/);
+    assert.match(html, /property="og:image"\s+content="\.\/assets\/tougaigu-og-card\.svg"/);
+    assert.match(html, /src="\.\/assets\/tougaigu-logo\.svg"/);
+  }
+
+  // 2. Characters & Procedural Animations: Moth/Keeper NPCs, Ashi Feather-Talisman, Spirit Tether, Star-Mew Pet, Pod, M104/M13 & Ankh/Frenzy
+  const { draw3DStoryNPC } = await import('../dist/dream-3d-characters.js');
+  const { draw3DPlatform, draw3DLantern, draw3DSpiritTether } = await import('../dist/dream-3d-stage.js');
+  const { draw3DMeteorPod, draw3DStarMewPet } = await import('../dist/arena-3d-stage.js');
+
+  const rMoth = createMockRenderer();
+  draw3DStoryNPC(rMoth, { motif: 'moth', x: 200, y: 360, near: true, capOpen: true, chapterIndex: 2, prop: 'theatre-ticket' }, 1.8, false);
+  assert.equal(rMoth.stack.depth, 0);
+  assert.ok(
+    rMoth.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffd86b').length >= 2 &&
+    rMoth.calls.some(c => c.meshName === 'star3d' && c.color === '#fff4be'),
+    'Moth Usher NPC should emit twin wingtip bells and cap crown star'
+  );
+
+  const rKeeper = createMockRenderer();
+  draw3DStoryNPC(rKeeper, { motif: 'keeper', x: 260, y: 360, near: true, talking: true, prop: 'greenhouse-can' }, 1.8, false);
+  assert.equal(rKeeper.stack.depth, 0);
+  assert.ok(
+    rKeeper.calls.some(c => c.meshName === 'thinTorus' && c.color === '#ffe8a4') &&
+    rKeeper.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6dc') &&
+    rKeeper.calls.filter(c => c.meshName === 'star3d' && c.color === '#ffe8a2').length >= 2,
+    'Mr. Gui NPC should emit pocket-watch chime-ring/star and twin shoulder cape-clasp stars'
+  );
+
+  const rAshi = createMockRenderer();
+  draw3DAshi(rAshi, {
+    body: { x: 180, y: 340 },
+    presentation: { scaleY: 1, hop: 0 },
+    motion: { speed: 0.1, phase: 0.3, rise: 0, fall: 0, landing: 0 },
+    featherCharges: 2,
+    time: 1.9,
+    reducedMotion: false,
+  });
+  assert.equal(rAshi.stack.depth, 0);
+  assert.ok(
+    rAshi.calls.filter(c => c.meshName === 'bellDome' && c.color === '#b8fae6').length >= 2 &&
+    rAshi.calls.filter(c => c.meshName === 'star3d' && c.color === '#e8fff8').length >= 2,
+    'Ashi Feather-Talisman aura should emit twin emerald wind-chime bells & stars'
+  );
+
+  const rBook = createMockRenderer();
+  draw3DPlatform(rBook, { x: 120, y: 360, w: 96, h: 16, kind: 'book' }, { camera: 0, viewWidth: 960, chapterIndex: 3, options: { reducedMotion: false }, level: { theme: {} } }, 1.6);
+  assert.equal(rBook.stack.depth, 0);
+  assert.ok(
+    rBook.calls.some(c => c.meshName === 'thinTorus' && c.color === '#ffe8a8') &&
+    rBook.calls.filter(c => c.meshName === 'bellDome' && c.color === '#f6d588').length >= 3,
+    'Gilded book-bridge platform should emit spine star-ring and twin corner bells'
+  );
+
+  const rLamp = createMockRenderer();
+  draw3DLantern(rLamp, { x: 300, y: 280, lit: true }, 0, { options: { reducedMotion: false }, level: { theme: { light: '#f7d794', spirit: '#a2ead9' } } }, 1.5);
+  assert.equal(rLamp.stack.depth, 0);
+  assert.ok(
+    rLamp.calls.some(c => c.meshName === 'thinTorus' && c.color === '#ffe8a4') &&
+    rLamp.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffd86b').length >= 2,
+    'Poem-lantern should emit cornice halo-ring and twin eaves chime bells'
+  );
+
+  const rTether = createMockRenderer();
+  draw3DSpiritTether(rTether, { rig: { openingWorld: { x: 200, y: 320 } } }, { x: 290, y: 260, alpha: 1, layer: 'outside' }, '#9ef6e4', 2.0, false);
+  assert.equal(rTether.stack.depth, 0);
+  assert.ok(
+    rTether.calls.some(c => c.meshName === 'thinTorus' && c.color === '#ffd0e2') &&
+    rTether.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6dc'),
+    'Spirit Tether should emit central rose-mint resonance star-ring and crown star'
+  );
+
+  const rPet = createMockRenderer();
+  draw3DStarMewPet(rPet, { royal: true, celebrating: true, time: 1.7, reducedMotion: false });
+  assert.equal(rPet.stack.depth, 0);
+  assert.equal(rPet.calls.filter(c => c.meshName === 'head' || c.meshName === 'gem').length, 0);
+  assert.ok(
+    rPet.calls.some(c => c.meshName === 'ringedDisc' && c.color === '#ffe89c') &&
+    rPet.calls.filter(c => c.meshName === 'star3d' && c.color === '#fff4be').length >= 4,
+    'Nine-Mew Pet should emit visor collar halo-disc and paw-pad star charms with zero head/gem meshes'
+  );
+
+  const rPod = createMockRenderer();
+  draw3DMeteorPod(rPod, { id: 2, x: 20, y: -15, flash: 0 }, 1.8, false);
+  assert.equal(rPod.stack.depth, 0);
+  assert.equal(rPod.calls.filter(c => c.meshName === 'head' || c.meshName === 'gem').length, 0);
+  assert.ok(
+    rPod.calls.some(c => c.meshName === 'ringedDisc' && c.color === '#9ef6ff') &&
+    rPod.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffe8a4').length >= 2,
+    'Meteor Gift Pod should emit cyan crown halo-disc and twin bow chime bells'
+  );
+
+  const rSpace = createMockRenderer();
+  draw3DCosmicSpaceProps(rSpace, { x: 0, y: 0 }, 5200, 5200, 0.5, 2.4, false);
+  assert.equal(rSpace.stack.depth, 0);
+  assert.equal(rSpace.shadows.length, 0);
+  assert.equal(rSpace.calls.filter(c => ['box', 'softBox', 'gem', 'head'].includes(c.meshName)).length, 0);
+  assert.ok(
+    rSpace.calls.some(c => c.meshName === 'bellDome' && c.color === '#ffe8c2') &&
+    rSpace.calls.some(c => c.meshName === 'star3d' && c.color === '#9ef6ff'),
+    'Cosmic props should emit Sombrero M104 polar halo bells and M13 blue-straggler companion stars'
+  );
+
+  const rArena = createMockRenderer();
+  const mock2d = {
+    save() {}, restore() {}, clearRect() {}, fillRect() {}, strokeRect() {}, roundRect() {}, drawImage() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {},
+    quadraticCurveTo() {}, bezierCurveTo() {}, fill() {}, stroke() {}, clip() {},
+    translate() {}, rotate() {}, scale() {}, setTransform() {}, fillText() {}, strokeText() {},
+    measureText: () => ({ width: 20 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  const arenaGame = {
+    canvas: createMockEventCanvas(),
+    state: 'playing',
+    mode: 'standard',
+    destroyed: false,
+    reducedMotion: false,
+    width: 1280,
+    height: 720,
+    dpr: 1,
+    zoom: 1,
+    time: 2.5,
+    level: 7,
+    fireTimer: 0.2,
+    shake: 0,
+    frenzyTimer: 1.0,
+    hasReviveAnkh: true,
+    combo: 12,
+    characterId: 'bone',
+    camera: { x: 0, y: 0 },
+    input: { x: 0, y: 0 },
+    player: { x: 0, y: 0, hp: 100, facing: 1, invincible: 0, dashTime: 0, dashX: 0, dashY: 0 },
+    stats: { maxHp: 100, pickup: 105 },
+    upgrades: {},
+    shieldCooldown: 0,
+    evolutions: new Set(),
+    shrines: [], pods: [], petShots: [],
+    enemies: [], gems: [], hearts: [],
+    shots: [], enemyShots: [], arcs: [], rings: [],
+    particles: [], labels: [],
+    ctx: mock2d,
+    drawFloor() {}, update() {}, render() {}, destroy() { this.destroyed = true; },
+  };
+  attachArena3DStage(arenaGame, { renderer: rArena });
+  arenaGame.render();
+  assert.equal(rArena.stack.depth, 0);
+  assert.equal(rArena.calls.filter(c => c.meshName === 'gem').length, 0);
+  assert.equal(rArena.calls.filter(c => c.meshName === 'head').length, 1);
+  assert.ok(
+    rArena.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffe8a2').length >= 2 &&
+    rArena.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6c4'),
+    'Immortal Star-Ankh & Frenzy Crown should emit twin resurrection bells and solar apex star'
+  );
+  arenaGame.destroy();
+
+  // 3. Rich Story Lore: 12 Puzzle Lantern Echoes + 4-Tier Riddle Sage Ranks & 7 Weekday Constellations + 4-Tier Arbiter Ranks
+  const {
+    PUZZLES,
+    PUZZLE_LANTERN_ECHOES,
+    getPuzzleLanternEcho,
+    LANTERN_RIDDLE_SAGE_RANKS,
+    getLanternRiddleSageRank,
+  } = await import('../dist/dream-story.js');
+  assert.equal(PUZZLES.length, 12);
+  assert.equal(Object.keys(PUZZLE_LANTERN_ECHOES).length, 12);
+  for (const pz of PUZZLES) {
+    const echo = getPuzzleLanternEcho(pz.id);
+    assert.ok(echo.startsWith('守灯回音：'));
+    assert.equal(echo, PUZZLE_LANTERN_ECHOES[pz.id]);
+  }
+  assert.equal(LANTERN_RIDDLE_SAGE_RANKS.length, 4);
+  assert.equal(getLanternRiddleSageRank({ solvedRiddles: 0, unassistedRiddles: 0, completedChapters: 0 }), LANTERN_RIDDLE_SAGE_RANKS[3]);
+  assert.equal(getLanternRiddleSageRank({ solvedRiddles: 3, unassistedRiddles: 2, completedChapters: 1 }), LANTERN_RIDDLE_SAGE_RANKS[2]);
+  assert.equal(getLanternRiddleSageRank({ solvedRiddles: 8, unassistedRiddles: 5, completedChapters: 4 }), LANTERN_RIDDLE_SAGE_RANKS[1]);
+  assert.equal(getLanternRiddleSageRank({ solvedRiddles: 12, unassistedRiddles: 10, completedChapters: 6 }), LANTERN_RIDDLE_SAGE_RANKS[0]);
+
+  const {
+    DAILY_WEEKDAY_CONSTELLATIONS,
+    getDailyWeekdayConstellation,
+    CELESTIAL_ARBITER_RANKS,
+    getCelestialArbiterRank,
+  } = await import('../dist/content.js');
+  assert.equal(Object.keys(DAILY_WEEKDAY_CONSTELLATIONS).length, 7);
+  for (let d = 1; d <= 7; d++) {
+    const wk = getDailyWeekdayConstellation(`2026-12-0${d}`);
+    assert.ok(wk.startsWith('七曜星宿：'));
+  }
+  assert.equal(CELESTIAL_ARBITER_RANKS.length, 4);
+  assert.equal(getCelestialArbiterRank({ dailyCount: 0, bestDailyScore: 0, runs: 0, wins: 0 }), CELESTIAL_ARBITER_RANKS[3]);
+  assert.equal(getCelestialArbiterRank({ dailyCount: 1, bestDailyScore: 400, runs: 1, wins: 0 }), CELESTIAL_ARBITER_RANKS[2]);
+  assert.equal(getCelestialArbiterRank({ dailyCount: 2, bestDailyScore: 950, runs: 3, wins: 0 }), CELESTIAL_ARBITER_RANKS[1]);
+  assert.equal(getCelestialArbiterRank({ dailyCount: 5, bestDailyScore: 2200, runs: 8, wins: 2 }), CELESTIAL_ARBITER_RANKS[0]);
+});
+
+test('v124.0.0 upgrades 10 Festival Envoys & 3-Stage Boss regalia, fairy mushrooms & WR/NGC6543 cosmos, festival gifts & shockwaves, signposts & celebration animations, and 16 Cap Curtain Postscripts & 10 Wave Dispatches', async () => {
+  const { draw3DFestivalNPC } = await import('../dist/dream-3d-characters.js');
+  const { draw3DMushroom, draw3DFestivalGift, draw3DTrailSignposts } = await import('../dist/dream-3d-stage.js');
+  const { draw3DArenaEnemy } = await import('../dist/arena-3d-stage.js');
+  const { CAP_SCENES } = await import('../dist/dream-cap-story.js');
+
+  // 1. Characters: 10 Festival Envoys welcome ring/star & sash brooch + 3-Stage Bomb Skull King Boss regalia
+  const rFest = createMockRenderer();
+  draw3DFestivalNPC(rFest, { festivalId: 'lantern', x: 220, y: 360, lookX: 1, near: true, time: 1.9, reducedMotion: false });
+  assert.equal(rFest.stack.depth, 0);
+  assert.ok(
+    rFest.calls.some(c => c.meshName === 'thinTorus' && c.color === '#b8fae6') &&
+    rFest.calls.some(c => c.meshName === 'star3d' && c.color === '#fff4be') &&
+    rFest.calls.some(c => c.meshName === 'ringedDisc' && c.color === '#ffe8a8') &&
+    rFest.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6dc'),
+    'Festival Envoy NPC should emit welcome sanctuary ring/star and glowing sash-brooch disc/star'
+  );
+
+  for (const [stage, meshName, color] of [
+    [1, 'ringedDisc', '#ffe488'],
+    [2, 'thinTorus', '#ffd468'],
+    [3, 'ringedDisc', '#ffe89c'],
+  ]) {
+    const rBoss = createMockRenderer();
+    draw3DArenaEnemy(rBoss, { kind: 'boss', boss: true, stage, r: 32, age: 1.8, windup: 0.2 }, 1.8, false);
+    assert.equal(rBoss.stack.depth, 0);
+    assert.equal(rBoss.calls.filter(c => c.meshName === 'head').length, 1, `Boss stage ${stage} must keep exact head === 1`);
+    assert.equal(rBoss.calls.filter(c => c.meshName === 'gem').length, 0);
+    assert.ok(rBoss.calls.some(c => c.meshName === meshName && c.color === color), `Boss stage ${stage} missing ${meshName} ${color}`);
+  }
+
+  // 2. Scenes & Props: Fairy Mushroom ring/dew bells, Festival Gift crown ring/bells, Trail Signposts & Wolf-Rayet / Cat's Eye NGC 6543
+  const rMush = createMockRenderer();
+  draw3DMushroom(rMush, { x: 200, y: 380, w: 68, boing: 0.4 }, { chapterIndex: 1, options: { reducedMotion: false } }, 1.6);
+  assert.equal(rMush.stack.depth, 0);
+  assert.ok(
+    rMush.calls.some(c => c.meshName === 'thinTorus' && c.color === '#b8fae6') &&
+    rMush.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffd86b').length >= 2,
+    'Fairy Mushroom pad should emit base fairy-ring torus and twin cap-rim dew chime bells'
+  );
+
+  const rGift = createMockRenderer();
+  draw3DFestivalGift(rGift, { x: 260, y: 310 }, 0, { festivalId: 'spring', options: { reducedMotion: false }, level: { theme: {} } }, 1.7);
+  assert.equal(rGift.stack.depth, 0);
+  assert.ok(
+    rGift.calls.some(c => c.meshName === 'thinTorus' && c.color === '#ffd0e4') &&
+    rGift.calls.filter(c => c.meshName === 'bellDome' && c.color === '#ffd86b').length >= 2,
+    'Seasonal Festival Gift should emit overhead crown star-ring and twin floating gift bells'
+  );
+
+  const rSign = createMockRenderer();
+  draw3DTrailSignposts(rSign, {
+    camera: 0,
+    viewWidth: 960,
+    body: { x: 210 },
+    level: {
+      signs: [{ x: 220 }],
+      platforms: [{ x: 0, y: 380, w: 600, kind: 'ground' }],
+      theme: { light: '#ffe49e' },
+    },
+  }, 1.5, false);
+  assert.equal(rSign.stack.depth, 0);
+  assert.ok(
+    rSign.calls.some(c => c.meshName === 'thinTorus' && c.color === '#b8fae6') &&
+    rSign.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6dc'),
+    'Nearby Trail Signpost should emit mossy base star-ring and rotating roof-finial star'
+  );
+
+  const rSpace = createMockRenderer();
+  draw3DCosmicSpaceProps(rSpace, { x: 0, y: 0 }, 5200, 5200, 0.5, 2.4, false);
+  assert.equal(rSpace.stack.depth, 0);
+  assert.equal(rSpace.shadows.length, 0);
+  assert.equal(rSpace.calls.filter(c => ['box', 'softBox', 'gem', 'head'].includes(c.meshName)).length, 0);
+  assert.ok(
+    rSpace.calls.some(c => c.meshName === 'bellDome' && c.color === '#ffe8b8') &&
+    rSpace.calls.some(c => c.meshName === 'ringedDisc' && c.color === '#ffe8a8') &&
+    rSpace.calls.some(c => c.meshName === 'star3d' && c.color === '#fff4d2'),
+    'Cosmic props should emit Wolf-Rayet polar bells and Cat-Eye NGC 6543 central halo disc & polar micro-jet stars'
+  );
+
+  // 3. Arena Celebration & Shockwave Ring Animations
+  const rArena = createMockRenderer();
+  const mock2d = {
+    save() {}, restore() {}, clearRect() {}, fillRect() {}, strokeRect() {}, roundRect() {}, drawImage() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {},
+    quadraticCurveTo() {}, bezierCurveTo() {}, fill() {}, stroke() {}, clip() {},
+    translate() {}, rotate() {}, scale() {}, setTransform() {}, fillText() {}, strokeText() {},
+    measureText: () => ({ width: 20 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  const arenaGame = {
+    canvas: createMockEventCanvas(),
+    state: 'playing',
+    mode: 'standard',
+    destroyed: false,
+    reducedMotion: false,
+    width: 1280,
+    height: 720,
+    dpr: 1,
+    zoom: 1,
+    time: 2.2,
+    level: 4,
+    fireTimer: 0.2,
+    shake: 0,
+    frenzyTimer: 0,
+    combo: 0,
+    characterId: 'rogue',
+    camera: { x: 0, y: 0 },
+    input: { x: 0, y: 0 },
+    player: { x: 0, y: 0, hp: 100, facing: 1, invincible: 0, dashTime: 0, dashX: 0, dashY: 0 },
+    stats: { maxHp: 100, pickup: 105 },
+    upgrades: {},
+    shieldCooldown: 0,
+    evolutions: new Set(),
+    shrines: [], pods: [], petShots: [],
+    enemies: [], gems: [], hearts: [],
+    shots: [], enemyShots: [], arcs: [],
+    rings: [{ x: 18, y: -12, r: 42, life: 0.5, color: '#ffe680' }],
+    particles: [], labels: [],
+    ctx: mock2d,
+    drawFloor() {}, update() { this.level = 5; }, render() {}, destroy() { this.destroyed = true; },
+  };
+  attachArena3DStage(arenaGame, { renderer: rArena });
+  arenaGame.update(0.016); // triggers levelCelebrateTimer = 1.15!
+  arenaGame.render();
+  assert.equal(rArena.stack.depth, 0);
+  assert.equal(rArena.calls.filter(c => c.meshName === 'gem').length, 0);
+  assert.equal(rArena.calls.filter(c => c.meshName === 'head').length, 1);
+  assert.ok(
+    rArena.calls.some(c => c.meshName === 'thinTorus' && c.color === '#9ef6ff') &&
+    rArena.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6dc') &&
+    rArena.calls.some(c => c.meshName === 'star3d' && c.color === '#fff6d8'),
+    'Hero celebration burst and shockwave ring should emit cyan jubilee ring, crown star, and shockwave apex star'
+  );
+  arenaGame.destroy();
+
+  // 4. Rich Story Lore: 16 Cap Curtain Postscripts + 4-Tier Dramaturge Ranks & 10 Wave Milestone Dispatches + 4-Tier Commander Ranks
+  const {
+    CAP_SCENE_CURTAIN_POSTSCRIPTS,
+    getCapSceneCurtainPostscript,
+    CAP_DRAMATURGE_RANKS,
+    getCapDramaturgeRank,
+  } = await import('../dist/dream-story.js');
+  assert.equal(CAP_SCENES.length, 16);
+  assert.equal(Object.keys(CAP_SCENE_CURTAIN_POSTSCRIPTS).length, 16);
+  for (const sc of CAP_SCENES) {
+    assert.equal(getCapSceneCurtainPostscript(sc.id, 0), '');
+    const ps = getCapSceneCurtainPostscript(sc.id, 1);
+    assert.ok(ps.startsWith('谢幕手记：'), `Missing curtain postscript for ${sc.id}`);
+    assert.equal(ps, CAP_SCENE_CURTAIN_POSTSCRIPTS[sc.id]);
+  }
+  assert.equal(CAP_DRAMATURGE_RANKS.length, 4);
+  assert.equal(getCapDramaturgeRank({ openedCaps: 0, capMemories: 0, completedActivities: 0 }), CAP_DRAMATURGE_RANKS[3]);
+  assert.equal(getCapDramaturgeRank({ openedCaps: 3, capMemories: 4, completedActivities: 1 }), CAP_DRAMATURGE_RANKS[2]);
+  assert.equal(getCapDramaturgeRank({ openedCaps: 9, capMemories: 20, completedActivities: 4 }), CAP_DRAMATURGE_RANKS[1]);
+  assert.equal(getCapDramaturgeRank({ openedCaps: 15, capMemories: 36, completedActivities: 12 }), CAP_DRAMATURGE_RANKS[0]);
+
+  const {
+    WAVE_MILESTONE_DISPATCHES,
+    getWaveMilestoneDispatch,
+    STAR_WAVE_COMMANDER_RANKS,
+    getStarWaveCommanderRank,
+  } = await import('../dist/content.js');
+  assert.equal(Object.keys(WAVE_MILESTONE_DISPATCHES).length, 10);
+  for (let w = 1; w <= 10; w++) {
+    const dp = getWaveMilestoneDispatch(w);
+    assert.ok(dp.startsWith('星潮战报：'));
+    assert.equal(dp, WAVE_MILESTONE_DISPATCHES[w]);
+  }
+  assert.equal(STAR_WAVE_COMMANDER_RANKS.length, 4);
+  assert.equal(getStarWaveCommanderRank({ bestTime: 20, bosses: 0, wins: 0, runs: 1 }), STAR_WAVE_COMMANDER_RANKS[3]);
+  assert.equal(getStarWaveCommanderRank({ bestTime: 75, bosses: 0, wins: 0, runs: 2 }), STAR_WAVE_COMMANDER_RANKS[2]);
+  assert.equal(getStarWaveCommanderRank({ bestTime: 195, bosses: 1, wins: 0, runs: 4 }), STAR_WAVE_COMMANDER_RANKS[1]);
+  assert.equal(getStarWaveCommanderRank({ bestTime: 310, bosses: 3, wins: 1, runs: 6 }), STAR_WAVE_COMMANDER_RANKS[0]);
+});
+

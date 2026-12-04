@@ -17,6 +17,10 @@ export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = 
   header.className = 'game-shell';
   header.setAttribute('aria-label', '游戏菜单');
   header.innerHTML = `
+    <a href="./index.html" class="shell-brand" aria-label="头盖骨 TOUGAIGU 首页" title="头盖骨 TOUGAIGU · 星海双游戏宇宙">
+      <img class="shell-brand-logo" src="./assets/tougaigu-logo.svg" alt="" width="34" height="34">
+      <span class="shell-brand-text"><b>头盖骨</b><small>TOUGAIGU</small></span>
+    </a>
     <nav class="shell-game-tabs" aria-label="切换游戏">
       <a href="./index.html" class="shell-game-tab ${dream ? '' : 'is-active'}" data-game-tab="survivor" ${dream ? '' : 'aria-current="page"'} title="头盖骨 · 再活一局 · 星海生存">
         <span class="shell-tab-mark is-star">${icon('star')}</span>
@@ -31,7 +35,7 @@ export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = 
     </nav>
     <span class="shell-divider" aria-hidden="true"></span>
     <button class="shell-profile" type="button" data-shell-action="profile" aria-label="角色档案与游戏数据">
-      <span class="shell-avatar">${dream ? '<img src="./assets/portrait-hero.svg" alt="" width="32" height="32">' : icon('cap')}</span>
+      <span class="shell-avatar">${dream ? '<img src="./assets/portrait-hero.svg" alt="" width="32" height="32">' : '<img src="./assets/tougaigu-logo.svg" alt="" width="32" height="32">'}</span>
       <span class="shell-identity"><b class="shell-role">${dream ? '阿拾' : '小骨'}</b><small class="shell-progress">${dream ? '记忆 0 / 18' : '骨片 0'}</small></span>
       <span class="shell-profile-label">档案</span>
     </button>

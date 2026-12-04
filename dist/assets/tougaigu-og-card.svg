@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="头盖骨 TOUGAIGU · 再活一局 × 给明天的一封信">
+  <defs>
+    <radialGradient id="og-bg" cx="32%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#27215c"/>
+      <stop offset="52%" stop-color="#141534"/>
+      <stop offset="100%" stop-color="#090a1a"/>
+    </radialGradient>
+    <linearGradient id="og-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="50%" stop-color="#f3c770"/>
+      <stop offset="100%" stop-color="#c98c3a"/>
+    </linearGradient>
+    <linearGradient id="og-mint" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e8fff6"/>
+      <stop offset="100%" stop-color="#6ae8cb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og-bg)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="28" fill="none" stroke="url(#og-gold)" stroke-opacity=".42" stroke-width="2.5"/>
+  <ellipse cx="320" cy="315" rx="230" ry="110" transform="rotate(-22 320 315)" fill="none" stroke="#8b7dff" stroke-opacity=".30" stroke-width="3"/>
+  <circle cx="320" cy="315" r="205" fill="#17163a" stroke="url(#og-gold)" stroke-width="10"/>
+  <circle cx="320" cy="315" r="186" fill="none" stroke="#ffeab2" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 9"/>
+  <path d="M316 298c-6-18-32-25-36-50-4-20 10-39 26-42 5-14 18-20 27-12 6 6 3 16-2 22 8 0 14 7 12 16-3 10-13 14-12 25 1 12 10 20 2 38-5 8-11 8-17 3Z" fill="url(#og-mint)"/>
+  <g transform="translate(376 268) rotate(27)">
+    <path d="M-36 13-31-20l16 14L0-27l15 21 16-14 5 33Z" fill="url(#og-gold)" stroke="#5c3b18" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="13" rx="36" ry="8" fill="#d3923b"/>
+  </g>
+  <path d="M262 365c-13-20-9-54 15-67 20-11 58-8 79 8 19 15 21 47 2 65l-2 15c-1 6-6 10-12 10h-62c-6 0-11-4-12-10l-2-9c-3-3-5-6-6-12Z" fill="#fbf0da" stroke="#4c3930" stroke-width="4"/>
+  <ellipse cx="321" cy="303" rx="38" ry="11" transform="rotate(8 321 303)" fill="#5c3e33"/>
+  <ellipse cx="291" cy="345" rx="14.5" ry="17" fill="#221c35"/>
+  <ellipse cx="337" cy="348" rx="14.5" ry="17" fill="#221c35"/>
+  <circle cx="286" cy="339" r="4.2" fill="#fff9ec"/>
+  <circle cx="332" cy="342" r="4.2" fill="#fff9ec"/>
+  <path d="M236 404q84-15 168 0v56q-84 15-168 0Z" fill="#18193d" stroke="url(#og-gold)" stroke-width="3.6"/>
+  <text x="320" y="440" text-anchor="middle" fill="#fff5dc" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="34" font-weight="900" letter-spacing="4">头盖骨</text>
+
+  <!-- Right-side Dual-Game Brand Showcase -->
+  <text x="585" y="218" fill="#f3cb78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="22" font-weight="700" letter-spacing="6">TOUGAIGU UNIVERSE</text>
+  <text x="585" y="302" fill="#fff7e6" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="68" font-weight="900" letter-spacing="3">头盖骨 · 再活一局</text>
+  <text x="585" y="366" fill="#9ef5df" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="30" font-weight="600">3D 宇宙星际生存 Roguelite × 掀起你的头盖骨叙事解谜</text>
+  <text x="585" y="428" fill="#bfb9d6" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="22">三位主角 · 四大进化超武 · 六幕立体绘本剧场 · 十封四季来信</text>
+</svg>

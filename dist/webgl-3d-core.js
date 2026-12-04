@@ -1151,7 +1151,35 @@ function compileShader(gl, type, source) {
   return shader;
 }
 
+// 软件光栅化（SwiftShader / llvmpipe 等）下，本项目的 3D 舞台每帧需要数千次
+// drawElements；实测同机 RAF p50 约 500ms，阻塞输入与物理步进。此时直接回退到
+// 游戏自带的 2D 渲染路径（各挂载点均已具备 `!r` 容错），保证玩法与交互流畅。
+// 真实 GPU 设备不受影响，3D 仍默认开启；如需在软件渲染环境强制查看 3D，
+// 可使用 ?force3d=1 或 localStorage['tougaigu-force-3d']='1'。
+let detectedSoftwareRasterizer = null;
+let rendererFallbackNotified = false;
+
+function isSoftwareRasterizer(gl) {
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : '';
+    return /swiftshader|llvmpipe|softpipe|software rasterizer|mesa offscreen|basic render driver/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
+function force3DEnabled() {
+  try {
+    if (/[?&]force3d=1(?:&|$)/.test(globalThis.location?.search || '')) return true;
+    if (globalThis.localStorage?.getItem('tougaigu-force-3d') === '1') return true;
+  } catch { /* Storage may be unavailable. */ }
+  return false;
+}
+
 export function createDioramaRenderer(existingCanvas = null) {
+  // 已判定为软件渲染时走快速失败，避免每帧反复创建 WebGL 上下文。
+  if (!existingCanvas && detectedSoftwareRasterizer === true && !force3DEnabled()) return null;
   const doc = typeof document !== 'undefined' ? document : null;
   const canvas = existingCanvas || doc?.createElement?.('canvas') || null;
   if (!canvas || typeof canvas.getContext !== 'function') return null;
@@ -1159,6 +1187,18 @@ export function createDioramaRenderer(existingCanvas = null) {
   const attrs = { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false };
   const gl = canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);
   if (!gl) return null;
+
+  // 显式传入 canvas 表示调用方明确要求真实渲染器，跳过能力检测。
+  if (!existingCanvas) {
+    if (detectedSoftwareRasterizer === null) detectedSoftwareRasterizer = isSoftwareRasterizer(gl);
+    if (detectedSoftwareRasterizer && !force3DEnabled()) {
+      if (!rendererFallbackNotified) {
+        rendererFallbackNotified = true;
+        console.info('[tougaigu] 检测到软件 WebGL 渲染器，3D 舞台已自动回退到 2D；如需强制 3D 请加 ?force3d=1。');
+      }
+      return null;
+    }
+  }
 
   const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SHADER);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SHADER);

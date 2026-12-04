@@ -8,6 +8,22 @@
 .game-shell button:focus-visible,.game-shell a:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
 .game-shell svg{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
+/* Official Project Emblem Brand Crest */
+.shell-brand{display:inline-flex;align-items:center;gap:8px;padding:3px 7px 3px 3px;border-radius:12px;text-decoration:none;color:#fff6e2;background:linear-gradient(180deg,#26244ecc,#171734d9);border:1px solid #f4ca7442;box-shadow:0 3px 10px #04061266,inset 0 1px 0 #fff4cf29;flex:none;transition:transform .15s,border-color .16s,box-shadow .16s}
+.shell-brand:hover{border-color:#ffd98280;box-shadow:0 4px 14px #04061280,0 0 12px #ffd87526}
+.shell-brand-logo{width:34px;height:34px;border-radius:50%;display:block;flex:none;filter:drop-shadow(0 2px 5px #04061280)}
+.shell-brand-text{display:grid;gap:1px;line-height:1.05}
+.shell-brand-text b{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#fff6df}
+.shell-brand-text small{font-size:8.2px;font-weight:700;letter-spacing:1.2px;color:#efc776}
+.survivor-play .shell-brand{padding:2px;border-radius:50%}
+.survivor-play .shell-brand-logo{width:28px;height:28px}
+.survivor-play .shell-brand-text{display:none}
+.prep-brand-head{display:flex;align-items:center;gap:13px}
+.prep-brand-logo{width:50px;height:50px;border-radius:50%;flex:none;box-shadow:0 6px 18px #04061480,0 0 16px #ffd87524}
+.map-brand-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.map-brand-head h2{margin:4px 0 0}
+.map-brand-logo{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 6px 18px #04061475,0 0 16px #9ef5df22}
+
 /* Direct Top-Bar Game Switcher Tabs (Zero Dropdowns) */
 .shell-game-tabs{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#0f1322b8;border:1px solid #ffffff14;box-shadow:inset 0 1px 3px #04061099;flex:none}
 .shell-game-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:9px;color:#b2b0c4;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.25px;white-space:nowrap;border:1px solid transparent;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
@@ -48,6 +64,9 @@ body>.corporate-footer .corporate-legal{display:flex;align-items:center;gap:18px
 
 @media(max-width:980px){
   .game-shell{gap:7px}
+  .shell-brand{padding:2px;border-radius:50%}
+  .shell-brand-text{display:none}
+  .shell-brand-logo{width:31px;height:31px}
   .shell-tab-full{display:none}
   .shell-tab-short{display:inline}
   .shell-game-tab{padding:0 10px;font-size:12px}
@@ -60,6 +79,8 @@ body>.corporate-footer .corporate-legal{display:flex;align-items:center;gap:18px
 @media(max-width:640px){
   :root{--shell-top:calc(max(10px,env(safe-area-inset-top,0px)) + 66px);--shell-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   .game-shell{top:max(10px,env(safe-area-inset-top));width:calc(100% - 20px);height:54px;padding:4px 5px;gap:3px;border-radius:14px}
+  .shell-brand-logo{width:26px;height:26px}
+  .prep-brand-logo,.map-brand-logo{width:40px;height:40px}
   .shell-game-tabs{padding:2px;gap:2px;border-radius:10px}
   .shell-tab-mark{display:none}
   .shell-game-tab{height:34px;padding:0 6px;font-size:10.5px;letter-spacing:0;border-radius:7px}
