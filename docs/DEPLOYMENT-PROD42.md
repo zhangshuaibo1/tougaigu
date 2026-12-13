@@ -89,9 +89,11 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
 ## 6. TLS 与证书续期
 
 - 多 SAN 证书（Let's Encrypt，ECC）：`/etc/nginx/ssl/olmi42-games/{fullchain.pem,privkey.pem}`，`CN=biu.tougaigu.cn`，SAN 含 `boom` / `zoo`，有效期 2026-12-13 → 2027-03-13。
-- 西部数码 DNS API 的 IP 白名单仅允许 122，故 DNS-01 签发/续期仍在 122 完成，ACME config home `/etc/acme/games.tougaigu.cn`。
-- 122 上 `olmi42-games-cert-renew.timer`（每日 03:35）运行 `/usr/local/sbin/olmi42-games-cert-renew.sh`：`acme.sh --cron --config-home ...`，仅当证书哈希变化时通过 `from=122.51.2.136` 的 forced-command ed25519 密钥推送。
-- 42 上 `/usr/local/sbin/olmi42-install-games-cert.sh` 校验证书/私钥公钥匹配、SAN 含 `boom.tougaigu.cn`、`nginx -t` 后安装 `600` 并 reload。
+- 西部数码 DNS API 的 IP 白名单已同时放行 `122.51.2.136` 与 `42.192.97.25`（2026-12-13 验证：42 出口 `dnsrec.list` 返回 `code:200`，且能完成 `_acme-challenge.biu.tougaigu.cn` TXT 的 add/remove 并清理探针记录）。因此 **DNS-01 签发/续期已收敛到 42 本地，不再依赖 122 推送**。
+- 42 侧组件：`/usr/share/acme.sh/`（v3.1.1，含 `dnsapi/dns_west_cn.sh`）、ACME config home `/etc/acme/games.tougaigu.cn`（复用原 Let's Encrypt 账户与 `SAVED_WEST_Username` / `SAVED_WEST_Key`，`root 700`、私钥 `600`）。
+- `olmi42-games-cert-renew.timer`（每日 03:35，`RandomizedDelaySec=15m`）触发 oneshot `/usr/local/sbin/olmi42-games-cert-renew.sh`：先 `acme.sh --cron --home /usr/share/acme.sh --config-home /etc/acme/games.tougaigu.cn`，仅当证书哈希变化（`stamp` 为 `/var/lib/olmi42-games-cert.sha256`）才校验证书/私钥公钥匹配与 SAN 含 `boom` / `zoo`，安装到 `/etc/nginx/ssl/olmi42-games/`（`600`），`nginx -t` 后 reload。下次续期窗口约 2027-02-10。
+- unit 的 `ProtectSystem=strict` + `PrivateTmp=true` 下，`ReadWritePaths` 必须包含 `/etc/acme/games.tougaigu.cn`、`/etc/nginx/ssl/olmi42-games`、`/var/lib`、`/var/log` **和 `/run`**；缺 `/run` 会导致 `nginx -t` 报 `open() "/run/nginx.pid" failed (30: Read-only file system)`。
+- 122 侧 `olmi42-games-cert-renew.timer` 已停用，脚本、ACME config home 与 `from=122.51.2.136` 的 forced-command 密钥仅作冷备回滚保留；42 的 `/usr/local/sbin/olmi42-install-games-cert.sh` 同样保留不启用。
 
 ## 7. 只读验收清单
 
@@ -116,6 +118,8 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
 | 窄屏横向溢出 | bomberman `#hud-location` 撑宽顶栏；zoo `.keeper-control-bar` 固有宽 370 > 320 | 各自媒体查询约束容器并允许收缩/换行 |
 | reload 后短暂旧行为 | 旧 nginx worker 竞态 | reload 后等待 1–2 秒再断言 |
 | 证书续期脚本 `mktemp ... Read-only file system` | `ProtectSystem=strict` 使 `/tmp` 只读 | unit 增加 `PrivateTmp=true` |
+| 42 本地续期 `open() "/run/nginx.pid" failed (30: Read-only file system)` | `ProtectSystem=strict` 下 `/run` 只读，`nginx -t` 无法写 pid | unit 的 `ReadWritePaths` 增加 `/run` |
+| 122 推送式续期仍为唯一链路 | 早期西部数码 API 白名单仅允许 122 | 白名单放行 42 后，acme.sh / config home / timer 迁到 42；122 timer 停用留作冷备 |
 
 完整排障记录见 `/Users/boris/WorkSpace/olmi-payments/references/troubleshooting.md`（第 9–15 条）。
 
