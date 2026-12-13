@@ -94,6 +94,7 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
 - `olmi42-games-cert-renew.timer`（每日 03:35，`RandomizedDelaySec=15m`）触发 oneshot `/usr/local/sbin/olmi42-games-cert-renew.sh`：先 `acme.sh --cron --home /usr/share/acme.sh --config-home /etc/acme/games.tougaigu.cn`，仅当证书哈希变化（`stamp` 为 `/var/lib/olmi42-games-cert.sha256`）才校验证书/私钥公钥匹配与 SAN 含 `boom` / `zoo`，安装到 `/etc/nginx/ssl/olmi42-games/`（`600`），`nginx -t` 后 reload。下次续期窗口约 2027-02-10。
 - unit 的 `ProtectSystem=strict` + `PrivateTmp=true` 下，`ReadWritePaths` 必须包含 `/etc/acme/games.tougaigu.cn`、`/etc/nginx/ssl/olmi42-games`、`/var/lib`、`/var/log` **和 `/run`**；缺 `/run` 会导致 `nginx -t` 报 `open() "/run/nginx.pid" failed (30: Read-only file system)`。
 - 122 侧 `olmi42-games-cert-renew.timer` 已停用，脚本、ACME config home 与 `from=122.51.2.136` 的 forced-command 密钥仅作冷备回滚保留；42 的 `/usr/local/sbin/olmi42-install-games-cert.sh` 同样保留不启用。
+- **强制续期演练（2026-12-13）**：执行 `acme.sh --cron --force --home /usr/share/acme.sh --config-home /etc/acme/games.tougaigu.cn` 成功完成 Let's Encrypt DNS-01 全链路签发（含 TXT 挑战、finalize、下载证书），退出码 0。新证书 serial `06C38711AD25ED9FF978A30919673BEF5A24`，有效期 2026-12-13 → 2027-03-13 13:02 UTC，SHA-256 指纹 `3C:2F:BB:BD:B2:DC:95:36:88:92:73:4A:14:13:98:54:A8:D8:C1:F8:25:84:75:C7:89:FB:02:2C:07:57:DA:B2`，三 SAN 完整，证书/私钥公钥匹配。已由续期脚本安装到 nginx，三个域名公网 TLS 握手均呈现新证书。旧证书备份于 `/etc/nginx/ssl/olmi42-games/.backup-20261213T140027Z/`（含 ACME 目录快照）。演练后 `verify_olmi42.sh` 25/25、三视口冒烟 9/9 PASS。
 
 ## 7. 只读验收清单
 
