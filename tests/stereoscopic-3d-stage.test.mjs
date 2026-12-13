@@ -27730,3 +27730,1400 @@ test("v323.0.0: Skyway Celestial Pyrheliograph Rotunda, Hazard Spire-Peak Pyrhel
   assert.match(commSrc, /data-dream-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream header instant-pouch-sync pill wires non-nested keyboard/mouse parity and aria-pressed");
   assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\]/, "Commerce keydown handles Enter/Space on heroes pyrheliog pill, tactical pyrheliog pill, and dream pyrheliog pill");
 });
+
+test("v324.0.0: CloudSea Celestial Interferograph Pavilion, Hazard Halo-Crest Interferograph Pylons & Shiguang Back-Hair Crown Interferograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Interferograph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialInterferographPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Interferograph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialInterferographPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial interferograph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial interferograph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Interferograph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Interferograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestInterferographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} interferograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} interferograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Interferograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestInterferographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} interferograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} interferograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Interferograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownInterferographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown interferograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown interferograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown interferograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Interferograph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getInterferographPavilionClaspOde(key);
+    assert.ok(o.startsWith("干涉三百二十四章 · "), `Ode for ${key} carries v324.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 interferograph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getInterferographPavilionClaspOde("story-0"), storyMod.getInterferographPavilionClaspOde(0));
+  assert.equal(storyMod.getInterferographPavilionClaspOde("chapter-4"), storyMod.getInterferographPavilionClaspOde(4));
+  assert.equal(storyMod.getInterferographPavilionClaspOde("unknown-interferograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-interferog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones header uncapped-stackable-packs pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-interferog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust header dual-game-wallet-refresh pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-interferog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout footer safe-close-no-charge pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\]/, "Commerce keydown handles Enter/Space on bones interferog pill, stardust interferog pill, and checkout interferog pill");
+});
+
+test("v325.0.0: Skyway Celestial Bolidegraph Belfry, Hazard Spire-Peak Bolidegraph Pylons & Shiguang Back-Hair Crest Bolidegraph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Bolidegraph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialBolidegraphBelfry\(r, view\);/, "Architecture wires Skyway Celestial Bolidegraph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialBolidegraphBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial bolidegraph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial bolidegraph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Bolidegraph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Bolidegraph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakBolidegraphPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} bolidegraph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} bolidegraph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Bolidegraph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakBolidegraphPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} bolidegraph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} bolidegraph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Bolidegraph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestBolidegraphClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest bolidegraph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest bolidegraph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest bolidegraph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Bolidegraph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getBolidegraphBelfryClaspSonnet(key);
+    assert.ok(s.startsWith("流火三百二十五章 · "), `Sonnet for ${key} carries v325.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 bolidegraph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getBolidegraphBelfryClaspSonnet("story-0"), storyMod.getBolidegraphBelfryClaspSonnet(0));
+  assert.equal(storyMod.getBolidegraphBelfryClaspSonnet("chapter-4"), storyMod.getBolidegraphBelfryClaspSonnet(4));
+  assert.equal(storyMod.getBolidegraphBelfryClaspSonnet("unknown-bolidegraph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily header no-missed-day-penalty pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP header multi-tier-batch-unlock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Starpass header day-one-dual-grant pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\]/, "Commerce keydown handles Enter/Space on daily bolideg pill, vip bolideg pill, and starpass bolideg pill");
+});
+
+test("v326.0.0: CloudSea Celestial Zodiacograph Belvedere, Hazard Spire-Summit Zodiacograph Pylons & Shiguang Back-Hair Crown Zodiacograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Zodiacograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialZodiacographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Zodiacograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialZodiacographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial zodiacograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial zodiacograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Zodiacograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Zodiacograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitZodiacographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} zodiacograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} zodiacograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Zodiacograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitZodiacographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} zodiacograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} zodiacograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Zodiacograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownZodiacographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown zodiacograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown zodiacograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown zodiacograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Zodiacograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const c = storyMod.getZodiacographBelvedereClaspCanticle(key);
+    assert.ok(c.startsWith("黄光三百二十六章 · "), `Canticle for ${key} carries v326.0.0 prefix`);
+    canticles.add(c);
+  }
+  assert.equal(canticles.size, 16, "All 16 zodiacograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getZodiacographBelvedereClaspCanticle("story-0"), storyMod.getZodiacographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getZodiacographBelvedereClaspCanticle("chapter-4"), storyMod.getZodiacographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getZodiacographBelvedereClaspCanticle("unknown-zodiacograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles header itemized-zero-gacha pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop header max-level-misclick-guard pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders header pending-order-rescan pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\]/, "Commerce keydown handles Enter/Space on bundles zodiacog pill, workshop zodiacog pill, and orders zodiacog pill");
+});
+
+test("v327.0.0: Skyway Celestial Tellurograph Rotunda, Hazard Spire-Peak Tellurograph Pylons & Shiguang Back-Hair Apex Tellurograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Tellurograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialTellurographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Tellurograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialTellurographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial tellurograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial tellurograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Tellurograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Tellurograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakTellurographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} tellurograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} tellurograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Tellurograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakTellurographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} tellurograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} tellurograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Tellurograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexTellurographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex tellurograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex tellurograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex tellurograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Tellurograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getTellurographRotundaClaspSonnet(key);
+    assert.ok(s.startsWith("地流三百二十七章 · "), `Sonnet for ${key} carries v327.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 tellurograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getTellurographRotundaClaspSonnet("story-0"), storyMod.getTellurographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getTellurographRotundaClaspSonnet("chapter-4"), storyMod.getTellurographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getTellurographRotundaClaspSonnet("unknown-tellurograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes header one-time-buyout-no-duplicate pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical header direct-in-run-cast pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream header direct-in-stage-use pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\]/, "Commerce keydown handles Enter/Space on heroes tellurog pill, tactical tellurog pill, and dream tellurog pill");
+});
+
+test("v328.0.0: CloudSea Celestial Selenopolarimeter Pavilion, Hazard Halo-Crest Selenopolarimeter Pylons & Shiguang Back-Hair Crown Selenopolarimeter Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Selenopolarimeter Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialSelenopolarimeterPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Selenopolarimeter Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialSelenopolarimeterPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial selenopolarimeter pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial selenopolarimeter pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Selenopolarimeter pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Selenopolarimeter Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestSelenopolarimeterPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} selenopolarimeter pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} selenopolarimeter pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Selenopolarimeter pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestSelenopolarimeterPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} selenopolarimeter pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} selenopolarimeter pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Selenopolarimeter Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownSelenopolarimeterClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown selenopolarimeter clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown selenopolarimeter clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown selenopolarimeter clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Selenopolarimeter Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getSelenopolarimeterPavilionClaspOde(key);
+    assert.ok(o.startsWith("月偏三百二十八章 · "), `Ode for ${key} carries v328.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 selenopolarimeter pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getSelenopolarimeterPavilionClaspOde("story-0"), storyMod.getSelenopolarimeterPavilionClaspOde(0));
+  assert.equal(storyMod.getSelenopolarimeterPavilionClaspOde("chapter-4"), storyMod.getSelenopolarimeterPavilionClaspOde(4));
+  assert.equal(storyMod.getSelenopolarimeterPavilionClaspOde("unknown-selenopolarimeter"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones header pooled-unbound-equivalence pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust header pooled-unbound-equivalence pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout footer manual-instant-verify pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\]/, "Commerce keydown handles Enter/Space on bones selenopolar pill, stardust selenopolar pill, and checkout selenopolar pill");
+});
+
+test("v329.0.0: Skyway Celestial Heliopolarigraph Belfry, Hazard Spire-Peak Heliopolarigraph Pylons & Shiguang Back-Hair Crest Heliopolarigraph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Heliopolarigraph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialHeliopolarigraphBelfry\(r, view\);/, "Architecture wires Skyway Celestial Heliopolarigraph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialHeliopolarigraphBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial heliopolarigraph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial heliopolarigraph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Heliopolarigraph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Heliopolarigraph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliopolarigraphPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} heliopolarigraph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} heliopolarigraph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Heliopolarigraph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliopolarigraphPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} heliopolarigraph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} heliopolarigraph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Heliopolarigraph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestHeliopolarigraphClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest heliopolarigraph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest heliopolarigraph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest heliopolarigraph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Heliopolarigraph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getHeliopolarigraphBelfryClaspSonnet(key);
+    assert.ok(s.startsWith("日偏三百二十九章 · "), `Sonnet for ${key} carries v329.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 heliopolarigraph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getHeliopolarigraphBelfryClaspSonnet("story-0"), storyMod.getHeliopolarigraphBelfryClaspSonnet(0));
+  assert.equal(storyMod.getHeliopolarigraphBelfryClaspSonnet("chapter-4"), storyMod.getHeliopolarigraphBelfryClaspSonnet(4));
+  assert.equal(storyMod.getHeliopolarigraphBelfryClaspSonnet("unknown-heliopolarigraph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily header offline-local-claim pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP header anytime-retroactive-claim pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Starpass header dual-entry-claim pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\]/, "Commerce keydown handles Enter/Space on daily heliopolar pill, vip heliopolar pill, and starpass heliopolar pill");
+});
+
+test("v330.0.0: CloudSea Celestial Cosmograph Belvedere, Hazard Spire-Summit Cosmograph Pylons & Shiguang Back-Hair Crown Cosmograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Cosmograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialCosmographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Cosmograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialCosmographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial cosmograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial cosmograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Cosmograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Cosmograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitCosmographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} cosmograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} cosmograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Cosmograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitCosmographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} cosmograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} cosmograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Cosmograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownCosmographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown cosmograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown cosmograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown cosmograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Cosmograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const c = storyMod.getCosmographBelvedereClaspCanticle(key);
+    assert.ok(c.startsWith("寰象三百三十章 · "), `Canticle for ${key} carries v330.0.0 prefix`);
+    canticles.add(c);
+  }
+  assert.equal(canticles.size, 16, "All 16 cosmograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getCosmographBelvedereClaspCanticle("story-0"), storyMod.getCosmographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getCosmographBelvedereClaspCanticle("chapter-4"), storyMod.getCosmographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getCosmographBelvedereClaspCanticle("unknown-cosmograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles header universal-dual-game-spending pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop header transparent-gain-and-cost pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders header auto-silent-recovery pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\]/, "Commerce keydown handles Enter/Space on bundles cosmog pill, workshop cosmog pill, and orders cosmog pill");
+});
+
+test("v331.0.0: Skyway Celestial Echellegraph Rotunda, Hazard Spire-Peak Echellegraph Pylons & Shiguang Back-Hair Apex Echellegraph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Echellegraph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialEchellegraphRotunda\(r, view\);/, "Architecture wires Skyway Celestial Echellegraph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialEchellegraphRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial echellegraph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial echellegraph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Echellegraph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Echellegraph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakEchellegraphPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} echellegraph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} echellegraph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Echellegraph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakEchellegraphPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} echellegraph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} echellegraph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Echellegraph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexEchellegraphClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex echellegraph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex echellegraph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex echellegraph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Echellegraph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getEchellegraphRotundaClaspSonnet(key);
+    assert.ok(s.startsWith("阶谱三百三十一章 · "), `Sonnet for ${key} carries v331.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 echellegraph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getEchellegraphRotundaClaspSonnet("story-0"), storyMod.getEchellegraphRotundaClaspSonnet(0));
+  assert.equal(storyMod.getEchellegraphRotundaClaspSonnet("chapter-4"), storyMod.getEchellegraphRotundaClaspSonnet(4));
+  assert.equal(storyMod.getEchellegraphRotundaClaspSonnet("unknown-echellegraph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes header inherit-all-workshop-meta pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical header auto-revive-ankh-trigger pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream header uncapped-pouch-stockpile pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\]/, "Commerce keydown handles Enter/Space on heroes echelleg pill, tactical echelleg pill, and dream echelleg pill");
+});
+
+test("v332.0.0: CloudSea Celestial Astropolarimeter Pavilion, Hazard Halo-Crest Astropolarimeter Pylons & Shiguang Back-Hair Crown Astropolarimeter Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Astropolarimeter Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialAstropolarimeterPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Astropolarimeter Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialAstropolarimeterPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial astropolarimeter pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial astropolarimeter pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Astropolarimeter pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Astropolarimeter Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestAstropolarimeterPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} astropolarimeter pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} astropolarimeter pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Astropolarimeter pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestAstropolarimeterPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} astropolarimeter pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} astropolarimeter pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Astropolarimeter Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownAstropolarimeterClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown astropolarimeter clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown astropolarimeter clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown astropolarimeter clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Astropolarimeter Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getAstropolarimeterPavilionClaspOde(key);
+    assert.ok(o.startsWith("星偏三百三十二章 · "), `Ode for ${key} carries v332.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 astropolarimeter pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getAstropolarimeterPavilionClaspOde("story-0"), storyMod.getAstropolarimeterPavilionClaspOde(0));
+  assert.equal(storyMod.getAstropolarimeterPavilionClaspOde("chapter-4"), storyMod.getAstropolarimeterPavilionClaspOde(4));
+  assert.equal(storyMod.getAstropolarimeterPavilionClaspOde("unknown-astropolarimeter"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones header atomic-mutation-lock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust header atomic-delivery-lock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout footer escape-key-close pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\],\[data-bones-astropolar-pill\],\[data-stardust-astropolar-pill\],\[data-checkout-astropolar-pill\]/, "Commerce keydown handles Enter/Space on bones astropolar pill, stardust astropolar pill, and checkout astropolar pill");
+});
+
+test("v333.0.0: Skyway Celestial Zeemanograph Belfry, Hazard Spire-Peak Zeemanograph Pylons & Shiguang Back-Hair Crest Zeemanograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Zeemanograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialZeemanographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Zeemanograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialZeemanographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial zeemanograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial zeemanograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Zeemanograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Zeemanograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakZeemanographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} zeemanograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} zeemanograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Zeemanograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakZeemanographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} zeemanograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} zeemanograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Zeemanograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestZeemanographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest zeemanograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest zeemanograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest zeemanograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Zeemanograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getZeemanographBelfryClaspSonnet(key);
+    assert.ok(s.startsWith("磁裂三百三十三章 · "), `Sonnet for ${key} carries v333.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 zeemanograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getZeemanographBelfryClaspSonnet("story-0"), storyMod.getZeemanographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getZeemanographBelfryClaspSonnet("chapter-4"), storyMod.getZeemanographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getZeemanographBelfryClaspSonnet("unknown-zeemanograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily header claimed-state-lock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP header persistent-claimed-tier-state pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Starpass header full-day-extension-no-overwrite pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\],\[data-bones-astropolar-pill\],\[data-stardust-astropolar-pill\],\[data-checkout-astropolar-pill\],\[data-daily-zeemanog-pill\],\[data-vip-zeemanog-pill\],\[data-starpass-zeemanog-pill\]/, "Commerce keydown handles Enter/Space on daily zeemanog pill, vip zeemanog pill, and starpass zeemanog pill");
+});
+
+test("v334.0.0: CloudSea Celestial Chronomicrometer Belvedere, Hazard Spire-Summit Chronomicrometer Pylons & Shiguang Back-Hair Crown Chronomicrometer Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Chronomicrometer Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialChronomicrometerBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Chronomicrometer Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialChronomicrometerBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial chronomicrometer belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial chronomicrometer belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Chronomicrometer belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Chronomicrometer Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitChronomicrometerPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} chronomicrometer pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} chronomicrometer pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Chronomicrometer pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitChronomicrometerPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} chronomicrometer pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} chronomicrometer pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Chronomicrometer Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownChronomicrometerClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown chronomicrometer clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown chronomicrometer clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown chronomicrometer clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Chronomicrometer Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const c = storyMod.getChronomicrometerBelvedereClaspCanticle(key);
+    assert.ok(c.startsWith("时微三百三十四章 · "), `Canticle for ${key} carries v334.0.0 prefix`);
+    canticles.add(c);
+  }
+  assert.equal(canticles.size, 16, "All 16 chronomicrometer belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getChronomicrometerBelvedereClaspCanticle("story-0"), storyMod.getChronomicrometerBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getChronomicrometerBelvedereClaspCanticle("chapter-4"), storyMod.getChronomicrometerBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getChronomicrometerBelvedereClaspCanticle("unknown-chronomicrometer"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles header repeatable-stacking-grants pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop header zero-cooldown-instant-tier pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders header exact-amount-and-orderno-record pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\],\[data-bones-astropolar-pill\],\[data-stardust-astropolar-pill\],\[data-checkout-astropolar-pill\],\[data-daily-zeemanog-pill\],\[data-vip-zeemanog-pill\],\[data-starpass-zeemanog-pill\],\[data-bundles-chronomicrom-pill\],\[data-workshop-chronomicrom-pill\],\[data-orders-chronomicrom-pill\]/, "Commerce keydown handles Enter/Space on bundles chronomicrom pill, workshop chronomicrom pill, and orders chronomicrom pill");
+});
+
+test("v335.0.0: Skyway Celestial Heliometrograph Rotunda, Hazard Spire-Peak Heliometrograph Pylons & Shiguang Back-Hair Apex Heliometrograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Heliometrograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialHeliometrographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Heliometrograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialHeliometrographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial heliometrograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial heliometrograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Heliometrograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Heliometrograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliometrographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} heliometrograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} heliometrograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Heliometrograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliometrographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} heliometrograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} heliometrograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Heliometrograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexHeliometrographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex heliometrograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex heliometrograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex heliometrograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Heliometrograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const s = storyMod.getHeliometrographRotundaClaspSonnet(key);
+    assert.ok(s.startsWith("日径三百三十五章 · "), `Sonnet for ${key} carries v335.0.0 prefix`);
+    sonnets.add(s);
+  }
+  assert.equal(sonnets.size, 16, "All 16 heliometrograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getHeliometrographRotundaClaspSonnet("story-0"), storyMod.getHeliometrographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getHeliometrographRotundaClaspSonnet("chapter-4"), storyMod.getHeliometrographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getHeliometrographRotundaClaspSonnet("unknown-heliometrograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes header live-roster-counter pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical header instant-stock-count-refresh pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream header side-story-and-encore-support pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\],\[data-bones-astropolar-pill\],\[data-stardust-astropolar-pill\],\[data-checkout-astropolar-pill\],\[data-daily-zeemanog-pill\],\[data-vip-zeemanog-pill\],\[data-starpass-zeemanog-pill\],\[data-bundles-chronomicrom-pill\],\[data-workshop-chronomicrom-pill\],\[data-orders-chronomicrom-pill\],\[data-heroes-heliometrog-pill\],\[data-tactical-heliometrog-pill\],\[data-dream-heliometrog-pill\]/, "Commerce keydown handles Enter/Space on heroes heliometrog pill, tactical heliometrog pill, and dream heliometrog pill");
+});
+
+test("v336.0.0: CloudSea Celestial Dopplerograph Pavilion, Hazard Halo-Crest Dopplerograph Pylons & Shiguang Back-Hair Crown Dopplerograph Clasp", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Dopplerograph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialDopplerographPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Dopplerograph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialDopplerographPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial dopplerograph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial dopplerograph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Dopplerograph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Dopplerograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestDopplerographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} dopplerograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} dopplerograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Dopplerograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestDopplerographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} dopplerograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} dopplerograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Dopplerograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownDopplerographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown dopplerograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown dopplerograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown dopplerograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Dopplerograph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getDopplerographPavilionClaspOde(key);
+    assert.ok(o.startsWith("频移三百三十六章 · "), `Ode for ${key} carries v336.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 dopplerograph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getDopplerographPavilionClaspOde("story-0"), storyMod.getDopplerographPavilionClaspOde(0));
+  assert.equal(storyMod.getDopplerographPavilionClaspOde("chapter-4"), storyMod.getDopplerographPavilionClaspOde(4));
+  assert.equal(storyMod.getDopplerographPavilionClaspOde("unknown-dopplerograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones header instant-workshop-button-recompute pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust header instant-stardust-button-recompute pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout footer zero-background-polling-on-close pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-chrono-pill\],\[data-vip-chrono-pill\],\[data-starpass-chrono-pill\],\[data-bundles-nepho-pill\],\[data-workshop-nepho-pill\],\[data-orders-nepho-pill\],\[data-heroes-seleno-pill\],\[data-tactical-seleno-pill\],\[data-dream-seleno-pill\],\[data-bones-astromic-pill\],\[data-stardust-astromic-pill\],\[data-checkout-astromic-pill\],\[data-daily-baro-pill\],\[data-vip-baro-pill\],\[data-starpass-baro-pill\],\[data-bundles-anemo-pill\],\[data-workshop-anemo-pill\],\[data-orders-anemo-pill\],\[data-heroes-hygro-pill\],\[data-tactical-hygro-pill\],\[data-dream-hygro-pill\],\[data-bones-thermo-pill\],\[data-stardust-thermo-pill\],\[data-checkout-thermo-pill\],\[data-daily-pluvio-pill\],\[data-vip-pluvio-pill\],\[data-starpass-pluvio-pill\],\[data-bundles-actino-pill\],\[data-workshop-actino-pill\],\[data-orders-actino-pill\],\[data-heroes-solari-pill\],\[data-tactical-solari-pill\],\[data-dream-solari-pill\],\[data-bones-albedo-pill\],\[data-stardust-albedo-pill\],\[data-checkout-albedo-pill\],\[data-daily-pyrano-pill\],\[data-vip-pyrano-pill\],\[data-starpass-pyrano-pill\],\[data-bundles-ceilo-pill\],\[data-workshop-ceilo-pill\],\[data-orders-ceilo-pill\],\[data-heroes-transmisso-pill\],\[data-tactical-transmisso-pill\],\[data-dream-transmisso-pill\],\[data-bones-lux-pill\],\[data-stardust-lux-pill\],\[data-checkout-lux-pill\],\[data-daily-ozono-pill\],\[data-vip-ozono-pill\],\[data-starpass-ozono-pill\],\[data-bundles-aerosol-pill\],\[data-workshop-aerosol-pill\],\[data-orders-aerosol-pill\],\[data-heroes-psychro-pill\],\[data-tactical-psychro-pill\],\[data-dream-psychro-pill\],\[data-bones-evapori-pill\],\[data-stardust-evapori-pill\],\[data-checkout-evapori-pill\],\[data-daily-barocyclo-pill\],\[data-vip-barocyclo-pill\],\[data-starpass-barocyclo-pill\],\[data-bundles-electro-pill\],\[data-workshop-electro-pill\],\[data-orders-electro-pill\],\[data-heroes-kerauno-pill\],\[data-tactical-kerauno-pill\],\[data-dream-kerauno-pill\],\[data-bones-meteorospec-pill\],\[data-stardust-meteorospec-pill\],\[data-checkout-meteorospec-pill\],\[data-daily-aurora-pill\],\[data-vip-aurora-pill\],\[data-starpass-aurora-pill\],\[data-bundles-magnetom-pill\],\[data-workshop-magnetom-pill\],\[data-orders-magnetom-pill\],\[data-heroes-iono-pill\],\[data-tactical-iono-pill\],\[data-dream-iono-pill\],\[data-bones-coronam-pill\],\[data-stardust-coronam-pill\],\[data-checkout-coronam-pill\],\[data-daily-spectropolar-pill\],\[data-vip-spectropolar-pill\],\[data-starpass-spectropolar-pill\],\[data-bundles-refractom-pill\],\[data-workshop-refractom-pill\],\[data-orders-refractom-pill\],\[data-heroes-pyrheliog-pill\],\[data-tactical-pyrheliog-pill\],\[data-dream-pyrheliog-pill\],\[data-bones-interferog-pill\],\[data-stardust-interferog-pill\],\[data-checkout-interferog-pill\],\[data-daily-bolideg-pill\],\[data-vip-bolideg-pill\],\[data-starpass-bolideg-pill\],\[data-bundles-zodiacog-pill\],\[data-workshop-zodiacog-pill\],\[data-orders-zodiacog-pill\],\[data-heroes-tellurog-pill\],\[data-tactical-tellurog-pill\],\[data-dream-tellurog-pill\],\[data-bones-selenopolar-pill\],\[data-stardust-selenopolar-pill\],\[data-checkout-selenopolar-pill\],\[data-daily-heliopolar-pill\],\[data-vip-heliopolar-pill\],\[data-starpass-heliopolar-pill\],\[data-bundles-cosmog-pill\],\[data-workshop-cosmog-pill\],\[data-orders-cosmog-pill\],\[data-heroes-echelleg-pill\],\[data-tactical-echelleg-pill\],\[data-dream-echelleg-pill\],\[data-bones-astropolar-pill\],\[data-stardust-astropolar-pill\],\[data-checkout-astropolar-pill\],\[data-daily-zeemanog-pill\],\[data-vip-zeemanog-pill\],\[data-starpass-zeemanog-pill\],\[data-bundles-chronomicrom-pill\],\[data-workshop-chronomicrom-pill\],\[data-orders-chronomicrom-pill\],\[data-heroes-heliometrog-pill\],\[data-tactical-heliometrog-pill\],\[data-dream-heliometrog-pill\],\[data-bones-dopplerog-pill\],\[data-stardust-dopplerog-pill\],\[data-checkout-dopplerog-pill\]/, "Commerce keydown handles Enter/Space on bones dopplerog pill, stardust dopplerog pill, and checkout dopplerog pill");
+});
+
+test("v337.0.0 Skyway Celestial Etalonograph Belfry, Hazard Spire-Peak Etalonograph Pylons & Shiguang Back-Hair Crest Etalonograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Etalonograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialEtalonographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Etalonograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialEtalonographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial etalonograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial etalonograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Etalonograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Etalonograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakEtalonographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} etalonograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} etalonograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Etalonograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakEtalonographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} etalonograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} etalonograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Etalonograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestEtalonographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest etalonograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest etalonograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest etalonograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Etalonograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getEtalonographBelfryClaspSonnet(key);
+    assert.ok(sn.startsWith("叠镜三百三十七章 · "), `Sonnet for ${key} carries v337.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 etalonograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getEtalonographBelfryClaspSonnet("story-0"), storyMod.getEtalonographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getEtalonographBelfryClaspSonnet("chapter-4"), storyMod.getEtalonographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getEtalonographBelfryClaspSonnet("unknown-etalonograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily welfare active-cycle-highlight pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP max-tier-golden-bar pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "StarPass remaining-days-live-display pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bones-dopplerog-pill\],\[data-stardust-dopplerog-pill\],\[data-checkout-dopplerog-pill\],\[data-daily-etalonog-pill\],\[data-vip-etalonog-pill\],\[data-starpass-etalonog-pill\]/, "Commerce keydown handles Enter/Space on daily etalonog pill, vip etalonog pill, and starpass etalonog pill");
+});
+
+test("v338.0.0 CloudSea Celestial Chromospherograph Belvedere, Hazard Spire-Summit Chromospherograph Pylons & Shiguang Back-Hair Crown Chromospherograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Chromospherograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialChromospherographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Chromospherograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialChromospherographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial chromospherograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial chromospherograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Chromospherograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Chromospherograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitChromospherographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} chromospherograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} chromospherograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Chromospherograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitChromospherographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} chromospherograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} chromospherograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Chromospherograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownChromospherographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown chromospherograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown chromospherograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown chromospherograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Chromospherograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const ct = storyMod.getChromospherographBelvedereClaspCanticle(key);
+    assert.ok(ct.startsWith("色球三百三十八章 · "), `Canticle for ${key} carries v338.0.0 prefix`);
+    canticles.add(ct);
+  }
+  assert.equal(canticles.size, 16, "All 16 chromospherograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getChromospherographBelvedereClaspCanticle("story-0"), storyMod.getChromospherographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getChromospherographBelvedereClaspCanticle("chapter-4"), storyMod.getChromospherographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getChromospherographBelvedereClaspCanticle("unknown-chromospherograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles single-click-direct-checkout pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop visual-level-pip-matrix pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders zero-clutter-empty-hint pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-etalonog-pill\],\[data-vip-etalonog-pill\],\[data-starpass-etalonog-pill\],\[data-bundles-chromospherog-pill\],\[data-workshop-chromospherog-pill\],\[data-orders-chromospherog-pill\]/, "Commerce keydown handles Enter/Space on bundles chromospherog pill, workshop chromospherog pill, and orders chromospherog pill");
+});
+
+

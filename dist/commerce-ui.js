@@ -39,7 +39,7 @@ import {
   purchaseRewardItem,
 } from './play-rewards.js';
 import { PAID_DELIVERY_LOCK, PAID_PROJECTION_KEY, restorePaidProjection, WALLET_MUTATION_LOCK } from './paid-delivery.js';
-import { getSailingGalleonBrimAnthem, getTripleAqueductHairpinCanticle, getMirrorBeaconAnkletSonnet, getConservatoryBelvedereWatchBallad, getCarillonBargeFobLyric, getSundialColonnadeStudOde, getHarpBridgeLapelPsalm, getHarborGateLapelChanty, getPendulumTowerCollarVerse, getWindchimeRotundaBeltRhyme, getPostalAirshipLapelAnthem, getAmphitheaterShellCollarCantata, getHourglassBelfryBeltSonnet, getPlanetariumDomePocketBallad, getSextantArchwayFlankSong, getChronographPavilionEpauletteOde, getCompassRotundaEpauletteLay, getOrreryPavilionCrownSonnet, getPlanisphereBridgeClaspAnthem, getMeridianObservatoryClaspOde, getArmillaryGateClaspVerse, getEquatorialRotundaBuckleSonnet, getEclipticBridgeClaspAnthem, getAzimuthPavilionCuffBallad, getQuadrantArchwayBuckleLyric, getSolsticeDomeCombCantata, getEquinoxBelfryClaspPsalm, getHeliometerPavilionBroochSong, getOctantRotundaStudOde, getAlidadeBelvedereSpurChanty, getNocturnalArchRosetteRhyme, getTriquetrumPavilionClaspSonnet, getTorquetumBridgeTasselVerse, getDioptraPavilionAgraffeSong, getVolvelleRotundaPendantOde, getEquatoriumDomeRosetteCanticle, getTellurionArchHairpinHymn, getCosmolabeBelvedereMedallionBallad, getAnalemmaArchwayDropPsalm, getAstrometerPavilionClaspLyric, getUranometerRotundaPinChant, getSelenometerPavilionStudSong, getClinometerBelfryBarretteOde, getScaphePavilionBuckleHymn, getHorologiumRotundaPinVerse, getParallacticonDomePinCanticle, getGoniometerArchwayCrestBallad, getCollimatorBelvedereAgraffeSonnet, getCoelostatRotundaDropPsalm, getSiderostatPavilionRosetteOde, getHeliostatBelfryClaspChant, getZenithSectorTowerDropSong, getPyrheliometerRotundaClaspOde, getBolometerPavilionStudVerse, getActinometerArchwayClaspHymn, getCoronagraphDomePinCanticle, getHelioscopeBelfryBeadBallad, getPolarimeterBelvederePlumeSonnet, getInterferometerBridgePinPsalm, getBlinkComparatorPavilionBuckleOde, getSpectroheliographRotundaRingCanticle, getNephelometerPavilionStudBallad, getMicrodensitometerBelfryClaspHymn, getSpectrophotometerDomeClaspSonnet, getPhotoheliographArchwayPinChant, getAstrographBelvedereHairpinAnthem, getRadiometerRotundaClaspOde, getMagnetographPavilionBadgeVerse, getHeliomicrometerBelfryClaspHymn, getPyrgeometerBelvedereBadgeCanticle, getAethrioscopeRotundaClaspSonnet, getCyanometerPavilionClaspOde, getDiaphanometerArchwayClaspChant, getDrosometerPavilionStudBallad, getAtmometerBelfryBucklePsalm, getEriometerDomePinAnthem, getKoniscopeRotundaDropVerse, getScintillometerPavilionBeadHymn, getPhotochronographBelfryBuckleOde, getNephoscopeBelvedereClaspCanticle, getSelenographRotundaClaspSonnet, getAstromicrometerPavilionClaspOde, getBarographBelfryClaspSonnet, getAnemographBelvedereClaspCanticle, getHygrographRotundaClaspSonnet, getThermographPavilionClaspOde, getPluviographBelfryClaspSonnet, getActinographBelvedereClaspCanticle, getSolarigraphRotundaClaspSonnet, getAlbedometerPavilionClaspOde, getPyranometerBelfryClaspSonnet, getCeilometerBelvedereClaspCanticle, getTransmissometerRotundaClaspSonnet, getLuxmeterPavilionClaspOde, getOzonographBelfryClaspSonnet, getAerosolmeterBelvedereClaspCanticle, getPsychrometerRotundaClaspSonnet, getEvaporimeterPavilionClaspOde, getBarocyclonometerBelfryClaspSonnet, getElectrometerBelvedereClaspCanticle, getKeraunographRotundaClaspSonnet, getMeteorospectrographPavilionClaspOde, getAuroragraphBelfryClaspSonnet, getMagnetometerBelvedereClaspCanticle, getIonographRotundaClaspSonnet, getCoronameterPavilionClaspOde, getSpectropolarimeterBelfryClaspSonnet, getRefractometerBelvedereClaspCanticle, getPyrheliographRotundaClaspSonnet, getJubileeDawnVoyagerRank, getStarlightCollectorRank, getWardrobeTailorRank, getFestivalRelicRank } from './dream-story.js';
+import { getSailingGalleonBrimAnthem, getTripleAqueductHairpinCanticle, getMirrorBeaconAnkletSonnet, getConservatoryBelvedereWatchBallad, getCarillonBargeFobLyric, getSundialColonnadeStudOde, getHarpBridgeLapelPsalm, getHarborGateLapelChanty, getPendulumTowerCollarVerse, getWindchimeRotundaBeltRhyme, getPostalAirshipLapelAnthem, getAmphitheaterShellCollarCantata, getHourglassBelfryBeltSonnet, getPlanetariumDomePocketBallad, getSextantArchwayFlankSong, getChronographPavilionEpauletteOde, getCompassRotundaEpauletteLay, getOrreryPavilionCrownSonnet, getPlanisphereBridgeClaspAnthem, getMeridianObservatoryClaspOde, getArmillaryGateClaspVerse, getEquatorialRotundaBuckleSonnet, getEclipticBridgeClaspAnthem, getAzimuthPavilionCuffBallad, getQuadrantArchwayBuckleLyric, getSolsticeDomeCombCantata, getEquinoxBelfryClaspPsalm, getHeliometerPavilionBroochSong, getOctantRotundaStudOde, getAlidadeBelvedereSpurChanty, getNocturnalArchRosetteRhyme, getTriquetrumPavilionClaspSonnet, getTorquetumBridgeTasselVerse, getDioptraPavilionAgraffeSong, getVolvelleRotundaPendantOde, getEquatoriumDomeRosetteCanticle, getTellurionArchHairpinHymn, getCosmolabeBelvedereMedallionBallad, getAnalemmaArchwayDropPsalm, getAstrometerPavilionClaspLyric, getUranometerRotundaPinChant, getSelenometerPavilionStudSong, getClinometerBelfryBarretteOde, getScaphePavilionBuckleHymn, getHorologiumRotundaPinVerse, getParallacticonDomePinCanticle, getGoniometerArchwayCrestBallad, getCollimatorBelvedereAgraffeSonnet, getCoelostatRotundaDropPsalm, getSiderostatPavilionRosetteOde, getHeliostatBelfryClaspChant, getZenithSectorTowerDropSong, getPyrheliometerRotundaClaspOde, getBolometerPavilionStudVerse, getActinometerArchwayClaspHymn, getCoronagraphDomePinCanticle, getHelioscopeBelfryBeadBallad, getPolarimeterBelvederePlumeSonnet, getInterferometerBridgePinPsalm, getBlinkComparatorPavilionBuckleOde, getSpectroheliographRotundaRingCanticle, getNephelometerPavilionStudBallad, getMicrodensitometerBelfryClaspHymn, getSpectrophotometerDomeClaspSonnet, getPhotoheliographArchwayPinChant, getAstrographBelvedereHairpinAnthem, getRadiometerRotundaClaspOde, getMagnetographPavilionBadgeVerse, getHeliomicrometerBelfryClaspHymn, getPyrgeometerBelvedereBadgeCanticle, getAethrioscopeRotundaClaspSonnet, getCyanometerPavilionClaspOde, getDiaphanometerArchwayClaspChant, getDrosometerPavilionStudBallad, getAtmometerBelfryBucklePsalm, getEriometerDomePinAnthem, getKoniscopeRotundaDropVerse, getScintillometerPavilionBeadHymn, getPhotochronographBelfryBuckleOde, getNephoscopeBelvedereClaspCanticle, getSelenographRotundaClaspSonnet, getAstromicrometerPavilionClaspOde, getBarographBelfryClaspSonnet, getAnemographBelvedereClaspCanticle, getHygrographRotundaClaspSonnet, getThermographPavilionClaspOde, getPluviographBelfryClaspSonnet, getActinographBelvedereClaspCanticle, getSolarigraphRotundaClaspSonnet, getAlbedometerPavilionClaspOde, getPyranometerBelfryClaspSonnet, getCeilometerBelvedereClaspCanticle, getTransmissometerRotundaClaspSonnet, getLuxmeterPavilionClaspOde, getOzonographBelfryClaspSonnet, getAerosolmeterBelvedereClaspCanticle, getPsychrometerRotundaClaspSonnet, getEvaporimeterPavilionClaspOde, getBarocyclonometerBelfryClaspSonnet, getElectrometerBelvedereClaspCanticle, getKeraunographRotundaClaspSonnet, getMeteorospectrographPavilionClaspOde, getAuroragraphBelfryClaspSonnet, getMagnetometerBelvedereClaspCanticle, getIonographRotundaClaspSonnet, getCoronameterPavilionClaspOde, getSpectropolarimeterBelfryClaspSonnet, getRefractometerBelvedereClaspCanticle, getPyrheliographRotundaClaspSonnet, getInterferographPavilionClaspOde, getBolidegraphBelfryClaspSonnet, getZodiacographBelvedereClaspCanticle, getTellurographRotundaClaspSonnet, getSelenopolarimeterPavilionClaspOde, getHeliopolarigraphBelfryClaspSonnet, getCosmographBelvedereClaspCanticle, getEchellegraphRotundaClaspSonnet, getAstropolarimeterPavilionClaspOde, getZeemanographBelfryClaspSonnet, getChronomicrometerBelvedereClaspCanticle, getHeliometrographRotundaClaspSonnet, getDopplerographPavilionClaspOde, getEtalonographBelfryClaspSonnet, getChromospherographBelvedereClaspCanticle, getJubileeDawnVoyagerRank, getStarlightCollectorRank, getWardrobeTailorRank, getFestivalRelicRank } from './dream-story.js';
 const PAYMENT_RECOVERY_KEY = 'tougaigu.payment-recovery.v1';
 // 将动态数据转义后再写入商城模板。
 const esc = val => String(val ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -472,6 +472,10 @@ export function createCommerceStore({
           <small class="welfare-barocyclo-note" data-daily-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与每日星礼纯福利零门槛点击即领说明">零付费纯享福利</small>
           <small class="welfare-aurora-note" data-daily-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与每日星礼满四日自动开启新一轮福利说明">满轮自动续新章</small>
           <small class="welfare-spectropolar-note" data-daily-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与每日星礼零广告直接秒领说明">零广告纯净秒领</small>
+          <small class="welfare-bolideg-note" data-daily-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与每日星礼断签不惩罚不扣已领奖励说明">断签零罚保进度</small>
+          <small class="welfare-heliopolar-note" data-daily-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与每日星礼离线无网环境亦可本地签收说明">离线环境亦可领</small>
+          <small class="welfare-zeemanog-note" data-daily-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与每日星礼签收后按钮自动锁定防重复误点说明">签收锁定防误点</small>
+          <small class="welfare-etalonog-note" data-daily-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与每日星礼四档轮次当前高亮星标直观定位说明">当前轮次高亮标</small>
           <button type="button" class="welfare-claim-btn" data-claim-daily ${daily.claimedToday ? 'disabled' : ''}>
             ${daily.claimedToday ? '今日免费补给已签收 ✓（明日继续）' : `免费领取今日星礼（${daily.entry.title}）`}
           </button>
@@ -499,6 +503,10 @@ export function createCommerceStore({
           <small class="vip-barocyclo-note" data-vip-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与贵宾进度条实时展示距离下一档差额说明">差额进度实时明</small>
           <small class="vip-aurora-note" data-vip-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与贵宾等级终身保级绝不降级说明">终身保级不降阶</small>
           <small class="vip-spectropolar-note" data-vip-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与贵宾档位奖励明细全部公开透明说明">各档礼单全公开</small>
+          <small class="vip-bolideg-note" data-vip-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与贵宾跨多档充值一次性解锁全部达标礼遇说明">跨档一次全解锁</small>
+          <small class="vip-heliopolar-note" data-vip-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与贵宾已达标档位礼遇可随时补领不设时限说明">达标礼遇随时领</small>
+          <small class="vip-zeemanog-note" data-vip-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与贵宾每档里程碑领奖后状态即时持久落盘说明">领奖状态持久存</small>
+          <small class="vip-etalonog-note" data-vip-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与贵宾满级达成后进度条定格荣耀金辉说明">满阶进度定金辉</small>
           <div class="vip-tier-list">
             ${vip.tiers.map(tier => `
               <div class="vip-tier-pill ${tier.claimed ? 'is-claimed' : tier.claimable ? 'is-ready' : ''}" title="${esc(summarizeGrants(tier.grants))}">
@@ -571,6 +579,10 @@ export function createCommerceStore({
           <small class="starpass-barocyclo-note" data-starpass-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与月卡到期前可随时续期无缝衔接天数说明">到期续期无缝接</small>
           <small class="starpass-aurora-note" data-starpass-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与月卡纯手动购买绝无自动扣费陷阱说明">绝无自动续扣费</small>
           <small class="starpass-spectropolar-note" data-starpass-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与月卡购买金额同步计入贵宾累充进度说明">开通同步累贵宾</small>
+          <small class="starpass-bolideg-note" data-starpass-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与月卡首日开通立领即刻奖加首份日签双礼说明">首日双礼齐入包</small>
+          <small class="starpass-heliopolar-note" data-starpass-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与月卡有效期内每日津贴在双游戏任一入口皆可签收说明">双游入口随心签</small>
+          <small class="starpass-zeemanog-note" data-starpass-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与月卡有效期内重复续购天数全额顺延绝不覆盖说明">续购天数全顺延</small>
+          <small class="starpass-etalonog-note" data-starpass-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与月卡每日津贴签收后剩余有效天数实时扣减透明展示说明">余日天数实时明</small>
         </div>
       </section>
     `;
@@ -598,6 +610,10 @@ export function createCommerceStore({
         <small class="commerce-bundles-electro" data-bundles-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与精选礼包实付金额直计入贵宾累充进度说明">直计贵宾累充</small>
         <small class="commerce-bundles-magnetom" data-bundles-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与精选礼包支持微信与支付宝双通道任选支付说明">双通道随心付</small>
         <small class="commerce-bundles-refractom" data-bundles-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与精选礼包购入权益永久绑定存档不过期说明">购入权益不过期</small>
+        <small class="commerce-bundles-zodiacog" data-bundles-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与精选礼包双币内容与数量在卡面逐项清晰列明说明">双币内容逐项明</small>
+        <small class="commerce-bundles-cosmog" data-bundles-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与精选礼包到账双币支持双游戏商城全品目自由支配说明">双游全品自由配</small>
+        <small class="commerce-bundles-chronomicrom" data-bundles-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与精选礼包支持重复选购多次累加双币奖励说明">支持多购全累加</small>
+        <small class="commerce-bundles-chromospherog" data-bundles-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与精选礼包单卡一键直拉起收银台零繁琐购物车说明">单卡一键直拉起</small>
         <span data-bundles-sec-meta="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星盘两百卅三颂与双端共享特权">双端通用 · 即刻入账</span>
       </div>
       <div class="commerce-grid">${bundles.map(renderProductCard).join('')}</div>
@@ -629,6 +645,10 @@ export function createCommerceStore({
         <small class="commerce-bones-evapori" data-bones-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与骨片余额永不过期长期有效说明">余额永久不过期</small>
         <small class="commerce-bones-meteorospec" data-bones-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与骨片充值实付金额全额累入贵宾等级说明">实付直累贵宾值</small>
         <small class="commerce-bones-coronam" data-bones-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与骨片各档明码实价零隐藏手续费说明">明码实价零手续</small>
+        <small class="commerce-bones-interferog" data-bones-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与骨片充值支持任意档位按需叠加无上限说明">按需叠加无上限</small>
+        <small class="commerce-bones-selenopolar" data-bones-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与充值骨片同实战掉落骨片百分百等价通用说明">同掉落等价通用</small>
+        <small class="commerce-bones-astropolar" data-bones-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与骨片各档充值均享原子事务锁防并发覆写说明">原子锁防覆写</small>
+        <small class="commerce-bones-dopplerog" data-bones-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与骨片到账后工坊可升阶按钮同帧即时亮起说明">到账即时亮升阶</small>
         <span data-commerce-sec-meta="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与当前骨片储蓄">当前余额：<b>${num(survivorSave.bones)}</b> 骨片</span>
       </div>
       <div class="commerce-grid is-two">${bonePacks.map(renderProductCard).join('')}</div>
@@ -649,6 +669,10 @@ export function createCommerceStore({
         <small class="commerce-workshop-electro" data-workshop-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与工坊永久技能升级百分之百成功零失败说明">升级百发百中</small>
         <small class="commerce-workshop-magnetom" data-workshop-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与工坊强化等级永久绑定存档绝不随战败损耗说明">战败零掉级损耗</small>
         <small class="commerce-workshop-refractom" data-workshop-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与工坊一键智能强化优先挑选最低骨片消耗项说明">智能择优省骨片</small>
+        <small class="commerce-workshop-zodiacog" data-workshop-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与工坊强化全部满级后按钮自动置灰防误扣骨片说明">满级防误扣保护</small>
+        <small class="commerce-workshop-cosmog" data-workshop-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与工坊每级强化增益数值与消耗骨片在卡面透明预显说明">增益消耗双预显</small>
+        <small class="commerce-workshop-chronomicrom" data-workshop-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与工坊强化零冷却读条轻点瞬间升阶说明">零读条瞬间升阶</small>
+        <small class="commerce-workshop-chromospherog" data-workshop-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与工坊每项技能等级星格点阵直观展示当前与上限说明">当前满阶格点明</small>
         <button type="button" class="commerce-quick-btn" data-smart-upgrade ${allMaxed ? 'disabled' : ''}>
           ${allMaxed ? '全部永久技能已满级 ✓' : `⚡ 一键智能强化（${cheapest.name} · ${num(quickCost)} 骨片）`}
         </button>
@@ -697,6 +721,9 @@ export function createCommerceStore({
         <small class="commerce-hero-kerauno" data-heroes-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与伙伴唤醒后无需额外养成费直接满配出战说明">零养成费直出战</small>
         <small class="commerce-hero-iono" data-heroes-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与伙伴唤醒状态跨浏览器标签页实时同步说明">跨页签实时同步</small>
         <small class="commerce-hero-pyrheliog" data-heroes-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与伙伴唤醒支持骨片与星砂任选解锁说明">双币随心唤伙伴</small>
+        <small class="commerce-hero-tellurog" data-heroes-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与伙伴唤醒一次买断终身拥有零重复购入说明">一次唤醒终身享</small>
+        <small class="commerce-hero-echelleg" data-heroes-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与伙伴唤醒后共享工坊全部已升级永久属性说明">全享工坊强化值</small>
+        <small class="commerce-hero-heliometrog" data-heroes-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与伙伴唤醒进度计数在顶部实时精确展示说明">唤醒进度实时显</small>
         <span data-commerce-sec-meta="2" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与伙伴唤醒进度">已唤醒 ${survivorSave.unlockedCharacters.length} / ${CHARACTERS.length}</span>
       </div>
       <div class="commerce-hero-row">
@@ -743,6 +770,10 @@ export function createCommerceStore({
         <small class="commerce-stardust-evapori" data-stardust-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与星砂余额永不过期长期有效说明">余额永久不过期</small>
         <small class="commerce-stardust-meteorospec" data-stardust-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与星砂充值实付金额全额累入贵宾等级说明">实付直累贵宾值</small>
         <small class="commerce-stardust-coronam" data-stardust-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与星砂各档明码实价零隐藏手续费说明">明码实价零手续</small>
+        <small class="commerce-stardust-interferog" data-stardust-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与星砂充值到账后双游戏钱包同步刷新说明">双端钱包同步刷</small>
+        <small class="commerce-stardust-selenopolar" data-stardust-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与充值星砂同通关星砂百分百等价通用说明">同通关星砂通用</small>
+        <small class="commerce-stardust-astropolar" data-stardust-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与星砂各档充值同样受原子账本锁严密保护说明">星砂锁严护账</small>
+        <small class="commerce-stardust-dopplerog" data-stardust-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与星砂到账后奇物与伙伴星砂兑换按钮即时激活说明">到账即亮兑换项</small>
         <span data-commerce-sec-meta="3" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与星砂储蓄进度">当前余额：<b>${num(rewardSave.stardust)}</b> 星砂</span>
       </div>
       <div class="commerce-grid is-two">${stardustPacks.map(renderProductCard).join('')}</div>
@@ -762,6 +793,9 @@ export function createCommerceStore({
         <small class="commerce-tactical-kerauno" data-tactical-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与战术道具在局内支持快捷键一键瞬发说明">局内快捷键瞬发</small>
         <small class="commerce-tactical-iono" data-tactical-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与战术道具兑换无每日限购上限随需随补说明">无每日限购上限</small>
         <small class="commerce-tactical-pyrheliog" data-tactical-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与战术道具跨存档局永久保留未使用余量说明">未用余量跨局留</small>
+        <small class="commerce-tactical-tellurog" data-tactical-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与生存进行中可在商城直接点击立即施放道具说明">局中商城可直放</small>
+        <small class="commerce-tactical-echelleg" data-tactical-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与复活十字章在角色濒危瞬间自动触发免手动操作说明">复活章濒危自护</small>
+        <small class="commerce-tactical-heliometrog" data-tactical-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与战术道具每次兑换立即刷新卡片库存数字说明">兑换即刷库存数</small>
         <span data-commerce-sec-meta="4" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与双币兑换说明">支持骨片或星砂双币兑换</span>
       </div>
       <div class="commerce-item-grid">
@@ -812,6 +846,9 @@ export function createCommerceStore({
         <small class="commerce-dream-kerauno" data-dream-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与解谜奇物离线断网状态下同样正常生效说明">离线断网亦可用</small>
         <small class="commerce-dream-iono" data-dream-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与解谜奇物跨页签背包数量自动对齐说明">多页签余量对齐</small>
         <small class="commerce-dream-pyrheliog" data-dream-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与解谜奇物兑换后即刻同步顶部随身邮包说明">兑换直通随身包</small>
+        <small class="commerce-dream-tellurog" data-dream-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与解谜关卡进行中可在商城直接点亮使用奇物说明">解谜局中可直用</small>
+        <small class="commerce-dream-echelleg" data-dream-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与解谜奇物储备数量不设上限可安心囤积备用说明">奇物囤积无上限</small>
+        <small class="commerce-dream-heliometrog" data-dream-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与解谜奇物在番外失物与剧场返场关卡同样通用说明">番外返场皆通用</small>
         <span data-commerce-sec-meta="5" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与随身邮包互通说明">与顶部「礼物」随身邮包实时互通</span>
       </div>
       <div class="commerce-item-grid is-three">
@@ -867,6 +904,10 @@ export function createCommerceStore({
         <small class="commerce-orders-electro" data-orders-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与订单补单校验幂等防重复发奖保护说明">补单幂等零重发</small>
         <small class="commerce-orders-magnetom" data-orders-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与订单记录明确标注支付渠道与到账状态说明">渠道状态全透明</small>
         <small class="commerce-orders-refractom" data-orders-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与历史订单凭据本地持久留存随时备查说明">订单凭据长留存</small>
+        <small class="commerce-orders-zodiacog" data-orders-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与待支付订单支持一键重新唤起二维码继续扫码说明">待付订单可续扫</small>
+        <small class="commerce-orders-cosmog" data-orders-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与打开商城自动静默补单恢复未完成发放订单说明">开窗静默自补单</small>
+        <small class="commerce-orders-chronomicrom" data-orders-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与每笔订单精确记录创建时间与实付金额说明">时间金额精记录</small>
+        <small class="commerce-orders-chromospherog" data-orders-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与无历史订单时面板保持极简提示零冗余空表占位说明">无单清爽零占位</small>
         ${apiBase ? '<button type="button" class="commerce-action-btn compact" data-check-orders>查询订单</button>' : ''}
       </div>
       ${paymentState.orders.length === 0 ? '<div class="commerce-empty" data-orders-empty-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听飞艇两百廿五颂与订单存档说明">此浏览器暂无可查看的微信支付订单。</div>' :
@@ -952,6 +993,10 @@ export function createCommerceStore({
               <small class="checkout-evapori-note" data-checkout-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与收银台到账后自动关闭并刷新钱包余额说明">到账自动刷余额</small>
               <small class="checkout-meteorospec-note" data-checkout-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与收银台二维码过期支持一键换新继续支付说明">码过期一键换新</small>
               <small class="checkout-coronam-note" data-checkout-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与收银台实付金额与卡片标价分毫不差说明">标价即最终实付</small>
+              <small class="checkout-interferog-note" data-checkout-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与收银台关闭返回商城绝不扣款产生废单说明">关闭免扣零废单</small>
+              <small class="checkout-selenopolar-note" data-checkout-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与收银台支持随时点击我已支付主动触发即时核验说明">可主动即时核验</small>
+              <small class="checkout-astropolar-note" data-checkout-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与收银台支持键盘Esc键一键快捷安全关闭说明">Esc键快捷关闭</small>
+              <small class="checkout-dopplerog-note" data-checkout-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与收银台关闭时后台轮询计时器立即干净释放说明">关窗即停零驻留</small>
             </div></div>
             <div class="checkout-meta-strip">
               <span data-checkout-merchant-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听沙漏两百廿七辞与商户核销保障">收款方 ${esc(JIUMIAO_MERCHANT.companyName)}</span>
@@ -3300,6 +3345,456 @@ export function createCommerceStore({
       flashStatus(step === 1 ? summary : (sonnet || summary));
       return;
     }
+    const bonesInterferogPillEl = event.target.closest('[data-bones-interferog-pill]');
+    if (bonesInterferogPillEl) {
+      const step = Number(bonesInterferogPillEl.dataset.interferogStep || '0') % 2;
+      bonesInterferogPillEl.dataset.interferogStep = String((step + 1) % 2);
+      bonesInterferogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getInterferographPavilionClaspOde(0);
+      const summary = '✦ 骨片各充值档位支持按需多次选购全额累加，钱包储蓄不设封顶上限。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustInterferogPillEl = event.target.closest('[data-stardust-interferog-pill]');
+    if (stardustInterferogPillEl) {
+      const step = Number(stardustInterferogPillEl.dataset.interferogStep || '0') % 2;
+      stardustInterferogPillEl.dataset.interferogStep = String((step + 1) % 2);
+      stardustInterferogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getInterferographPavilionClaspOde(3);
+      const summary = '✦ 星砂到账后同时刷新《掀起你的头盖骨》与《再活一局》双端钱包余额。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutInterferogPillEl = event.target.closest('[data-checkout-interferog-pill]');
+    if (checkoutInterferogPillEl) {
+      const step = Number(checkoutInterferogPillEl.dataset.interferogStep || '0') % 2;
+      checkoutInterferogPillEl.dataset.interferogStep = String((step + 1) % 2);
+      checkoutInterferogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getInterferographPavilionClaspOde(5);
+      const summary = '✦ 未扫码完成支付前随时关闭收银台均不会产生扣款，重新选购自由无忧。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyBolidegPillEl = event.target.closest('[data-daily-bolideg-pill]');
+    if (dailyBolidegPillEl) {
+      const step = Number(dailyBolidegPillEl.dataset.bolidegStep || '0') % 2;
+      dailyBolidegPillEl.dataset.bolidegStep = String((step + 1) % 2);
+      dailyBolidegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getBolidegraphBelfryClaspSonnet(0);
+      const summary = '✦ 每日免费星礼即使中途间隔数日未登录，也绝无扣罚，重返即续领下一档。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipBolidegPillEl = event.target.closest('[data-vip-bolideg-pill]');
+    if (vipBolidegPillEl) {
+      const step = Number(vipBolidegPillEl.dataset.bolidegStep || '0') % 2;
+      vipBolidegPillEl.dataset.bolidegStep = String((step + 1) % 2);
+      vipBolidegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getBolidegraphBelfryClaspSonnet(2);
+      const summary = '✦ 单笔跨越多档贵宾门槛时，沿途所有已达标档位的里程碑奖励将一次性全部解锁。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassBolidegPillEl = event.target.closest('[data-starpass-bolideg-pill]');
+    if (starpassBolidegPillEl) {
+      const step = Number(starpassBolidegPillEl.dataset.bolidegStep || '0') % 2;
+      starpassBolidegPillEl.dataset.bolidegStep = String((step + 1) % 2);
+      starpassBolidegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getBolidegraphBelfryClaspSonnet(5);
+      const summary = '✦ 星辉月卡开通当日既立即发放开通直赠礼，又可即刻领取当日首份每日津贴。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesZodiacogPillEl = event.target.closest('[data-bundles-zodiacog-pill]');
+    if (bundlesZodiacogPillEl) {
+      const step = Number(bundlesZodiacogPillEl.dataset.zodiacogStep || '0') % 2;
+      bundlesZodiacogPillEl.dataset.zodiacogStep = String((step + 1) % 2);
+      bundlesZodiacogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getZodiacographBelvedereClaspCanticle(0);
+      const summary = '✦ 每款精选礼包所含骨片、星砂与奇物数量均在卡面逐项完整列示，零盲盒概率。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopZodiacogPillEl = event.target.closest('[data-workshop-zodiacog-pill]');
+    if (workshopZodiacogPillEl) {
+      const step = Number(workshopZodiacogPillEl.dataset.zodiacogStep || '0') % 2;
+      workshopZodiacogPillEl.dataset.zodiacogStep = String((step + 1) % 2);
+      workshopZodiacogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getZodiacographBelvedereClaspCanticle(2);
+      const summary = '✦ 单项或全部永久技能达满级上限后自动锁定按钮，彻底杜绝重复误扣骨片。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersZodiacogPillEl = event.target.closest('[data-orders-zodiacog-pill]');
+    if (ordersZodiacogPillEl) {
+      const step = Number(ordersZodiacogPillEl.dataset.zodiacogStep || '0') % 2;
+      ordersZodiacogPillEl.dataset.zodiacogStep = String((step + 1) % 2);
+      ordersZodiacogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getZodiacographBelvedereClaspCanticle(4);
+      const summary = '✦ 仍在有效期内的待支付订单可在订单页随时重新打开收银台二维码继续完成支付。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesTellurogPillEl = event.target.closest('[data-heroes-tellurog-pill]');
+    if (heroesTellurogPillEl) {
+      const step = Number(heroesTellurogPillEl.dataset.tellurogStep || '0') % 2;
+      heroesTellurogPillEl.dataset.tellurogStep = String((step + 1) % 2);
+      heroesTellurogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getTellurographRotundaClaspSonnet(0);
+      const summary = '✦ 每位伙伴一经唤醒即永久归属存档并锁定已拥有状态，绝不会发生重复扣费。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalTellurogPillEl = event.target.closest('[data-tactical-tellurog-pill]');
+    if (tacticalTellurogPillEl) {
+      const step = Number(tacticalTellurogPillEl.dataset.tellurogStep || '0') % 2;
+      tacticalTellurogPillEl.dataset.tellurogStep = String((step + 1) % 2);
+      tacticalTellurogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getTellurographRotundaClaspSonnet(2);
+      const summary = '✦ 在《再活一局》战局内打开商城时，可直接点击卡片上的立即施放按钮即时生效。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamTellurogPillEl = event.target.closest('[data-dream-tellurog-pill]');
+    if (dreamTellurogPillEl) {
+      const step = Number(dreamTellurogPillEl.dataset.tellurogStep || '0') % 2;
+      dreamTellurogPillEl.dataset.tellurogStep = String((step + 1) % 2);
+      dreamTellurogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getTellurographRotundaClaspSonnet(5);
+      const summary = '✦ 在《掀起你的头盖骨》关卡中打开商城，亦可直接点击奇物卡片立即触发护佑效果。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesSelenopolarPillEl = event.target.closest('[data-bones-selenopolar-pill]');
+    if (bonesSelenopolarPillEl) {
+      const step = Number(bonesSelenopolarPillEl.dataset.selenopolarStep || '0') % 2;
+      bonesSelenopolarPillEl.dataset.selenopolarStep = String((step + 1) % 2);
+      bonesSelenopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSelenopolarimeterPavilionClaspOde(0);
+      const summary = '✦ 商城补给骨片与战局通关获取的骨片合并入账、100% 等价通用，无绑定区分。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustSelenopolarPillEl = event.target.closest('[data-stardust-selenopolar-pill]');
+    if (stardustSelenopolarPillEl) {
+      const step = Number(stardustSelenopolarPillEl.dataset.selenopolarStep || '0') % 2;
+      stardustSelenopolarPillEl.dataset.selenopolarStep = String((step + 1) % 2);
+      stardustSelenopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSelenopolarimeterPavilionClaspOde(3);
+      const summary = '✦ 商城补给星砂与章节探索收集的星砂完全同池合并，可兑换商城内任意星砂项目。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutSelenopolarPillEl = event.target.closest('[data-checkout-selenopolar-pill]');
+    if (checkoutSelenopolarPillEl) {
+      const step = Number(checkoutSelenopolarPillEl.dataset.selenopolarStep || '0') % 2;
+      checkoutSelenopolarPillEl.dataset.selenopolarStep = String((step + 1) % 2);
+      checkoutSelenopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSelenopolarimeterPavilionClaspOde(5);
+      const summary = '✦ 手机端完成付款后，除自动轮询外还可随时点击收银台核验按钮立即拉取到账结果。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyHeliopolarPillEl = event.target.closest('[data-daily-heliopolar-pill]');
+    if (dailyHeliopolarPillEl) {
+      const step = Number(dailyHeliopolarPillEl.dataset.heliopolarStep || '0') % 2;
+      dailyHeliopolarPillEl.dataset.heliopolarStep = String((step + 1) % 2);
+      dailyHeliopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliopolarigraphBelfryClaspSonnet(0);
+      const summary = '✦ 每日免费星礼基于本地日历判定，即使处于离线单机状态亦可照常签收入包。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipHeliopolarPillEl = event.target.closest('[data-vip-heliopolar-pill]');
+    if (vipHeliopolarPillEl) {
+      const step = Number(vipHeliopolarPillEl.dataset.heliopolarStep || '0') % 2;
+      vipHeliopolarPillEl.dataset.heliopolarStep = String((step + 1) % 2);
+      vipHeliopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliopolarigraphBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾里程碑达标后待领礼遇长期保留资格，何时打开商城点击均可全额补领。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassHeliopolarPillEl = event.target.closest('[data-starpass-heliopolar-pill]');
+    if (starpassHeliopolarPillEl) {
+      const step = Number(starpassHeliopolarPillEl.dataset.heliopolarStep || '0') % 2;
+      starpassHeliopolarPillEl.dataset.heliopolarStep = String((step + 1) % 2);
+      starpassHeliopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliopolarigraphBelfryClaspSonnet(5);
+      const summary = '✦ 月卡每日津贴在《掀起你的头盖骨》与《再活一局》任意一端的商城打开均可一键领取。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesCosmogPillEl = event.target.closest('[data-bundles-cosmog-pill]');
+    if (bundlesCosmogPillEl) {
+      const step = Number(bundlesCosmogPillEl.dataset.cosmogStep || '0') % 2;
+      bundlesCosmogPillEl.dataset.cosmogStep = String((step + 1) % 2);
+      bundlesCosmogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getCosmographBelvedereClaspCanticle(0);
+      const summary = '✦ 精选礼包发放的骨片与星砂可在工坊强化、伙伴唤醒、战术道具及解谜奇物间自由支配。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopCosmogPillEl = event.target.closest('[data-workshop-cosmog-pill]');
+    if (workshopCosmogPillEl) {
+      const step = Number(workshopCosmogPillEl.dataset.cosmogStep || '0') % 2;
+      workshopCosmogPillEl.dataset.cosmogStep = String((step + 1) % 2);
+      workshopCosmogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getCosmographBelvedereClaspCanticle(2);
+      const summary = '✦ 工坊每张技能卡片均清晰列示当前等级、属性增益描述与下一级所需精确骨片数。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersCosmogPillEl = event.target.closest('[data-orders-cosmog-pill]');
+    if (ordersCosmogPillEl) {
+      const step = Number(ordersCosmogPillEl.dataset.cosmogStep || '0') % 2;
+      ordersCosmogPillEl.dataset.cosmogStep = String((step + 1) % 2);
+      ordersCosmogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getCosmographBelvedereClaspCanticle(4);
+      const summary = '✦ 若付款后意外关闭页面，下次启动或打开商城时将自动静默核验并补齐待发放权益。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesEchellegPillEl = event.target.closest('[data-heroes-echelleg-pill]');
+    if (heroesEchellegPillEl) {
+      const step = Number(heroesEchellegPillEl.dataset.echellegStep || '0') % 2;
+      heroesEchellegPillEl.dataset.echellegStep = String((step + 1) % 2);
+      heroesEchellegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEchellegraphRotundaClaspSonnet(0);
+      const summary = '✦ 新唤醒的每位伙伴出战时，均自动完整继承骨骼工坊已点亮的全部永久技能等级。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalEchellegPillEl = event.target.closest('[data-tactical-echelleg-pill]');
+    if (tacticalEchellegPillEl) {
+      const step = Number(tacticalEchellegPillEl.dataset.echellegStep || '0') % 2;
+      tacticalEchellegPillEl.dataset.echellegStep = String((step + 1) % 2);
+      tacticalEchellegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEchellegraphRotundaClaspSonnet(2);
+      const summary = '✦ 背包内备有复活十字章时，角色生命归零瞬间将自动触发满状态复苏，无需手动按键。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamEchellegPillEl = event.target.closest('[data-dream-echelleg-pill]');
+    if (dreamEchellegPillEl) {
+      const step = Number(dreamEchellegPillEl.dataset.echellegStep || '0') % 2;
+      dreamEchellegPillEl.dataset.echellegStep = String((step + 1) % 2);
+      dreamEchellegPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEchellegraphRotundaClaspSonnet(5);
+      const summary = '✦ 羽毛护符、星辰罗盘与萤火糖果在随身邮包中的持有上限完全开放，可按需充裕储备。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesAstropolarPillEl = event.target.closest('[data-bones-astropolar-pill]');
+    if (bonesAstropolarPillEl) {
+      const step = Number(bonesAstropolarPillEl.dataset.astropolarStep || '0') % 2;
+      bonesAstropolarPillEl.dataset.astropolarStep = String((step + 1) % 2);
+      bonesAstropolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getAstropolarimeterPavilionClaspOde(0);
+      const summary = '✦ 骨片发放全程受本地原子变更锁保护，多页签同时运行亦绝不发生余额覆盖。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustAstropolarPillEl = event.target.closest('[data-stardust-astropolar-pill]');
+    if (stardustAstropolarPillEl) {
+      const step = Number(stardustAstropolarPillEl.dataset.astropolarStep || '0') % 2;
+      stardustAstropolarPillEl.dataset.astropolarStep = String((step + 1) % 2);
+      stardustAstropolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getAstropolarimeterPavilionClaspOde(3);
+      const summary = '✦ 星砂入账同样走统一原子投递锁与对账投影，确保每一枚星砂精准落盘。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutAstropolarPillEl = event.target.closest('[data-checkout-astropolar-pill]');
+    if (checkoutAstropolarPillEl) {
+      const step = Number(checkoutAstropolarPillEl.dataset.astropolarStep || '0') % 2;
+      checkoutAstropolarPillEl.dataset.astropolarStep = String((step + 1) % 2);
+      checkoutAstropolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getAstropolarimeterPavilionClaspOde(5);
+      const summary = '✦ 收银台打开期间支持按下键盘 Esc 键一键安全退回商品列表，全键盘操控顺畅无阻。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyZeemanogPillEl = event.target.closest('[data-daily-zeemanog-pill]');
+    if (dailyZeemanogPillEl) {
+      const step = Number(dailyZeemanogPillEl.dataset.zeemanogStep || '0') % 2;
+      dailyZeemanogPillEl.dataset.zeemanogStep = String((step + 1) % 2);
+      dailyZeemanogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getZeemanographBelfryClaspSonnet(0);
+      const summary = '✦ 当日星礼签收后按钮立即切换为已签收禁用态，清晰提示明日续领不产生干扰。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipZeemanogPillEl = event.target.closest('[data-vip-zeemanog-pill]');
+    if (vipZeemanogPillEl) {
+      const step = Number(vipZeemanogPillEl.dataset.zeemanogStep || '0') % 2;
+      vipZeemanogPillEl.dataset.zeemanogStep = String((step + 1) % 2);
+      vipZeemanogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getZeemanographBelfryClaspSonnet(2);
+      const summary = '✦ 每档贵宾里程碑礼遇领取后即刻写入持久存档并标记已领徽记，账目清晰可溯。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassZeemanogPillEl = event.target.closest('[data-starpass-zeemanog-pill]');
+    if (starpassZeemanogPillEl) {
+      const step = Number(starpassZeemanogPillEl.dataset.zeemanogStep || '0') % 2;
+      starpassZeemanogPillEl.dataset.zeemanogStep = String((step + 1) % 2);
+      starpassZeemanogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getZeemanographBelfryClaspSonnet(5);
+      const summary = '✦ 月卡尚未到期前提前续购，新增 30 日有效期将在原剩余天数基础上全额累加顺延。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesChronomicromPillEl = event.target.closest('[data-bundles-chronomicrom-pill]');
+    if (bundlesChronomicromPillEl) {
+      const step = Number(bundlesChronomicromPillEl.dataset.chronomicromStep || '0') % 2;
+      bundlesChronomicromPillEl.dataset.chronomicromStep = String((step + 1) % 2);
+      bundlesChronomicromPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChronomicrometerBelvedereClaspCanticle(0);
+      const summary = '✦ 精选礼包不设终身单次限购锁，每次购入内含双币与道具均按单全额累加发放。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopChronomicromPillEl = event.target.closest('[data-workshop-chronomicrom-pill]');
+    if (workshopChronomicromPillEl) {
+      const step = Number(workshopChronomicromPillEl.dataset.chronomicromStep || '0') % 2;
+      workshopChronomicromPillEl.dataset.chronomicromStep = String((step + 1) % 2);
+      workshopChronomicromPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChronomicrometerBelvedereClaspCanticle(2);
+      const summary = '✦ 骨骼工坊所有永久技能升级均无建造倒计时或冷却等待，点击瞬间完成升阶。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersChronomicromPillEl = event.target.closest('[data-orders-chronomicrom-pill]');
+    if (ordersChronomicromPillEl) {
+      const step = Number(ordersChronomicromPillEl.dataset.chronomicromStep || '0') % 2;
+      ordersChronomicromPillEl.dataset.chronomicromStep = String((step + 1) % 2);
+      ordersChronomicromPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChronomicrometerBelvedereClaspCanticle(4);
+      const summary = '✦ 每条订单卡片均完整展示商品名称、精确人民币金额、单号与实时核销进度。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesHeliometrogPillEl = event.target.closest('[data-heroes-heliometrog-pill]');
+    if (heroesHeliometrogPillEl) {
+      const step = Number(heroesHeliometrogPillEl.dataset.heliometrogStep || '0') % 2;
+      heroesHeliometrogPillEl.dataset.heliometrogStep = String((step + 1) % 2);
+      heroesHeliometrogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliometrographRotundaClaspSonnet(0);
+      const summary = '✦ 伙伴名录右上角实时统计已唤醒人数与全员总数，收集进度一目了然。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalHeliometrogPillEl = event.target.closest('[data-tactical-heliometrog-pill]');
+    if (tacticalHeliometrogPillEl) {
+      const step = Number(tacticalHeliometrogPillEl.dataset.heliometrogStep || '0') % 2;
+      tacticalHeliometrogPillEl.dataset.heliometrogStep = String((step + 1) % 2);
+      tacticalHeliometrogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliometrographRotundaClaspSonnet(2);
+      const summary = '✦ 每次使用骨片或星砂兑换战术道具后，卡片持有余量与顶部钱包数值即刻同帧更新。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamHeliometrogPillEl = event.target.closest('[data-dream-heliometrog-pill]');
+    if (dreamHeliometrogPillEl) {
+      const step = Number(dreamHeliometrogPillEl.dataset.heliometrogStep || '0') % 2;
+      dreamHeliometrogPillEl.dataset.heliometrogStep = String((step + 1) % 2);
+      dreamHeliometrogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliometrographRotundaClaspSonnet(5);
+      const summary = '✦ 解谜奇物不仅支持六幕主线与十幕节日，在旅途番外与返场探索中亦同样随时护航。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesDopplerogPillEl = event.target.closest('[data-bones-dopplerog-pill]');
+    if (bonesDopplerogPillEl) {
+      const step = Number(bonesDopplerogPillEl.dataset.dopplerogStep || '0') % 2;
+      bonesDopplerogPillEl.dataset.dopplerogStep = String((step + 1) % 2);
+      bonesDopplerogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getDopplerographPavilionClaspOde(0);
+      const summary = '✦ 骨片核销入账瞬间，同屏骨骼工坊与一键智能强化按钮状态将自动重算并即时点亮。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustDopplerogPillEl = event.target.closest('[data-stardust-dopplerog-pill]');
+    if (stardustDopplerogPillEl) {
+      const step = Number(stardustDopplerogPillEl.dataset.dopplerogStep || '0') % 2;
+      stardustDopplerogPillEl.dataset.dopplerogStep = String((step + 1) % 2);
+      stardustDopplerogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getDopplerographPavilionClaspOde(3);
+      const summary = '✦ 星砂核销入账瞬间，同屏伙伴唤醒、战术道具与解谜奇物的星砂兑换项将同步激活可点。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutDopplerogPillEl = event.target.closest('[data-checkout-dopplerog-pill]');
+    if (checkoutDopplerogPillEl) {
+      const step = Number(checkoutDopplerogPillEl.dataset.dopplerogStep || '0') % 2;
+      checkoutDopplerogPillEl.dataset.dopplerogStep = String((step + 1) % 2);
+      checkoutDopplerogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getDopplerographPavilionClaspOde(5);
+      const summary = '✦ 关闭收银台或商城弹窗时后台查单轮询立即彻底停止，实战帧率零后台资源占用。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyEtalonogPillEl = event.target.closest('[data-daily-etalonog-pill]');
+    if (dailyEtalonogPillEl) {
+      const step = Number(dailyEtalonogPillEl.dataset.etalonogStep || '0') % 2;
+      dailyEtalonogPillEl.dataset.etalonogStep = String((step + 1) % 2);
+      dailyEtalonogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEtalonographBelfryClaspSonnet(0);
+      const summary = '✦ 每日星礼四档轮次条对今日所处档位自动点亮高亮边框，下一档待领补给一目了然。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipEtalonogPillEl = event.target.closest('[data-vip-etalonog-pill]');
+    if (vipEtalonogPillEl) {
+      const step = Number(vipEtalonogPillEl.dataset.etalonogStep || '0') % 2;
+      vipEtalonogPillEl.dataset.etalonogStep = String((step + 1) % 2);
+      vipEtalonogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEtalonographBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾累充达成最高星阶后进度条自动定格为满格荣耀金辉，不再显示冗余差额提示。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassEtalonogPillEl = event.target.closest('[data-starpass-etalonog-pill]');
+    if (starpassEtalonogPillEl) {
+      const step = Number(starpassEtalonogPillEl.dataset.etalonogStep || '0') % 2;
+      starpassEtalonogPillEl.dataset.etalonogStep = String((step + 1) % 2);
+      starpassEtalonogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getEtalonographBelfryClaspSonnet(5);
+      const summary = '✦ 星旅月卡状态栏实时展示当前剩余有效天数与今日津贴签收状态，周期账目透明直观。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesChromospherogPillEl = event.target.closest('[data-bundles-chromospherog-pill]');
+    if (bundlesChromospherogPillEl) {
+      const step = Number(bundlesChromospherogPillEl.dataset.chromospherogStep || '0') % 2;
+      bundlesChromospherogPillEl.dataset.chromospherogStep = String((step + 1) % 2);
+      bundlesChromospherogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChromospherographBelvedereClaspCanticle(0);
+      const summary = '✦ 精选礼包采用单品一键直拉起收银台设计，无需繁琐凑单或清空购物车，即选即扫。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopChromospherogPillEl = event.target.closest('[data-workshop-chromospherog-pill]');
+    if (workshopChromospherogPillEl) {
+      const step = Number(workshopChromospherogPillEl.dataset.chromospherogStep || '0') % 2;
+      workshopChromospherogPillEl.dataset.chromospherogStep = String((step + 1) % 2);
+      workshopChromospherogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChromospherographBelvedereClaspCanticle(2);
+      const summary = '✦ 工坊每张技能卡均配备可视星格点阵，已点亮阶数与距离满阶剩余格数一目了然。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersChromospherogPillEl = event.target.closest('[data-orders-chromospherog-pill]');
+    if (ordersChromospherogPillEl) {
+      const step = Number(ordersChromospherogPillEl.dataset.chromospherogStep || '0') % 2;
+      ordersChromospherogPillEl.dataset.chromospherogStep = String((step + 1) % 2);
+      ordersChromospherogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getChromospherographBelvedereClaspCanticle(4);
+      const summary = '✦ 尚未产生充值记录时订单区仅保留轻量单行提示，零冗余空表占位保持界面清爽。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
     const commerceAstroPillEl = event.target.closest('[data-commerce-astro-pill]');
     if (commerceAstroPillEl) {
       const step = Number(commerceAstroPillEl.dataset.commerceAstroPill || '0') % 2;
@@ -4426,7 +4921,7 @@ export function createCommerceStore({
     }
     if (event.key === 'Enter' || event.key === ' ') {
       if (event.isComposing || event.keyCode === 229) return;
-      const walletPill = event.target.closest?.('[data-wallet-pill],#commerce-title[data-commerce-heading],[data-daily-welfare-badge],[data-vip-welfare-badge],[data-starpass-emblem],[data-starpass-status],[data-starpass-heading],[data-starpass-subtitle],[data-commerce-sec-head],[data-commerce-sec-meta],[data-commerce-card-tag],[data-commerce-card-title],[data-commerce-card-sub],[data-skill-card-name],[data-skill-card-level],[data-skill-card-desc],[data-tactical-item-icon],[data-tactical-item-title],[data-tactical-item-desc],[data-dream-item-title],[data-dream-item-price],[data-dream-item-desc],[data-vip-progress-note],[data-hero-chip-title],[data-hero-chip-desc],[data-daily-entry-title],[data-vip-tier-title],[data-vip-tier-grants],[data-starpass-imm-label],[data-starpass-daily-label],[data-orders-sec-head],[data-orders-empty-note],[data-order-row-title],[data-order-row-status],[data-commerce-card-price],[data-checkout-title],[data-checkout-help-note],[data-checkout-scan-hint],[data-checkout-price-label],[data-checkout-merchant-note],[data-orders-legacy-head],[data-checkout-big-amount],[data-checkout-order-no],[data-orders-legacy-badge],[data-orders-legacy-title],[data-orders-legacy-orderno],[data-tactical-item-badge],[data-dream-item-icon],[data-order-row-orderno],[data-grant-chip-pill],[data-order-row-payer],[data-checkout-qr-fallback],[data-vip-bar-track],[data-skill-card-pips],[data-checkout-qr-img],[data-daily-step-day],[data-bundles-sec-head],[data-bundles-sec-meta],[data-commerce-brand-badge],[data-orders-refresh-hint],[data-checkout-security-pill],[data-daily-streak-pill],[data-starpass-cycle-note],[data-checkout-channel-pill],[data-vip-benefit-note],[data-workshop-sync-note],[data-checkout-storage-pill],[data-hero-roster-note],[data-tactical-sync-note],[data-dream-pouch-note],[data-bundles-double-note],[data-bones-double-note],[data-stardust-double-note],[data-commerce-card-sync],[data-daily-reset-note],[data-order-row-sync],[data-skill-card-sync],[data-tactical-item-sync],[data-dream-item-sync],[data-vip-tier-note],[data-hero-chip-sync],[data-orders-legacy-note],[data-starpass-pet-note],[data-checkout-qr-refresh-note],[data-checkout-currency-note],[data-commerce-wallet-hint],[data-orders-merchant-pill],[data-order-side-note],[data-starpass-imm-note],[data-starpass-daily-note],[data-starpass-buy-note],[data-commerce-card-merchant],[data-checkout-head-badge],[data-checkout-actions-note],[data-skill-card-cap],[data-tactical-item-mode],[data-dream-item-mode],[data-daily-free-pill],[data-vip-verify-pill],[data-starpass-shared-pill],[data-bones-instant-pill],[data-hero-chip-weapon],[data-stardust-instant-pill],[data-commerce-card-vip],[data-bundles-vip-pill],[data-checkout-vip-pill],[data-commerce-jubilee-pill],[data-workshop-smart-pill],[data-orders-recovery-pill],[data-commerce-wallet-lock],[data-tactical-trial-pill],[data-dream-safe-pill],[data-skill-card-persist],[data-tactical-item-persist],[data-dream-item-persist],[data-daily-cycle-pill],[data-vip-multi-pill],[data-starpass-extend-pill],[data-order-row-vip],[data-checkout-qr-safe-pill],[data-checkout-idempotent-pill],[data-commerce-card-perm],[data-bundles-flex-pill],[data-bones-carry-pill],[data-stardust-carry-pill],[data-tactical-dual-pill],[data-dream-festival-pill],[data-skill-card-trial],[data-hero-roster-pill],[data-hero-chip-meta],[data-daily-shared-pill],[data-vip-tier-perm],[data-starpass-vip-pill],[data-orders-local-pill],[data-order-side-keep],[data-orders-legacy-safe],[data-commerce-offline-pill],[data-commerce-wallet-persist],[data-workshop-instant-pill],[data-starpass-offline-pill],[data-tactical-item-hotkey],[data-dream-item-pouch],[data-checkout-head-direct],[data-checkout-exact-pill],[data-checkout-crosstab-pill],[data-commerce-card-nofee],[data-daily-keep-pill],[data-vip-shared-pill],[data-starpass-norenew-pill],[data-starpass-imm-perm],[data-skill-card-nolvloss],[data-tactical-item-nocd],[data-dream-item-instant],[data-checkout-perm-pill],[data-bones-direct-pill],[data-dream-nocd-pill],[data-orders-idemp-pill],[data-starpass-daily-perm],[data-starpass-crosstab-pill],[data-workshop-nofee-pill],[data-commerce-card-crosstab],[data-daily-offline-pill],[data-vip-nodecay-pill],[data-bundles-perm-pill],[data-hero-perm-pill],[data-stardust-direct-pill],[data-skill-card-nocd],[data-hero-chip-offline],[data-checkout-nofee-pill],[data-vip-instant-pill],[data-vip-tier-direct],[data-checkout-head-manual],[data-tactical-item-offline],[data-dream-item-offline],[data-order-side-nofee],[data-commerce-direct-pill],[data-commerce-wallet-nocap],[data-checkout-instant-pill],[data-starpass-atomic-pill],[data-bundles-atomic-pill],[data-orders-atomic-pill],[data-bones-atomic-pill],[data-workshop-atomic-pill],[data-tactical-atomic-pill],[data-hero-atomic-pill],[data-stardust-atomic-pill],[data-dream-atomic-pill],[data-commerce-card-atomic],[data-daily-atomic-pill],[data-vip-atomic-pill],[data-starpass-spec-pill],[data-checkout-spec-pill],[data-checkout-atomic-pill],[data-skill-card-atomic],[data-order-row-snap],[data-orders-legacy-snap],[data-commerce-astro-pill],[data-commerce-wallet-astro],[data-checkout-head-astro],[data-hero-chip-radio],[data-tactical-item-radio],[data-dream-item-radio],[data-vip-tier-magneto],[data-starpass-imm-magneto],[data-checkout-qr-magneto],[data-daily-helio-pill],[data-workshop-helio-pill],[data-orders-helio-pill],[data-vip-pyrgeo-pill],[data-bundles-pyrgeo-pill],[data-skill-card-pyrgeo],[data-bones-aethrio-pill],[data-stardust-aethrio-pill],[data-tactical-aethrio-pill],[data-hero-cyano-pill],[data-dream-cyano-pill],[data-checkout-cyano-pill],[data-commerce-card-diaphano],[data-order-side-diaphano],[data-orders-legacy-diaphano],[data-commerce-droso-pill],[data-starpass-droso-pill],[data-checkout-droso-pill],[data-commerce-wallet-atmo],[data-hero-chip-atmo],[data-checkout-atmo-pill],[data-commerce-erio-pill],[data-starpass-erio-pill],[data-checkout-head-erio],[data-starpass-daily-koni],[data-tactical-item-koni],[data-dream-item-koni],[data-vip-tier-scint],[data-order-row-scint],[data-checkout-qr-scint],[data-daily-chrono-pill],[data-vip-chrono-pill],[data-starpass-chrono-pill],[data-bundles-nepho-pill],[data-workshop-nepho-pill],[data-orders-nepho-pill],[data-heroes-seleno-pill],[data-tactical-seleno-pill],[data-dream-seleno-pill],[data-bones-astromic-pill],[data-stardust-astromic-pill],[data-checkout-astromic-pill],[data-daily-baro-pill],[data-vip-baro-pill],[data-starpass-baro-pill],[data-bundles-anemo-pill],[data-workshop-anemo-pill],[data-orders-anemo-pill],[data-heroes-hygro-pill],[data-tactical-hygro-pill],[data-dream-hygro-pill],[data-bones-thermo-pill],[data-stardust-thermo-pill],[data-checkout-thermo-pill],[data-daily-pluvio-pill],[data-vip-pluvio-pill],[data-starpass-pluvio-pill],[data-bundles-actino-pill],[data-workshop-actino-pill],[data-orders-actino-pill],[data-heroes-solari-pill],[data-tactical-solari-pill],[data-dream-solari-pill],[data-bones-albedo-pill],[data-stardust-albedo-pill],[data-checkout-albedo-pill],[data-daily-pyrano-pill],[data-vip-pyrano-pill],[data-starpass-pyrano-pill],[data-bundles-ceilo-pill],[data-workshop-ceilo-pill],[data-orders-ceilo-pill],[data-heroes-transmisso-pill],[data-tactical-transmisso-pill],[data-dream-transmisso-pill],[data-bones-lux-pill],[data-stardust-lux-pill],[data-checkout-lux-pill],[data-daily-ozono-pill],[data-vip-ozono-pill],[data-starpass-ozono-pill],[data-bundles-aerosol-pill],[data-workshop-aerosol-pill],[data-orders-aerosol-pill],[data-heroes-psychro-pill],[data-tactical-psychro-pill],[data-dream-psychro-pill],[data-bones-evapori-pill],[data-stardust-evapori-pill],[data-checkout-evapori-pill],[data-daily-barocyclo-pill],[data-vip-barocyclo-pill],[data-starpass-barocyclo-pill],[data-bundles-electro-pill],[data-workshop-electro-pill],[data-orders-electro-pill],[data-heroes-kerauno-pill],[data-tactical-kerauno-pill],[data-dream-kerauno-pill],[data-bones-meteorospec-pill],[data-stardust-meteorospec-pill],[data-checkout-meteorospec-pill],[data-daily-aurora-pill],[data-vip-aurora-pill],[data-starpass-aurora-pill],[data-bundles-magnetom-pill],[data-workshop-magnetom-pill],[data-orders-magnetom-pill],[data-heroes-iono-pill],[data-tactical-iono-pill],[data-dream-iono-pill],[data-bones-coronam-pill],[data-stardust-coronam-pill],[data-checkout-coronam-pill],[data-daily-spectropolar-pill],[data-vip-spectropolar-pill],[data-starpass-spectropolar-pill],[data-bundles-refractom-pill],[data-workshop-refractom-pill],[data-orders-refractom-pill],[data-heroes-pyrheliog-pill],[data-tactical-pyrheliog-pill],[data-dream-pyrheliog-pill]');
+      const walletPill = event.target.closest?.('[data-wallet-pill],#commerce-title[data-commerce-heading],[data-daily-welfare-badge],[data-vip-welfare-badge],[data-starpass-emblem],[data-starpass-status],[data-starpass-heading],[data-starpass-subtitle],[data-commerce-sec-head],[data-commerce-sec-meta],[data-commerce-card-tag],[data-commerce-card-title],[data-commerce-card-sub],[data-skill-card-name],[data-skill-card-level],[data-skill-card-desc],[data-tactical-item-icon],[data-tactical-item-title],[data-tactical-item-desc],[data-dream-item-title],[data-dream-item-price],[data-dream-item-desc],[data-vip-progress-note],[data-hero-chip-title],[data-hero-chip-desc],[data-daily-entry-title],[data-vip-tier-title],[data-vip-tier-grants],[data-starpass-imm-label],[data-starpass-daily-label],[data-orders-sec-head],[data-orders-empty-note],[data-order-row-title],[data-order-row-status],[data-commerce-card-price],[data-checkout-title],[data-checkout-help-note],[data-checkout-scan-hint],[data-checkout-price-label],[data-checkout-merchant-note],[data-orders-legacy-head],[data-checkout-big-amount],[data-checkout-order-no],[data-orders-legacy-badge],[data-orders-legacy-title],[data-orders-legacy-orderno],[data-tactical-item-badge],[data-dream-item-icon],[data-order-row-orderno],[data-grant-chip-pill],[data-order-row-payer],[data-checkout-qr-fallback],[data-vip-bar-track],[data-skill-card-pips],[data-checkout-qr-img],[data-daily-step-day],[data-bundles-sec-head],[data-bundles-sec-meta],[data-commerce-brand-badge],[data-orders-refresh-hint],[data-checkout-security-pill],[data-daily-streak-pill],[data-starpass-cycle-note],[data-checkout-channel-pill],[data-vip-benefit-note],[data-workshop-sync-note],[data-checkout-storage-pill],[data-hero-roster-note],[data-tactical-sync-note],[data-dream-pouch-note],[data-bundles-double-note],[data-bones-double-note],[data-stardust-double-note],[data-commerce-card-sync],[data-daily-reset-note],[data-order-row-sync],[data-skill-card-sync],[data-tactical-item-sync],[data-dream-item-sync],[data-vip-tier-note],[data-hero-chip-sync],[data-orders-legacy-note],[data-starpass-pet-note],[data-checkout-qr-refresh-note],[data-checkout-currency-note],[data-commerce-wallet-hint],[data-orders-merchant-pill],[data-order-side-note],[data-starpass-imm-note],[data-starpass-daily-note],[data-starpass-buy-note],[data-commerce-card-merchant],[data-checkout-head-badge],[data-checkout-actions-note],[data-skill-card-cap],[data-tactical-item-mode],[data-dream-item-mode],[data-daily-free-pill],[data-vip-verify-pill],[data-starpass-shared-pill],[data-bones-instant-pill],[data-hero-chip-weapon],[data-stardust-instant-pill],[data-commerce-card-vip],[data-bundles-vip-pill],[data-checkout-vip-pill],[data-commerce-jubilee-pill],[data-workshop-smart-pill],[data-orders-recovery-pill],[data-commerce-wallet-lock],[data-tactical-trial-pill],[data-dream-safe-pill],[data-skill-card-persist],[data-tactical-item-persist],[data-dream-item-persist],[data-daily-cycle-pill],[data-vip-multi-pill],[data-starpass-extend-pill],[data-order-row-vip],[data-checkout-qr-safe-pill],[data-checkout-idempotent-pill],[data-commerce-card-perm],[data-bundles-flex-pill],[data-bones-carry-pill],[data-stardust-carry-pill],[data-tactical-dual-pill],[data-dream-festival-pill],[data-skill-card-trial],[data-hero-roster-pill],[data-hero-chip-meta],[data-daily-shared-pill],[data-vip-tier-perm],[data-starpass-vip-pill],[data-orders-local-pill],[data-order-side-keep],[data-orders-legacy-safe],[data-commerce-offline-pill],[data-commerce-wallet-persist],[data-workshop-instant-pill],[data-starpass-offline-pill],[data-tactical-item-hotkey],[data-dream-item-pouch],[data-checkout-head-direct],[data-checkout-exact-pill],[data-checkout-crosstab-pill],[data-commerce-card-nofee],[data-daily-keep-pill],[data-vip-shared-pill],[data-starpass-norenew-pill],[data-starpass-imm-perm],[data-skill-card-nolvloss],[data-tactical-item-nocd],[data-dream-item-instant],[data-checkout-perm-pill],[data-bones-direct-pill],[data-dream-nocd-pill],[data-orders-idemp-pill],[data-starpass-daily-perm],[data-starpass-crosstab-pill],[data-workshop-nofee-pill],[data-commerce-card-crosstab],[data-daily-offline-pill],[data-vip-nodecay-pill],[data-bundles-perm-pill],[data-hero-perm-pill],[data-stardust-direct-pill],[data-skill-card-nocd],[data-hero-chip-offline],[data-checkout-nofee-pill],[data-vip-instant-pill],[data-vip-tier-direct],[data-checkout-head-manual],[data-tactical-item-offline],[data-dream-item-offline],[data-order-side-nofee],[data-commerce-direct-pill],[data-commerce-wallet-nocap],[data-checkout-instant-pill],[data-starpass-atomic-pill],[data-bundles-atomic-pill],[data-orders-atomic-pill],[data-bones-atomic-pill],[data-workshop-atomic-pill],[data-tactical-atomic-pill],[data-hero-atomic-pill],[data-stardust-atomic-pill],[data-dream-atomic-pill],[data-commerce-card-atomic],[data-daily-atomic-pill],[data-vip-atomic-pill],[data-starpass-spec-pill],[data-checkout-spec-pill],[data-checkout-atomic-pill],[data-skill-card-atomic],[data-order-row-snap],[data-orders-legacy-snap],[data-commerce-astro-pill],[data-commerce-wallet-astro],[data-checkout-head-astro],[data-hero-chip-radio],[data-tactical-item-radio],[data-dream-item-radio],[data-vip-tier-magneto],[data-starpass-imm-magneto],[data-checkout-qr-magneto],[data-daily-helio-pill],[data-workshop-helio-pill],[data-orders-helio-pill],[data-vip-pyrgeo-pill],[data-bundles-pyrgeo-pill],[data-skill-card-pyrgeo],[data-bones-aethrio-pill],[data-stardust-aethrio-pill],[data-tactical-aethrio-pill],[data-hero-cyano-pill],[data-dream-cyano-pill],[data-checkout-cyano-pill],[data-commerce-card-diaphano],[data-order-side-diaphano],[data-orders-legacy-diaphano],[data-commerce-droso-pill],[data-starpass-droso-pill],[data-checkout-droso-pill],[data-commerce-wallet-atmo],[data-hero-chip-atmo],[data-checkout-atmo-pill],[data-commerce-erio-pill],[data-starpass-erio-pill],[data-checkout-head-erio],[data-starpass-daily-koni],[data-tactical-item-koni],[data-dream-item-koni],[data-vip-tier-scint],[data-order-row-scint],[data-checkout-qr-scint],[data-daily-chrono-pill],[data-vip-chrono-pill],[data-starpass-chrono-pill],[data-bundles-nepho-pill],[data-workshop-nepho-pill],[data-orders-nepho-pill],[data-heroes-seleno-pill],[data-tactical-seleno-pill],[data-dream-seleno-pill],[data-bones-astromic-pill],[data-stardust-astromic-pill],[data-checkout-astromic-pill],[data-daily-baro-pill],[data-vip-baro-pill],[data-starpass-baro-pill],[data-bundles-anemo-pill],[data-workshop-anemo-pill],[data-orders-anemo-pill],[data-heroes-hygro-pill],[data-tactical-hygro-pill],[data-dream-hygro-pill],[data-bones-thermo-pill],[data-stardust-thermo-pill],[data-checkout-thermo-pill],[data-daily-pluvio-pill],[data-vip-pluvio-pill],[data-starpass-pluvio-pill],[data-bundles-actino-pill],[data-workshop-actino-pill],[data-orders-actino-pill],[data-heroes-solari-pill],[data-tactical-solari-pill],[data-dream-solari-pill],[data-bones-albedo-pill],[data-stardust-albedo-pill],[data-checkout-albedo-pill],[data-daily-pyrano-pill],[data-vip-pyrano-pill],[data-starpass-pyrano-pill],[data-bundles-ceilo-pill],[data-workshop-ceilo-pill],[data-orders-ceilo-pill],[data-heroes-transmisso-pill],[data-tactical-transmisso-pill],[data-dream-transmisso-pill],[data-bones-lux-pill],[data-stardust-lux-pill],[data-checkout-lux-pill],[data-daily-ozono-pill],[data-vip-ozono-pill],[data-starpass-ozono-pill],[data-bundles-aerosol-pill],[data-workshop-aerosol-pill],[data-orders-aerosol-pill],[data-heroes-psychro-pill],[data-tactical-psychro-pill],[data-dream-psychro-pill],[data-bones-evapori-pill],[data-stardust-evapori-pill],[data-checkout-evapori-pill],[data-daily-barocyclo-pill],[data-vip-barocyclo-pill],[data-starpass-barocyclo-pill],[data-bundles-electro-pill],[data-workshop-electro-pill],[data-orders-electro-pill],[data-heroes-kerauno-pill],[data-tactical-kerauno-pill],[data-dream-kerauno-pill],[data-bones-meteorospec-pill],[data-stardust-meteorospec-pill],[data-checkout-meteorospec-pill],[data-daily-aurora-pill],[data-vip-aurora-pill],[data-starpass-aurora-pill],[data-bundles-magnetom-pill],[data-workshop-magnetom-pill],[data-orders-magnetom-pill],[data-heroes-iono-pill],[data-tactical-iono-pill],[data-dream-iono-pill],[data-bones-coronam-pill],[data-stardust-coronam-pill],[data-checkout-coronam-pill],[data-daily-spectropolar-pill],[data-vip-spectropolar-pill],[data-starpass-spectropolar-pill],[data-bundles-refractom-pill],[data-workshop-refractom-pill],[data-orders-refractom-pill],[data-heroes-pyrheliog-pill],[data-tactical-pyrheliog-pill],[data-dream-pyrheliog-pill],[data-bones-interferog-pill],[data-stardust-interferog-pill],[data-checkout-interferog-pill],[data-daily-bolideg-pill],[data-vip-bolideg-pill],[data-starpass-bolideg-pill],[data-bundles-zodiacog-pill],[data-workshop-zodiacog-pill],[data-orders-zodiacog-pill],[data-heroes-tellurog-pill],[data-tactical-tellurog-pill],[data-dream-tellurog-pill],[data-bones-selenopolar-pill],[data-stardust-selenopolar-pill],[data-checkout-selenopolar-pill],[data-daily-heliopolar-pill],[data-vip-heliopolar-pill],[data-starpass-heliopolar-pill],[data-bundles-cosmog-pill],[data-workshop-cosmog-pill],[data-orders-cosmog-pill],[data-heroes-echelleg-pill],[data-tactical-echelleg-pill],[data-dream-echelleg-pill],[data-bones-astropolar-pill],[data-stardust-astropolar-pill],[data-checkout-astropolar-pill],[data-daily-zeemanog-pill],[data-vip-zeemanog-pill],[data-starpass-zeemanog-pill],[data-bundles-chronomicrom-pill],[data-workshop-chronomicrom-pill],[data-orders-chronomicrom-pill],[data-heroes-heliometrog-pill],[data-tactical-heliometrog-pill],[data-dream-heliometrog-pill],[data-bones-dopplerog-pill],[data-stardust-dopplerog-pill],[data-checkout-dopplerog-pill],[data-daily-etalonog-pill],[data-vip-etalonog-pill],[data-starpass-etalonog-pill],[data-bundles-chromospherog-pill],[data-workshop-chromospherog-pill],[data-orders-chromospherog-pill]');
       if (walletPill) {
         event.preventDefault();
         walletPill.click();

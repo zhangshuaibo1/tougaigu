@@ -1,0 +1,124 @@
+# prod-42 生产部署手册（2026-12-13 起）
+
+> 本文件是三个游戏当前的**唯一部署依据**，取代此前 `olmi.cn` / 122 服务器的历史架构说明。
+> 不含任何私钥、APIv3 密钥、数据库口令或会话密钥明文；这些值只存在于服务器 `600` 权限的环境文件中。
+> 三站各自的项目内另有一份本项目专属章节：`bomberman/DEPLOYMENT-PROD42.md`、`open-zoo/DEPLOYMENT-PROD42.md`。
+
+---
+
+## 1. 主机、域名与入口
+
+| 项 | 值 |
+|---|---|
+| 主机 | `42.192.97.25` / `VM-0-13-debian` / Debian 13.8 / nginx 1.26.3 / PostgreSQL 18 / Redis 8 |
+| SSH | `ssh -o IdentitiesOnly=yes -i ~/.ssh/tencent42_192_97_25_ed25519 root@9mew.olmi.cn` |
+| 域名 | `biu.tougaigu.cn`、`boom.tougaigu.cn`、`zoo.tougaigu.cn`，三条 A 记录指向 42 |
+| 路径 | 各自根路径 `/`，三个独立 server block；**不反代旧官网、不使用子路径前缀** |
+| Node | `/opt/aifou-runtime/node22/bin/node` |
+| 代码根 | `/opt/olmi42/{tougaigu,bomberman,zoo,sidecar}`（`root:root`，`chmod -R a-w`） |
+
+| 游戏 | 公网入口 | 静态根 | 服务 unit | 端口 | 回调 |
+|---|---|---|---|---|---|
+| 头盖骨 · 再活一局 | `https://biu.tougaigu.cn/` | `/opt/olmi42/tougaigu` | `olmi42-tougaigu-pay.service` | `8129` | `https://biu.tougaigu.cn/api/payments/tougaigu/wechat-notify` |
+| 星火传说：爆破旷野 | `https://boom.tougaigu.cn/` | `/opt/olmi42/bomberman/public` | `olmi42-bomberman.service` | `3080` | `https://boom.tougaigu.cn/api/pay/wechat/notify` |
+| 万物生灵 | `https://zoo.tougaigu.cn/` | `/opt/olmi42/zoo/public` | `olmi42-zoo.service` | `3090` | `https://zoo.tougaigu.cn/api/payments/wechat/notify` |
+
+三个 Node 服务只监听 `127.0.0.1`；服务端 bundle 后不再托管静态资源，静态文件全部由 nginx 直接服务，`/api/` 与 `/ws` 反代。
+
+本项目（tougaigu）要点：
+- `payment-config.json` 的 `apiOrigin` 为 `https://biu.tougaigu.cn`，与 `TOUGAIGU_PAY_WEB_ORIGIN` / `TOUGAIGU_PAY_PUBLIC_ORIGIN` 同源；nginx 在同一 origin 下反代 `/api/payments/tougaigu/` 到 `8129`，因此无需跨域白名单。
+- 支付侧车源码在本仓库 `payments/`；生产发布物是 `dist/` 的静态产物 + 单个 bundled `sidecar/index.mjs`。
+- 前端 `commerce-ui.js` 与 `game-shell.css` 由 nginx 标为 `no-cache`，保证支付入口修复即时生效。
+
+## 2. nginx 配置（只新增，不覆盖现有门户 vhost）
+
+| 文件 | 作用 |
+|---|---|
+| `/etc/nginx/sites-available/olmi42-games.conf` | HTTP 301 + 三个 443 server block；软链到 `sites-enabled/olmi42-games.conf` |
+| `/etc/nginx/conf.d/40-olmi42-games.conf` | `map $http_upgrade $olmi42_ws_upgrade`、`limit_req_zone olmi42_pay_limit` |
+| `/etc/nginx/snippets/olmi42-proxy.conf` | 反代通用头、Upgrade/Connection、超时与 buffering 设置 |
+
+要点：
+- `biu` 的 `^~ /api/payments/tougaigu/` 带 `limit_req`（10r/s，burst=30）、`proxy_set_header Connection ""`、`proxy_hide_header` 去重复安全头；其余 `/api/` 走通用反代片段。
+- `zoo` 另加 `^~ /shared/ { root /opt/olmi42/zoo; }`，因为前端使用根相对 `/shared/` 引用共享 ES 模块。
+- 精确 location（`payment-config.json`、`commerce-ui.js`、`game-shell.css`、`sw.js`）与 HTML 设 `Cache-Control: no-cache`；其它静态资源设长缓存并保留全部 CSP 安全头。
+- 42 节点启用 `tcp_bbr + fq`（`/etc/sysctl.d/95-olmi42-network-bbr.conf`）与 Nginx `brotli_static` / `gzip_static` 预压缩直出；构建阶段为 `>=256B` 的静态资源同步生成 `.br`（Brotli-11）与 `.gz`（Gzip-9）伴生文件。
+- 任何变更必须先 `nginx -t` 再 `systemctl reload nginx`；reload 后等待 1–2 秒再断言，避免旧 worker 竞态造成假 404/502。
+
+## 3. systemd 与权限
+
+unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app>.env`、`NoNewPrivileges=true`、`ProtectSystem=strict`、`ProtectHome=true`、`PrivateTmp=true`、`UMask=0077`、`ReadWritePaths=/var/lib/olmi42/<app>`（bomberman 额外含 `/opt/olmi42/data`）。
+
+账号：`olmi42_pay`、`olmi42_bomber`、`olmi42_zoo`、`r-olmi42`（Redis）。
+
+| 路径 | 权限 |
+|---|---|
+| `/etc/olmi42`、`/etc/olmi42/materials`、`/var/lib/olmi42` | `root:root 711`（可穿越、不可列举） |
+| `/etc/olmi42/materials/<app>`、`/var/lib/olmi42/<app>` | 服务账号 `700`，材料文件 `600` |
+| `/etc/olmi42/{sidecar,bomberman,zoo}.env` | `root:root 600`（systemd 以 root 读取后注入） |
+| `/opt/olmi42` | `root:root` 只读；**例外** `/opt/olmi42/data` 为 `olmi42_bomber:700` |
+| `/etc/nginx/ssl/olmi42-games/*` | `root:root 600` |
+
+**关键约束**：三个父目录若为 `700`，服务账号会 EACCES，表现为 sidecar 反复重启、zoo `materialsReady=false`、bomberman 商户资料校验失败。必须以 `711` 开放 traverse，而不是放宽私有子目录。
+
+## 4. 账本与数据
+
+| 组件 | 配置 |
+|---|---|
+| PostgreSQL 18 | `bomberman42`（12 表 / `olmi42_bomber`）、`open_zoo42`（220 表 / `olmi42_zoo`），均 `REVOKE CONNECT ... FROM PUBLIC` |
+| Redis 8 | `portal-redis@olmi42.service`，`127.0.0.1:16392`，`appendonly yes`、`noeviction`、`databases 2`；库 `0`=bomberman，`1`=zoo |
+| 本项目侧车 | SQLite `/var/lib/olmi42/tougaigu-pay/orders.sqlite` |
+
+迁移方式：`pg_dump -Fc` → `pg_restore --no-owner --no-privileges`；SQLite 账本直接复制。bomberman 设 `AUTO_MIGRATE=false`（见其项目手册）。
+
+## 5. 零明文生产构建与发布
+
+迁移期构建/上传脚本位于工作副本 `/tmp/olmi42_build.py` 与 `/tmp/olmi42_upload.py`；关键参数与门禁如下，复现部署时以此为准（后续应固化到 `scripts/`）。
+
+1. **静态前端**：逐模块 esbuild `--minify --format=esm --target=es2022 --platform=browser`；HTML 去注释压缩；CSS 压缩。
+2. **Node 服务端**：`--bundle --minify --format=esm --target=node22 --platform=node --legal-comments=none`；ESM bundle 需注入
+   `--banner:js=import{createRequire as __olmiRequire}from"node:module";const require=__olmiRequire(import.meta.url);`
+   以兼容第三方 CommonJS 内部动态 `require`。bomberman 的 `dist/server/index.js` 必须二次 bundle 内联 `pg` / `ioredis`。
+3. **域名改写**：`payment-config.json` 的 `apiOrigin`、zoo 首页 OG 图片绝对地址在**构建阶段**改写，不动本地源码与既有测试。
+4. **产物门禁**：零 `.map`、零 `._*` / `_*` 元数据、零空文件、零 `/**` 与 `<!--` 明文注释；字符串内的 `//` 仅作 warning。
+5. **打包上传**：`COPYFILE_DISABLE=1` + `tar --no-xattrs --no-mac-metadata`；对本地目录、tar 包、远端解压目录做三方逐文件 SHA256 比对；完成后 `chown -R root:root /opt/olmi42; chmod -R a-w /opt/olmi42`。
+6. **上传后必做**：恢复 `/opt/olmi42/data` 的 `olmi42_bomber:olmi42_bomber 700`，否则 bomberman 本地回退存档不可写。
+
+**每次推送前先逐文件对比本地与线上，有真实差异才部署**；不做真实收付款/退款测试。
+
+## 6. TLS 与证书续期
+
+- 多 SAN 证书（Let's Encrypt，ECC）：`/etc/nginx/ssl/olmi42-games/{fullchain.pem,privkey.pem}`，`CN=biu.tougaigu.cn`，SAN 含 `boom` / `zoo`，有效期 2026-12-13 → 2027-03-13。
+- 西部数码 DNS API 的 IP 白名单仅允许 122，故 DNS-01 签发/续期仍在 122 完成，ACME config home `/etc/acme/games.tougaigu.cn`。
+- 122 上 `olmi42-games-cert-renew.timer`（每日 03:35）运行 `/usr/local/sbin/olmi42-games-cert-renew.sh`：`acme.sh --cron --config-home ...`，仅当证书哈希变化时通过 `from=122.51.2.136` 的 forced-command ed25519 密钥推送。
+- 42 上 `/usr/local/sbin/olmi42-install-games-cert.sh` 校验证书/私钥公钥匹配、SAN 含 `boom.tougaigu.cn`、`nginx -t` 后安装 `600` 并 reload。
+
+## 7. 只读验收清单
+
+1. HTTP → HTTPS 301；HTTPS 首页 200；TLS SNI 证书 subject/SAN/有效期。
+2. 静态资源：`/payment-config.json`、`/commerce-ui.js`、`/js/main.js`、`/css/style.css`、`/shared/biomes.js`、`/icons/og-cover.png`。
+3. 本机 health：`boom` 的 `wechatPayReady=true` 与 PG/Redis connected；`zoo` 的 `wechatPay.enabled=true` / `materialsReady=true`。
+4. sidecar：正确 Origin 的 `POST /api/payments/tougaigu/session` → `ready:true, session:true`；异源 → `403 ORIGIN_DENIED`；带会话 `GET /orders` → 200。
+5. 未签名回调：biu → `400 WX_SIGNATURE`；boom / zoo → `401`（**验签通过后才可核销账本**）。
+6. 三视口 Chromium（1280×800 / 390×844 / 320×640）：`pageerror` 为零、HTTP ≥400 为零、按钮无溢出、body 无横向滚动；`wait_until="load"`，不要用 `networkidle`（与支付轮询冲突）。
+7. 逐文件哈希复核：构建产物的 `<label>.hashes.json` 与远端目录一致。
+
+脚本：`/Users/boris/WorkSpace/olmi-payments/scripts/verify_olmi42.sh`（本机只读，25 项）。2026-12-13 结果 **25/25 PASS**、三视口 **9/9 PASS**。
+
+## 8. 故障速查
+
+| 症状 | 根因 | 修复 |
+|---|---|---|
+| `tougaigu.pay.start: 无法加载私有支付配置或账本` / zoo `materialsReady=false` | `/etc/olmi42` 等父目录 `700`，服务账号无 traverse | 父目录改 `root:root 711`，私有子目录保持 `700` |
+| `Dynamic require of "events" is not supported` | ESM bundle 内第三方 CommonJS 动态 `require` | 注入 `createRequire` banner |
+| bomberman `PostgreSQL 初始化失败` 且 `wechatPayReady=false` | 产物保留 `import("pg")`，或 bundle 后 `../sql/schema.sql` 缺失使 `pgConnected` 被重置 | 二次 bundle 内联依赖 + `AUTO_MIGRATE=false` |
+| 请求 `/undefined/api/...` | `net-client.js` 的 `this.httpBase` 从未赋值 | constructor 补 `this.httpBase = API_BASE` |
+| 窄屏横向溢出 | bomberman `#hud-location` 撑宽顶栏；zoo `.keeper-control-bar` 固有宽 370 > 320 | 各自媒体查询约束容器并允许收缩/换行 |
+| reload 后短暂旧行为 | 旧 nginx worker 竞态 | reload 后等待 1–2 秒再断言 |
+| 证书续期脚本 `mktemp ... Read-only file system` | `ProtectSystem=strict` 使 `/tmp` 只读 | unit 增加 `PrivateTmp=true` |
+
+完整排障记录见 `/Users/boris/WorkSpace/olmi-payments/references/troubleshooting.md`（第 9–15 条）。
+
+## 9. 122 历史环境清理结果（归档）
+
+122 已停用并删除三个游戏 unit 与两个备份 unit、移除 `olmi.cn` 上 11 个游戏 location、删除 `olmi-games-ws.conf` / `tougaigu-pay-limit.conf` 与历史 `.bak*` 配置、删除代码/状态/材料/备份目录、PG 库与角色、Redis `bomber:*` / `openzoo:*` 键及三个服务账号。保留官网、其它业务、证书与 ACME 续期链路；`music.olmi.cn` 页脚与 JSON-LD `sameAs` 已改指三个新域名并同步 `SHA256SUMS`。三个旧路径 `/tougaigu/`、`/bomberman/`、`/open-zoo/` 现均返回 404。

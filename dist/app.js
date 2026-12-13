@@ -1,10 +1,9 @@
 import { ArenaGame, drawSkull } from './engine.js';
 import { attachArena3DStage, render3DSurvivorPortrait, render3DEnemyPortrait } from './arena-3d-stage.js';
 import { mountGameShell } from './game-shell.js';
-import { createFestivalHub } from './festival-hub.js';
-import { createCommerceStore } from './commerce-ui.js';
-import { SURVIVOR_TACTICAL_ITEMS, loadCommerceSave, persistCommerceSave, consumeTacticalItem, getStarPassStatus } from './commerce.js';
-import { getFestival } from './dream-festivals.js';
+import { createRewardTracker, getRewardOverview } from './play-rewards.js';
+import { SURVIVOR_TACTICAL_ITEMS, loadCommerceSave, persistCommerceSave, consumeTacticalItem, getStarPassStatus, getStorePromoBadge } from './commerce.js';
+import { getFestival, getActiveFestivals } from './dream-festivals.js';
 import { CHARACTERS, UPGRADES, SYNERGIES, META_UPGRADES, ACHIEVEMENTS, ENEMIES, HERO_QUOTES, HERO_AFFINITIES, ASTRAL_WONDERS_LORE, BOSS_STAGE_LORE, MODE_STAR_PROLOGUES, SYNERGY_LORE, ENEMY_LORE, UPGRADE_WHISPERS, META_LORE, ACHIEVEMENT_EPIGRAPHS, EVOLUTION_EPIGRAPHS, getHeroStarVow, getHeroNightWatchDiary, getNightWatchSentinelRank, getAstralWonderFieldNote, getCosmicCartographerRank, getBossStageRedemptionEpilogue, getDawnRedeemerRank, getSynergyAwakeningChronicle, getSuperweaponMaestroRank, getAchievementCoronationToast, getStarLaureateHallRank, getWorkshopCraftChronicle, getStarforgeGrandmasterRank, getChronicleKeeperMarginalia, getStarScriptoriumRank, getEnemyPeaceEpilogue, getDawnPeacekeeperRank, getModeJubileeEpigraph, getShrineBlessingInscription, getJubileeStarAdmiralRank, getUpgradeConstellationNote, getConstellationWeaverRank, getDailyWeekdayConstellation, getCelestialArbiterRank, getWaveMilestoneDispatch, getStarWaveCommanderRank, getAstralSanctuaryChant, getHeroEvolutionBallad, getSanctuaryHierophantRank, getHeroCrestChronicle, getWaveBeaconBenediction, getStarlightVanguardRank, getHeroSilhouetteMantra, getSolarHaloChampionRank, getStarMewExpeditionDiary, getAstralCompanionSovereignRank, getHeroCrownRegaliaBallad, getAstralSovereignCrownRank, getStarOrbitArsenalHymn, getCelestialNavigatorRank, getThunderArcBallad, getStormStarlightMarshalRank, getEnemyCounterTactic, getEnemyStarTrophyNote, getEnemyDawnOriginStory, getMetaMasterySeal, getComboStreakEpithet, getSynergyConstellationEpigraph, getPantheonAchievementHall, getChronicleArchivistRank, getStarLoreChroniclerRank, getWorkshopArtificerRank, getBestiaryWardenRank, getDailyAstrologerRank, getEndlessVoyagerRank, getHeroFellowshipRank, getBoneTreasuryRank, getArsenalAscendantRank, getScoreSovereignRank, getCentennialStarPantheonRank, getExpeditionVanguardRank, getSlayerLegendRank, getSynergyScholarRank, getAstralWonderSeekerRank, getTacticalQuartermasterRank, getNemesisHunterRank, getFrenzyStreakRank, getUpgradeOracleRank, getStarMewBondRank, getTacticalRelicOriginTale, getRelicAlchemistRank, getUpgradeMasterySeal, getRunRankTitle, getAstralWonderVerse, getWaveOmenEpigraph, getModeTacticalCadence, getDawnPostDispatch, getTacticalRelicInscription, getCareerStarfarerRank, getWorkshopMasteryWhisper, buildRunStorySummary, getStarMewCompanionNote, getArenaPauseWhisper, getUpgradeSynergyHint, getDailyAlmanac, getUnlockedChronicles, loadSave, persistSave, metaCost, buyMeta, unlockCharacter, recordRun, getDailyKey, getDailySeed, exportSave, importSave } from './content.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -32,7 +31,11 @@ let menuLease = null;
 let shellOverlayOpen = false;
 let shell = null;
 let festivalHub = null;
+let festivalHubPromise = null;
 let commerceStore = null;
+let commerceStorePromise = null;
+const liteRewardTracker = createRewardTracker({ gameId: 'survivor' });
+let liteRewardLastCheck = 0;
 const menuDialogIds = ['prep-dialog', 'help-dialog', 'settings-dialog', 'festival-hub', 'commerce-dialog'];
 const STEREO_3D_KEY = 'tougaigu-stereo-3d-v1';
 let stereo3DEnabled = (() => { try { return localStorage.getItem(STEREO_3D_KEY) !== '0'; } catch { return true; } })();
@@ -85,7 +88,7 @@ function openDialog(id) {
 /** closeDialog：管理界面弹窗或游戏会话生命周期状态切换。 */
 function closeDialog(id) {
   const dialog = $(id);
-  if (dialog.open) dialog.close();
+  if (dialog?.open) dialog.close();
   if (id === '#prep-dialog') stopPrepShowcaseLoop();
 }
 /** closeAllDialogs：管理界面弹窗或游戏会话生命周期状态切换。 */
@@ -98,7 +101,7 @@ function pauseForMenu() {
 }
 /** resumeAfterMenu：管理界面弹窗或游戏会话生命周期状态切换。 */
 function resumeAfterMenu() {
-  if (shellOverlayOpen || menuDialogIds.some(id => $(`#${id}`).open)) return;
+  if (shellOverlayOpen || menuDialogIds.some(id => $(`#${id}`)?.open)) return;
   const lease = menuLease; menuLease = null;
   if (finished && game?.state === 'ended' && !$$('dialog[open]').length) { openDialog('#result-dialog'); return; }
   if (lease?.resume && lease.game === game && !finished && !$$('dialog[open]').length && game?.state === 'paused') {
@@ -123,11 +126,95 @@ function openPreparation(page = 'home') {
   $('#play-button>span').textContent = game && !finished ? '结算本局并开始' : '开始新局';
   openMenuDialog('#prep-dialog');
 }
+/** resolveInitialPromoBadge：在不加载重型商城界面的前提下轻量计算首屏顶栏可领福利角标。 */
+function resolveInitialPromoBadge() {
+  if (commerceStore?.hasStarterPromo) return commerceStore.hasStarterPromo();
+  const badge = getStorePromoBadge(loadCommerceSave());
+  return badge === '惠' ? '' : badge;
+}
+/** syncLiteRewardSummary：在节日弹窗尚未按需挂载前同步顶栏可领取的时光礼物角标数。 */
+function syncLiteRewardSummary() {
+  const active = getActiveFestivals(new Date());
+  const overview = getRewardOverview(liteRewardTracker.getSave(), new Date(), active);
+  shell?.update({ rewards: overview.claimable });
+}
+/** ensureFestivalHub：按需异步加载并单例初始化节日与 3D 衣橱弹窗控制器。 */
+async function ensureFestivalHub() {
+  if (festivalHub) return festivalHub;
+  if (!festivalHubPromise) {
+    festivalHubPromise = import('./festival-hub.js').then(({ createFestivalHub }) => {
+      liteRewardTracker.flush();
+      festivalHub = createFestivalHub({
+        gameId: 'survivor',
+        onOpen: () => openMenuDialog('#festival-hub'),
+        onClose: resumeAfterMenu,
+        onLaunch(id) {
+          const festival = getFestival(id);
+          if (festival) location.href = './dream.html?festival=' + encodeURIComponent(festival.id);
+        },
+        onUseItem: () => false,
+        onSummary: summary => shell?.update({ rewards: summary.claimable }),
+        onNotice: toast,
+        onOpenShop(tab = 'items') { openCommerceStore(tab); },
+      });
+      festivalHub.summary();
+      return festivalHub;
+    }).catch(err => {
+      festivalHubPromise = null;
+      throw err;
+    });
+  }
+  return festivalHubPromise;
+}
+/** openFestivalHub：响应顶栏节日入口点击并按需打开节日中心。 */
+function openFestivalHub(tab = 'stories') {
+  pauseForMenu();
+  ensureFestivalHub().then(hub => hub.open(tab)).catch(() => {
+    toast('节日中心加载失败，请稍后重试。');
+    resumeAfterMenu();
+  });
+}
+/** ensureCommerceStore：按需异步加载并单例初始化星海商城与收银台模块。 */
+async function ensureCommerceStore() {
+  if (commerceStore) return commerceStore;
+  if (!commerceStorePromise) {
+    commerceStorePromise = import('./commerce-ui.js').then(({ createCommerceStore }) => {
+      commerceStore = createCommerceStore({
+        gameId: 'survivor',
+        setSurvivorState(next) { save = next; renderLobby(); renderTacticalBar(); },
+        onSyncRewards() {
+          if (festivalHub) festivalHub.refresh?.();
+          else { liteRewardTracker.refresh(); syncLiteRewardSummary(); }
+          updateShell();
+          renderTacticalBar();
+        },
+        onUseSurvivorItem(id) { const ok = triggerTacticalItem(id); if (ok) resumeAfterMenu(); return ok; },
+        onOpen: id => openMenuDialog(id),
+        onClose: resumeAfterMenu,
+        onNotice: toast,
+      });
+      updateShell();
+      return commerceStore;
+    }).catch(err => {
+      commerceStorePromise = null;
+      throw err;
+    });
+  }
+  return commerceStorePromise;
+}
+/** openCommerceStore：响应商城或充值按钮点击并按需打开指定商城分页。 */
+function openCommerceStore(tab = 'bundles') {
+  pauseForMenu();
+  ensureCommerceStore().then(store => store.open(tab)).catch(() => {
+    toast('商城模块加载失败，请稍后重试。');
+    resumeAfterMenu();
+  });
+}
 /** updateShell：同步更新状态数据或刷新关联界面视图。 */
 function updateShell() {
   const hero = heroFor(activeRun?.characterId || save.selectedCharacter);
   const careerRank = getCareerStarfarerRank(save.stats);
-  shell?.update({role:hero.name,progress:`${number(save.bones)} 骨片`,promoBadge:commerceStore?.hasStarterPromo?.()});
+  shell?.update({role:hero.name,progress:`${number(save.bones)} 骨片`,promoBadge:resolveInitialPromoBadge()});
   const pid = $('#profile-identity');
   if (pid) {
     pid.textContent = `${hero.name} · ${careerRank.title} · ${save.unlockedCharacters.length} / 3 角色`;
@@ -379,12 +466,20 @@ function renderLobby() {
 /** onHud：响应用户交互或引擎回调事件并协调视图更新。 */
 function onHud(hud) {
   currentHud=hud;
-  if(activeRun?.runId)festivalHub?.tick({
-    sessionId:activeRun.runId,
-    time:hud.time,
-    playing:game?.state==='playing' && !finished && !menuLease && !shellOverlayOpen && !document.hidden && !$$('dialog[open]').length,
-    usable:false,
-  });
+  if(activeRun?.runId){
+    const isPlaying = game?.state==='playing' && !finished && !menuLease && !shellOverlayOpen && !document.hidden && !$$('dialog[open]').length;
+    if (festivalHub) {
+      festivalHub.tick({ sessionId: activeRun.runId, time: hud.time, playing: isPlaying, usable: false });
+    } else {
+      const now = new Date();
+      const activeIds = getActiveFestivals(now).map(f => f.id);
+      liteRewardTracker.track({ sessionId: activeRun.runId, time: hud.time, playing: isPlaying, visible: !document.hidden, activeFestivalIds: activeIds, date: now });
+      if (performance.now() - liteRewardLastCheck > 1000) {
+        liteRewardLastCheck = performance.now();
+        syncLiteRewardSummary();
+      }
+    }
+  }
   $('#health-label').textContent=`${Math.ceil(hud.hp)} / ${hud.maxHp}`;
   $('#health-fill').style.width=`${Math.max(0,hud.hp/hud.maxHp)*100}%`;
   $('.hud-status-card')?.classList.toggle('is-low-hp',hud.maxHp>0&&hud.hp/hud.maxHp<0.3);
@@ -530,8 +625,8 @@ function resetInput(){keys.clear();joystickPointer=null;$('#joystick-stick').sty
 function syncKeys(){game?.setInput({x:Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),y:Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))});}
 
 document.addEventListener('click',event=>{
-  const openStoreBtn=event.target.closest('[data-open-store]');if(openStoreBtn){commerceStore?.open(openStoreBtn.dataset.openStore||'bundles');return;}
-  const tacSlot=event.target.closest('[data-tactical-slot]');if(tacSlot){const id=tacSlot.dataset.tacticalSlot;const cnt=loadCommerceSave().survivorItems[id]||0;if(cnt<=0){commerceStore?.open('items');return;}triggerTacticalItem(id);return;}
+  const openStoreBtn=event.target.closest('[data-open-store]');if(openStoreBtn){openCommerceStore(openStoreBtn.dataset.openStore||'bundles');return;}
+  const tacSlot=event.target.closest('[data-tactical-slot]');if(tacSlot){const id=tacSlot.dataset.tacticalSlot;const cnt=loadCommerceSave().survivorItems[id]||0;if(cnt<=0){openCommerceStore('items');return;}triggerTacticalItem(id);return;}
   const pageButton=event.target.closest('[data-page]');if(pageButton)showPage(pageButton.dataset.page);
   const closeButton=event.target.closest('[data-close]');if(closeButton)closeDialog(`#${closeButton.dataset.close}`);
   const modeButton=event.target.closest('[data-mode]');if(modeButton)selectMode(modeButton.dataset.mode);
@@ -544,8 +639,8 @@ document.addEventListener('click',event=>{
   const buyButton=event.target.closest('[data-buy]');if(buyButton){const result=buyMeta(save,buyButton.dataset.buy);toast(result.ok?`强化完成 · Lv.${result.level}，下一局生效。`:`${result.reason} 可前往「星海商城」充值骨片快速强化。`);if(result.ok){persist();renderLobby();}}
   const upgradeButton=event.target.closest('[data-upgrade]');if(upgradeButton)selectUpgrade(upgradeButton.dataset.upgrade);
 });
-$('#wallet-topup')?.addEventListener('click',()=>commerceStore?.open('upgrade'));
-$('#result-shop-button')?.addEventListener('click',()=>{closeDialog('#result-dialog');commerceStore?.open('bundles');});
+$('#wallet-topup')?.addEventListener('click',()=>openCommerceStore('upgrade'));
+$('#result-shop-button')?.addEventListener('click',()=>{closeDialog('#result-dialog');openCommerceStore('bundles');});
 $('#play-button').addEventListener('click',startPreparedRun);
 $('#daily-select').addEventListener('click',()=>{selectMode('daily');$('#play-button').focus({preventScroll:true});});
 $('#help-open').addEventListener('click',()=>openMenuDialog('#help-dialog'));
@@ -606,8 +701,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!game)ren
 shell = mountGameShell({
   gameId:'survivor',
   onAction(action) {
-    if (action === 'shop') commerceStore?.open('bundles');
-    if (action === 'events') festivalHub?.open();
+    if (action === 'shop') openCommerceStore('bundles');
+    if (action === 'events') openFestivalHub();
     if (action === 'map') openPreparation('home');
     if (action === 'profile') openPreparation('journal');
     if (action === 'help') openMenuDialog('#help-dialog');
@@ -619,31 +714,8 @@ shell = mountGameShell({
     if (open) pauseForMenu(); else resumeAfterMenu();
   }
 });
-festivalHub = createFestivalHub({
-  gameId:'survivor',
-  onOpen:()=>openMenuDialog('#festival-hub'),
-  onClose:resumeAfterMenu,
-  onLaunch(id) {
-    const festival=getFestival(id);
-    if(festival)location.href='./dream.html?festival='+encodeURIComponent(festival.id);
-  },
-  onUseItem:()=>false,
-  onSummary:summary=>shell?.update({rewards:summary.claimable}),
-  onNotice:toast,
-  onOpenShop(tab='items'){commerceStore?.open(tab);},
-});
-commerceStore = createCommerceStore({
-  gameId:'survivor',
-  setSurvivorState(next){save=next;renderLobby();renderTacticalBar();},
-  onSyncRewards(){festivalHub?.refresh?.();updateShell();renderTacticalBar();},
-  onUseSurvivorItem(id){const ok=triggerTacticalItem(id);if(ok)resumeAfterMenu();return ok;},
-  onOpen:id=>openMenuDialog(id),
-  onClose:resumeAfterMenu,
-  onNotice:toast,
-});
-// The hub and commerce store create their dialogs above and own their close callbacks.
 for (const id of menuDialogIds) if(id!=='festival-hub' && id!=='commerce-dialog')$(`#${id}`).addEventListener('close', ()=>{if(id==='prep-dialog')stopPrepShowcaseLoop();resumeAfterMenu();});
-festivalHub.summary();
+syncLiteRewardSummary();
 updateShell();
 const requestedFestival = typeof location !== 'undefined' ? getFestival(new URLSearchParams(location.search).get('festival')) : null;
 if (requestedFestival) {

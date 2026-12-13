@@ -5,7 +5,7 @@ import { renderEndingScene as renderEndingArtwork } from './dream-ending-art.js'
 import { getEndingScene, renderEndingScene } from './dream-ending-scene.js';
 import { mountGameShell } from './game-shell.js';
 import { createFestivalHub } from './festival-hub.js';
-import { createCommerceStore } from './commerce-ui.js';
+import { loadCommerceSave, getStorePromoBadge } from './commerce.js';
 import { REWARD_ITEMS, loadRewardSave } from './play-rewards.js';
 import { FESTIVALS, getFestival, getFestivalPuzzle, getFestivalPostscript, loadFestivalSave, getFestivalStats } from './dream-festivals.js';
 import { getCapScene } from './dream-cap-story.js';
@@ -64,6 +64,7 @@ let overlayReturnToPause = false;
 let hub = null;
 let hubSummary = null;
 let commerceStore = null;
+let commerceStorePromise = null;
 let currentFestival = null;
 let pendingTalk = false;
 let runSessionId = '';
@@ -288,11 +289,45 @@ function onCapActivity(event) {
   showCapLines([line]);
 }
 
+/** resolveDreamPromoBadge：在不阻塞首屏加载商城模块的前提下计算顶栏可领福利角标。 */
+function resolveDreamPromoBadge() {
+  if (commerceStore?.hasStarterPromo) return commerceStore.hasStarterPromo();
+  const badge = getStorePromoBadge(loadCommerceSave());
+  return badge === '惠' ? '' : badge;
+}
+/** ensureDreamCommerceStore：按需异步加载并单例初始化梦境星海商城模块。 */
+async function ensureDreamCommerceStore() {
+  if (commerceStore) return commerceStore;
+  if (!commerceStorePromise) {
+    commerceStorePromise = import('./commerce-ui.js').then(({ createCommerceStore }) => {
+      commerceStore = createCommerceStore({
+        gameId: 'dream',
+        onSyncRewards() { hub?.refresh?.(); updateSeasonLabel(); },
+        onUseDreamItem(id) { return hub?.useRewardItem?.(id) === true; },
+        onOpen: openDialog,
+        onClose: resumeAfterOverlay,
+        onNotice: toast,
+      });
+      updateShell();
+      return commerceStore;
+    }).catch(err => {
+      commerceStorePromise = null;
+      throw err;
+    });
+  }
+  return commerceStorePromise;
+}
+/** openDreamCommerceStore：响应商城或快捷道具补给入口点击并按需打开商城弹窗。 */
+function openDreamCommerceStore(tab = 'bundles') {
+  ensureDreamCommerceStore().then(store => store.open(tab)).catch(() => {
+    toast('商城模块加载失败，请稍后重试。');
+  });
+}
 /** updateShell：同步更新状态数据或刷新关联界面视图。 */
 function updateShell() {
   const stats = getJourneyStats(save);
   const soul = currentHud?.form === 'soul';
-  shell?.update({ role: soul ? '拾光' : '阿拾', progress: currentFestival ? currentFestival.name + ' · ' + (currentHud?.gifts || 0) + '/3 礼物' : stats.completed + '/6 章 · ' + stats.memories + '/18 记忆', portrait: hub?.portrait(currentFestival, soul ? 'light' : 'ashi'), rewards: hubSummary?.claimable || 0, promoBadge: commerceStore?.hasStarterPromo?.() });
+  shell?.update({ role: soul ? '拾光' : '阿拾', progress: currentFestival ? currentFestival.name + ' · ' + (currentHud?.gifts || 0) + '/3 礼物' : stats.completed + '/6 章 · ' + stats.memories + '/18 记忆', portrait: hub?.portrait(currentFestival, soul ? 'light' : 'ashi'), rewards: hubSummary?.claimable || 0, promoBadge: resolveDreamPromoBadge() });
 }
 
 const QUICK_ITEM_ICONS = { glow_candy: 'pouch-candy', star_compass: 'pouch-compass', feather_charm: 'pouch-feather' };
@@ -314,7 +349,7 @@ function triggerDreamQuickItem(itemId) {
   if (!gameplayAvailable() || !hub) return false;
   const count = loadRewardSave().inventory?.[itemId] || 0;
   if (count <= 0) {
-    commerceStore?.open('items');
+    openDreamCommerceStore('items');
     return false;
   }
   const ok = hub.useRewardItem(itemId);
@@ -396,7 +431,7 @@ function continueFromMap() {
 
 /** handleShellAction：响应用户交互或引擎回调事件并协调视图更新。 */
 function handleShellAction(action) {
-  if (action === 'shop') commerceStore?.open('bundles');
+  if (action === 'shop') openDreamCommerceStore('bundles');
   if (action === 'map') openMap();
   if (action === 'profile') openJournal();
   if (action === 'events') openFestivalHub();
@@ -3071,15 +3106,7 @@ hub = createFestivalHub({
   onUseItem(id) { return Boolean(game && !settled && !activePuzzle && !pendingTalk && game.useItem(id)); },
   onSummary(summary) { hubSummary = summary; updateSeasonLabel(); },
   onNotice: toast,
-  onOpenShop(tab = 'items') { commerceStore?.open(tab); },
-});
-commerceStore = createCommerceStore({
-  gameId: 'dream',
-  onSyncRewards() { hub?.refresh?.(); updateSeasonLabel(); },
-  onUseDreamItem(id) { return hub?.useRewardItem?.(id) === true; },
-  onOpen: openDialog,
-  onClose: resumeAfterOverlay,
-  onNotice: toast,
+  onOpenShop(tab = 'items') { openDreamCommerceStore(tab); },
 });
 hub.summary();
 updateShell();
