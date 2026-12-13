@@ -7,8 +7,10 @@ const indexes = (values, count) => Array.isArray(values) ? [...new Set(values.fi
 const emptyRecord = () => ({ opens: 0, memories: [], seals: [] });
 const storageOrDefault = storage => { try { return storage === undefined ? globalThis.localStorage : storage; } catch { return null; } };
 
+/** createCapSave：创建并初始化模块实例或结构化数据对象。 */
 export function createCapSave() { return { version: 1, scenes: {} }; }
 
+/** 校验并清洗十六幕脑洞剧场进度存档结构，剔除越界或非法字段。 */
 export function validateCapSave(input) {
   const save = createCapSave();
   if (!input || typeof input !== 'object' || Array.isArray(input) || !input.scenes || typeof input.scenes !== 'object') return save;
@@ -22,6 +24,7 @@ export function validateCapSave(input) {
   return save;
 }
 
+/** loadCapSave：读取并解析持久化数据，遇到异常输入时安全降级。 */
 export function loadCapSave(storage) {
   try {
     const raw = storageOrDefault(storage)?.getItem(CAP_SAVE_KEY);
@@ -29,6 +32,7 @@ export function loadCapSave(storage) {
   } catch { return createCapSave(); }
 }
 
+/** persistCapSave：校验并持久化当前进度数据到本地存储或导出结构。 */
 export function persistCapSave(save, storage) {
   try {
     const target = storageOrDefault(storage);
@@ -38,6 +42,7 @@ export function persistCapSave(save, storage) {
   } catch { return false; }
 }
 
+/** mergeCapSaves：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mergeCapSaves(a, b) {
   const result = validateCapSave(a), other = validateCapSave(b);
   for (const [id, record] of Object.entries(other.scenes)) {
@@ -47,13 +52,16 @@ export function mergeCapSaves(a, b) {
   return result;
 }
 
+/** getCapRecord：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCapRecord(save, id) { return known.has(id) ? validateCapSave(save).scenes[id] || emptyRecord() : null; }
 
+/** 汇总主线章节与四季节庆脑洞剧场的点亮进度统计数据。 */
 export function getCapStats(save) {
   const records = Object.values(validateCapSave(save).scenes);
   return { opened: records.filter(record => record.opens > 0).length, opens: records.reduce((sum, record) => sum + record.opens, 0), memories: records.reduce((sum, record) => sum + record.memories.length, 0), seals: records.reduce((sum, record) => sum + record.seals.length, 0), complete: records.filter(record => record.memories.length === 3 && record.seals.length === 2).length };
 }
 
+/** recordCapEvent：记录玩家交互事件并幂等推进存档进度状态。 */
 export function recordCapEvent(save, event) {
   if (!save || typeof save !== 'object' || !event || !['open', 'return', 'memory', 'seal'].includes(event.type)) return { ok: false };
   if (event.festivalId != null && !CAP_SCENES.some(scene => scene.festivalId === event.festivalId)) return { ok: false };

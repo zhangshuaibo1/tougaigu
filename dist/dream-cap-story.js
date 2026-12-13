@@ -5,7 +5,7 @@ const light = (text, mood = 'joy') => ({ speaker: 'light', text, mood });
 export const CAP_SCENES = [
   {
     id: 'story-0', chapterIndex: 0, festivalId: null,
-    title: '头顶的候车室', motif: 'station', color: '#b8d8b3', accent: '#f3ce91',
+    title: '头顶的候车室', motif: 'station', color: '#a8d4ff', accent: '#f3ce91',
     tagline: '一声汽笛，叫醒没说出口的你好。',
     opening: [ashi('我头里有个站台？车票找谁报销？', 'open'), light('脑洞专线，凭一个好奇心上车。', 'peek')],
     reopening: [light('小火车说，下一站先不急着命名。', 'peek')],
@@ -15,7 +15,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'story-1', chapterIndex: 1, festivalId: null,
-    title: '一颗念头发了芽', motif: 'sprout', color: '#9ce2c1', accent: '#e6cf98',
+    title: '一颗念头发了芽', motif: 'sprout', color: '#a8d4ff', accent: '#e6cf98',
     tagline: '借一点风，让想法探出头。',
     opening: [ashi('头里多只小盆，邮差也要学种花吗？'), light('先开窗。这里空着，等一颗念头发芽。')],
     reopening: [light('小盆还在窗边，等一位新的乘客。', 'peek')],
@@ -25,7 +25,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'story-2', chapterIndex: 2, festivalId: null,
-    title: '纸月亮首演夜', motif: 'moon', color: '#d5b1ec', accent: '#f2d8aa',
+    title: '纸月亮首演夜', motif: 'moon', color: '#8fb8ff', accent: '#ffd86b',
     tagline: '最后一排，也值得一束追光。',
     opening: [ashi('脑内剧场开演！请勿从鼻孔入场。', 'open'), light('纸月亮就位。我兼灯光，不兼打扫。', 'brave')],
     reopening: [ashi('月亮没忘词，它只是等你看过来。', 'tender')],
@@ -35,7 +35,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'story-3', chapterIndex: 3, festivalId: null,
-    title: '一片有鲸的留白', motif: 'whale', color: '#9dcee4', accent: '#d4c8eb',
+    title: '一片有鲸的留白', motif: 'whale', color: '#8ec8ff', accent: '#9ecfff',
     tagline: '记忆有了海，不必再靠锁保管。',
     opening: [ashi('脑袋进水了？还有一条鲸在翻书？'), light('它只吃留白，错别字一口也不碰。', 'peek')],
     reopening: [light('小鲸翻了个身，把昨天留在身后。', 'peek')],
@@ -45,7 +45,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'story-4', chapterIndex: 4, festivalId: null,
-    title: '怀表的一小步', motif: 'clock', color: '#e4ba98', accent: '#aad8dd',
+    title: '怀表的一小步', motif: 'clock', color: '#ffaa5c', accent: '#8ec8ff',
     tagline: '给停住的一秒，开一扇小窗。',
     opening: [ashi('头里有只怀表，难怪老想慢半拍。'), light('先开窗。别把自己拧成发条。', 'brave')],
     reopening: [light('听，它又走了一格。没催你。', 'peek')],
@@ -55,7 +55,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'story-5', chapterIndex: 5, festivalId: null,
-    title: '住在头顶的日出', motif: 'dawn', color: '#f6ca88', accent: '#ecc1c4',
+    title: '住在头顶的日出', motif: 'dawn', color: '#ffd86b', accent: '#ff7aa2',
     tagline: '头盖骨不再锁住明天。',
     opening: [ashi('日出搬进我头里了。要收房租吗？', 'joy'), light('小满付过了，用一整片勇气。', 'brave')],
     reopening: [light('小剧场下一幕，等你带回新风景。', 'peek')],
@@ -65,7 +65,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'halloween', chapterIndex: null, festivalId: 'halloween',
-    title: '脑洞南瓜夜市', motif: 'pumpkin', color: '#ffbb70', accent: '#c8a7f4',
+    title: '脑洞南瓜夜市', motif: 'pumpkin', color: '#ffaa5c', accent: '#9ecfff',
     tagline: '把惊吓声，换成欢迎光临。',
     opening: [ashi('南瓜先生，我这颗头算合格的灯吗？', 'open'), light('很合格。还有一位会发光的房客。')],
     reopening: [ashi('南瓜笑了，我的头盖骨差点笑松。', 'joy')],
@@ -85,7 +85,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'christmas', chapterIndex: null, festivalId: 'christmas',
-    title: '脑内雪铃失物所', motif: 'bell', color: '#a9dce7', accent: '#ee9b9b',
+    title: '脑内雪铃失物所', motif: 'bell', color: '#8ec8ff', accent: '#ff5c82',
     tagline: '丢失的温暖，在头顶集合。',
     opening: [ashi('铃铛，我头里的雪会把念头冻住吗？'), light('不会。失物所刚收到一份热乎乎的勇气。', 'brave')],
     reopening: [light('雪铃轻轻响，有个念头来认领自己。', 'peek')],
@@ -95,7 +95,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'newyear', chapterIndex: null, festivalId: 'newyear',
-    title: '头顶零点烟花铺', motif: 'firework', color: '#ead38a', accent: '#aebaf3',
+    title: '头顶零点烟花铺', motif: 'firework', color: '#ffd86b', accent: '#8fb8ff',
     tagline: '新年第一响，留给敢开始的念头。',
     opening: [ashi('分针叔，我的脑洞能参加倒数吗？', 'open'), light('能。只放纸烟花，别震松你的下巴。')],
     reopening: [light('烟花没急着散，正在等新的第一步。', 'peek')],
@@ -125,7 +125,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'valentine', chapterIndex: null, festivalId: 'valentine',
-    title: '半颗心的邮戳铺', motif: 'heart', color: '#eea4bd', accent: '#c5b0ee',
+    title: '半颗心的邮戳铺', motif: 'heart', color: '#ff6e9c', accent: '#ffd86b',
     tagline: '给没说出口的喜欢，留一扇窗。',
     opening: [ashi('阿翎说我脑洞漏风，其实是想说喜欢。', 'tender'), light('放心，这里也收谢谢和晚安。')],
     reopening: [ashi('半颗心还在打草稿，不许偷笑。', 'tender')],
@@ -135,7 +135,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'dragonboat', chapterIndex: null, festivalId: 'dragonboat',
-    title: '头顶一叶小龙舟', motif: 'boat', color: '#9dd6bc', accent: '#e7c97e',
+    title: '头顶一叶小龙舟', motif: 'boat', color: '#a8d4ff', accent: '#e7c97e',
     tagline: '念头划到一起，才算全员到齐。',
     opening: [ashi('粽队长，船能借住，别拿脑壳当桨。', 'open'), light('收到。脑洞航道，先数人再开船。', 'brave')],
     reopening: [light('小舟掉头了，有个念头还在岸边。', 'peek')],
@@ -145,7 +145,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'qixi', chapterIndex: null, festivalId: 'qixi',
-    title: '脑洞上方的小鹊桥', motif: 'bridge', color: '#b6b4ed', accent: '#e6b8dc',
+    title: '脑洞上方的小鹊桥', motif: 'bridge', color: '#78aff2', accent: '#ffd86b',
     tagline: '把距离补好，给念头留一条来回的路。',
     opening: [ashi('点点要在我头顶搭桥。过路收邮票吗？'), light('只收一句“我在”，可以来回用。', 'peek')],
     reopening: [light('桥那边亮了一下，有念头在挥手。', 'peek')],
@@ -155,7 +155,7 @@ export const CAP_SCENES = [
   },
   {
     id: 'midautumn', chapterIndex: null, festivalId: 'midautumn',
-    title: '月饼里的回家地图', motif: 'mooncake', color: '#edd29a', accent: '#b1d5c5',
+    title: '月饼里的回家地图', motif: 'mooncake', color: '#edd29a', accent: '#a8d4ff',
     tagline: '把想念分几份，头顶的月亮还是圆的。',
     opening: [ashi('桂桂把地图烤成月饼，我先认路再吃。', 'open'), light('我替你抄一份。脑洞不接受问路退款。')],
     reopening: [ashi('月饼少了一角，回家的路一条没少。', 'tender')],
@@ -166,6 +166,7 @@ export const CAP_SCENES = [
 ];
 
 /** A known festival takes precedence; invalid keys safely return the requested main scene. */
+/** 根据章节序号或节庆 ID 解析对应的脑洞剧场场景配置（节庆优先，越界安全回退）。 */
 export function getCapScene({ chapterIndex = 0, festivalId = null } = {}) {
   if (typeof festivalId === 'string') {
     const festival = CAP_SCENES.find(scene => scene.festivalId === festivalId);

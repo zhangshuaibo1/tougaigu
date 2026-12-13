@@ -1,12 +1,12 @@
 // Authored stages for 掀起你的头盖骨. Coordinates are logical pixels, feet down.
 // Geometry and mechanics are data, so the same physics serves every chapter.
 const themes = [
-  { sky:['#101d2a','#243d43'], mist:'#7da8a0', ground:'#202d33', edge:'#8ba98b', light:'#e9bf78', spirit:'#a2ead9', accent:'#c8a5dd', motif:'station' },
-  { sky:['#102b29','#34504a'], mist:'#96b995', ground:'#283b35', edge:'#9fbd83', light:'#ffcf88', spirit:'#b7f4cb', accent:'#f1a8a2', motif:'garden' },
-  { sky:['#21182e','#483145'], mist:'#bf91ad', ground:'#352735', edge:'#b38a9f', light:'#f5ca91', spirit:'#d8c5ff', accent:'#eea7bc', motif:'theatre' },
-  { sky:['#102638','#254a59'], mist:'#8bb8cc', ground:'#253b49', edge:'#8bb2bc', light:'#f1ce93', spirit:'#9dedee', accent:'#baafeb', motif:'library' },
-  { sky:['#222137','#525260'], mist:'#b2bdc0', ground:'#393d4b', edge:'#b3b7a7', light:'#ffd291', spirit:'#bce6f3', accent:'#d8b497', motif:'coast' },
-  { sky:['#302436','#87615e'], mist:'#d7b7a1', ground:'#473c48', edge:'#d2b49c', light:'#ffe1a2', spirit:'#d1f5d7', accent:'#eac3d1', motif:'post' },
+  { sky:['#070e28','#14285c'], horizon:'#23428c', mist:'#a8c8f8', ground:'#0d1838', edge:'#8ebeff', light:'#ffe294', spirit:'#a6e2ff', accent:'#ff6e96', motif:'station' },
+  { sky:['#08102c','#173068'], horizon:'#264b98', mist:'#b2cffc', ground:'#0e1b3e', edge:'#98c6ff', light:'#ffe498', spirit:'#ace6ff', accent:'#ff789e', motif:'garden' },
+  { sky:['#0a1030','#1b2b66'], horizon:'#2c4694', mist:'#c2cef8', ground:'#111a40', edge:'#a8c2fa', light:'#ffe49a', spirit:'#c8dcff', accent:'#ff729a', motif:'theatre' },
+  { sky:['#06112c','#123066'], horizon:'#214c96', mist:'#9ecbfa', ground:'#0c1d42', edge:'#92c8fc', light:'#ffe296', spirit:'#a4e8ff', accent:'#b8c6ff', motif:'library' },
+  { sky:['#091130','#192e68'], horizon:'#2b4c9a', mist:'#b4ccf8', ground:'#0f1c42', edge:'#a2c4fc', light:'#ffe49a', spirit:'#b6e6ff', accent:'#ffa488', motif:'coast' },
+  { sky:['#0b1232','#1e326c'], horizon:'#3254a4', mist:'#c6d4fc', ground:'#121e46', edge:'#b4ceff', light:'#ffe8a6', spirit:'#ffe8c8', accent:'#ff88a8', motif:'post' },
 ];
 
 const floor = (width, gaps = []) => {
@@ -109,6 +109,7 @@ export const DREAM_LEVELS = [
 ].map((level,index)=>({...level,chapterIndex:index}));
 
 export const LEVELS = DREAM_LEVELS;
+/** getDreamLevel：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDreamLevel(index=0) {
   const i=Number.isInteger(index)?Math.max(0,Math.min(DREAM_LEVELS.length-1,index)):0;
   return JSON.parse(JSON.stringify(DREAM_LEVELS[i]));

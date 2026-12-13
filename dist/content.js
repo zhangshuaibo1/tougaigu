@@ -8,9 +8,9 @@ const IMPORT_LIMIT = 256_000;
 const MODES = new Set(['standard', 'endless', 'daily']);
 
 export const CHARACTERS = [
-  { id: 'bone', name: '小骨', title: '皇冠萌团子', description: '圆耳小皇冠、挥着星星骨棒的元气团子。生命更高，飞弹更有力。', color: '#fff7eb', unlockCost: 0, health: 110, attack: 20, speed: 185, talent: '结实骨架', shortDescription: '均衡 · 高生命' },
-  { id: 'witch', name: '骨巫', title: '星帽小魔女', description: '戴着蝴蝶结大星帽的小魔女，开局自带一颗守护小星星环绕。', color: '#b9a2f5', unlockCost: 180, health: 85, attack: 17, speed: 180, talent: '初始守护星环', shortDescription: '法术 · 环绕流' },
-  { id: 'rogue', name: '夜骨', title: '蜜桃兔疾行者', description: '竖着蜜桃粉兔耳兜帽的小快腿，流星刚划过星海就已经溜远啦。', color: '#ff9a8b', unlockCost: 320, health: 90, attack: 17, speed: 215, talent: '迅捷冲刺与暴击', shortDescription: '敏捷 · 暴击流' },
+  { id: 'bone', name: '小骨', title: '皇冠萌团子', description: '披着暖金晨曦披风、挥着星星骨棒的皇冠萌团子。生命更高，飞弹更有力。', color: '#ffd878', unlockCost: 0, health: 110, attack: 20, speed: 185, talent: '结实骨架', shortDescription: '均衡 · 高生命' },
+  { id: 'witch', name: '骨巫', title: '星帽小魔女', description: '戴着樱粉流光大星帽的小魔女，开局自带一颗守护小星星环绕。', color: '#ff85b8', unlockCost: 180, health: 85, attack: 17, speed: 180, talent: '初始守护星环', shortDescription: '法术 · 环绕流' },
+  { id: 'rogue', name: '夜骨', title: '蜜桃兔疾行者', description: '竖着暖橘蜜桃兔耳兜帽的小快腿，流星刚划过星海就已经溜远啦。', color: '#ff9f68', unlockCost: 320, health: 90, attack: 17, speed: 215, talent: '迅捷冲刺与暴击', shortDescription: '敏捷 · 暴击流' },
 ];
 
 export const UPGRADES = [
@@ -80,6 +80,7 @@ const integer = (value, fallback = 0, maximum = WALLET_LIMIT, minimum = 0) => Ma
 const objectField = (object, key) => isRecord(object) && own(object, key) && isRecord(object[key]) ? object[key] : {};
 const arrayField = (object, key) => isRecord(object) && own(object, key) && Array.isArray(object[key]) ? object[key] : [];
 
+/** createDefaultSave：创建并初始化模块实例或结构化数据对象。 */
 export function createDefaultSave() {
   return {
     version: 1,
@@ -95,12 +96,14 @@ export function createDefaultSave() {
   };
 }
 
+/** validDailyKey：封装当前模块的子流程逻辑并维护边界安全。 */
 function validDailyKey(key) {
   if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
   const date = new Date(`${key}T00:00:00.000Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === key;
 }
 
+/** sanitizeHistory：封装当前模块的子流程逻辑并维护边界安全。 */
 function sanitizeHistory(item) {
   if (!isRecord(item) || !MODES.has(item.mode) || !charIds.has(item.characterId)) return null;
   const timestamp = typeof item.at === 'string' ? new Date(item.at) : null;
@@ -116,6 +119,7 @@ function sanitizeHistory(item) {
 }
 
 /** Return a fresh, whitelisted v1 save. Invalid containers/versions throw. */
+/** 校验并返回白名单化的《再活一局》v1 存档对象；遇到非法结构时抛出异常。 */
 export function validateSave(raw) {
   if (!isRecord(raw) || !own(raw, 'version') || raw.version !== 1) {
     throw new Error('这不是可读取的头盖骨存档，或存档版本暂不支持。');
@@ -155,6 +159,7 @@ export function validateSave(raw) {
   return save;
 }
 
+/** browserStorage：封装当前模块的子流程逻辑并维护边界安全。 */
 function browserStorage() {
   try { return globalThis.localStorage || null; } catch { return null; }
 }
@@ -188,6 +193,7 @@ export function persistSave(save, storage) {
   }
 }
 
+/** metaCost：封装当前模块的子流程逻辑并维护边界安全。 */
 export function metaCost(id, level) {
   const item = metaById.get(id);
   if (!item) return Infinity;
@@ -196,6 +202,7 @@ export function metaCost(id, level) {
   return Math.ceil(item.baseCost * (1.65 ** current) / 5) * 5;
 }
 
+/** buyMeta：封装当前模块的子流程逻辑并维护边界安全。 */
 export function buyMeta(save, id) {
   const item = metaById.get(id);
   if (!item || !save || !isRecord(save.meta)) return { ok: false, reason: '找不到这项强化。' };
@@ -208,6 +215,7 @@ export function buyMeta(save, id) {
   return { ok: true, cost, level: level + 1 };
 }
 
+/** achievementReached：封装当前模块的子流程逻辑并维护边界安全。 */
 function achievementReached(save, id) {
   const s = save.stats;
   switch (id) {
@@ -223,6 +231,7 @@ function achievementReached(save, id) {
   }
 }
 
+/** awardAchievements：封装当前模块的子流程逻辑并维护边界安全。 */
 function awardAchievements(save) {
   const unlocked = ACHIEVEMENTS.filter((item) => !save.achievements.includes(item.id) && achievementReached(save, item.id));
   const earned = unlocked.reduce((total, item) => total + item.reward, 0);
@@ -231,6 +240,7 @@ function awardAchievements(save) {
   return { earned, unlockedAchievements: unlocked.map((item) => item.id) };
 }
 
+/** unlockCharacter：记录玩家交互事件并幂等推进存档进度状态。 */
 export function unlockCharacter(save, id) {
   const hero = CHARACTERS.find((item) => item.id === id);
   if (!hero || !save || !Array.isArray(save.unlockedCharacters)) return { ok: false, reason: '还没有发现这位伙伴。' };
@@ -241,12 +251,14 @@ export function unlockCharacter(save, id) {
   return { ok: true, cost: hero.unlockCost, ...awardAchievements(save) };
 }
 
+/** getDailyKey：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDailyKey(date = new Date()) {
   const value = date instanceof Date ? date : new Date(date);
   if (!Number.isFinite(value.getTime())) throw new Error('每日挑战日期无效。');
   return value.toISOString().slice(0, 10);
 }
 
+/** getDailySeed：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDailySeed(date = new Date()) {
   const text = `tougaigu:daily:v1:${getDailyKey(date)}`;
   let hash = 0x811c9dc5;
@@ -254,6 +266,7 @@ export function getDailySeed(date = new Date()) {
   return hash >>> 0;
 }
 
+/** recordRun：记录玩家交互事件并幂等推进存档进度状态。 */
 export function recordRun(save, result) {
   if (!isRecord(result) || !MODES.has(result.mode) || !charIds.has(result.characterId)) {
     return { earned: 0, unlockedAchievements: [], qualified: false, reason: '本局数据无效。' };
@@ -307,10 +320,12 @@ export function recordRun(save, result) {
   return { earned, unlockedAchievements, qualified, reason: qualified ? undefined : '坚持满 15 秒即可获得本局成长奖励。' };
 }
 
+/** exportSave：校验并持久化当前进度数据到本地存储或导出结构。 */
 export function exportSave(save) {
   return JSON.stringify(validateSave(save), null, 2);
 }
 
+/** importSave：封装当前模块的子流程逻辑并维护边界安全。 */
 export function importSave(text) {
   if (typeof text !== 'string' || text.length > IMPORT_LIMIT) throw new Error('存档文件过大或格式不正确。');
   let parsed;
@@ -408,6 +423,7 @@ export const CHRONICLE_POSTBOX_LETTERS = Object.freeze({
   dawn_post_horizon: '邮局附信 · 小满：「黎明邮局的铜顶白鸽已经衔起那枚手绘太阳邮票，等你跨过破晓地平线，我们就把明天的第一封信交到你手心。」',
 });
 
+/** getUnlockedChronicles：根据查询条件与状态安全解析并返回目标数据。 */
 export function getUnlockedChronicles(save) {
   return STAR_CHRONICLES.map(entry => ({
     id: entry.id,
@@ -434,6 +450,7 @@ export const WAVE_TITLES = Object.freeze([
   '破晓前最深黑夜',
 ]);
 
+/** getWaveAnnouncement：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWaveAnnouncement(wave) {
   const w = Math.max(1, Math.floor(Number(wave) || 1));
   const subtitle = WAVE_TITLES[Math.min(w - 1, WAVE_TITLES.length - 1)] || '无尽深空回响';
@@ -477,6 +494,7 @@ export const UPGRADE_WHISPERS = Object.freeze({
   size: '灌注满溢的星尘，化作浩荡飞驰的巨型光弹。',
 });
 
+/** getUpgradeSynergyHint：根据查询条件与状态安全解析并返回目标数据。 */
 export function getUpgradeSynergyHint(upgradeId, currentUpgrades = {}) {
   for (const syn of SYNERGIES) {
     if (!Object.prototype.hasOwnProperty.call(syn.requirements, upgradeId)) continue;
@@ -515,6 +533,7 @@ export const DAILY_STAR_ALMANAC = Object.freeze([
   Object.freeze({ omen: '双子映月 · 宜重拳开路', constellation: '值守星官：双子座', motto: '流星群今日格外活跃，多重飞弹配会心火花，可一举敲开重围。' }),
 ]);
 
+/** getDailyAlmanac：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDailyAlmanac(dailyKey = getDailyKey()) {
   const seed = getDailySeed(new Date(`${validDailyKey(dailyKey) ? dailyKey : getDailyKey()}T00:00:00.000Z`));
   const entry = DAILY_STAR_ALMANAC[Math.abs(seed) % DAILY_STAR_ALMANAC.length];
@@ -537,6 +556,7 @@ export const ACHIEVEMENT_EPIGRAPHS = Object.freeze({
   allheroes: '星盘铭记：骨冠、星巫与夜兔终于重逢，往后的长夜再也不必独自守望。',
 });
 
+/** buildRunStorySummary：创建并初始化模块实例或结构化数据对象。 */
 export function buildRunStorySummary(result = {}, characterId = 'bone') {
   const hero = CHARACTERS.find(c => c.id === characterId) || CHARACTERS[0];
   const sec = Math.max(0, Math.floor(Number(result.time) || 0));
@@ -575,6 +595,7 @@ export const HERO_AFFINITIES = Object.freeze({
   }),
 });
 
+/** getArenaPauseWhisper：根据查询条件与状态安全解析并返回目标数据。 */
 export function getArenaPauseWhisper(hud = null, characterId = 'bone') {
   const hero = CHARACTERS.find(c => c.id === characterId) || CHARACTERS[0];
   if (hud?.boss?.name) {
@@ -628,6 +649,7 @@ export const BOSS_STAGE_LORE = Object.freeze([
   Object.freeze({ stage: 3, name: '永夜骨王', timeLabel: '05:00 决战', note: '头顶蚀日双镰星环与五芒晶冠的终局领主，击败它即可迎接破晓晨光！' }),
 ]);
 
+/** getStarMewCompanionNote：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarMewCompanionNote(result = {}, mode = 'standard') {
   if (mode === 'daily') {
     return '每日试炼固定同一起跑线——凭真本事刷新今日星榜吧！';
@@ -655,6 +677,7 @@ export const EVOLUTION_EPIGRAPHS = Object.freeze({
   frost: Object.freeze({ name: '极寒星爆', epigraph: '超武铭文：绝对零度的六棱冰晶在敌阵中央绽放超新星，让喧嚣火药瞬间凝成静谧霜花。' }),
 });
 
+/** getWorkshopMasteryWhisper：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWorkshopMasteryWhisper(meta = {}) {
   const total = META_UPGRADES.reduce((sum, item) => sum + Math.max(0, Math.min(item.max, Math.floor(Number(meta?.[item.id]) || 0))), 0);
   const maxTotal = META_UPGRADES.reduce((sum, item) => sum + item.max, 0);
@@ -679,6 +702,7 @@ export const HERO_STAR_VOWS = Object.freeze({
   rogue: '守夜誓言：只要夜骨的兔耳还能听见风声，就没有一封破晓加急信会被暗潮拦下。',
 });
 
+/** getHeroStarVow：根据查询条件与状态安全解析并返回目标数据。 */
 export function getHeroStarVow(heroId = 'bone') {
   return HERO_STAR_VOWS[heroId] || HERO_STAR_VOWS.bone;
 }
@@ -692,6 +716,7 @@ export const ENEMY_COUNTER_TACTICS = Object.freeze({
   boss: '破阵要诀：紧盯脚下蓄力警示光环并抢占星海圣坛狂飙增益，保留冲刺无敌帧穿出弹幕封锁。',
 });
 
+/** getEnemyCounterTactic：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEnemyCounterTactic(enemyId) {
   if (!enemyId) return '';
   return ENEMY_COUNTER_TACTICS[enemyId] || '';
@@ -718,6 +743,7 @@ export const UPGRADE_MASTERY_SEALS = Object.freeze({
   size: '圆满铭刻：巨型星骨飞弹呼啸推进，宽阔弹道让沿途强敌无处可逃。',
 });
 
+/** getUpgradeMasterySeal：根据查询条件与状态安全解析并返回目标数据。 */
 export function getUpgradeMasterySeal(upgradeId) {
   if (!upgradeId) return '';
   return UPGRADE_MASTERY_SEALS[upgradeId] || '';
@@ -730,6 +756,7 @@ export const RUN_RANK_TITLES = Object.freeze({
   star_voyager: '初航行者',
 });
 
+/** getRunRankTitle：根据查询条件与状态安全解析并返回目标数据。 */
 export function getRunRankTitle(run = {}) {
   if (run?.won) return RUN_RANK_TITLES.dawn_commander;
   const sec = Number(run?.time) || 0;
@@ -746,6 +773,7 @@ export const ASTRAL_WONDER_VERSES = Object.freeze({
   meteor_pod: '圣坛祝词：愿划过夜空的每一封流星来信，都在拆开丝带那刻带来恰逢其时的惊喜。',
 });
 
+/** getAstralWonderVerse：根据查询条件与状态安全解析并返回目标数据。 */
 export function getAstralWonderVerse(wonderId) {
   if (!wonderId) return '';
   return ASTRAL_WONDER_VERSES[wonderId] || '';
@@ -764,6 +792,7 @@ export const WAVE_OMEN_EPIGRAPHS = Object.freeze([
   '潮汐预兆：破晓前最深的一刻已经来临——再撑片刻，黎明邮局的白鸽便会振翅。',
 ]);
 
+/** getWaveOmenEpigraph：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWaveOmenEpigraph(wave) {
   const w = Math.max(1, Math.floor(Number(wave) || 1));
   return WAVE_OMEN_EPIGRAPHS[Math.min(w - 1, WAVE_OMEN_EPIGRAPHS.length - 1)] || '';
@@ -775,6 +804,7 @@ export const MODE_TACTICAL_CADENCES = Object.freeze({
   daily: '巡航节拍：全球同种子的公平试炼，纯粹凭走位与升级抉择刷新高分。',
 });
 
+/** getModeTacticalCadence：根据查询条件与状态安全解析并返回目标数据。 */
 export function getModeTacticalCadence(modeId) {
   if (!modeId) return '';
   return MODE_TACTICAL_CADENCES[modeId] || '';
@@ -788,6 +818,7 @@ export const DAWN_POST_DISPATCHES = Object.freeze({
   early_scout: '黎明电报：初探星盘的风向记录已归档，稍作休整后再随九喵出航吧。',
 });
 
+/** getDawnPostDispatch：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDawnPostDispatch(result = {}) {
   if (result?.won) return DAWN_POST_DISPATCHES.victory;
   if ((result?.bosses || 0) >= 1) return DAWN_POST_DISPATCHES.boss_slayer;
@@ -803,6 +834,7 @@ export const TACTICAL_RELIC_INSCRIPTIONS = Object.freeze({
   aegis_tonic: '圣物铭文：调入黎明甘露的翡翠护盾饮，饮下即张开两瓣晶莹星盾。',
 });
 
+/** getTacticalRelicInscription：根据查询条件与状态安全解析并返回目标数据。 */
 export function getTacticalRelicInscription(itemId) {
   if (!itemId) return '';
   return TACTICAL_RELIC_INSCRIPTIONS[itemId] || '';
@@ -831,6 +863,7 @@ export const CAREER_STARFARER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getCareerStarfarerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCareerStarfarerRank(stats = {}) {
   const wins = Number(stats?.wins) || 0;
   const bosses = Number(stats?.bosses) || 0;
@@ -851,6 +884,7 @@ export const ENEMY_STAR_TROPHY_NOTES = Object.freeze({
   boss: '星猎铭记：炸弹骨王卸下三重王冠后，整片深空都会亮起通往黎明邮局的航标。',
 });
 
+/** getEnemyStarTrophyNote：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEnemyStarTrophyNote(enemyId, stats = {}) {
   if (!enemyId || !ENEMY_STAR_TROPHY_NOTES[enemyId]) return '';
   if (enemyId === 'boss') {
@@ -867,6 +901,7 @@ export const META_MASTERY_SEALS = Object.freeze({
   luck: '满级铭刻：四叶星草在披风上长明，幸运与奇迹总在转角处悄然降临。',
 });
 
+/** getMetaMasterySeal：根据查询条件与状态安全解析并返回目标数据。 */
 export function getMetaMasterySeal(metaId, level = 0) {
   if (!metaId || !META_MASTERY_SEALS[metaId]) return '';
   const def = META_UPGRADES.find(m => m.id === metaId);
@@ -881,6 +916,7 @@ export const COMBO_STREAK_EPITHETS = Object.freeze([
   Object.freeze({ min: 5, title: '初绽守夜锋芒', note: '连斩星评：连击节拍渐入佳境，轻盈走位正把黑夜一寸寸推开。' }),
 ]);
 
+/** getComboStreakEpithet：根据查询条件与状态安全解析并返回目标数据。 */
 export function getComboStreakEpithet(maxCombo = 0) {
   const c = Math.floor(Number(maxCombo) || 0);
   for (const tier of COMBO_STREAK_EPITHETS) {
@@ -896,6 +932,7 @@ export const SYNERGY_CONSTELLATION_EPIGRAPHS = Object.freeze({
   'frost-nova': '星盘共鸣：天鹅冰晶冕 · 霜寒与爆裂交织成连环冰新星，让汹涌怪潮凝成静谧冰花。',
 });
 
+/** getSynergyConstellationEpigraph：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSynergyConstellationEpigraph(synergyId) {
   if (!synergyId) return '';
   return SYNERGY_CONSTELLATION_EPIGRAPHS[synergyId] || '';
@@ -908,6 +945,7 @@ export const PANTHEON_ACHIEVEMENT_HALLS = Object.freeze([
   Object.freeze({ id: 'niche', title: '守夜启程龛', inscription: '成就殿堂：陈列龛中的星灯静候点亮，去深空星潮里赢取第一枚守夜勋章吧。' }),
 ]);
 
+/** getPantheonAchievementHall：根据查询条件与状态安全解析并返回目标数据。 */
 export function getPantheonAchievementHall(unlockedCount = 0, totalCount = ACHIEVEMENTS.length) {
   const unlocked = Math.max(0, Math.floor(Number(unlockedCount) || 0));
   const total = Math.max(1, Math.floor(Number(totalCount) || ACHIEVEMENTS.length || 1));
@@ -924,6 +962,7 @@ export const CHRONICLE_ARCHIVIST_RANKS = Object.freeze([
   Object.freeze({ id: 'apprentice', rank: '初航观星学徒', motto: '星史司辰：星史卷轴尚待展读，在深空星潮中突破里程碑即可解锁秘史。' }),
 ]);
 
+/** getChronicleArchivistRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getChronicleArchivistRank(unlockedCount = 0, totalCount = 6) {
   const unlocked = Math.max(0, Math.floor(Number(unlockedCount) || 0));
   const total = Math.max(1, Math.floor(Number(totalCount) || 6));
@@ -940,6 +979,7 @@ export const WORKSHOP_ARTIFICER_RANKS = Object.freeze([
   Object.freeze({ id: 'apprentice', rank: '初入星炉见习匠徒', motto: '工坊勋阶：星海工坊的铁砧静候鸣响，带回骨片即可在此淬炼永久守护之力。' }),
 ]);
 
+/** getWorkshopArtificerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWorkshopArtificerRank(meta = {}) {
   const totalMax = META_UPGRADES.reduce((sum, item) => sum + (Number(item.max) || 0), 0);
   const allocated = META_UPGRADES.reduce((sum, item) => {
@@ -959,6 +999,7 @@ export const BESTIARY_WARDEN_RANKS = Object.freeze([
   Object.freeze({ id: 'scout', rank: '初窥怪潮见习哨兵', motto: '猎魔勋阶：怪物图鉴尚待实战批注，迎击深空怪潮即可累积猎魔心得。' }),
 ]);
 
+/** getBestiaryWardenRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getBestiaryWardenRank(stats = {}) {
   const kills = Math.max(0, Math.floor(Number(stats?.kills) || 0));
   const bosses = Math.max(0, Math.floor(Number(stats?.bosses) || 0));
@@ -975,6 +1016,7 @@ export const DAILY_ASTROLOGER_RANKS = Object.freeze([
   Object.freeze({ id: 'novice', rank: '初登星台候日生', motto: '星历司天：每日试炼采用全员同一起跑线种子，随时可登台书写今日最高纪录。' }),
 ]);
 
+/** getDailyAstrologerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDailyAstrologerRank(dailyBests = {}) {
   const entries = dailyBests && typeof dailyBests === 'object' ? Object.values(dailyBests) : [];
   const days = entries.length;
@@ -992,6 +1034,7 @@ export const ENDLESS_VOYAGER_RANKS = Object.freeze([
   Object.freeze({ id: 'cadet', rank: '初离港湾观潮生', motto: '远航勋阶：星盘航程刚刚启锚，在星海突围与无尽星潮中不断延长生存纪录吧。' }),
 ]);
 
+/** getEndlessVoyagerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEndlessVoyagerRank(bestTime = 0) {
   const sec = Math.max(0, Number(bestTime) || 0);
   if (sec >= 600) return ENDLESS_VOYAGER_RANKS[0];
@@ -1007,6 +1050,7 @@ export const HERO_FELLOWSHIP_RANKS = Object.freeze([
   Object.freeze({ id: 'vigil', rank: '候星待醒守望生', motto: '星盟勋阶：星台静候守夜英雄集结，即刻踏入深空开启第一场突围吧。' }),
 ]);
 
+/** getHeroFellowshipRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getHeroFellowshipRank(unlockedCount = 1, totalCount = CHARACTERS.length) {
   const count = Math.max(0, Math.floor(Number(unlockedCount) || 0));
   const total = Math.max(1, Math.floor(Number(totalCount) || CHARACTERS.length || 3));
@@ -1023,6 +1067,7 @@ export const BONE_TREASURY_RANKS = Object.freeze([
   Object.freeze({ id: 'gleaner', rank: '初攒微骨巡夜生', motto: '司库勋阶：骨片行囊刚刚开启，在星海突围与成就里程碑中即可丰盈库藏。' }),
 ]);
 
+/** getBoneTreasuryRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getBoneTreasuryRank(bones = 0) {
   const amount = Math.max(0, Math.floor(Number(bones) || 0));
   if (amount >= 1500) return BONE_TREASURY_RANKS[0];
@@ -1038,6 +1083,7 @@ export const ARSENAL_ASCENDANT_RANKS = Object.freeze([
   Object.freeze({ id: 'initiate', rank: '初佩骨刃见习生', motto: '司械勋阶：收集金星提升等级并搭配共鸣秘技，即可解锁四大超武终极形态。' }),
 ]);
 
+/** getArsenalAscendantRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getArsenalAscendantRank(evolutionsCount = 0, runLevel = 1) {
   const evos = Math.max(0, Math.floor(Number(evolutionsCount) || 0));
   const lvl = Math.max(1, Math.floor(Number(runLevel) || 1));
@@ -1054,6 +1100,7 @@ export const SCORE_SOVEREIGN_RANKS = Object.freeze([
   Object.freeze({ id: 'challenger', rank: '初试锋芒候榜生', motto: '星榜勋阶：星榜高分纪录虚位以待，串联连斩与祭坛狂飙即可冲击更高星阶。' }),
 ]);
 
+/** getScoreSovereignRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getScoreSovereignRank(bestScore = 0) {
   const score = Math.max(0, Math.floor(Number(bestScore) || 0));
   if (score >= 15000) return SCORE_SOVEREIGN_RANKS[0];
@@ -1069,6 +1116,7 @@ export const CENTENNIAL_STAR_PANTHEON_RANKS = Object.freeze([
   Object.freeze({ id: 'novice', rank: '百版初航守夜新星', motto: '百版总冕：星渊万神殿的大门已然敞开，解锁英雄、强化工坊与达成成就即可晋升总冕。' }),
 ]);
 
+/** getCentennialStarPantheonRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCentennialStarPantheonRank(save = {}) {
   const heroes = Array.isArray(save?.unlockedCharacters) ? save.unlockedCharacters.length : 0;
   const achs = Array.isArray(save?.achievements) ? save.achievements.length : 0;
@@ -1088,6 +1136,7 @@ export const EXPEDITION_VANGUARD_RANKS = Object.freeze([
   Object.freeze({ id: 'rookie', rank: '初踏星盘守夜新锐', motto: '远征勋阶：深空远征刚刚拉响号角，每一次出航都会积累宝贵的实战历练。' }),
 ]);
 
+/** getExpeditionVanguardRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getExpeditionVanguardRank(runs = 0, hasWon = false) {
   const count = Math.max(0, Math.floor(Number(runs) || 0));
   const won = Boolean(hasWon);
@@ -1104,6 +1153,7 @@ export const SLAYER_LEGEND_RANKS = Object.freeze([
   Object.freeze({ id: 'recruit', rank: '初试骨锋清道生', motto: '司讨勋阶：讨伐计数刚刚开启，迎击一波波深空怪潮即可晋升司讨官阶。' }),
 ]);
 
+/** getSlayerLegendRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSlayerLegendRank(totalKills = 0) {
   const kills = Math.max(0, Math.floor(Number(totalKills) || 0));
   if (kills >= 2500) return SLAYER_LEGEND_RANKS[0];
@@ -1135,6 +1185,7 @@ export const SYNERGY_SCHOLAR_RANKS = Object.freeze([
   }),
 ]);
 
+/** getSynergyScholarRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSynergyScholarRank(save = {}) {
   const ach = Array.isArray(save?.achievements) ? save.achievements : [];
   const hasSynergy = ach.includes('synergy');
@@ -1170,6 +1221,7 @@ export const ASTRAL_WONDER_SEEKER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getAstralWonderSeekerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getAstralWonderSeekerRank(save = {}) {
   const ach = Array.isArray(save?.achievements) ? save.achievements : [];
   const runs = Math.max(0, Math.floor(Number(save?.stats?.runs) || 0));
@@ -1203,6 +1255,7 @@ export const TACTICAL_QUARTERMASTER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getTacticalQuartermasterRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getTacticalQuartermasterRank({ items = {}, starPassActive = false, runs = 0 } = {}) {
   const totalItems = Object.values(items || {}).reduce((sum, v) => sum + Math.max(0, Math.floor(Number(v) || 0)), 0);
   const runCount = Math.max(0, Math.floor(Number(runs) || 0));
@@ -1235,6 +1288,7 @@ export const NEMESIS_HUNTER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getNemesisHunterRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getNemesisHunterRank(save = {}) {
   const ach = Array.isArray(save?.achievements) ? save.achievements : [];
   const hasWin = ach.includes('win');
@@ -1269,6 +1323,7 @@ export const FRENZY_STREAK_RANKS = Object.freeze([
   }),
 ]);
 
+/** getFrenzyStreakRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getFrenzyStreakRank({ maxCombo = 0, kills = 0 } = {}) {
   const combo = Math.max(0, Math.floor(Number(maxCombo) || 0));
   const totalKills = Math.max(0, Math.floor(Number(kills) || 0));
@@ -1301,6 +1356,7 @@ export const UPGRADE_ORACLE_RANKS = Object.freeze([
   }),
 ]);
 
+/** getUpgradeOracleRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getUpgradeOracleRank({ level = 1, evolutionsCount = 0, activeUpgradeCount = 0 } = {}) {
   const lvl = Math.max(1, Math.floor(Number(level) || 1));
   const evos = Math.max(0, Math.floor(Number(evolutionsCount) || 0));
@@ -1334,6 +1390,7 @@ export const STAR_MEW_BOND_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarMewBondRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarMewBondRank({ runs = 0, bestTime = 0, hasStarPass = false, won = false } = {}) {
   const totalRuns = Math.max(0, Math.floor(Number(runs) || 0));
   const bt = Math.max(0, Number(bestTime) || 0);
@@ -1350,6 +1407,7 @@ export const TACTICAL_RELIC_ORIGIN_TALES = Object.freeze({
   aegis_tonic: '来历秘闻：取第二章温室破晓花晨露与星海薄荷调配的圣盾甘露，饮下后周身会绽开四瓣翡翠护身花盾。',
 });
 
+/** getTacticalRelicOriginTale：根据查询条件与状态安全解析并返回目标数据。 */
 export function getTacticalRelicOriginTale(itemId) {
   if (!itemId) return '';
   return TACTICAL_RELIC_ORIGIN_TALES[itemId] || '';
@@ -1378,6 +1436,7 @@ export const RELIC_ALCHEMIST_RANKS = Object.freeze([
   }),
 ]);
 
+/** getRelicAlchemistRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getRelicAlchemistRank({ metaTotalLevels = 0, achievementsCount = 0, bestScore = 0 } = {}) {
   const m = Math.max(0, Math.floor(Number(metaTotalLevels) || 0));
   const a = Math.max(0, Math.floor(Number(achievementsCount) || 0));
@@ -1397,6 +1456,7 @@ export const ENEMY_DAWN_ORIGIN_STORIES = Object.freeze({
   boss: '睡前身世：汇聚整片长夜未拆焦虑与旧钟摆重锤的守夜骨王，三顶王冠下其实藏着一颗盼望有人替它敲响破晓晨钟的柔软旧芯。',
 });
 
+/** getEnemyDawnOriginStory：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEnemyDawnOriginStory(enemyId) {
   if (!enemyId) return '';
   return ENEMY_DAWN_ORIGIN_STORIES[enemyId] || '';
@@ -1425,6 +1485,7 @@ export const STAR_LORE_CHRONICLER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarLoreChroniclerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarLoreChroniclerRank({ unlockedChronicles = 0, achievementsCount = 0, unlockedHeroes = 1, wins = 0 } = {}) {
   const ch = Math.max(0, Math.floor(Number(unlockedChronicles) || 0));
   const ac = Math.max(0, Math.floor(Number(achievementsCount) || 0));
@@ -1451,6 +1512,7 @@ export const HERO_NIGHT_WATCH_DIARIES = Object.freeze({
   }),
 });
 
+/** getHeroNightWatchDiary：根据查询条件与状态安全解析并返回目标数据。 */
 export function getHeroNightWatchDiary(heroId = 'bone', save = null) {
   const entry = HERO_NIGHT_WATCH_DIARIES[heroId] || HERO_NIGHT_WATCH_DIARIES.bone;
   const reachedDawn = Boolean((save?.stats?.wins || 0) >= 1 || save?.achievements?.includes?.('win'));
@@ -1480,6 +1542,7 @@ export const NIGHT_WATCH_SENTINEL_RANKS = Object.freeze([
   }),
 ]);
 
+/** getNightWatchSentinelRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getNightWatchSentinelRank({ unlockedHeroes = 1, runs = 0, wins = 0, bosses = 0 } = {}) {
   const hr = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
   const rn = Math.max(0, Math.floor(Number(runs) || 0));
@@ -1498,6 +1561,7 @@ export const ASTRAL_WONDER_FIELD_NOTES = Object.freeze({
   meteor_pod: '勘星手记：「夜兔说流星奇遇礼匣系着月光剧场的同款金丝带，敲开匣盖时蹦出的草莓爱心还带着刚出炉的甜香。」',
 });
 
+/** getAstralWonderFieldNote：根据查询条件与状态安全解析并返回目标数据。 */
 export function getAstralWonderFieldNote(wonderId = '') {
   return ASTRAL_WONDER_FIELD_NOTES[wonderId] || '';
 }
@@ -1525,6 +1589,7 @@ export const COSMIC_CARTOGRAPHER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getCosmicCartographerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCosmicCartographerRank({ runs = 0, bestTime = 0, unlockedChronicles = 0, wins = 0 } = {}) {
   const rn = Math.max(0, Math.floor(Number(runs) || 0));
   const bt = Math.max(0, Number(bestTime) || 0);
@@ -1542,6 +1607,7 @@ export const BOSS_STAGE_REDEMPTION_EPILOGUES = Object.freeze({
   3: '赎星终章 · 永夜骨王：「五芒晶冠上的停摆裂痕被第一缕破晓金光抚平，曾经挽留黑夜的领主终于微笑着替黎明邮局敲响了报晓钟。」',
 });
 
+/** getBossStageRedemptionEpilogue：根据查询条件与状态安全解析并返回目标数据。 */
 export function getBossStageRedemptionEpilogue(stage = 1, save = null) {
   const st = Math.max(1, Math.min(3, Math.floor(Number(stage) || 1)));
   const redeemed = Boolean((save?.stats?.bosses || 0) >= 1 || (save?.stats?.wins || 0) >= 1);
@@ -1572,6 +1638,7 @@ export const DAWN_REDEEMER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getDawnRedeemerRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDawnRedeemerRank({ bosses = 0, wins = 0, kills = 0 } = {}) {
   const bs = Math.max(0, Math.floor(Number(bosses) || 0));
   const wn = Math.max(0, Math.floor(Number(wins) || 0));
@@ -1589,6 +1656,7 @@ export const SYNERGY_AWAKENING_CHRONICLES = Object.freeze({
   'frost-nova': '觉醒纪事：「夜兔踏过冰火山卫星喷流时带回六棱霜晶，每当寒霜凝结的敌影碎裂，整片深空都会绽放璀璨冰星超新星。」',
 });
 
+/** getSynergyAwakeningChronicle：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSynergyAwakeningChronicle(synergyId = '') {
   return SYNERGY_AWAKENING_CHRONICLES[synergyId] || '';
 }
@@ -1616,6 +1684,7 @@ export const SUPERWEAPON_MAESTRO_RANKS = Object.freeze([
   }),
 ]);
 
+/** getSuperweaponMaestroRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSuperweaponMaestroRank({ maxLevel = 1, wins = 0, bosses = 0, metaTotalLevels = 0 } = {}) {
   const lv = Math.max(1, Math.floor(Number(maxLevel) || 1));
   const wn = Math.max(0, Math.floor(Number(wins) || 0));
@@ -1638,6 +1707,7 @@ export const ACHIEVEMENT_CORONATION_TOASTS = Object.freeze({
   allheroes: '授勋贺词：「小骨、星巫与夜兔在篝火旁碰杯同庆，三位守夜同伴自此再也不怕长夜漫漫！」',
 });
 
+/** getAchievementCoronationToast：根据查询条件与状态安全解析并返回目标数据。 */
 export function getAchievementCoronationToast(achievementId = '') {
   return ACHIEVEMENT_CORONATION_TOASTS[achievementId] || '';
 }
@@ -1665,6 +1735,7 @@ export const STAR_LAUREATE_HALL_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarLaureateHallRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarLaureateHallRank({ achievementsCount = 0, wins = 0, bestScore = 0 } = {}) {
   const ac = Math.max(0, Math.floor(Number(achievementsCount) || 0));
   const wn = Math.max(0, Math.floor(Number(wins) || 0));
@@ -1683,6 +1754,7 @@ export const WORKSHOP_CRAFT_CHRONICLES = Object.freeze({
   luck: '匠造轶事：「苔球偷偷在幸运符背面按了一枚四叶草绿印，每次升级翻牌都更容易遇见心仪星技。」',
 });
 
+/** getWorkshopCraftChronicle：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWorkshopCraftChronicle(metaId = '') {
   return WORKSHOP_CRAFT_CHRONICLES[metaId] || '';
 }
@@ -1710,6 +1782,7 @@ export const STARFORGE_GRANDMASTER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarforgeGrandmasterRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarforgeGrandmasterRank({ metaTotalLevels = 0, bones = 0, wins = 0 } = {}) {
   const mt = Math.max(0, Math.floor(Number(metaTotalLevels) || 0));
   const bn = Math.max(0, Math.floor(Number(bones) || 0));
@@ -1729,6 +1802,7 @@ export const CHRONICLE_KEEPER_MARGINALIA = Object.freeze({
   dawn_post_horizon: '司书眉批：「拾光在终卷天头画下一轮微笑的小太阳——星海尽头与黎明邮局，原本就是同一扇门。」',
 });
 
+/** getChronicleKeeperMarginalia：根据查询条件与状态安全解析并返回目标数据。 */
 export function getChronicleKeeperMarginalia(chronicleId = '') {
   return CHRONICLE_KEEPER_MARGINALIA[chronicleId] || '';
 }
@@ -1756,6 +1830,7 @@ export const STAR_SCRIPTORIUM_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarScriptoriumRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarScriptoriumRank({ unlockedChronicles = 0, runs = 0, wins = 0, bosses = 0 } = {}) {
   const uc = Math.max(0, Math.floor(Number(unlockedChronicles) || 0));
   const rn = Math.max(0, Math.floor(Number(runs) || 0));
@@ -1776,6 +1851,7 @@ export const ENEMY_PEACE_EPILOGUES = Object.freeze({
   boss: '破晓归宿：「停摆怀表重新滴答作响后，炸弹骨王坐在海崖钟楼顶层泡起了热麦茶，替每一班早安列车报时。」',
 });
 
+/** getEnemyPeaceEpilogue：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEnemyPeaceEpilogue(enemyId = '', save = null) {
   if (!enemyId || !ENEMY_PEACE_EPILOGUES[enemyId]) return '';
   if (save && (Number(save?.stats?.wins) || 0) < 1 && (Number(save?.stats?.kills) || 0) < 100) return '';
@@ -1805,6 +1881,7 @@ export const DAWN_PEACEKEEPER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getDawnPeacekeeperRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDawnPeacekeeperRank({ kills = 0, wins = 0, bosses = 0 } = {}) {
   const kl = Math.max(0, Math.floor(Number(kills) || 0));
   const wn = Math.max(0, Math.floor(Number(wins) || 0));
@@ -1821,6 +1898,7 @@ export const MODE_JUBILEE_EPIGRAPHS = Object.freeze({
   daily: '百廿航志：「全宇宙共享同一枚星历种子，小骨与你在今日星轨公平竞技。」',
 });
 
+/** getModeJubileeEpigraph：根据查询条件与状态安全解析并返回目标数据。 */
 export function getModeJubileeEpigraph(modeId = 'standard') {
   return MODE_JUBILEE_EPIGRAPHS[modeId] || '';
 }
@@ -1831,6 +1909,7 @@ export const SHRINE_BLESSING_INSCRIPTIONS = Object.freeze({
   wealth: '圣坛铭文：「聚星圣坛连通九喵的星盘罗盘，四面八方的金星皆向你奔涌而来。」',
 });
 
+/** getShrineBlessingInscription：根据查询条件与状态安全解析并返回目标数据。 */
 export function getShrineBlessingInscription(kind = 'frenzy') {
   return SHRINE_BLESSING_INSCRIPTIONS[kind] || '';
 }
@@ -1858,6 +1937,7 @@ export const JUBILEE_STAR_ADMIRAL_RANKS = Object.freeze([
   }),
 ]);
 
+/** getJubileeStarAdmiralRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getJubileeStarAdmiralRank({ achievementsCount = 0, unlockedHeroes = 1, metaTotalLevels = 0, wins = 0 } = {}) {
   const ac = Math.max(0, Math.floor(Number(achievementsCount) || 0));
   const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
@@ -1890,6 +1970,7 @@ export const UPGRADE_CONSTELLATION_NOTES = Object.freeze({
   size: '星辰秘注：对应大犬座巨星日冕，充盈星辉令每枚飞弹都化作威势十足的满月。',
 });
 
+/** getUpgradeConstellationNote：根据查询条件与状态安全解析并返回目标数据。 */
 export function getUpgradeConstellationNote(upgradeId = '') {
   return UPGRADE_CONSTELLATION_NOTES[upgradeId] || '';
 }
@@ -1917,6 +1998,7 @@ export const CONSTELLATION_WEAVER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getConstellationWeaverRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getConstellationWeaverRank({ maxLevel = 1, wins = 0, runs = 0, achievementsCount = 0 } = {}) {
   const ml = Math.max(1, Math.floor(Number(maxLevel) || 1));
   const wn = Math.max(0, Math.floor(Number(wins) || 0));
@@ -1938,6 +2020,7 @@ export const DAILY_WEEKDAY_CONSTELLATIONS = Object.freeze({
   6: '七曜星宿：土曜镇星宿当值——卡西尼金环稳镇引力漩涡，今日试炼宜步步为营积攒护盾与再生，决胜三阶骨王。',
 });
 
+/** getDailyWeekdayConstellation：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDailyWeekdayConstellation(dailyKey = '') {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dailyKey || '').trim());
   if (!match) return DAILY_WEEKDAY_CONSTELLATIONS[0];
@@ -1968,6 +2051,7 @@ export const CELESTIAL_ARBITER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getCelestialArbiterRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCelestialArbiterRank({ dailyCount = 0, bestDailyScore = 0, runs = 0, wins = 0 } = {}) {
   const dc = Math.max(0, Math.floor(Number(dailyCount) || 0));
   const bs = Math.max(0, Math.floor(Number(bestDailyScore) || 0));
@@ -1992,6 +2076,7 @@ export const WAVE_MILESTONE_DISPATCHES = Object.freeze({
   10: '星潮战报：第十波永夜骨王张开深渊双翼亲临星盘，跨越此关即向黎明邮局发回破晓捷报！',
 });
 
+/** getWaveMilestoneDispatch：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWaveMilestoneDispatch(wave = 1) {
   const w = Math.max(1, Math.min(10, Math.floor(Number(wave) || 1)));
   return WAVE_MILESTONE_DISPATCHES[w] || WAVE_MILESTONE_DISPATCHES[1];
@@ -2020,6 +2105,7 @@ export const STAR_WAVE_COMMANDER_RANKS = Object.freeze([
   }),
 ]);
 
+/** getStarWaveCommanderRank：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStarWaveCommanderRank({ bestTime = 0, bosses = 0, wins = 0, runs = 0 } = {}) {
   const bt = Math.max(0, Number(bestTime) || 0);
   const bs = Math.max(0, Math.floor(Number(bosses) || 0));
@@ -2030,3 +2116,440 @@ export function getStarWaveCommanderRank({ bestTime = 0, bosses = 0, wins = 0, r
   if (bt >= 60 || rn >= 2) return STAR_WAVE_COMMANDER_RANKS[2];
   return STAR_WAVE_COMMANDER_RANKS[3];
 }
+
+// v126.0.0: Astral Sanctuary Chants, Hero Evolution Ballads & 4-Tier Sanctuary Hierophant Ranks
+export const ASTRAL_SANCTUARY_CHANTS = Object.freeze({
+  frenzy: '圣域回响：四柱星怒圣坛的黄金钟磬齐鸣，双月圣托将星冕热流注入你的每一次挥杖与疾跑。',
+  radiance: '圣域回响：圣辉圣坛升起暖粉晨曦光柱，翼护星心抚平创伤并将周遭暗潮化作温柔涟漪。',
+  wealth: '圣域回响：聚星圣坛旋开湛蓝引力罗盘，散落深空的金色星芒与骨片皆循着钟声汇聚而来。',
+  meteor_pod: '圣域回响：系着双月丝带的流星礼匣自天外轻落，敲开漆金匣盖即有漫天星礼与祝福跃出。',
+});
+
+/** getAstralSanctuaryChant：根据查询条件与状态安全解析并返回目标数据。 */
+export function getAstralSanctuaryChant(wonderId) {
+  return ASTRAL_SANCTUARY_CHANTS[String(wonderId || '')] || '';
+}
+
+export const HERO_EVOLUTION_BALLADS = Object.freeze({
+  bone: '破晓战歌：小骨轻叩星冕权杖护钟，骨片与金星在披风金环间共鸣成守护黎明的骑士圆舞曲。',
+  witch: '破晓战歌：骨巫摇响帽檐双星风铃，新月法杖引动极寒与奥术星环，在静谧深空织就破晓诗篇。',
+  rogue: '破晓战歌：夜骨扬起缀铃星芒长巾，双刃划破夜幕留下一串流光残影，替远航旅人劈开晨曦航道。',
+});
+
+/** getHeroEvolutionBallad：根据查询条件与状态安全解析并返回目标数据。 */
+export function getHeroEvolutionBallad(heroId, evolutions = []) {
+  const base = HERO_EVOLUTION_BALLADS[String(heroId || '')] || HERO_EVOLUTION_BALLADS.bone;
+  const evoCount = Array.isArray(evolutions) ? evolutions.length : 0;
+  if (evoCount >= 2) return `${base}（本局已奏响 ${evoCount} 重超武交响）`;
+  if (evoCount === 1) return `${base}（本局已觉醒超武终章共鸣）`;
+  return base;
+}
+
+export const SANCTUARY_HIEROPHANT_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'hierophant-dawn-archon',
+    rank: '星穹圣坛大司祭',
+    motto: '圣坛司祭：历尽深空突围并迎来破晓凯旋，三座星海圣坛与流星礼匣皆为你奏响最高礼赞。',
+  }),
+  Object.freeze({
+    id: 'hierophant-astral-cantor',
+    rank: '双月圣域咏星官',
+    motto: '圣坛司祭：多次在星潮中点亮圣坛与流星礼匣，狂飙连斩与圣辉祝福已成为你的破阵羽翼。',
+  }),
+  Object.freeze({
+    id: 'hierophant-lantern-acolyte',
+    rank: '寻坛聆钟见习官',
+    motto: '圣坛司祭：已踏上深空圣坛巡礼之路，靠近发光星盘圣坛驻足充能即可唤醒强力星海赐福。',
+  }),
+  Object.freeze({
+    id: 'hierophant-star-pilgrim',
+    rank: '初访圣域巡星客',
+    motto: '圣坛司祭：战场上会随机降临星怒、圣辉、聚星圣坛与流星礼匣，善用圣域赐福可轻松逆转战局。',
+  }),
+]);
+
+/** getSanctuaryHierophantRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getSanctuaryHierophantRank({ runs = 0, bestTime = 0, wins = 0, maxCombo = 0 } = {}) {
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  const bt = Math.max(0, Number(bestTime) || 0);
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const mc = Math.max(0, Math.floor(Number(maxCombo) || 0));
+  if (wn >= 1 && (bt >= 300 || mc >= 25)) return SANCTUARY_HIEROPHANT_RANKS[0];
+  if (bt >= 150 || mc >= 15 || wn >= 1) return SANCTUARY_HIEROPHANT_RANKS[1];
+  if (rn >= 1 || bt >= 30) return SANCTUARY_HIEROPHANT_RANKS[2];
+  return SANCTUARY_HIEROPHANT_RANKS[3];
+}
+
+// v127.0.0: High-Contrast Starlight Regalia Chronicles, Wave Beacon Benedictions & 4-Tier Starlight Vanguard Ranks
+export const HERO_CREST_CHRONICLES = Object.freeze({
+  bone: '晨曦战袍志：黎明邮局特意为小骨织就这件暖金太阳披风与星辉光盘，哪怕置身最幽邃的猎户座深空，同伴与九喵也能一眼认出你闪亮的身影。',
+  witch: '樱星礼帽志：骨巫将第二章花房寄来的晨樱星砂染入大星帽与流光披肩，明艳樱粉在靛蓝宇宙中宛如盛放的破晓春星。',
+  rogue: '蜜橘疾风志：夜骨的兔耳兜帽浸染了破晓第一缕蜜橘朝霞，疾跑与冲刺时留下的暖金星步让暗潮再难遮蔽航标。',
+});
+
+/** getHeroCrestChronicle：根据查询条件与状态安全解析并返回目标数据。 */
+export function getHeroCrestChronicle(heroId = 'bone') {
+  return HERO_CREST_CHRONICLES[String(heroId || '')] || HERO_CREST_CHRONICLES.bone;
+}
+
+export const WAVE_BEACON_BENEDICTIONS = Object.freeze([
+  '航标祝祷：第一盏晨金脚环已在星盘点亮，顺着明晰的暖金星步稳扎稳打吧。',
+  '航标祝祷：陨石带浮起暖光航标，鲜明赤红预警让每一颗飞翼炸弹都无所遁形。',
+  '航标祝祷：提灯守墓人的绯红大氅在深空中清晰显影，留好冲刺即可从容破局。',
+  '航标祝祷：海胆星雷亮起醒目金红警示环，拉开距离便能稳稳收割经验星晶。',
+  '航标祝祷：星穹圣坛升起贯通天顶的暖金光柱，踏入法阵即可沐浴破晓狂飙。',
+  '航标祝祷：腐败骑士披挂绯红重甲现身，你的暖芒披风在弹幕中依旧熠熠夺目。',
+  '航标祝祷：流星奇遇礼匣拖着暖金尾迹坠落，拆开丝带即可收获满怀星礼。',
+  '航标祝祷：火药桶与掷弹骨巫齐聚外环，借脚下双环聚光灯精准穿梭包围。',
+  '航标祝祷：黎明前最浓的夜色已被你的晨曦战袍照亮，稳住护盾迎接终章。',
+  '航标祝祷：十波星潮尽头晨光初现，带着耀眼星冕一举敲响破晓凯歌！',
+]);
+
+/** getWaveBeaconBenediction：根据查询条件与状态安全解析并返回目标数据。 */
+export function getWaveBeaconBenediction(wave = 1) {
+  const idx = Math.max(0, Math.min(WAVE_BEACON_BENEDICTIONS.length - 1, Math.floor(Number(wave) || 1) - 1));
+  return WAVE_BEACON_BENEDICTIONS[idx];
+}
+
+export const STARLIGHT_VANGUARD_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'vanguard-dawn-luminary',
+    rank: '破晓明彩领航大统帅',
+    motto: '明彩勋阶：三位暖芒星海同伴尽数集结并跨越十波永夜，你的晨曦战袍已成为整片深空最醒目的破晓灯塔。',
+  }),
+  Object.freeze({
+    id: 'vanguard-beacon-captain',
+    rank: '晨曦星环破阵统领',
+    motto: '明彩勋阶：身披高辨识暖芒战袍屡破强敌首领，无论星渊如何幽暗，你的聚光航标始终清晰耀眼。',
+  }),
+  Object.freeze({
+    id: 'vanguard-radiant-scout',
+    rank: '暖芒踏星巡航卫',
+    motto: '明彩勋阶：脚下晨金聚光盘与星步流光已点亮深空航线，在怪潮中进退分明、游刃有余。',
+  }),
+  Object.freeze({
+    id: 'vanguard-sunrise-cadet',
+    rank: '初披朝霞守夜生',
+    motto: '明彩勋阶：小骨、骨巫与夜骨皆已换上高对比晨曦暖彩新装，在深邃宇宙背景中一眼清晰可辨。',
+  }),
+]);
+
+/** getStarlightVanguardRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getStarlightVanguardRank({ unlockedHeroes = 1, wins = 0, bosses = 0, runs = 0 } = {}) {
+  const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  if (uh >= 3 && wn >= 1 && bs >= 2) return STARLIGHT_VANGUARD_RANKS[0];
+  if (wn >= 1 || bs >= 1 || uh >= 2) return STARLIGHT_VANGUARD_RANKS[1];
+  if (rn >= 1) return STARLIGHT_VANGUARD_RANKS[2];
+  return STARLIGHT_VANGUARD_RANKS[3];
+}
+
+// v128.0.0: Anti-Camouflage Solar-Halo Silhouette Mantras, Shrine Radiance Odes & Champion Ranks
+export const HERO_SILHOUETTE_MANTRAS = Object.freeze({
+  bone: '净界轮廓箴言：深空苍蓝越静谧，小骨脚下的暗绒隔影盘与晨曦暖金王冠便越灼目，哪怕千骑围拢也绝不与冷色星海混同半分。',
+  witch: '净界轮廓箴言：冷银星河退居天幕深处，骨巫的晴空玫瑰尖帽与暖金铃环在暗绒底座衬托下宛若破夜炬火，一举一动皆清晰夺目。',
+  rogue: '净界轮廓箴言：冰蓝巨行星与深海星旋静悬远方，夜骨的一袭落日绯红披风与曜金冲刺脉冲如流星裁破夜幕，锋芒分毫毕现。',
+});
+
+/** getHeroSilhouetteMantra：根据查询条件与状态安全解析并返回目标数据。 */
+export function getHeroSilhouetteMantra(heroId = 'bone') {
+  return HERO_SILHOUETTE_MANTRAS[heroId] || HERO_SILHOUETTE_MANTRAS.bone;
+}
+
+export const SHRINE_RADIANCE_ODES = Object.freeze({
+  radiance: '圣坛辉光颂 · 净界晴芒：翠玉圣坛自冷蓝深空升起暖白光柱，驱散周遭迷雾并唤醒守夜者的生命温度。',
+  wealth: '圣坛辉光颂 · 星轨丰饶：澄蓝星盘托起灿金铭环，将散落天际的晨星碎芒尽数牵引至守夜者掌心。',
+  frenzy: '圣坛辉光颂 · 破晓战意：琥珀曜火自祭坛核心喷薄而出，令每一次挥击都绽开高对比日曜脉冲环。',
+});
+
+/** getShrineRadianceOde：根据查询条件与状态安全解析并返回目标数据。 */
+export function getShrineRadianceOde(kind = 'radiance') {
+  return SHRINE_RADIANCE_ODES[kind] || SHRINE_RADIANCE_ODES.radiance;
+}
+
+export const SOLAR_HALO_CHAMPION_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'solar-halo-sovereign',
+    rank: '曜冕净界破夜尊',
+    motto: '净界勋阶：深空苍蓝星海与暖曜金冠彻底分明，你已凭暗绒金环与日曜脉冲统治每一场怪潮突围。',
+  }),
+  Object.freeze({
+    id: 'solar-halo-marshal',
+    rank: '金轮断影统御使',
+    motto: '净界勋阶：冷暖互补星域让英雄轮廓毫厘毕现，每一次冲刺与挥击都在宇宙舞台绽开金色战环。',
+  }),
+  Object.freeze({
+    id: 'solar-halo-vanguard',
+    rank: '暖橘巡星突围官',
+    motto: '净界勋阶：脚下暗绒隔影盘与象牙金环常驻护航，纵使星云流转也一眼锁定主角身姿。',
+  }),
+  Object.freeze({
+    id: 'solar-halo-sentinel',
+    rank: '初燃日曜守夜卫',
+    motto: '净界勋阶：宇宙远景已化作纯净冷蓝天幕，守夜英雄披挂暖曜金芒清晰登场。',
+  }),
+]);
+
+/** getSolarHaloChampionRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getSolarHaloChampionRank({ unlockedHeroes = 1, wins = 0, bosses = 0, maxCombo = 0 } = {}) {
+  const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const mc = Math.max(0, Math.floor(Number(maxCombo) || 0));
+  if (uh >= 3 && wn >= 1 && (bs >= 2 || mc >= 80)) return SOLAR_HALO_CHAMPION_RANKS[0];
+  if (wn >= 1 || bs >= 1 || mc >= 40) return SOLAR_HALO_CHAMPION_RANKS[1];
+  if (uh >= 2 || mc >= 15) return SOLAR_HALO_CHAMPION_RANKS[2];
+  return SOLAR_HALO_CHAMPION_RANKS[3];
+}
+
+// v129.0.0: StarMew Expedition Diaries, Meteor Pod Surprise Tales & Astral Companion Sovereign Ranks
+export const STARMEW_EXPEDITION_DIARIES = Object.freeze({
+  bone: '星喵随行手札 · 守卫篇：我把小金铃擦得锃亮，紧跟在小骨的暖金圣冠旁；每次它冲破骨潮，我的小邮包都会抖落一串为你加油的晨星。',
+  witch: '星喵随行手札 · 星咏篇：骨巫姐姐帽尖的月牙与我项圈上的星坠同一频率叮当作响，我们在冷蓝星海里画出一道道粉金交织的温暖光弧。',
+  rogue: '星喵随行手札 · 疾影篇：夜骨冲刺带起的金色音爆环好快呀！我把胡须迎着星风翘起，替它在深空侧翼盯紧每一颗掉落的流星礼盒。',
+});
+
+/** getStarMewExpeditionDiary：根据查询条件与状态安全解析并返回目标数据。 */
+export function getStarMewExpeditionDiary(heroId = 'bone', royal = false) {
+  const base = STARMEW_EXPEDITION_DIARIES[heroId] || STARMEW_EXPEDITION_DIARIES.bone;
+  return royal ? `${base}（皇冠星喵加注：今日头顶金冕正满功率闪耀！）` : base;
+}
+
+export const METEOR_POD_SURPRISE_TALES = Object.freeze([
+  '流星礼舱奇谭 · 壹：舱盖弹开的瞬间，一封盖着猎户座火漆的暖金谢礼化作漫天经验星砂落入掌心。',
+  '流星礼舱奇谭 · 贰：礼盒丝带解开时传出八音盒般的清脆铃音，据说是远方星港工匠为守夜人预留的补给。',
+  '流星礼舱奇谭 · 叁：舱内垫着蓬松云绒，裹着一枚尚带恒星余温的草莓翼心，瞬间抚平激战疲惫。',
+  '流星礼舱奇谭 · 肆：随礼舱一同坠落的微型星盘在地面投下暗绒金环，为下一轮突围指明安全航道。',
+  '流星礼舱奇谭 · 伍：星喵在礼盒旁欢快转圈，从夹层里叼出一枚刻着“再活一局，破晓必至”的纪念金币。',
+  '流星礼舱奇谭 · 陆：礼舱尾羽化作双螺旋金粉汇入武器核心，让整片冷蓝星域都听见了黎明的回响。',
+]);
+
+/** getMeteorPodSurpriseTale：根据查询条件与状态安全解析并返回目标数据。 */
+export function getMeteorPodSurpriseTale(index = 0) {
+  const idx = Math.abs(Math.floor(Number(index) || 0)) % METEOR_POD_SURPRISE_TALES.length;
+  return METEOR_POD_SURPRISE_TALES[idx];
+}
+
+export const ASTRAL_COMPANION_SOVEREIGN_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'astral-companion-sovereign',
+    rank: '星宠同心破晓王',
+    motto: '灵伴勋阶：你与星喵的金铃信使邮包已在深空并肩凯旋，双影暖芒所至之处再无孤单夜航。',
+  }),
+  Object.freeze({
+    id: 'astral-companion-envoy',
+    rank: '金铃巡天协战使',
+    motto: '灵伴勋阶：星喵脚踏暗绒金圈紧随左右，每一次升级欢跃与星弹齐射都默契无间。',
+  }),
+  Object.freeze({
+    id: 'astral-companion-escort',
+    rank: '暖爪踏星护航官',
+    motto: '灵伴勋阶：星喵已系好珊瑚金铃与迷你星邮包，在冷蓝宇宙背景中与主角交相辉映。',
+  }),
+  Object.freeze({
+    id: 'astral-companion-novice',
+    rank: '初结星铃同行生',
+    motto: '灵伴勋阶：圆润暖白星喵正摇着星坠尾巴在起点等候，随时准备陪你开启新一局突围。',
+  }),
+]);
+
+/** getAstralCompanionSovereignRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getAstralCompanionSovereignRank({ runs = 0, wins = 0, bosses = 0, hasStarPass = false } = {}) {
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  if (wn >= 1 && (bs >= 2 || hasStarPass)) return ASTRAL_COMPANION_SOVEREIGN_RANKS[0];
+  if (wn >= 1 || bs >= 1 || (rn >= 3 && hasStarPass)) return ASTRAL_COMPANION_SOVEREIGN_RANKS[1];
+  if (rn >= 1 || hasStarPass) return ASTRAL_COMPANION_SOVEREIGN_RANKS[2];
+  return ASTRAL_COMPANION_SOVEREIGN_RANKS[3];
+}
+
+// v130.0.0: Hero Crown Regalia Ballads, Origin Astrolabe Chronicles & Astral Sovereign Crown Ranks
+export const HERO_CROWN_REGALIA_BALLADS = Object.freeze({
+  bone: '百卅礼冠颂 · 曜星圣额：小骨王冠正前镶上了第 130 枚破晓太阳晶星，在狂热战意激发时环绕周身的日曜星冕如昼日凌空。',
+  witch: '百卅礼冠颂 · 璇玑魔女：骨巫转台与战场星环同步焕亮，每次拾取经验倍增棱镜都会在身侧旋起冷暖辉映的双星法阵。',
+  rogue: '百卅礼冠颂 · 金肩疾影：夜骨双肩新佩黄铜追风肩章与晨星徽钉，纵横原点星盘时如一道赤金闪电划破苍蓝天幕。',
+});
+
+/** getHeroCrownRegaliaBallad：根据查询条件与状态安全解析并返回目标数据。 */
+export function getHeroCrownRegaliaBallad(heroId = 'bone') {
+  return HERO_CROWN_REGALIA_BALLADS[heroId] || HERO_CROWN_REGALIA_BALLADS.bone;
+}
+
+export const ORIGIN_ASTROLABE_CHRONICLES = Object.freeze({
+  standard: '原点星盘铭记 · 星海突围：世界坐标（0, 0）脚下的冷蓝星盘罗盘静静旋转，为五分钟破晓守卫战标定永不迷航的中心灯塔。',
+  endless: '原点星盘铭记 · 无尽星潮：无论走位远航至第几重深空扇区，原点罗盘的冰青刻度始终见证着你不断刷新的生存极限。',
+  daily: '原点星盘铭记 · 每日试炼：今日同一枚星盘刻度向所有挑战者敞开，唯凭走位与连击星冕镌刻最高荣光。',
+});
+
+/** getOriginAstrolabeChronicle：根据查询条件与状态安全解析并返回目标数据。 */
+export function getOriginAstrolabeChronicle(mode = 'standard') {
+  return ORIGIN_ASTROLABE_CHRONICLES[mode] || ORIGIN_ASTROLABE_CHRONICLES.standard;
+}
+
+export const ASTRAL_SOVEREIGN_CROWN_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'astral-crown-emperor',
+    rank: '百卅曜冕星海尊',
+    motto: '百卅勋阶：三英雄礼冠肩徽、狂热太阳星冕与冷蓝原点星盘交相辉映，你已在第 130 卷星海史诗中加冕封神。',
+  }),
+  Object.freeze({
+    id: 'astral-crown-marshal',
+    rank: '金徽破浪巡天帅',
+    motto: '百卅勋阶：连击星冕与倍增星轨环绕周身，哪怕置身汹涌怪潮亦如灯塔般清晰夺目。',
+  }),
+  Object.freeze({
+    id: 'astral-crown-captain',
+    rank: '星盘执炬突围使',
+    motto: '百卅勋阶：脚踏原点罗盘与暗绒金环，每一颗稀有经验星与翼心都在深空中熠熠生辉。',
+  }),
+  Object.freeze({
+    id: 'astral-crown-guard',
+    rank: '初佩金徽守夜官',
+    motto: '百卅勋阶：守夜英雄已佩戴百卅纪念晨星礼徽，随时准备在澄澈苍蓝星海中突围凯旋。',
+  }),
+]);
+
+/** getAstralSovereignCrownRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getAstralSovereignCrownRank({ unlockedHeroes = 1, wins = 0, bosses = 0, maxCombo = 0, runs = 0 } = {}) {
+  const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const mc = Math.max(0, Math.floor(Number(maxCombo) || 0));
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  if (uh >= 3 && wn >= 1 && (bs >= 2 || mc >= 90)) return ASTRAL_SOVEREIGN_CROWN_RANKS[0];
+  if (wn >= 1 || bs >= 1 || mc >= 45) return ASTRAL_SOVEREIGN_CROWN_RANKS[1];
+  if (uh >= 2 || rn >= 1 || mc >= 15) return ASTRAL_SOVEREIGN_CROWN_RANKS[2];
+  return ASTRAL_SOVEREIGN_CROWN_RANKS[3];
+}
+
+// v131.0.0: Star-Orbit Arsenal Hymns, Bestiary Pedestal Notes & Celestial Navigator Ranks
+export const STAR_ORBIT_ARSENAL_HYMNS = Object.freeze({
+  bone: '星轨秘武颂 · 圣冠飞星：小骨与星喵发射的每颗星弹都拖曳着暖金尾芒，在冷蓝原点四方星针的指引下织成密不透风的守护天网。',
+  witch: '星轨秘武颂 · 双翼星扣：骨巫帽檐新增暖金双翼星扣，施法时环绕周身的秘法星轮与星喵心形飞弹同频共鸣，光华夺目。',
+  rogue: '星轨秘武颂 · 破风双星：夜骨踏过原点四方冰青罗盘针，高速星刃与星喵追击弹交错成金白流星雨，瞬息肃清夜幕强敌。',
+});
+
+/** getStarOrbitArsenalHymn：根据查询条件与状态安全解析并返回目标数据。 */
+export function getStarOrbitArsenalHymn(heroId = 'bone') {
+  return STAR_ORBIT_ARSENAL_HYMNS[heroId] || STAR_ORBIT_ARSENAL_HYMNS.bone;
+}
+
+export const BESTIARY_PEDESTAL_NOTES = Object.freeze({
+  ghost: '图鉴转台志 · 游魂：暗曜底座衬托出半透明幽影轮廓，走位拉扯即可轻松化解包抄。',
+  bat: '图鉴转台志 · 星蝠：高速扑翼在绯红底座上格外醒目，优先用范围星环拦截群袭。',
+  skeleton: '图鉴转台志 · 骨兵：阵列推进节奏分明，利用穿透飞弹可一举贯穿整列。',
+  mage: '图鉴转台志 · 星术骷髅：蓄力时脚下泛起绯红预警光圈，横向微移即可避开弹道。',
+  charger: '图鉴转台志 · 蛮骨冲锋者：冲刺前绯红底环急促闪烁，借冲刺无敌帧反身收割最为畅快。',
+  bomber: '图鉴转台志 · 爆裂骨球：引信微光在冷蓝天幕下一目了然，保持距离引爆还可顺势清场。',
+  shield: '图鉴转台志 · 重盾骨卫：正面骨盾厚重，配合环绕秘武与闪电链从侧翼瓦解防线。',
+  boss: '图鉴转台志 · 炸弹骨王：三阶段王冠与巨型绯红预警环威压十足，紧盯蓄力光圈即可无伤周旋。',
+});
+
+/** getBestiaryPedestalNote：根据查询条件与状态安全解析并返回目标数据。 */
+export function getBestiaryPedestalNote(enemyId = 'ghost') {
+  return BESTIARY_PEDESTAL_NOTES[enemyId] || BESTIARY_PEDESTAL_NOTES.ghost;
+}
+
+export const CELESTIAL_NAVIGATOR_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'celestial-navigator-grandmaster',
+    rank: '璇玑星轨大领航',
+    motto: '领航勋阶：原点四方星针、秘武流光与八大图鉴暗曜转台尽数洞悉，整片星海皆在你的罗盘掌控之中。',
+  }),
+  Object.freeze({
+    id: 'celestial-navigator-commander',
+    rank: '金翼执盘破阵使',
+    motto: '领航勋阶：英雄礼扣与星喵追星飞弹交相呼应，每一次走位转向都精准切入怪潮破绽。',
+  }),
+  Object.freeze({
+    id: 'celestial-navigator-scout',
+    rank: '四方罗盘巡星官',
+    motto: '领航勋阶：世界中心四向冰青星针清晰标定航向，令快节奏突围进退自如。',
+  }),
+  Object.freeze({
+    id: 'celestial-navigator-cadet',
+    rank: '初识星针守夜生',
+    motto: '领航勋阶：原点星盘四方刻度与全图鉴暗曜底座已就绪，助你从容洞察每一类来袭强敌。',
+  }),
+]);
+
+/** getCelestialNavigatorRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getCelestialNavigatorRank({ unlockedHeroes = 1, wins = 0, bosses = 0, kills = 0, runs = 0 } = {}) {
+  const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const kl = Math.max(0, Math.floor(Number(kills) || 0));
+  const rn = Math.max(0, Math.floor(Number(runs) || 0));
+  if (uh >= 3 && wn >= 1 && (bs >= 2 || kl >= 500)) return CELESTIAL_NAVIGATOR_RANKS[0];
+  if (wn >= 1 || bs >= 1 || kl >= 200) return CELESTIAL_NAVIGATOR_RANKS[1];
+  if (rn >= 1 || kl >= 30) return CELESTIAL_NAVIGATOR_RANKS[2];
+  return CELESTIAL_NAVIGATOR_RANKS[3];
+}
+
+// v132.0.0: Thunder-Arc Ballads, Boss Duel Ring Decrees & Storm-Starlight Marshal Ranks
+export const THUNDER_ARC_BALLADS = Object.freeze({
+  bone: '星弧雷鸣曲 · 金带圣卫：小骨束紧星金腰扣与前额圣星，每道落雷都在怪潮脚下炸开暖白星盘，在冷蓝宇宙间声势惊天。',
+  witch: '星弧雷鸣曲 · 星电咏叹：骨巫金翼帽扣与腰间晨星遥相呼应，连锁星弧在敌阵间跳跃成璀璨金银琴弦。',
+  rogue: '星弧雷鸣曲 · 绯环破阵：当炸弹骨王展开绯红决战星圈，夜骨束紧金星腰带穿梭雷光，于毫厘之间一击定乾坤。',
+});
+
+/** getThunderArcBallad：根据查询条件与状态安全解析并返回目标数据。 */
+export function getThunderArcBallad(heroId = 'bone') {
+  return THUNDER_ARC_BALLADS[heroId] || THUNDER_ARC_BALLADS.bone;
+}
+
+export const BOSS_DUEL_RING_DECREES = Object.freeze({
+  1: '决战星圈敕令 · 初临：暗曜衬底托起绯红决战外环，标定炸弹骨王第一重试炼疆界。',
+  2: '决战星圈敕令 · 狂澜：绯红星环随骨王怒火加速流转，唯有借冲刺与雷弧方能撕裂重围。',
+  3: '决战星圈敕令 · 破晓：终极决战星圈与英雄暖金光环正面对撞，击败骨王即可迎来星海晨曦！',
+});
+
+/** getBossDuelRingDecree：根据查询条件与状态安全解析并返回目标数据。 */
+export function getBossDuelRingDecree(stage = 1) {
+  const st = Math.max(1, Math.min(3, Math.floor(Number(stage) || 1)));
+  return BOSS_DUEL_RING_DECREES[st];
+}
+
+export const STORM_STARLIGHT_MARSHAL_RANKS = Object.freeze([
+  Object.freeze({
+    id: 'storm-marshal-supreme',
+    rank: '雷弧耀世大元帅',
+    motto: '雷鸣勋阶：英雄星金腰扣、落雷星盘波纹与首领绯红决战圈尽收眼底，你已执掌深空最强雷霆攻势。',
+  }),
+  Object.freeze({
+    id: 'storm-marshal-commander',
+    rank: '金带破军统御官',
+    motto: '雷鸣勋阶：稀有金星与雷弧星爆在暗绒底垫映衬下颗颗分明，助你在首领决战圈内从容制胜。',
+  }),
+  Object.freeze({
+    id: 'storm-marshal-vanguard',
+    rank: '星环决战突击使',
+    motto: '雷鸣勋阶：腰间晨星徽扣熠熠闪耀，每一次闪电链轰鸣都荡清前方星路。',
+  }),
+  Object.freeze({
+    id: 'storm-marshal-guard',
+    rank: '初束金带守夜卫',
+    motto: '雷鸣勋阶：三英雄皆已束好星金腰带与晨星腰扣，精神抖擞迎战每一波星潮。',
+  }),
+]);
+
+/** getStormStarlightMarshalRank：根据查询条件与状态安全解析并返回目标数据。 */
+export function getStormStarlightMarshalRank({ unlockedHeroes = 1, wins = 0, bosses = 0, maxCombo = 0, kills = 0 } = {}) {
+  const uh = Math.max(1, Math.floor(Number(unlockedHeroes) || 1));
+  const wn = Math.max(0, Math.floor(Number(wins) || 0));
+  const bs = Math.max(0, Math.floor(Number(bosses) || 0));
+  const mc = Math.max(0, Math.floor(Number(maxCombo) || 0));
+  const kl = Math.max(0, Math.floor(Number(kills) || 0));
+  if (uh >= 3 && wn >= 1 && (bs >= 2 || mc >= 90)) return STORM_STARLIGHT_MARSHAL_RANKS[0];
+  if (wn >= 1 || bs >= 1 || kl >= 220) return STORM_STARLIGHT_MARSHAL_RANKS[1];
+  if (uh >= 2 || mc >= 20 || kl >= 35) return STORM_STARLIGHT_MARSHAL_RANKS[2];
+  return STORM_STARLIGHT_MARSHAL_RANKS[3];
+}
+
+
+
+
+

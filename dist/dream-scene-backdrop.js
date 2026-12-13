@@ -7,16 +7,24 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const hex=(s,f)=>/^#[\da-f]{6}$/i.test(s||'')?s:/^#[\da-f]{3}$/i.test(s||'')?'#'+s.slice(1).split('').map(v=>v+v).join(''):f;
 const tint=(s,a)=>s+Math.round(clamp(a,0,1)*255).toString(16).padStart(2,'0');
 
+/** line：封装当前模块的子流程逻辑并维护边界安全。 */
 function line(c,points,color,width=1){
   if(!points.length)return;c.beginPath();c.moveTo(...points[0]);
   for(const p of points.slice(1))c.lineTo(...p);c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
+/** curve：封装当前模块的子流程逻辑并维护边界安全。 */
 function curve(c,points,color,width=1){c.beginPath();c.moveTo(points[0],points[1]);c.bezierCurveTo(...points.slice(2));c.strokeStyle=color;c.lineWidth=width;c.stroke();}
+/** 在远景天幕画布上填充支持旋转角度的柔和椭圆剪影。 */
 function oval(c,x,y,rx,ry,color,rotation=0){c.beginPath();c.ellipse(x,y,rx,ry,rotation,0,TAU);c.fillStyle=color;c.fill();}
+/** 在远景天幕画布上快速绘制带可选圆角的填充或描边矩形。 */
 function rect(c,x,y,w,h,color,r=0,edge=null,width=1){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke();}}
+/** arc：封装当前模块的子流程逻辑并维护边界安全。 */
 function arc(c,x,y,r,start,end,color,width=1){c.beginPath();c.arc(x,y,r,start,end);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
+/** 在远景夜空画布上绘制四角星芒闪烁点缀图元。 */
 function star(c,x,y,r,color){c.beginPath();c.moveTo(x,y-r);for(const p of [[x+r*.25,y-r*.25],[x+r,y],[x+r*.25,y+r*.25],[x,y+r],[x-r*.25,y+r*.25],[x-r,y],[x-r*.25,y-r*.25]])c.lineTo(...p);c.closePath();c.fillStyle=color;c.fill();}
+/** 绘制带柔和月晕与弦月遮罩的章节夜空明月图元。 */
 function moon(c,x,y,r,color){c.beginPath();c.moveTo(x+r*.3,y-r);c.bezierCurveTo(x-r*1.3,y-r,x-r*1.3,y+r,x+r*.25,y+r);c.quadraticCurveTo(x+r*.8,y+r*.7,x+r*.95,y+r*.15);c.bezierCurveTo(x-r*.1,y+r*.7,x-r*.5,y-r*.45,x+r*.3,y-r);c.closePath();c.fillStyle=color;c.fill();}
+/** pointedLeaf：封装当前模块的子流程逻辑并维护边界安全。 */
 function pointedLeaf(c,x,y,length,width,angle,fill,vein=null){
   c.save();c.translate(x,y);c.rotate(angle);c.beginPath();c.moveTo(0,0);
   c.bezierCurveTo(-width,-length*.23,-width*1.05,-length*.72,0,-length);
@@ -24,18 +32,22 @@ function pointedLeaf(c,x,y,length,width,angle,fill,vein=null){
   if(vein){curve(c,[0,0,-width*.12,-length*.35,width*.08,-length*.68,0,-length*.93],vein,1);for(let i=1;i<5;i++){const yy=-length*i/6,ww=width*Math.sin(i/6*Math.PI)*.7;line(c,[[-ww,yy-length*.09],[0,yy],[ww,yy-length*.09]],vein,.65);}}
   c.restore();
 }
+/** arch：封装当前模块的子流程逻辑并维护边界安全。 */
 function arch(c,x,y,w,h,fill,edge,width=1){
   c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-h+w*.35);
   c.bezierCurveTo(x-w/2,y-h-w*.18,x+w/2,y-h-w*.18,x+w/2,y-h+w*.35);
   c.lineTo(x+w/2,y);if(fill){c.closePath();c.fillStyle=fill;c.fill();}if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke();}
 }
+/** repeats：封装当前模块的子流程逻辑并维护边界安全。 */
 function repeats(v,spacing,offset,parallax,margin,paint){
   const scroll=v.camera*parallax;
   const first=Math.floor((scroll-offset-margin)/spacing),last=Math.ceil((scroll+v.width-offset+margin)/spacing);
   for(let i=first;i<=last&&i<first+50;i++){const x=offset+i*spacing-scroll;if(x+margin<0||x-margin>v.width)continue;paint(x,i);}
 }
+/** addWeb：封装当前模块的子流程逻辑并维护边界安全。 */
 function addWeb(v,x,y,size=28,flip=1){if(x>12&&x<v.width-12&&y>45&&y<430&&v.webs.length<12)v.webs.push({x,y,size,flip});}
 
+/** 绘制万圣夜远景屋舍中透出琥珀暖光的雕花窗户细节。 */
 function pumpkinWindow(c,v,x,y,size){
   if(!v.halloween||v.pumpkins>=3||x<size||x>v.width-size)return;
   v.pumpkins++;oval(c,x,y,size,size*.8,tint('#d69b64',.34));
@@ -44,6 +56,7 @@ function pumpkinWindow(c,v,x,y,size){
   for(const side of [-1,1]){c.beginPath();c.moveTo(x+side*size*.5,y-size*.18);c.lineTo(x+side*size*.22,y-size*.22);c.lineTo(x+side*size*.35,y+size*.07);c.closePath();c.fillStyle=tint('#ffe0a6',.56);c.fill();}
   curve(c,[x-size*.42,y+size*.28,x-size*.12,y+size*.66,x+size*.12,y+size*.66,x+size*.42,y+size*.28],tint('#ffe0a6',.5),1);
 }
+/** windowLight：封装当前模块的子流程逻辑并维护边界安全。 */
 function windowLight(c,v,x,y,w,h,seed=0){
   const alpha=.065+(Math.abs(seed)%3<v.seals?.055:.015);
   const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,tint(v.light,alpha));g.addColorStop(1,tint(v.light,.015));
@@ -52,6 +65,7 @@ function windowLight(c,v,x,y,w,h,seed=0){
   if(Math.abs(seed)%3===1)pumpkinWindow(c,v,x,y+h-11,Math.min(8,w*.25));
 }
 
+/** station：封装当前模块的子流程逻辑并维护边界安全。 */
 function station(c,v,pass){
   if(pass==='far'){
     repeats(v,610,245,.12,330,(x,i)=>{
@@ -81,6 +95,7 @@ function station(c,v,pass){
   }
 }
 
+/** garden：封装当前模块的子流程逻辑并维护边界安全。 */
 function garden(c,v,pass){
   if(pass==='far'){
     repeats(v,255,90,.13,190,(x,i)=>{
@@ -113,6 +128,7 @@ function garden(c,v,pass){
   }
 }
 
+/** theatre：封装当前模块的子流程逻辑并维护边界安全。 */
 function theatre(c,v,pass){
   if(pass==='far'){
     repeats(v,760,330,.12,440,(x,i)=>{
@@ -143,12 +159,14 @@ function theatre(c,v,pass){
   }
 }
 
+/** whaleShape：封装当前模块的子流程逻辑并维护边界安全。 */
 function whaleShape(c,x,y,scale,fill){
   c.save();c.translate(x,y);c.scale(scale,scale);c.beginPath();c.moveTo(-219,10);
   c.bezierCurveTo(-270,-91,119,-113,211,-43);c.quadraticCurveTo(279,-10,245,39);c.bezierCurveTo(187,109,-78,107,-219,10);
   c.quadraticCurveTo(-269,36,-314,72);c.quadraticCurveTo(-314,11,-277,-2);c.quadraticCurveTo(-322,-15,-322,-66);c.quadraticCurveTo(-271,-39,-219,10);c.closePath();c.fillStyle=fill;c.fill();
   c.beginPath();c.moveTo(31,46);c.quadraticCurveTo(-18,124,-69,111);c.quadraticCurveTo(-43,65,31,46);c.fill();c.restore();
 }
+/** library：封装当前模块的子流程逻辑并维护边界安全。 */
 function library(c,v,pass){
   const whaleX=350-v.camera*.12,whaleY=232+Math.sin(v.t*.23)*2.5,scale=clamp(v.width/700,.66,1.08);
   if(pass==='far'){
@@ -177,6 +195,7 @@ function library(c,v,pass){
   }
 }
 
+/** coast：封装当前模块的子流程逻辑并维护边界安全。 */
 function coast(c,v,pass){
   if(pass==='far'){
     const horizon=351;const water=c.createLinearGradient(0,horizon,0,558);water.addColorStop(0,tint(v.spirit,.065));water.addColorStop(.65,tint(v.mist,.045));water.addColorStop(1,tint(v.sky,.15));c.fillStyle=water;c.fillRect(0,horizon,v.width,207);
@@ -208,6 +227,7 @@ function coast(c,v,pass){
   }
 }
 
+/** post：封装当前模块的子流程逻辑并维护边界安全。 */
 function post(c,v,pass){
   if(pass==='far'){
     const dawn=c.createLinearGradient(0,199,0,521);dawn.addColorStop(0,tint(v.light,0));dawn.addColorStop(.7,tint(v.light,.045));dawn.addColorStop(1,tint(v.light,.08));c.fillStyle=dawn;c.fillRect(0,199,v.width,322);
@@ -239,6 +259,7 @@ function post(c,v,pass){
 
 const PAINTERS={station,garden,theatre,library,coast,post};
 
+/** clipBrightDetails：封装当前模块的子流程逻辑并维护边界安全。 */
 function clipBrightDetails(c,v,zones){
   // Each circle gets its own exclusion clip. A single evenodd path would make
   // the overlap of two protected circles visible again.
@@ -249,6 +270,7 @@ function clipBrightDetails(c,v,zones){
     c.beginPath();c.rect(-1,v.top-1,v.width+2,v.bottom-v.top+2);c.moveTo(x+r,y);c.arc(x,y,r,0,TAU);c.closePath();c.clip('evenodd');
   }
 }
+/** halloween：封装当前模块的子流程逻辑并维护边界安全。 */
 function halloween(c,v){
   if(!v.halloween)return;
   for(const web of v.webs.filter((w,i)=>i%2===0).slice(0,2)){
@@ -265,13 +287,13 @@ function halloween(c,v){
   }
 }
 
-/** Draw after sky/moon/mist, before the engine's world transform and objects. */
+/** 在夜空星月之后、世界实体之前绘制各章节与节庆专属远景剪影天际线。 */
 export function drawSceneBackdrop(c,view,t=0,reducedMotion=false){
   if(!c||!view)return;
   const palette=view.palette||{},width=clamp(finite(view.viewport?.width,960),1,8192);
   const top=finite(view.viewport?.top),bottom=Math.max(top+1,finite(view.viewport?.bottom,640));
   const v={width,top,bottom,camera:finite(view.cameraX),worldWidth:Math.max(width,finite(view.worldWidth,width)),
-    sky:hex(palette.sky?.[0],'#152631'),mist:hex(palette.mist,'#9cb9b3'),edge:hex(palette.edge,'#a4b598'),light:hex(palette.light,'#e6c28b'),spirit:hex(palette.spirit,'#bae3ce'),accent:hex(palette.accent,'#c3b3d6'),
+    sky:hex(palette.sky?.[0],'#0b1844'),mist:hex(palette.mist,'#8ec4ff'),edge:hex(palette.edge,'#8ec4ff'),light:hex(palette.light,'#ffe29c'),spirit:hex(palette.spirit,'#a8d4ff'),accent:hex(palette.accent,'#ffb8d2'),
     seals:clamp(Math.floor(finite(view.litSeals)),0,2),t:reducedMotion?0:clamp(finite(t),-1e6,1e6),halloween:view.seasonId==='halloween',webs:[],pumpkins:0};
   const paint=PAINTERS[SCENES.has(view.sceneId)?view.sceneId:'station'];
   c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.rect(0,top,width,bottom-top);c.clip();

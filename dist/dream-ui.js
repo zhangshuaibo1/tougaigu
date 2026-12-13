@@ -2,6 +2,7 @@ import { DREAM_LEVELS } from './dream-levels.js';
 
 // Goals describe the next piece of the main journey. The nearby hint remains
 // free to describe a friend, puzzle or optional activity within reach.
+/** 根据当前关卡机关进度提炼单行简明旅途目标提示，避免说明书式堆砌。 */
 export function getStageObjective(snapshot = {}) {
   const soul = snapshot.form === 'soul';
   if (soul && snapshot.target?.kind === 'lamp') return '与眼前的诗灯共鸣，解开它的谜题';
@@ -23,6 +24,7 @@ export function getStageObjective(snapshot = {}) {
   return soul ? '身体留在踏板上 · 拾光向右飞近第一盏诗灯' : '铜踏板在脚下 · 掀开头盖骨，让拾光去点灯';
 }
 
+/** getStageActions：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStageActions(snapshot = {}) {
   const soul = snapshot.form === 'soul';
   const actions = {
@@ -49,6 +51,7 @@ export function getStageActions(snapshot = {}) {
 }
 
 // Use the last actual input source, never viewport width, to name controls.
+/** 按当前激活的输入设备格式化简洁直观的按键或触屏操作提示文案。 */
 export function formatControlHint(text, source = 'keyboard', actions = getStageActions()) {
   if (source === 'keyboard') return String(text || '');
   const button = label => '「' + label + '」';

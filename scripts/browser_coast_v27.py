@@ -2,7 +2,7 @@
 import base64,json,math,time
 from pathlib import Path
 from urllib.parse import urljoin,urlparse
-from browser_library_v26 import (CLOCK_REPLIES,LibraryAbortGate,action,answer_puzzle,
+from browser_library_v26 import (CLOCK_REPLIES,LibraryAbortGate,asset_route,force_network_assets,action,answer_puzzle,
     click_input,open_cap,return_body)
 
 COAST_FILE='coast-painted-v27.webp'
@@ -37,6 +37,7 @@ async def assert_coast_paint(page,kind='ready'):
     return validate_coast_paint((await page.evaluate('window.__qaRead()'))['coastPaint'],kind)
 
 async def restart_coast(page,driver,touch=False,paint='ready'):
+    if paint!='ready':await force_network_assets(page)
     old=await page.evaluate('window.__qaRead()')
     assert old['state']=='playing' and old['chapterIndex']==4
     await action(page,driver,'Escape','[data-shell-action="pause"]',touch)
@@ -221,7 +222,7 @@ async def coast_resource_failure(page,output,label,driver):
     before=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
     grants=await driver.read_reward_grants(page)
     target=urljoin(page.url,'assets/'+COAST_FILE);gate=LibraryAbortGate(target)
-    page.on('requestfailed',gate.failed);await page.route(target,gate.route)
+    page.on('requestfailed',gate.failed);await page.route(asset_route(target),gate.route)
     try:
         fallback=await restart_coast(page,driver,paint='error')
         start=await page.evaluate('window.__qaRead()')
@@ -233,7 +234,7 @@ async def coast_resource_failure(page,output,label,driver):
         await page.screenshot(path=str(Path(output)/(label+'-coast-primary-failed-safe-movement.png')),full_page=True)
         record,failure=await gate.finish()
     finally:
-        await page.unroute(target,gate.route);page.remove_listener('requestfailed',gate.failed)
+        await page.unroute(asset_route(target),gate.route);page.remove_listener('requestfailed',gate.failed)
     recovered=await restart_coast(page,driver)
     after=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
     assert after['chapters']==before['chapters'] and after['choices']==before['choices']
@@ -310,7 +311,7 @@ async def exercise_coast(page,output,label,driver):
     hold_reply=await choose_clock(page,driver,'hold')
     hold=await play_clock_echo(page,output,label,driver,'hold')
     # Reload the earned hold choice, not a rewritten/injected save fixture.
-    await page.reload(wait_until='networkidle')
+    await page.reload(wait_until='load')
     await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===4")
     await assert_coast_paint(page)
     fresh=await page.evaluate('window.__qaRead()')

@@ -11,9 +11,11 @@ const finite=Number.isFinite;
 const positive=n=>finite(n)&&n>0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const eligibleLibrary = context => context?.mode==='story'&&context?.chapterIndex===3;
+/** createLibrarySceneAssets：创建并初始化模块实例或结构化数据对象。 */
 export function createLibrarySceneAssets(options={}) {
   return createPaintedSceneAssets({loadImage:options.loadImage,src:options.src||LIBRARY_PAINT_URL,chapterIndex:3});
 }
+/** getPaintedLibraryLayout：根据查询条件与状态安全解析并返回目标数据。 */
 export function getPaintedLibraryLayout(view) {
   const v=view?.viewport;
   if(!positive(v?.width)||!positive(view?.worldWidth)||!finite(view?.cameraX)||
@@ -23,6 +25,7 @@ export function getPaintedLibraryLayout(view) {
   const layout={x:-LIBRARY_PAINT_PARALLAX*camera,y:-52,width,height:width/3,cameraX:camera,parallax:LIBRARY_PAINT_PARALLAX};
   return Object.values(layout).every(finite)?Object.freeze(layout):null;
 }
+/** drawPaintedLibrary：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedLibrary(c,view,image) {
   const l=getPaintedLibraryLayout(view);
   if(!l||!image||typeof c?.drawImage!=='function'||typeof c?.save!=='function')return false;
@@ -40,6 +43,7 @@ export function drawPaintedLibrary(c,view,image) {
 }
 // The painted warm windows are architecture, not completed seals. These two
 // additional soft pools appear only from current-run poem lamps.
+/** 按第四章无声书库诗灯点亮状态叠加绘制书架间的暖金阅读光池。 */
 export function drawPaintedLibraryLights(c,view,amounts=[]) {
   const l=getPaintedLibraryLayout(view);
   if(!l||typeof c?.createRadialGradient!=='function'||typeof c?.save!=='function')return false;

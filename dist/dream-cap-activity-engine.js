@@ -11,17 +11,20 @@ export const CAP_ACTIVITY_ANCHOR=Object.freeze({x:330,y:560,r:24});
 export const CAP_ACTIVITY_SWITCH_RADIUS=40;
 export const CAP_ACTIVITY_VARIANTS=Object.freeze([[0,1,2],[1,2,0],[2,0,1]].map(order=>Object.freeze(order)));
 
+/** pointOnCapRoute：封装当前模块的子流程逻辑并维护边界安全。 */
 export function pointOnCapRoute(points,t){
   const q=clamp(finite(t),0,1),u=1-q;
   return {x:u*u*u*points[0].x+3*u*u*q*points[1].x+3*u*q*q*points[2].x+q*q*q*points[3].x,y:u*u*u*points[0].y+3*u*u*q*points[1].y+3*u*q*q*points[2].y+q*q*q*points[3].y};
 }
 
+/** routeLength：封装当前模块的子流程逻辑并维护边界安全。 */
 function routeLength(points){
   let total=0,last=points[0];
   for(let i=1;i<=24;i++){const next=pointOnCapRoute(points,i/24);total+=distance(last,next);last=next;}
   return Math.max(1,total);
 }
 
+/** createCapActivityLayout：创建并初始化模块实例或结构化数据对象。 */
 export function createCapActivityLayout(){
   const nodes=[
     {id:'source',x:330,y:494,kind:'source'},
@@ -49,6 +52,7 @@ export function createCapActivityLayout(){
   return {anchor:{...CAP_ACTIVITY_ANCHOR},nodes,routes};
 }
 
+/** normalizeCapActivityRecord：封装当前模块的子流程逻辑并维护边界安全。 */
 export function normalizeCapActivityRecord(input){
   const completedSteps=indexes(input?.completedSteps),completedVariants=indexes(input?.completedVariants),best={};
   for(let variant=0;variant<3;variant++){

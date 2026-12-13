@@ -180,7 +180,12 @@ async def exercise_companion(browser,args,output,api):
                 record['storedSave']=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))");record['storedCapBook']=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.capbook.v1'))")
                 assert not any(c['completed'] or c['runs'] for c in record['storedSave']['chapters'])
                 assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-                await page.wait_for_load_state('networkidle');assert not errors and not http and not failed,{'page':errors,'http':http,'request':failed}
+                # Best-effort settle only: the commerce UI can keep polling.
+                try:
+                    await page.wait_for_load_state('networkidle',timeout=5000)
+                except Exception:
+                    pass
+                assert not errors and not http and not failed,{'page':errors,'http':http,'request':failed}
                 record['status']='passed'
             except Exception as error:
                 record['status']='failed';record['failure']=str(error);report['status']='failed'

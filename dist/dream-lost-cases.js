@@ -396,10 +396,12 @@ const casesByScene = new Map(LOST_CASES.map(item => [item.sceneId, item]));
 const casesById = new Map(LOST_CASES.map(item => [item.id, item]));
 
 /** Scene IDs select a cabinet; case IDs select its authored evidence variants. */
+/** 根据章节场景 ID 或案件 ID 安全读取对应的失物招领探案卷宗配置。 */
 export function getLostCase(sceneId) {
   return typeof sceneId === 'string' ? casesByScene.get(sceneId) || null : null;
 }
 
+/** getLostCaseVariant：根据查询条件与状态安全解析并返回目标数据。 */
 export function getLostCaseVariant(caseId, index) {
   if (typeof caseId !== 'string' || !Number.isInteger(index) || index < 0) return null;
   return casesById.get(caseId)?.variants[index] || null;
@@ -498,6 +500,7 @@ const solvesEvidence = (variant, claimant) => {
 const invalidJudgement = () => ({ valid: false, correct: false, feedback: null, receipt: null });
 
 /** Returns a new judgement; evaluating never changes a case or claims any reward. */
+/** 纯函数比对玩家提交的失主与物证推论，返回不修改存档的判定结果。 */
 export function evaluateLostClaim(caseId, variantIndex, claimantId) {
   const variant = getLostCaseVariant(caseId, variantIndex);
   if (!validVariant(variant) || typeof claimantId !== 'string') return invalidJudgement();

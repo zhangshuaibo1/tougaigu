@@ -55,6 +55,7 @@ export const MOON_PLAY_CONFIG = freezeDeep({
 
 // A plane mirror reflects a unit incident vector i about its unit normal n:
 // r = i - 2(i . n)n. No destination or target is used to aim this ray.
+/** 按镜面法线向量精确计算月光折镜的几何反射光线方向。 */
 export function reflectMoonRay(source, angle, mirror = MOON_PLAY_CONFIG.mirror) {
   if (!point(source) || !point(mirror) || typeof angle !== 'number' || !Number.isFinite(angle)) return null;
   const distance = length(source, mirror);
@@ -74,6 +75,7 @@ export function reflectMoonRay(source, angle, mirror = MOON_PLAY_CONFIG.mirror) 
 
 // Reference placement for reachability checks. This never runs during play;
 // the live beam always uses the player's real soul position instead.
+/** 根据拾光实时位置与折镜角度求解月光光路折点序列与灯台命中状态。 */
 export function solveMoonSource(target, angle, distance = 140, mirror = MOON_PLAY_CONFIG.mirror) {
   if (!point(target) || !point(mirror) || typeof angle !== 'number' || !Number.isFinite(angle)
       || typeof distance !== 'number' || !Number.isFinite(distance) || distance <= 0) return null;

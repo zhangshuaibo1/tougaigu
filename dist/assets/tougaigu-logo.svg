@@ -128,7 +128,7 @@
   <g>
     <path d="M126 376h42v58h-42l14-29Zm260 0h-42v58h42l-14-29Z" fill="#18193d" stroke="url(#tg-gold-rim)" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M154 358q102-18 204 0v72q-102 18-204 0Z" fill="url(#tg-ribbon)" stroke="url(#tg-gold-rim)" stroke-width="4.5" stroke-linejoin="round"/>
-    <text x="256" y="402" text-anchor="middle" fill="#fff5dc" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="42" font-weight="900" letter-spacing="5">头盖骨</text>
-    <text x="256" y="425" text-anchor="middle" fill="#f3cb78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" font-weight="700" letter-spacing="5.5">TOUGAIGU</text>
+    <text x="256" y="402" text-anchor="middle" fill="#fff5dc" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="42" font-weight="900" letter-spacing="5">头盖骨</text>
+    <text x="256" y="425" text-anchor="middle" fill="#f3cb78" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" letter-spacing="5.5">TOUGAIGU</text>
   </g>
 </svg>

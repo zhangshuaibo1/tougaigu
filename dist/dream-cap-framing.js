@@ -20,6 +20,7 @@ const HATS=Object.freeze({
   starlight:[-22,-46,23,-28],
 });
 
+/** rectangle：封装当前模块的子流程逻辑并维护边界安全。 */
 function rectangle(m,[left,top,right,bottom],pad=0){
   const xs=[];
   for(const x of [left-pad,right+pad])for(const y of [top-pad,bottom+pad])xs.push(m[0]*x+m[2]*y+m[4]);
@@ -27,6 +28,7 @@ function rectangle(m,[left,top,right,bottom],pad=0){
 }
 const union=parts=>({left:Math.min(...parts.map(p=>p.left)),right:Math.max(...parts.map(p=>p.right))});
 
+/** isCapFramingScene：校验输入值或运行状态是否满足业务与安全边界约束。 */
 export function isCapFramingScene(game){
   return !!game&&!game.destroyed&&game.mode==='story'&&Number.isInteger(game.chapterIndex)
     &&game.chapterIndex>=0&&game.chapterIndex<6&&game.cssWidth>0&&game.cssWidth<=480
@@ -35,6 +37,7 @@ export function isCapFramingScene(game){
     &&point(game.body)&&!game.activityFramed&&!!game.options&&typeof game.getOutfitId==='function';
 }
 
+/** getCapFramingBounds：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCapFramingBounds(character,shown,outfit){
   const rig=character?.rig;
   if(!rig||!['bodyMatrix','headMatrix','capMatrix'].every(k=>matrix(rig[k])))return null;
@@ -57,6 +60,7 @@ export function getCapFramingBounds(character,shown,outfit){
   return {body,cap,hat,hands,soul,...union(parts)};
 }
 
+/** getCapFramingView：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCapFramingView(game,character,shown,{wasActive=false,resized=false,previousViewport=null}={}){
   if(!isCapFramingScene(game)||!finite(game.capOpen)||!game.cap
     ||!['opening','open','returning'].includes(game.cap.phase))return null;
@@ -81,11 +85,13 @@ export function getCapFramingView(game,character,shown,{wasActive=false,resized=
     low,high,marginCss,slackCss,bounds};
 }
 
+/** accumulateCameraFollow：封装当前模块的子流程逻辑并维护边界安全。 */
 export function accumulateCameraFollow(previous,start,amount){
   if(!finite(start)||!finite(amount)||amount<=0)return previous;
   return {start:previous?.start??start,decay:(previous?.decay??1)*(1-clamp(amount,0,1))};
 }
 
+/** resolveCapFramingCamera：根据查询条件与状态安全解析并返回目标数据。 */
 export function resolveCapFramingCamera(camera,follow,view,{playing=true,reducedMotion=false,resized=false}={}){
   if(!view?.active||!finite(camera)||(!playing&&!resized))return camera;
   if(resized||reducedMotion)return clamp(camera,view.low,view.high);

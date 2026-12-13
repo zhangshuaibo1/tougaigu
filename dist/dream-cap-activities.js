@@ -230,6 +230,7 @@ export const CAP_ACTIVITIES = [
 
 const activitiesByScene = new Map(CAP_ACTIVITIES.map(activity => [activity.sceneId, activity]));
 
+/** getCapActivity：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCapActivity({ chapterIndex = 0, festivalId = null } = {}) {
   const scene = getCapScene({ chapterIndex, festivalId });
   return activitiesByScene.get(scene.id) || CAP_ACTIVITIES[0];

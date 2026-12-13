@@ -13,10 +13,12 @@ const positive = n => finite(n) && n > 0;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export const eligibleCoast = context => context?.mode === 'story' && context?.chapterIndex === 4;
 
+/** createCoastSceneAssets：创建并初始化模块实例或结构化数据对象。 */
 export function createCoastSceneAssets(options = {}) {
   return createPaintedSceneAssets({ loadImage: options.loadImage, src: options.src || COAST_PAINT_URL, chapterIndex: 4 });
 }
 
+/** getPaintedCoastLayout：根据查询条件与状态安全解析并返回目标数据。 */
 export function getPaintedCoastLayout(view) {
   const v = view?.viewport;
   if (!positive(v?.width) || !positive(view?.worldWidth) || !finite(view?.cameraX) ||
@@ -32,6 +34,7 @@ export function getPaintedCoastLayout(view) {
   return Object.values(layout).every(finite) ? Object.freeze(layout) : null;
 }
 
+/** drawPaintedCoast：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedCoast(c, view, image) {
   const l = getPaintedCoastLayout(view);
   if (!l || !image || typeof c?.drawImage !== 'function' || typeof c?.save !== 'function') return false;
@@ -52,6 +55,7 @@ export function drawPaintedCoast(c, view, image) {
 
 // Two quiet pools on the distant copper roofs answer this run's real lamps.
 // The original dawn and windows in the painting are not completion signals.
+/** 依据第五章灯塔与潮汐谜题实时点亮进度叠加绘制停表海岸暖光层。 */
 export function drawPaintedCoastLights(c, view, amounts = []) {
   const l = getPaintedCoastLayout(view);
   if (!l || typeof c?.createRadialGradient !== 'function' || typeof c?.save !== 'function') return false;

@@ -1,6 +1,7 @@
 // A story line must never display the previous speaker's image beside the
 // next speaker's words.  This controller only owns the image element; it
 // does not own dialogue, rewards, saves or the story sequence.
+/** 创建剧情对话立绘表情、眨眼与呼吸微动态的纯表现层控制器。 */
 export function createStoryPortraitController(image, frame) {
   let revision = 0;
   const pending = () => {

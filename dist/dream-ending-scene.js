@@ -10,6 +10,7 @@ const SKY_LABELS = Object.freeze({
   lanterns: '长夜的窗灯亮着，太阳尚未升起',
 });
 
+/** getEndingScene：根据查询条件与状态安全解析并返回目标数据。 */
 export function getEndingScene(save) {
   const ending = getEnding(save);
   const letter = save?.choices?.letter, clock = save?.choices?.clock;
@@ -23,6 +24,7 @@ export function getEndingScene(save) {
   });
 }
 
+/** renderEndingScene：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function renderEndingScene(root, save) {
   const scene = getEndingScene(save);
   if (!root || !scene) return false;

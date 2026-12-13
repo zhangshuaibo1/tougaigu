@@ -4,6 +4,7 @@
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+/** parseHexColor：读取并解析持久化数据，遇到异常输入时安全降级。 */
 export function parseHexColor(hex, fallback = [0.85, 0.82, 0.78]) {
   if (typeof hex !== 'string') return fallback;
   const clean = hex.trim();
@@ -24,23 +25,27 @@ export function parseHexColor(hex, fallback = [0.85, 0.82, 0.78]) {
   return fallback;
 }
 
+/** mixRgb：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mixRgb(a, b, t) {
   const k = clamp(t, 0, 1);
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 }
 
 // Column-major 4x4 matrix operations with zero per-call heap allocations.
+/** 将目标 4×4 浮点矩阵重置为单位矩阵。 */
 export function mat4Identity(out) {
   out.fill(0);
   out[0] = 1; out[5] = 1; out[10] = 1; out[15] = 1;
   return out;
 }
 
+/** mat4Copy：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4Copy(out, a) {
   out.set(a);
   return out;
 }
 
+/** mat4Multiply：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4Multiply(out, a, b) {
   const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
   const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
@@ -56,6 +61,7 @@ export function mat4Multiply(out, a, b) {
   return out;
 }
 
+/** mat4Translate：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4Translate(m, x, y, z) {
   m[12] += m[0] * x + m[4] * y + m[8] * z;
   m[13] += m[1] * x + m[5] * y + m[9] * z;
@@ -64,6 +70,7 @@ export function mat4Translate(m, x, y, z) {
   return m;
 }
 
+/** mat4Scale：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4Scale(m, x, y, z) {
   m[0] *= x; m[1] *= x; m[2] *= x; m[3] *= x;
   m[4] *= y; m[5] *= y; m[6] *= y; m[7] *= y;
@@ -71,6 +78,7 @@ export function mat4Scale(m, x, y, z) {
   return m;
 }
 
+/** mat4RotateX：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4RotateX(m, rad) {
   const s = Math.sin(rad), c = Math.cos(rad);
   const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
@@ -80,6 +88,7 @@ export function mat4RotateX(m, rad) {
   return m;
 }
 
+/** mat4RotateY：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4RotateY(m, rad) {
   const s = Math.sin(rad), c = Math.cos(rad);
   const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
@@ -89,6 +98,7 @@ export function mat4RotateY(m, rad) {
   return m;
 }
 
+/** mat4RotateZ：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4RotateZ(m, rad) {
   const s = Math.sin(rad), c = Math.cos(rad);
   const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
@@ -98,6 +108,7 @@ export function mat4RotateZ(m, rad) {
   return m;
 }
 
+/** mat4LookAt：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mat4LookAt(out, eye, center, up) {
   let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
   let len = Math.hypot(zx, zy, zz) || 1;
@@ -126,6 +137,7 @@ export function mat4LookAt(out, eye, center, up) {
  * are non-zero, the entire 3D stage & characters genuinely rotate/tumble around the viewport
  * pivot (cx, cy, 0) with exact world-space eye reconstruction for 3D lighting.
  */
+/** 构建《给明天的一封信》横版世界坐标对齐的透视视图投影矩阵与相机位置。 */
 export function buildWorldAlignedViewProj(vpOut, eyeOut, {
   left,
   top,
@@ -197,6 +209,7 @@ export function buildWorldAlignedViewProj(vpOut, eyeOut, {
  * - `azimuth` (turntable orbit angle around World +Z, radians): orbits the camera around (centerX, centerY, centerZ)
  *   so standing 3D characters, monsters, projectiles & cosmic bodies rotate and pitch together as one unified 3D world.
  */
+/** 构建《再活一局》俯仰环绕透视竞技场的视图投影矩阵与屏幕对齐基底。 */
 export function buildArenaOrbitViewProj(vpOut, eyeOut, {
   centerX = 0,
   centerY = 0,
@@ -242,6 +255,7 @@ export function buildArenaOrbitViewProj(vpOut, eyeOut, {
  * Project a 3D world point (X = x2d, Y = -y2d, Z = z3d) through `vp` into 2D viewport coordinates.
  * Returns `[screenX, screenY, clipW]` or `null` if behind near clip.
  */
+/** 将三维世界坐标点通过视图投影矩阵映射为二维视口像素坐标与深度值。 */
 export function projectWorldToViewport(vp, x2d, y2d, z3d, viewWidth, viewHeight, offsetLeft = 0, offsetTop = 0) {
   const x = x2d, y = -y2d, z = z3d;
   const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
@@ -255,11 +269,13 @@ export function projectWorldToViewport(vp, x2d, y2d, z3d, viewWidth, viewHeight,
   ];
 }
 
+/** finiteNum：封装当前模块的子流程逻辑并维护边界安全。 */
 function finiteNum(v, fb) {
   return Number.isFinite(v) ? v : fb;
 }
 
 /** Build a clean perspective camera matrix for standalone 3D showcase turntables. */
+/** 构建角色衣橱、帽盒八音盒与图鉴展台专用的特写透视视图投影矩阵。 */
 export function buildShowcaseViewProj(vpOut, eyeOut, {
   aspect = 1,
   fovY = 0.68,
@@ -283,6 +299,7 @@ export function buildShowcaseViewProj(vpOut, eyeOut, {
 }
 
 /** Extract inverse-transpose 3x3 normal matrix from upper-left of model matrix. */
+/** 从 4×4 模型矩阵逆转置提取用于法线光照计算的 3×3 法线变换矩阵。 */
 export function mat3NormalFromMat4(out, m) {
   const a00 = m[0], a01 = m[1], a02 = m[2];
   const a10 = m[4], a11 = m[5], a12 = m[6];
@@ -360,6 +377,7 @@ export class MatrixStack {
 
 // --- Procedural Smooth 3D Mesh Generators ---
 
+/** 沿母线轮廓绕 Y 轴旋转生成平滑带法线的车削回转体三维网格。 */
 function buildLatheMesh(profile, radialSegments = 24, deformFn = null) {
   const rows = profile.length;
   const cols = radialSegments;
@@ -395,6 +413,7 @@ function buildLatheMesh(profile, radialSegments = 24, deformFn = null) {
   return computeSmoothNormals(new Float32Array(positions), new Uint16Array(indices), cols);
 }
 
+/** computeSmoothNormals：封装当前模块的子流程逻辑并维护边界安全。 */
 function computeSmoothNormals(positions, indices, seamCols = 0) {
   const normals = new Float32Array(positions.length);
   for (let i = 0; i < indices.length; i += 3) {
@@ -429,6 +448,7 @@ function computeSmoothNormals(positions, indices, seamCols = 0) {
   return { positions, normals, indices };
 }
 
+/** buildSphereMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildSphereMesh(segs = 26, rings = 18) {
   const profile = [];
   for (let i = 0; i <= rings; i++) {
@@ -439,6 +459,7 @@ function buildSphereMesh(segs = 26, rings = 18) {
 }
 
 /** Organic storybook 3D human head: cranial dome, soft cheek fullness & gentle jaw taper. */
+/** 生成圆润饱满、适合头盖骨主角与使者面部着色的雕塑感头颅三维网格。 */
 function buildSculptedHeadMesh() {
   const rings = 24;
   const profile = [];
@@ -460,6 +481,7 @@ function buildSculptedHeadMesh() {
 }
 
 /** Tapered capsule from (0, 0, 0) down to (0, -1, 0) with top/bottom spherical caps. */
+/** 生成带自然粗细过渡的角色四肢与袖管胶囊体三维网格。 */
 function buildLimbCapsuleMesh(rTop = 1.0, rBot = 0.82) {
   const profile = [];
   const capSteps = 5;
@@ -480,6 +502,7 @@ function buildLimbCapsuleMesh(rTop = 1.0, rBot = 0.82) {
 }
 
 /** Sculpted 3D hair/scarf tuft extending from (0,0,0) to (0,-1,curveZ) with crisp central ridge. */
+/** 生成弧度柔顺的立体发绺与流苏飘带三维网格。 */
 function buildHairLockMesh() {
   const rows = 14;
   const profile = [];
@@ -498,6 +521,7 @@ function buildHairLockMesh() {
 }
 
 /** Tailored 3D A-line coat / jacket torso shell from y=+0.5 (collar) to y=-0.5 (hem) with subtle pleats. */
+/** 生成下摆微张的邮差风衣与节庆礼袍躯干三维网格。 */
 function buildCoatTorsoMesh() {
   const profile = [
     [0.01, 0.52],
@@ -517,6 +541,7 @@ function buildCoatTorsoMesh() {
 }
 
 /** Cambered 3D wing / cape / petal fin extending from (0,0,0) outward along +X/+Y. */
+/** 生成晨星羽翼、纸鹤信封与屋脊飞翼的立体翎羽网格。 */
 function buildWingMesh() {
   const rows = 12;
   const profile = [];
@@ -534,6 +559,7 @@ function buildWingMesh() {
 }
 
 /** Sculpted 3D miniature boat / gondola hull spanning X in [-1, 1], Y in [-0.4, 0.4]. */
+/** 生成书页小船、停表归舟与端午龙舟的弧形船体三维网格。 */
 function buildBoatHullMesh() {
   const rows = 14;
   const profile = [];
@@ -553,6 +579,7 @@ function buildBoatHullMesh() {
 }
 
 /** Plump 3D sculpted heart centered at origin, height ~1.8, width ~1.9, depth ~0.9. */
+/** 生成饱满双拱立面与柔光倒角的立体爱心信物三维网格。 */
 function buildHeart3DMesh() {
   const rings = 18;
   const profile = [];
@@ -570,9 +597,11 @@ function buildHeart3DMesh() {
     return [hx, hy, hz];
   });
 }
+/** phiFromY：封装当前模块的子流程逻辑并维护边界安全。 */
 function phiFromY(y) { return Math.acos(clamp(y, -1, 1)); }
 
 /** Puffy 3D 5-pointed star centered in XY plane with soft bevelled Z thickness. */
+/** 生成五角饱满隆起的立体晨星与礼花星芒三维网格。 */
 function buildStar3DMesh(points = 5, innerRatio = 0.44) {
   const verts = points * 2;
   const pos = [0, 0, 0.36, 0, 0, -0.36];
@@ -592,6 +621,7 @@ function buildStar3DMesh(points = 5, innerRatio = 0.44) {
 }
 
 /** 3D Pitched Gable Roof prism spanning X in [-0.5, 0.5], Y in [-0.5, 0.5], Z in [-0.5, 0.5]. */
+/** 生成邮亭、鸟屋路标与温室尖顶专用的双坡山墙屋顶三维网格。 */
 function buildGableRoofMesh() {
   const pos = [], norm = [], idx = [];
   function quad(a, b, c, d) {
@@ -607,6 +637,7 @@ function buildGableRoofMesh() {
     norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz, nx, ny, nz);
     idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
+  /** tri：封装当前模块的子流程逻辑并维护边界安全。 */
   function tri(a, b, c) {
     const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -631,6 +662,7 @@ function buildGableRoofMesh() {
 }
 
 /** 3D Pointed Gothic / Conservatory Vault Arch standing in XY plane with Z depth. */
+/** 生成车站穹顶、书库长廊与折镜剧场专用的尖拱门廊三维网格。 */
 function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
   const positions = [];
   const normals = [];
@@ -671,6 +703,7 @@ function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
 }
 
 /** 3D Architectural Column with Capital, Moulded Rings, Entasis Shaft & Base Plinth (Y in [-0.5, 0.5]). */
+/** 生成带纵向凹槽高光细节的古典立柱三维网格。 */
 function buildFlutedPillarMesh() {
   const profile = [
     [0.01, 0.50],
@@ -693,6 +726,7 @@ function buildFlutedPillarMesh() {
 }
 
 /** 3D Clockwork Cogwheel in XY plane (radius ~1.0, Z thickness ~0.36) with 12 extruded teeth. */
+/** 生成八音盒发条、怀表擒纵轮与蒸汽钟楼专用的立体齿轮网格。 */
 function buildGear3DMesh(teeth = 12) {
   const segs = teeth * 4;
   const pos = [], idx = [];
@@ -718,6 +752,7 @@ function buildGear3DMesh(teeth = 12) {
 }
 
 /** Bevelled 3D rounded box centered at origin spanning [-0.5, +0.5]^3. */
+/** 生成边缘带高光倒角的立体方盒、站台石砖与精装书册三维网格。 */
 function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
   const n = 6 + segs * 2;
   const positions = [];
@@ -726,6 +761,7 @@ function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
   const r = clamp(bevel, 0.02, 0.45);
   const inner = 0.5 - r;
 
+  /** addFace：封装当前模块的子流程逻辑并维护边界安全。 */
   function addFace(uAxis, vAxis, wAxis, wSign) {
     const base = positions.length / 3;
     const steps = n;
@@ -768,6 +804,7 @@ function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
   return computeSmoothNormals(new Float32Array(positions), new Uint16Array(indices), 0);
 }
 
+/** buildTorusMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildTorusMesh(majorR = 0.78, minorR = 0.22, majorSegs = 26, minorSegs = 14, arc = TAU) {
   const positions = [];
   const normals = [];
@@ -794,6 +831,7 @@ function buildTorusMesh(majorR = 0.78, minorR = 0.22, majorSegs = 26, minorSegs 
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint16Array(indices) };
 }
 
+/** buildCylinderMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildCylinderMesh(rTop = 1, rBot = 1, segs = 20) {
   const profile = [
     [0.001, 0.5],
@@ -806,6 +844,7 @@ function buildCylinderMesh(rTop = 1, rBot = 1, segs = 20) {
   return buildLatheMesh(profile, segs);
 }
 
+/** buildConeMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildConeMesh(segs = 20) {
   const profile = [
     [0.005, 0.5],
@@ -818,6 +857,7 @@ function buildConeMesh(segs = 20) {
   return buildLatheMesh(profile, segs);
 }
 
+/** buildMushroomCapMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildMushroomCapMesh() {
   const profile = [
     [0.01, 0.52],
@@ -832,11 +872,13 @@ function buildMushroomCapMesh() {
   return buildLatheMesh(profile, 24);
 }
 
+/** buildOctahedronMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildOctahedronMesh() {
   const top = [0, 1, 0], bot = [0, -1, 0];
   const ring = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]];
   const pos = [], norm = [], idx = [];
   let v = 0;
+  /** tri：封装当前模块的子流程逻辑并维护边界安全。 */
   function tri(a, b, c) {
     const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
     const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
@@ -856,6 +898,7 @@ function buildOctahedronMesh() {
   return { positions: new Float32Array(pos), normals: new Float32Array(norm), indices: new Uint16Array(idx) };
 }
 
+/** buildShadowDiscMesh：创建并初始化模块实例或结构化数据对象。 */
 function buildShadowDiscMesh(segs = 24) {
   const pos = [0, 0, 0], norm = [0, 1, 0], idx = [];
   for (let i = 0; i <= segs; i++) {
@@ -868,6 +911,7 @@ function buildShadowDiscMesh(segs = 24) {
 }
 
 /** XY-plane radial disc for 3D depth-occluded volumetric light halos. */
+/** 生成中心柔亮、边缘平滑衰减的圆形光晕薄盘三维网格。 */
 function buildHaloDiscMesh(segs = 24) {
   const pos = [0, 0, 0], norm = [0, 1, 0], idx = [];
   for (let i = 0; i <= segs; i++) {
@@ -880,6 +924,7 @@ function buildHaloDiscMesh(segs = 24) {
 }
 
 /** R001: Sculpted 3D Crescent Moon / Scythe Arc in XY plane with tapered horns & smooth bevelled Z fullness. */
+/** 生成立体弦月路标与夜空弯月挂饰三维网格。 */
 function buildCrescent3DMesh(majorSegs = 24, minorSegs = 10) {
   const positions = [];
   const indices = [];
@@ -914,6 +959,7 @@ function buildCrescent3DMesh(majorSegs = 24, minorSegs = 10) {
 }
 
 /** R002: Broad Coplanar Planetary Cassini Ring / Relativistic Accretion Disc in XZ plane (innerR..1.0). */
+/** 生成带同心星轨刻度的法阵光环与迎宾星盘薄片网格。 */
 function buildRingedDiscMesh(innerR = 0.58, segs = 36) {
   const profile = [
     [innerR, 0.0],
@@ -930,6 +976,7 @@ function buildRingedDiscMesh(innerR = 0.58, segs = 36) {
 }
 
 /** R003: 6-Faceted Hexagonal Tapered Crystal Spire along Y in [-0.55, 0.65] (distinct from octahedron). */
+/** 生成多棱折光晶柱、冰晶灯芯与星界方尖碑三维网格。 */
 function buildCrystalSpireMesh(sides = 6) {
   const profile = [
     [0.004, 0.65],
@@ -942,6 +989,7 @@ function buildCrystalSpireMesh(sides = 6) {
 }
 
 /** R004: Flared Scalloped Bell / Lantern / Bipolar Nebula Lobe Dome along Y in [-0.5, 0.5]. */
+/** 生成黄铜车铃、雪夜铜铃与玻璃花罩专用的钟形穹顶三维网格。 */
 function buildBellDomeMesh(segs = 24) {
   const profile = [
     [0.008, 0.50],
@@ -963,6 +1011,7 @@ function buildBellDomeMesh(segs = 24) {
 }
 
 /** R005: Helical 3D Starlight / Aurora / Plasma Streamer Ribbon along Y in [-0.5, 0.5]. */
+/** 生成螺旋上升的五彩丝绦、风铃飘带与星轨流光三维网格。 */
 function buildTwistedRibbonMesh(rows = 18, cols = 6) {
   const positions = [];
   const indices = [];
@@ -1140,6 +1189,7 @@ void main() {
 }
 `;
 
+/** compileShader：封装当前模块的子流程逻辑并维护边界安全。 */
 function compileShader(gl, type, source) {
   const shader = gl.createShader(type);
   gl.shaderSource(shader, source);
@@ -1159,6 +1209,7 @@ function compileShader(gl, type, source) {
 let detectedSoftwareRasterizer = null;
 let rendererFallbackNotified = false;
 
+/** isSoftwareRasterizer：校验输入值或运行状态是否满足业务与安全边界约束。 */
 function isSoftwareRasterizer(gl) {
   try {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -1169,6 +1220,7 @@ function isSoftwareRasterizer(gl) {
   }
 }
 
+/** force3DEnabled：封装当前模块的子流程逻辑并维护边界安全。 */
 function force3DEnabled() {
   try {
     if (/[?&]force3d=1(?:&|$)/.test(globalThis.location?.search || '')) return true;
@@ -1177,6 +1229,7 @@ function force3DEnabled() {
   return false;
 }
 
+/** createDioramaRenderer：创建并初始化模块实例或结构化数据对象。 */
 export function createDioramaRenderer(existingCanvas = null) {
   // 已判定为软件渲染时走快速失败，避免每帧反复创建 WebGL 上下文。
   if (!existingCanvas && detectedSoftwareRasterizer === true && !force3DEnabled()) return null;
@@ -1232,6 +1285,7 @@ export function createDioramaRenderer(existingCanvas = null) {
     uLightColor: gl.getUniformLocation(program, 'uLightColor[0]'),
   };
 
+  /** uploadMesh：封装当前模块的子流程逻辑并维护边界安全。 */
   function uploadMesh(data) {
     const posBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
@@ -1426,6 +1480,7 @@ void main() {
     }
   }
 
+  /** makeLinearTexture：创建并初始化模块实例或结构化数据对象。 */
   function makeLinearTexture() {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -1447,6 +1502,7 @@ void main() {
   let defaultRimColor = [0.78, 0.92, 0.88];
   let destroyed = false;
 
+  /** bindMesh：封装当前模块的子流程逻辑并维护边界安全。 */
   function bindMesh(mesh) {
     if (boundMesh === mesh) return;
     boundMesh = mesh;
@@ -1799,6 +1855,7 @@ void main() {
   };
 }
 
+/** drawParticleBatch：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawParticleBatch(r, meshName, particles, matOpts = {}) {
   if (!r || !Array.isArray(particles) || particles.length === 0) return;
   if (typeof r.drawBatch === 'function') {

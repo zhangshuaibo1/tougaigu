@@ -331,7 +331,7 @@ class Page:
     async def screenshot(self,**kwargs):pass
     async def wait_for_load_state(self,state):assert state=='networkidle'
     async def reload(self,wait_until):
-        assert wait_until=='networkidle';self.reloads+=1
+        assert wait_until in ('networkidle','domcontentloaded','load');self.reloads+=1
     async def wait_for_function(self,expression):pass
     async def emulate_media(self,**kwargs):assert kwargs==dict(reduced_motion='no-preference')
     async def set_viewport_size(self,size):self.viewport_size=copy.deepcopy(size)

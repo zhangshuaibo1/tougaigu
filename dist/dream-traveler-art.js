@@ -51,16 +51,16 @@ export function getTravelerMotion(body={}, {time=0,hop=0,reducedMotion=false,per
 
 export function drawTravelerBack(c,motion,dress){
   c.save();c.lineJoin='round';c.lineCap='round';
-  if(dress.coat==='#3d6f9d'){
+  if((dress.coat==='#3d6f9d'||dress.coat==='#ff9438'||dress.coat==='#fffbf2')){
     // Everyday travel rucksack is attached to the original torso matrix.
     // Its tiny restrained rotation comes from the existing gait; no new timebase.
     c.save();c.translate(-17,-35);c.rotate(motion.satchelAngle*.35);
     c.beginPath();c.roundRect(-12,-14,24,32,6);
-    c.fillStyle=gradient(c,-12,-14,12,17,[[0,'#627c80'],[.35,'#476477'],[1,'#293f58']]);c.fill();
+    c.fillStyle=gradient(c,-12,-14,12,17,[[0,'#ff4a6b'],[.35,'#e0284d'],[1,'#a81c3a']]);c.fill();
     c.strokeStyle='#24384b';c.lineWidth=1.4;c.stroke();
     c.beginPath();c.roundRect(-9,-9,18,24,4);c.fillStyle='#65809176';c.fill();
     line(c,[[-9,-7],[8,-7]],'#d0b78f',1.3);
-    c.beginPath();c.roundRect(-10,5,20,11,2.5);c.fillStyle='#344f66';c.fill();
+    c.beginPath();c.roundRect(-10,5,20,11,2.5);c.fillStyle='#fffbf2';c.fill();
     line(c,[[-9,6],[9,6]],'#9db4b3',1.15);
     line(c,[[-8,-13],[-8,14]],'#a3bfbc76',1);
     line(c,[[7,-14],[7,14]],'#1f354d9c',1.2);
@@ -90,15 +90,15 @@ export function drawTravelerLegs(c,motion){
   c.save();c.lineJoin='round';c.lineCap='round';
   for(const [index,leg] of motion.legs.entries()){
     const points=[[leg.hip.x,leg.hip.y],[leg.knee.x,leg.knee.y],[leg.ankle.x,leg.ankle.y]];
-    line(c,points,index?'#a69f8c':'#979b8e',5.3);line(c,points,index?'#e7d9b6':'#c9cdb9',3.9);
+    line(c,points,'#cfd8f0',5.3);line(c,points,'#fffdf9',4.1);
     line(c,[[leg.hip.x-1,leg.hip.y+2],[leg.knee.x-1,leg.knee.y]],'#fff1cc99',1.05);
-    oval(c,leg.knee.x,leg.knee.y,2.8,2.5,index?'#f5e9c6':'#d7dfc7');
+    oval(c,leg.knee.x,leg.knee.y,2.8,2.5,index?'#f5e9c6':'#a8d4ff');
     // The sole is y=0 in its own coordinates. A planted sole therefore stays
     // on the collision surface despite the existing rig's bob or compression.
     c.save();c.translate(leg.foot.x,leg.foot.y);c.rotate(leg.foot.angle);
     c.beginPath();c.moveTo(-5,-7);c.quadraticCurveTo(-1,-8,2,-6);c.lineTo(5,-5);c.quadraticCurveTo(10,-4,10,-1.5);c.lineTo(-6,-1.5);c.quadraticCurveTo(-7,-4,-5,-7);c.closePath();
-    c.fillStyle=gradient(c,-5,-8,9,0,[[0,index?'#d2dcc3':'#b9caba'],[.5,index?'#9eb8a9':'#849f99'],[1,'#547771']]);c.fill();
-    line(c,[[-6,-.9],[9,-.9]],'#364f53',1.8);line(c,[[-3,-6],[2,-5]],'#f0dfbb',1.1);line(c,[[4,-3.5],[7,-3]],'#c9e0c799',.9);c.restore();
+    c.fillStyle=gradient(c,-5,-8,9,0,[[0,'#ffd84d'],[.35,'#ff3358'],[1,'#d81e44']]);c.fill();
+    line(c,[[-6,-.9],[9,-.9]],'#364f53',1.8);line(c,[[-3,-6],[2,-5]],'#f0dfbb',1.1);line(c,[[4,-3.5],[7,-3]],'#a8d4ff99',.9);c.restore();
   }
   c.restore();
 }
@@ -108,7 +108,7 @@ export function drawTravelerCoat(c,motion,dress){
   const hem=motion.hem;
   c.beginPath();c.moveTo(-13,-39);c.quadraticCurveTo(1,-47,14,-38);c.lineTo(17,-17+hem);c.quadraticCurveTo(2,-11,-16,-18-hem);c.closePath();
   c.fillStyle=gradient(c,-16,-37,18,-16,[[0,tint(dress.coat,'#e5e2ce',.38)],[.22,tint(dress.coat,'#f5dfc7',.13)],[.58,dress.coat],[1,tint(dress.coat,'#1b3040',.33)]]);c.fill();c.strokeStyle=tint(dress.coat,'#223446',.44);c.lineWidth=1.2;c.stroke();
-  if(dress.coat==='#3d6f9d'){
+  if((dress.coat==='#3d6f9d'||dress.coat==='#ff9438'||dress.coat==='#fffbf2')){
     // Cream undershirt stays visible between two blue jacket lapels.
     c.beginPath();c.moveTo(-7,-40);c.quadraticCurveTo(0,-37,7,-40);
     c.lineTo(6,-18);c.quadraticCurveTo(0,-16,-6,-18);c.closePath();
@@ -120,13 +120,13 @@ export function drawTravelerCoat(c,motion,dress){
     line(c,[[0,-33],[0,-19]],'#b5a17f80',.75);
   }
   // Broad seams and a soft hem turn the coat into cloth, not a flat polygon.
-  c.beginPath();c.moveTo(-12,-34);c.quadraticCurveTo(-13,-23,-12,-19);c.strokeStyle=tint(dress.trim,'#d9eee3',.15);c.lineWidth=1.05;c.stroke();
+  c.beginPath();c.moveTo(-12,-34);c.quadraticCurveTo(-13,-23,-12,-19);c.strokeStyle=tint(dress.trim,'#e6f2ff',.15);c.lineWidth=1.05;c.stroke();
   c.beginPath();c.moveTo(9,-32);c.quadraticCurveTo(13,-23,13,-18+hem*.65);c.strokeStyle=tint(dress.coat,'#213447',.28);c.lineWidth=2.2;c.stroke();
   c.beginPath();c.moveTo(-13,-17-hem*.65);c.quadraticCurveTo(1,-13,14,-16+hem*.7);c.strokeStyle=tint(dress.trim,'#fff2d5',.14);c.lineWidth=1.1;c.stroke();
   line(c,[[0,-35],[0,-18]],tint(dress.coat,'#263447',.25),1.7);line(c,[[1,-34],[1,-19]],tint(dress.trim,'#f5e8c8',.15),.6);
   for(const y of [-31,-25,-19]){oval(c,3,y,1.7,1.7,'#847153');oval(c,2.5,y-.5,1.15,1.15,'#e8ce95');}
-  c.beginPath();c.moveTo(-11,-28);c.lineTo(-4,-28);c.lineTo(-4,-23);c.quadraticCurveTo(-7,-20,-11,-23);c.closePath();c.fillStyle=tint(dress.coat,'#e1ead5',.12);c.fill();line(c,[[-11,-28],[-4,-28]],tint(dress.trim,'#f5e8c8',.1),.8);
-  if(dress.coat==='#3d6f9d'){
+  c.beginPath();c.moveTo(-11,-28);c.lineTo(-4,-28);c.lineTo(-4,-23);c.quadraticCurveTo(-7,-20,-11,-23);c.closePath();c.fillStyle=tint(dress.coat,'#e6f2ff',.12);c.fill();line(c,[[-11,-28],[-4,-28]],tint(dress.trim,'#f5e8c8',.1),.8);
+  if((dress.coat==='#3d6f9d'||dress.coat==='#ff9438'||dress.coat==='#fffbf2')){
     // The everyday bag is a two-strap travel rucksack, not a mail satchel.
     // Both straps share the existing torso transform and stay fixed on jumps.
     for(const side of [-1,1]){
@@ -142,13 +142,13 @@ export function drawTravelerCoat(c,motion,dress){
     c.beginPath();c.moveTo(9,-39);c.quadraticCurveTo(0,-30,-16,-19);c.strokeStyle='#2a344b55';c.lineWidth=4.8;c.stroke();c.strokeStyle='#987a60';c.lineWidth=3.2;c.stroke();
     c.beginPath();c.moveTo(8,-39);c.quadraticCurveTo(-1,-30,-16,-20);c.strokeStyle='#dbbb8d99';c.lineWidth=.8;c.stroke();
   }
-  if(dress.coat==='#3d6f9d'){
+  if((dress.coat==='#3d6f9d'||dress.coat==='#ff9438'||dress.coat==='#fffbf2')){
     // Blue jacket collar frames the cream shirt; the old scarf does not
     // obscure Ashi's approved everyday identity.
     c.beginPath();c.moveTo(-15,-41);c.lineTo(-2,-37);c.lineTo(-8,-32);c.lineTo(-15,-35);c.closePath();
-    c.fillStyle=gradient(c,-15,-41,-5,-32,[[0,'#709dbd'],[1,'#28547c']]);c.fill();
+    c.fillStyle=gradient(c,-15,-41,-5,-32,[[0,'#ff5274'],[1,'#e02448']]);c.fill();
     c.beginPath();c.moveTo(15,-41);c.lineTo(2,-37);c.lineTo(8,-32);c.lineTo(15,-35);c.closePath();
-    c.fillStyle=gradient(c,5,-41,15,-32,[[0,'#83a7c1'],[1,'#315a80']]);c.fill();
+    c.fillStyle=gradient(c,5,-41,15,-32,[[0,'#ff5274'],[1,'#e02448']]);c.fill();
     line(c,[[-14,-39],[-5,-36]],'#b5d2e2',.95);
     line(c,[[5,-36],[14,-39]],'#c5d9e4',.95);
   }else{

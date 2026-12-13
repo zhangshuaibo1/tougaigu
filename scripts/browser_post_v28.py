@@ -4,7 +4,7 @@ No teleport, fixture, save mutation or direct game-solving calls in browser test
 import asyncio,base64,json,math,time
 from pathlib import Path
 from urllib.parse import urljoin,urlparse
-from browser_library_v26 import action,open_cap,return_body,answer_puzzle,click_input,enter_chapter
+from browser_library_v26 import action,open_cap,return_body,answer_puzzle,click_input,enter_chapter,asset_route,force_network_assets
 from browser_coast_v27 import LibraryAbortGate
 
 POST_FILE='post-painted-v28.webp'
@@ -464,6 +464,7 @@ async def post_paint(page,kind='ready'):
  if kind=='ready':await page.wait_for_function("()=>window.__qaRead()?.postPaint?.frame===true",timeout=3500)
  return validate_post((await page.evaluate('window.__qaRead()'))['postPaint'],kind)
 async def restart_post(page,driver,touch=False,paint='ready'):
+ if paint!='ready':await force_network_assets(page)
  old=await page.evaluate('window.__qaRead()')
  assert old['chapterIndex']==5 and old['state']=='playing'
  await action(page,driver,'Escape','[data-shell-action="pause"]',touch)
@@ -494,7 +495,7 @@ async def touch_entries(page,output,label,driver):
 async def failure_case(page,output,label,driver):
  target=urljoin(page.url,'assets/'+POST_FILE)
  gate=LibraryAbortGate(target);page.on('requestfailed',gate.failed)
- await page.route(target,gate.route)
+ await page.route(asset_route(target),gate.route)
  try:
   fallback=await restart_post(page,driver,paint='error')
   before=await page.evaluate('window.__qaRead()')
@@ -504,7 +505,7 @@ async def failure_case(page,output,label,driver):
   await page.screenshot(path=str(Path(output)/(label+'-post-fallback-movement.png')),full_page=True)
   record,failure=await gate.finish()
  finally:
-  await page.unroute(target,gate.route);page.remove_listener('requestfailed',gate.failed)
+  await page.unroute(asset_route(target),gate.route);page.remove_listener('requestfailed',gate.failed)
  restored=await restart_post(page,driver)
  return {'fallback':fallback,'request':record,'expectedRequestFailures':[failure],
          'recovered':restored,'scope':'failed primary WebP, actual body movement, restart and recovered image; no full failed-image browser route'}
@@ -666,6 +667,7 @@ async def exercise_post(page,output,label,driver):
 
 async def reenter_completed_post(page,driver,touch=False,paint='ready'):
  """Use the earned ending's real map control; never manufacture a completion."""
+ if paint!='ready':await force_network_assets(page)
  await page.locator('#ending-dialog[open]').wait_for()
  await click_input(page,'#ending-home',driver,touch)
  await page.locator('#map-dialog[open]').wait_for()
@@ -707,7 +709,7 @@ async def post_delayed_resources(page,output,label,driver):
   print(label,'post resource case start',mode,flush=True)
   delayed=driver.PortraitRequestGate(target,'post-'+mode)
   page.on('requestfailed',delayed.failed);page.on('requestfinished',delayed.finished)
-  await page.route(target,delayed.route)
+  await page.route(asset_route(target),delayed.route)
   try:
    loading=await restart_post(page,driver,paint='loading')
    await asyncio.wait_for(delayed.arrived.wait(),6)
@@ -752,7 +754,7 @@ async def post_delayed_resources(page,output,label,driver):
    delayed.release.set()
    if delayed.request is not None and not delayed.handled.is_set():
     await asyncio.wait_for(delayed.handled.wait(),8)
-   await page.unroute(target,delayed.route)
+   await page.unroute(asset_route(target),delayed.route)
    page.remove_listener('requestfailed',delayed.failed);page.remove_listener('requestfinished',delayed.finished)
   print(label,'post resource case complete',mode,flush=True)
  await enter_chapter(page,driver,5)
@@ -795,7 +797,7 @@ async def exercise_post_extended(page,output,label,driver):
   await page.set_viewport_size(viewport)
  target=urljoin(page.url,'assets/'+POST_FILE)
  gate=LibraryAbortGate(target);page.on('requestfailed',gate.failed)
- await page.route(target,gate.route)
+ await page.route(asset_route(target),gate.route)
  try:
   checkpoint=await page.evaluate(READ_SAVE)
   failed=await reenter_completed_post(page,driver,paint='error')
@@ -807,7 +809,7 @@ async def exercise_post_extended(page,output,label,driver):
   fallback={'request':request,'painted':failed,'route':route,'settlement':settlement,'rewardGrantsUnchanged':True,
             'scope':'full actual desktop post-office completion while the one exact primary WebP fails'}
  finally:
-  await page.unroute(target,gate.route);page.remove_listener('requestfailed',gate.failed)
+  await page.unroute(asset_route(target),gate.route);page.remove_listener('requestfailed',gate.failed)
  fallback['outro']=await finish_post_ending(page,driver)
  recovered=await reenter_completed_post(page,driver)
  resources=await post_delayed_resources(page,output,label,driver)

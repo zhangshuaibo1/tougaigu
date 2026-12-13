@@ -25,9 +25,12 @@ const nextTime = previous => Math.min(MAX_TIMESTAMP, Math.max(Date.now(), previo
 const score = value => value && Number.isInteger(value.switches) && value.switches >= 0 && value.switches <= 99999 && Number.isFinite(value.seconds) && value.seconds >= 0 && value.seconds <= 86400 ? { switches: value.switches, seconds: Math.round(value.seconds * 1000) / 1000 } : null;
 const better = (a, b) => !a ? b : !b ? a : b.switches < a.switches || b.switches === a.switches && b.seconds < a.seconds ? b : a;
 
+/** createCapActivitySave：创建并初始化模块实例或结构化数据对象。 */
 export function createCapActivitySave() { return { version: 1, revision: 0, revisionId: 'base', scenes: {} }; }
+/** 生成帽盒借景小戏存档的单调递增修订摘要键，用于跨标签页冲突比对。 */
 export function capActivityRevision(save) { return timestamp(save?.revision) + ':' + (identifier(save?.revisionId) || 'base'); }
 
+/** validateCapActivitySave：校验输入值或运行状态是否满足业务与安全边界约束。 */
 export function validateCapActivitySave(input) {
   const save = createCapActivitySave();
   if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1 || !input.scenes || typeof input.scenes !== 'object' || Array.isArray(input.scenes)) return save;
@@ -50,6 +53,7 @@ export function validateCapActivitySave(input) {
   return save;
 }
 
+/** replaceCapActivitySave：封装当前模块的子流程逻辑并维护边界安全。 */
 export function replaceCapActivitySave(input, current, stored, { now = Date.now(), id } = {}) {
   const next = validateCapActivitySave(input), a = validateCapActivitySave(current), b = validateCapActivitySave(stored);
   next.revision = Math.max(timestamp(now), a.revision + 1, b.revision + 1, next.revision + 1);
@@ -57,6 +61,7 @@ export function replaceCapActivitySave(input, current, stored, { now = Date.now(
   return next;
 }
 
+/** loadCapActivitySave：读取并解析持久化数据，遇到异常输入时安全降级。 */
 export function loadCapActivitySave(storage) {
   try {
     const raw = storageOrDefault(storage)?.getItem(CAP_ACTIVITY_SAVE_KEY);
@@ -64,6 +69,7 @@ export function loadCapActivitySave(storage) {
   } catch { return createCapActivitySave(); }
 }
 
+/** persistCapActivitySave：校验并持久化当前进度数据到本地存储或导出结构。 */
 export function persistCapActivitySave(save, storage) {
   try {
     const target = storageOrDefault(storage);
@@ -73,13 +79,16 @@ export function persistCapActivitySave(save, storage) {
   } catch { return false; }
 }
 
+/** getCapActivityRecord：根据查询条件与状态安全解析并返回目标数据。 */
 export function getCapActivityRecord(save, id) { return known.has(id) ? validateCapActivitySave(save).scenes[id] || emptyRecord() : null; }
 
+/** 统计十六幕帽盒借景小戏的已完成数量与各场景完成明细。 */
 export function getCapActivityStats(save) {
   const records = Object.values(validateCapActivitySave(save).scenes);
   return { completed: records.filter(record => record.completedVariants.includes(0)).length, variants: records.reduce((total, record) => total + record.completedVariants.length, 0), steps: records.reduce((total, record) => total + record.completedSteps.length, 0) };
 }
 
+/** mergeCapActivitySaves：封装当前模块的子流程逻辑并维护边界安全。 */
 export function mergeCapActivitySaves(a, b) {
   const result = validateCapActivitySave(a), other = validateCapActivitySave(b);
   const revision = revisionOrder(result, other);
@@ -100,6 +109,7 @@ export function mergeCapActivitySaves(a, b) {
   return validateCapActivitySave(result);
 }
 
+/** recordCapActivityEvent：记录玩家交互事件并幂等推进存档进度状态。 */
 export function recordCapActivityEvent(save, event) {
   if (!save || typeof save !== 'object' || !event || !['start', 'step', 'wrong', 'complete'].includes(event.type)) return { ok: false };
   const activity = known.get(event.sceneId);

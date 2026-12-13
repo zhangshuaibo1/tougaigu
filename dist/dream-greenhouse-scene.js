@@ -18,12 +18,14 @@ export const PAINTED_GREENHOUSE_WINDOWS=Object.freeze([
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const positive=value=>Number.isFinite(value)&&value>0;
 
+/** createGreenhouseSceneAssets：创建并初始化模块实例或结构化数据对象。 */
 export function createGreenhouseSceneAssets(options={}){
   return createPaintedSceneAssets({...options,src:PAINTED_GREENHOUSE_URL,chapterIndex:1});
 }
 
 /** Logical screen space, before the world transform; no camera side can reveal
  * an uncovered edge. Extra portrait bands remain the caller's sky/ground. */
+/** 计算第二章发光温室手绘景片在当前视口下的等比覆盖与视差布局参数。 */
 export function getPaintedGreenhouseLayout(view){
   const viewport=view?.viewport;
   if(!positive(viewport?.width)||!positive(view?.worldWidth)||!Number.isFinite(view?.cameraX)||
@@ -37,6 +39,7 @@ export function getPaintedGreenhouseLayout(view){
   return Object.values(layout).every(Number.isFinite)?Object.freeze(layout):null;
 }
 
+/** readyImage：读取并解析持久化数据，遇到异常输入时安全降级。 */
 function readyImage(image){
   if(!image||typeof image!=='object')return false;
   try{
@@ -46,6 +49,7 @@ function readyImage(image){
   }catch{return false;}
 }
 
+/** drawPaintedGreenhouse：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedGreenhouse(c,view,image){
   const layout=getPaintedGreenhouseLayout(view);
   if(!layout||!readyImage(image)||typeof c?.save!=='function'||typeof c?.restore!=='function'||typeof c?.drawImage!=='function')return false;
@@ -58,6 +62,7 @@ export function drawPaintedGreenhouse(c,view,image){
 }
 
 /** The masks use the painting's parallax transform, never the actor camera. */
+/** 按温室花房视差变换矩阵叠加绘制已唤醒花苞的暖金柔光遮罩。 */
 export function drawPaintedGreenhouseLights(c,view,lit=[],windows=PAINTED_GREENHOUSE_WINDOWS){
   const layout=getPaintedGreenhouseLayout(view);if(!layout||!c||!Array.isArray(windows))return;
   c.save();
@@ -68,11 +73,11 @@ export function drawPaintedGreenhouseLights(c,view,lit=[],windows=PAINTED_GREENH
     c.save();c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-h+r);
     c.arc(x,y-h+r,r,Math.PI,Math.PI*2);c.lineTo(x+w/2,y);c.closePath();c.clip();
     const glass=c.createLinearGradient(x-w/2,y-h,x+w/2,y);
-    glass.addColorStop(0,active?'#f9e7ad3d':'#142f339c');
-    glass.addColorStop(.58,active?'#ffe0a65c':'#1b3a3c85');
-    glass.addColorStop(1,active?'#d9ba6c30':'#18373366');
+    glass.addColorStop(0,active?'#fff0b848':'#142a6c94');
+    glass.addColorStop(.58,active?'#ffe29466':'#1e3c8c7e');
+    glass.addColorStop(1,active?'#f0ba5c36':'#10225866');
     c.fillStyle=glass;c.fillRect(x-w/2,y-h,w,h);c.restore();
-    if(active){const glow=c.createRadialGradient(x,y-h*.45,2,x,y-h*.45,w*.95);glow.addColorStop(0,'#ffe5ad25');glow.addColorStop(1,'#ffe5ad00');c.fillStyle=glow;c.fillRect(x-w,y-h,w*2,h+w*.5);}
+    if(active){const glow=c.createRadialGradient(x,y-h*.45,2,x,y-h*.45,w*.95);glow.addColorStop(0,'#ffe8a82e');glow.addColorStop(1,'#ffe8a800');c.fillStyle=glow;c.fillRect(x-w,y-h,w*2,h+w*.5);}
   }
   c.restore();
 }

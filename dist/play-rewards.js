@@ -28,7 +28,7 @@ const eventIdFromKey = key => {
 export const REWARD_ITEMS = Object.freeze([
   { id:'glow_candy',name:'灵光糖',desc:'立即补满拾光的灵光；灵光已满时不会消耗。',color:'#e7b079',price:5 },
   { id:'star_compass',name:'寻星罗盘',desc:'30 秒内指向尚未收集的礼物、谜灯与出口。',color:'#b7d7ed',price:8 },
-  { id:'feather_charm',name:'轻羽护符',desc:'抵消下一次跌落的计数，仍会回到检查点。',color:'#c6e0b7',price:12 },
+  { id:'feather_charm',name:'轻羽护符',desc:'抵消下一次跌落的计数，仍会回到检查点。',color:'#a8d4ff',price:12 },
 ]);
 const ITEM_IDS = new Set(REWARD_ITEMS.map(item => item.id));
 const REWARD_WALLET = [['stardust', null, MAX_STACK], ...REWARD_ITEMS.map(item => [item.id, 'inventory', MAX_STACK])];
@@ -60,10 +60,12 @@ const copyPayload = (value, festivalId) => ({
   badges:value.badges.map(id=>id==='$festival-friend'?festivalId+'-friend':id),
 });
 const emptyEvent = id => ({id,seconds:0,welcomed:false,claimed:[]});
+/** createRewardSave：创建并初始化模块实例或结构化数据对象。 */
 export function createRewardSave() {
   return {version:1,totalSeconds:0,stardust:0,inventory:{glow_candy:0,star_compass:0,feather_charm:0},claimedBase:[],supplyClaims:0,festivals:{},outfits:[],badges:[],sessions:{}};
 }
 
+/** validateRewardSave：校验输入值或运行状态是否满足业务与安全边界约束。 */
 export function validateRewardSave(value) {
   const clean=createRewardSave();
   if(!plain(value)||value.version!==1)return clean;
@@ -114,16 +116,21 @@ export function persistRewardSave(save,storage) {
 }
 
 let calendarCache=null;
+/** actualActiveIds：封装当前模块的子流程逻辑并维护边界安全。 */
 function actualActiveIds(date){
   const day=new Date(date.getTime()+8*3600000).toISOString().slice(0,10);
   if(calendarCache?.day!==day)calendarCache={day,ids:new Set(getActiveFestivals(date).map(f=>f.id))};
   return calendarCache.ids;
 }
+/** occurrence：封装当前模块的子流程逻辑并维护边界安全。 */
 function occurrence(id,date){if(!FESTIVAL_SET.has(id)||!date)return null;const key=getFestivalOccurrenceKey(id,date);return eventIdFromKey(key)===id?key:null;}
+/** 确保时光礼物存档中存在指定节庆周期的累计计时与领奖记录槽位。 */
 function ensureEvent(save,id,date){const key=occurrence(id,date);if(!key)return null;if(!own(save.festivals,key))save.festivals[key]=emptyEvent(id);return {key,record:save.festivals[key]};}
+/** 裁剪过期的会话心跳记录，控制本地时光礼物存档体积稳定精简。 */
 function trimSessions(save){const keys=Object.keys(save.sessions);if(keys.length<=MAX_SESSIONS)return;keys.sort((a,b)=>save.sessions[b].seen-save.sessions[a].seen).slice(MAX_SESSIONS).forEach(key=>delete save.sessions[key]);}
 
 /** First sample establishes a baseline. Gaps, pauses and repeated timestamps never create play time. */
+/** 累加双端有效活跃游玩秒数，并同步推进常驻里程碑与当期节庆计时。 */
 export function accruePlayTime(save,{sessionId,gameId,time,playing,visible,activeFestivalIds,date}={}) {
   const moment=dateOf(date);
   if(!moment||!validSessionId(sessionId)||!['dream','survivor'].includes(gameId)||!Number.isFinite(time)||time<0||time>MAX_SECONDS)return {added:0,festivalsAdded:{},reason:'invalid-sample'};
@@ -150,6 +157,7 @@ export function accruePlayTime(save,{sessionId,gameId,time,playing,visible,activ
 
 const rowFor=(tier,played,claimed,festivalId)=>({...tier,rewards:copyPayload(tier.rewards,festivalId),playedSeconds:played,remainingSeconds:Math.max(0,tier.seconds-played),progress:Math.min(1,played/tier.seconds),claimed:claimed.includes(tier.id),available:played>=tier.seconds&&!claimed.includes(tier.id)});
 const earnedSupplyPacks=played=>Math.min(MAX_SUPPLY_PACKS,Math.max(0,Math.floor((played-SUPPLY_START)/SUPPLY_INTERVAL)));
+/** getRewardOverview：根据查询条件与状态安全解析并返回目标数据。 */
 export function getRewardOverview(save,{date,activeFestivals}={}){
   const safe=validateRewardSave(save),moment=dateOf(date)||new Date(),actual=actualActiveIds(moment);
   const requested=Array.isArray(activeFestivals)?activeFestivals.map(f=>typeof f==='string'?f:f?.id):[...actual];
@@ -170,6 +178,7 @@ export function getRewardOverview(save,{date,activeFestivals}={}){
   return {totalSeconds:safe.totalSeconds,stardust:safe.stardust,inventory:REWARD_ITEMS.map(item=>({...item,amount:safe.inventory[item.id]})),outfits:[...safe.outfits],badges:[...safe.badges],base,festivals,archived,supply,nextBase:base.find(row=>!row.claimed)||null,claimableCount:base.filter(row=>row.available).length+festivals.reduce((sum,event)=>sum+Number(event.welcome.available)+event.tiers.filter(row=>row.available).length,0)+archived.reduce((sum,event)=>sum+event.tiers.filter(row=>row.available).length,0)+availablePacks};
 }
 
+/** grant：封装当前模块的子流程逻辑并维护边界安全。 */
 function grant(save,rewards){
   save.stardust=Math.min(MAX_STACK,save.stardust+rewards.stardust);
   for(const id of ITEM_IDS)save.inventory[id]=Math.min(MAX_STACK,save.inventory[id]+(rewards.items[id]||0));
@@ -178,30 +187,35 @@ function grant(save,rewards){
   save.outfits.push(...unlockedOutfits);save.badges.push(...unlockedBadges);
   return {ok:true,rewards,unlockedOutfits,unlockedBadges};
 }
+/** claimBaseReward：封装当前模块的子流程逻辑并维护边界安全。 */
 export function claimBaseReward(save,tierId){
   const tier=BASE_MILESTONES.find(t=>t.id===tierId);if(!tier)return {ok:false,reason:'没有这份礼物'};
   if(save.claimedBase.includes(tierId))return {ok:false,reason:'这份礼物已经收好'};
   if(save.totalSeconds<tier.seconds)return {ok:false,reason:'游玩时长还未达到'};
   save.claimedBase.push(tierId);return grant(save,copyPayload(tier.rewards));
 }
+/** claimTravelSupply：封装当前模块的子流程逻辑并维护边界安全。 */
 export function claimTravelSupply(save){
   const earned=earnedSupplyPacks(save.totalSeconds),claimed=bounded(save.supplyClaims,MAX_SUPPLY_PACKS);
   if(claimed>=earned)return {ok:false,reason:claimed>=MAX_SUPPLY_PACKS?'所有旅途补给都已收好':'下一份补给还在路上'};
   save.supplyClaims=claimed+1;
   return {...grant(save,copyPayload(TRAVEL_SUPPLY_REWARD)),packNumber:save.supplyClaims};
 }
+/** claimFestivalWelcome：封装当前模块的子流程逻辑并维护边界安全。 */
 export function claimFestivalWelcome(save,festivalId,date){
   const moment=dateOf(date);if(!moment||!FESTIVAL_SET.has(festivalId)||!actualActiveIds(moment).has(festivalId))return {ok:false,reason:'这份见面礼会在节日期间开放'};
   const event=ensureEvent(save,festivalId,moment);if(!event)return {ok:false,reason:'活动日期不可用'};
   if(event.record.welcomed)return {ok:false,reason:'今年的见面礼已经收好'};
   event.record.welcomed=true;return grant(save,copyPayload(FESTIVAL_WELCOME_REWARD,festivalId));
 }
+/** claimFestivalReward：封装当前模块的子流程逻辑并维护边界安全。 */
 export function claimFestivalReward(save,festivalId,tierId,date){
   const moment=dateOf(date),tier=FESTIVAL_MILESTONES.find(t=>t.id===tierId);
   if(!tier||!moment||!FESTIVAL_SET.has(festivalId))return {ok:false,reason:'没有这份节日礼物'};
   const key=occurrence(festivalId,moment);
   return claimFestivalOccurrenceReward(save,key,tierId);
 }
+/** claimFestivalOccurrenceReward：封装当前模块的子流程逻辑并维护边界安全。 */
 export function claimFestivalOccurrenceReward(save,key,tierId){
   const festivalId=typeof key==='string'?eventIdFromKey(key):null,tier=FESTIVAL_MILESTONES.find(t=>t.id===tierId);
   if(!festivalId||!tier)return {ok:false,reason:'没有这份节日礼物'};
@@ -211,7 +225,9 @@ export function claimFestivalOccurrenceReward(save,key,tierId){
   if(record.claimed.includes(tierId))return {ok:false,reason:'这份节日礼物已经收好'};
   record.claimed.push(tierId);return grant(save,copyPayload(tier.rewards,festivalId));
 }
+/** consumeRewardItem：封装当前模块的子流程逻辑并维护边界安全。 */
 export function consumeRewardItem(save,itemId){if(!ITEM_IDS.has(itemId)||!(save.inventory[itemId]>0))return false;save.inventory[itemId]--;return true;}
+/** 校验星砂余额并执行随身邮包旅途道具的兑换扣费与入包操作。 */
 export function purchaseRewardItem(save,itemId){
   const item=REWARD_ITEMS.find(item=>item.id===itemId);if(!item)return {ok:false,reason:'没有这件道具'};
   if(save.inventory[itemId]>=MAX_STACK)return {ok:false,reason:'邮包已经装满这件道具'};
@@ -220,6 +236,7 @@ export function purchaseRewardItem(save,itemId){
 }
 
 /** A synchronous storage-backed service for normal multi-tab use, not an anti-cheat authority. */
+/** 创建跨标签页同步的双端有效游玩计时、星砂钱包与时光礼物领取追踪器。 */
 export function createRewardTracker({gameId,storage,ownerId}={}){
   if(!['dream','survivor'].includes(gameId))throw new TypeError('Unknown game for reward tracker');
   const target=resolveStorage(storage);

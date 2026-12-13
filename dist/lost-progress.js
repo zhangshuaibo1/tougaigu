@@ -34,11 +34,13 @@ const nextTime = (previous, now) => previous < MAX_TIMESTAMP ? Math.max(timestam
 const hasProgress = record => record.activeAt > 0 || record.activeVariant > 0
   || record.solvedVariants.length > 0 || Object.values(record.seenClues).some(values => values.length > 0);
 
+/** createLostSave：创建并初始化模块实例或结构化数据对象。 */
 export function createLostSave() {
   return { version: 1, revision: 0, revisionId: 'base', cases: {} };
 }
 
 /** Sanitizes a bounded copy; viewing or solving one evidence set never fills the other. */
+/** 校验并清洗六宗失物招领探案存档数据，确保案件状态与时间戳合法。 */
 export function validateLostSave(input) {
   const save = createLostSave();
   if (!plain(input) || own(input, 'version') !== 1 || !plain(own(input, 'cases'))) return save;
@@ -64,6 +66,7 @@ export function validateLostSave(input) {
   return save;
 }
 
+/** lostRevision：封装当前模块的子流程逻辑并维护边界安全。 */
 export function lostRevision(save) {
   const clean = validateLostSave(save);
   return clean.revision + ':' + clean.revisionId;
@@ -78,6 +81,7 @@ const importId = revision => {
 };
 
 /** A replacement is a new generation, including when an intentionally empty backup is imported. */
+/** 用经校验的新存档原子替换本地存储中的失物招领进度记录。 */
 export function replaceLostSave(input, current, stored, { now = Date.now(), id } = {}) {
   const next = validateLostSave(input), a = validateLostSave(current), b = validateLostSave(stored);
   const previous = Math.max(next.revision, a.revision, b.revision);
@@ -88,6 +92,7 @@ export function replaceLostSave(input, current, stored, { now = Date.now(), id }
   return next;
 }
 
+/** loadLostSave：读取并解析持久化数据，遇到异常输入时安全降级。 */
 export function loadLostSave(storage) {
   try {
     const raw = storageOrDefault(storage)?.getItem(LOST_SAVE_KEY);
@@ -96,6 +101,7 @@ export function loadLostSave(storage) {
   } catch { return createLostSave(); }
 }
 
+/** persistLostSave：校验并持久化当前进度数据到本地存储或导出结构。 */
 export function persistLostSave(save, storage) {
   try {
     const target = storageOrDefault(storage);
@@ -107,10 +113,12 @@ export function persistLostSave(save, storage) {
   } catch { return false; }
 }
 
+/** getLostRecord：根据查询条件与状态安全解析并返回目标数据。 */
 export function getLostRecord(save, caseId) {
   return known.has(caseId) ? validateLostSave(save).cases[caseId] || emptyRecord() : null;
 }
 
+/** getLostStats：根据查询条件与状态安全解析并返回目标数据。 */
 export function getLostStats(save) {
   const records = Object.values(validateLostSave(save).cases);
   return {
@@ -121,6 +129,7 @@ export function getLostStats(save) {
 }
 
 /** Same-generation facts union; a newer replacement wins wholesale, without resurrecting old facts. */
+/** 幂等合并本地与导入的失物招领存档，保留更完整的线索与已结案进度。 */
 export function mergeLostSaves(a, b) {
   const left = validateLostSave(a), right = validateLostSave(b), order = revisionOrder(left, right);
   if (order !== 0) return order > 0 ? left : right;
@@ -150,6 +159,7 @@ const validContext = (item, event) => {
 };
 
 /** Mutates only the supplied save, never storage. Only actual clue events register viewed evidence. */
+/** 记录失物招领线索发现或结案事件，并推进单调递增修订号。 */
 export function recordLostEvent(save, event, { now = Date.now() } = {}) {
   if (!plain(save) || !plain(event)) return denied('invalid-event');
   const type = own(event, 'type'), item = known.get(own(event, 'caseId'));

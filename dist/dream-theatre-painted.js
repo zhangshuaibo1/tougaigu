@@ -8,6 +8,7 @@ const positive = n => finite(n) && n > 0;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const eligible = context => context?.mode === 'story' && context?.chapterIndex === 2;
 
+/** getTheatrePaintedLayout：根据查询条件与状态安全解析并返回目标数据。 */
 export function getTheatrePaintedLayout(view,image=null){
   const v=view?.viewport;
   if(!positive(v?.width)||!positive(view?.worldWidth)||!finite(view?.cameraX)||
@@ -33,6 +34,7 @@ const ready = image => {
   }catch{return false;}
 };
 
+/** drawPaintedTheatre：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedTheatre(c,view,image){
   const l=getTheatrePaintedLayout(view,image);
   if(!l||!ready(image)||typeof c?.drawImage!=='function'||typeof c?.save!=='function')return false;
@@ -55,6 +57,7 @@ export const THEATRE_LIGHT_ZONES=Object.freeze([
   Object.freeze({x:.284,y:.595,rx:.124,ry:.255}),
   Object.freeze({x:.729,y:.568,rx:.145,ry:.28})
 ]);
+/** drawPaintedTheatreLights：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedTheatreLights(c,view,amounts=[],image=null){
   const l=getTheatrePaintedLayout(view,image);
   if(!l||typeof c?.createRadialGradient!=='function'||typeof c?.save!=='function')return false;
@@ -84,6 +87,7 @@ export function drawPaintedTheatreLights(c,view,amounts=[],image=null){
   }finally{c.restore();}
 }
 
+/** browserImage：封装当前模块的子流程逻辑并维护边界安全。 */
 function browserImage(src){
   return new Promise((resolve,reject)=>{
     const Constructor=globalThis.Image;
@@ -100,6 +104,7 @@ function browserImage(src){
 // leaves the playable procedural theatre intact, without per-frame retries.
 // Destruction is terminal, including before a loader's first microtask and
 // between sources. A late result cannot repopulate a disposed game's cache.
+/** 构建并缓存第三章折镜剧场的分层丝绒幕布、包厢与舞台前景绘制资源。 */
 export function createTheatrePaintedAssets({loadImage=browserImage,src=THEATRE_PAINT_URL,fallbackSrc=THEATRE_FALLBACK_URL}={}){
   let image=null,source=null,phase='idle',pending=null;
   return {

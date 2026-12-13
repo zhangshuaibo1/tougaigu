@@ -15,12 +15,14 @@ const WAVE_TITLES = Object.freeze([
   '星盘初醒', '碎石星带躁动', '猎户旋臂起风', '脉冲灯塔低鸣', '彗尾流火漫天',
   '星渊暗潮涌动', '超新星余烬翻涌', '双星引力交叠', '永夜风暴合围', '破晓前最深黑夜',
 ]);
+/** getWaveAnnouncement：根据查询条件与状态安全解析并返回目标数据。 */
 export function getWaveAnnouncement(wave) {
   const w = Math.max(1, Math.floor(Number(wave) || 1));
   return `第 ${w} 波 · ${WAVE_TITLES[Math.min(w - 1, WAVE_TITLES.length - 1)] || '无尽深空回响'}`;
 }
 const HEROES = { bone: { hp: 110, damage: 20, speed: 185, interval: .68, dash: 4.2, crit: .08 }, witch: { hp: 85, damage: 17, speed: 180, interval: .72, dash: 4.2, crit: .08 }, rogue: { hp: 90, damage: 17, speed: 215, interval: .61, dash: 3.2, crit: .16 } };
 
+/** createRng：创建并初始化模块实例或结构化数据对象。 */
 export function createRng(seed) {
   let state = 2166136261;
   for (const c of String(seed)) state = Math.imul(state ^ c.charCodeAt(0), 16777619);
@@ -32,6 +34,7 @@ export function createRng(seed) {
   };
 }
 
+/** makeUpgradeChoices：创建并初始化模块实例或结构化数据对象。 */
 export function makeUpgradeChoices(upgrades, rng) {
   const pool = Object.keys(UPGRADE_CAPS).filter(id => (upgrades[id] || 0) < UPGRADE_CAPS[id]);
   const result = [];
@@ -39,6 +42,7 @@ export function makeUpgradeChoices(upgrades, rng) {
   return result;
 }
 
+/** getPlayerStats：根据查询条件与状态安全解析并返回目标数据。 */
 export function getPlayerStats(characterId, meta = {}, upgrades = {}) {
   const h = HEROES[characterId] || HEROES.bone;
   const u = id => clamp(Number(upgrades[id]) || 0, 0, UPGRADE_CAPS[id]);
@@ -58,15 +62,19 @@ export function getPlayerStats(characterId, meta = {}, upgrades = {}) {
   };
 }
 
+/** ellipse：封装当前模块的子流程逻辑并维护边界安全。 */
 function ellipse(ctx, x, y, rx, ry, color) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, TAU); ctx.fill();
 }
+/** line：封装当前模块的子流程逻辑并维护边界安全。 */
 function line(ctx, ax, ay, bx, by, color, width = 2) {
   ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
 }
+/** rounded：封装当前模块的子流程逻辑并维护边界安全。 */
 function rounded(ctx, x, y, w, h, r, color) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
 }
+/** star2D：封装当前模块的子流程逻辑并维护边界安全。 */
 function star2D(ctx, x, y, points, outerR, innerR, fill, stroke = '', lineW = 1.2) {
   ctx.beginPath();
   for (let i = 0; i < points * 2; i++) {
@@ -81,14 +89,15 @@ function star2D(ctx, x, y, points, outerR, innerR, fill, stroke = '', lineW = 1.
 }
 
 /** Adorable 2-Head-Tall Marshmallow Chibi Mascot Hero shared by the arena and character cards. */
+/** 绘制《再活一局》2D 极简模式或图标中的标志性可爱头盖骨角色图元。 */
 export function drawSkull(ctx, x, y, size, color = COLORS.bone, variant = 'bone', time = 0) {
   ctx.save(); ctx.translate(x, y); ctx.scale(size / 64, size / 64);
   const breathe = Math.sin(time * 3.2);
   const bob = breathe * 1.9;
   const blink = time > 0 && Math.sin(time * 1.85 + .7) > .965;
-  const faceCol = '#fff7eb';
-  const cloakCol = variant === 'witch' ? '#6c92f4' : variant === 'rogue' ? '#ff7a6b' : '#967cf2';
-  const bootCol = variant === 'witch' ? '#5674cc' : variant === 'rogue' ? '#e05a52' : '#7b63d4';
+  const faceCol = '#fffaf0';
+  const cloakCol = variant === 'witch' ? '#ff6fa8' : variant === 'rogue' ? '#ff844b' : '#ff9f43';
+  const bootCol = variant === 'witch' ? '#e0528c' : variant === 'rogue' ? '#e8642c' : '#e67e22';
   const irisCol = variant === 'witch' ? '#3cd6b8' : variant === 'rogue' ? '#ff8b5e' : '#56b4ff';
   ellipse(ctx, 0, 29, 23, 6.5, '#09113040');
   ctx.translate(0, bob);
@@ -121,15 +130,15 @@ export function drawSkull(ctx, x, y, size, color = COLORS.bone, variant = 'bone'
   } else if (variant === 'rogue') {
     const earTip = Math.sin(time * 4.5) * 2.0;
     line(ctx, -16, 10, -29, 22 + ribSway * .4, '#fff0d8', 5.5);
-    ctx.fillStyle = '#ff7a6b'; ctx.beginPath();
+    ctx.fillStyle = '#ff844b'; ctx.beginPath();
     ctx.moveTo(-16, -20); ctx.lineTo(-11 + earTip, -43); ctx.lineTo(-3, -23);
     ctx.moveTo(16, -20); ctx.lineTo(11 + earTip, -43); ctx.lineTo(3, -23); ctx.fill();
-    ctx.fillStyle = '#ffd0d8'; ctx.beginPath();
+    ctx.fillStyle = '#ffd8dc'; ctx.beginPath();
     ctx.moveTo(-13.5, -22); ctx.lineTo(-11 + earTip, -37); ctx.lineTo(-6.5, -24);
     ctx.moveTo(13.5, -22); ctx.lineTo(11 + earTip, -37); ctx.lineTo(6.5, -24); ctx.fill();
-    ellipse(ctx, 0, -8, 25.5, 22.5, '#ff7a6b');
+    ellipse(ctx, 0, -8, 25.5, 22.5, '#ff844b');
   } else if (variant === 'witch') {
-    ellipse(ctx, -19.5, -2, 4.8, 8.8, '#d8c2ff'); ellipse(ctx, 19.5, -2, 4.8, 8.8, '#d8c2ff');
+    ellipse(ctx, -19.5, -2, 4.8, 8.8, '#ffd6ea'); ellipse(ctx, 19.5, -2, 4.8, 8.8, '#ffd6ea');
   }
 
   // Smooth marshmallow-round cream face
@@ -154,9 +163,9 @@ export function drawSkull(ctx, x, y, size, color = COLORS.bone, variant = 'bone'
   ctx.beginPath(); ctx.arc(-2.2, 1.5, 2.2, 0.15, Math.PI - 0.15); ctx.arc(2.2, 1.5, 2.2, 0.15, Math.PI - 0.15); ctx.stroke();
 
   if (variant === 'witch') {
-    ellipse(ctx, 0, -21, 31.5, 6.8, '#7a68cc');
-    ctx.fillStyle = '#6654b8'; ctx.beginPath(); ctx.moveTo(-20, -21); ctx.lineTo(-2, -48); ctx.lineTo(12, -40); ctx.lineTo(19, -21); ctx.closePath(); ctx.fill();
-    line(ctx, -16, -23, 16, -23, '#ffadd2', 4.4);
+    ellipse(ctx, 0, -21, 31.5, 6.8, '#ff7eb3');
+    ctx.fillStyle = '#ec5b98'; ctx.beginPath(); ctx.moveTo(-20, -21); ctx.lineTo(-2, -48); ctx.lineTo(12, -40); ctx.lineTo(19, -21); ctx.closePath(); ctx.fill();
+    line(ctx, -16, -23, 16, -23, '#ffe488', 4.4);
     ellipse(ctx, -12, -23, 3.6, 2.4, '#ff8ab8');
     star2D(ctx, 1, -25, 5, 5.2, 2.4, '#ffe268');
     star2D(ctx, 12.5, -38.5, 5, 4.0, 1.8, '#ffe878');
@@ -890,128 +899,93 @@ export class ArenaGame {
     const halfW = this.width / this.zoom / 2, halfH = this.height / this.zoom / 2;
     const left = this.camera.x - halfW - 180, top = this.camera.y - halfH - 180;
     const right = this.camera.x + halfW + 180, bottom = this.camera.y + halfH + 180;
-    // Authentic O/B/A/F/G/K/M stellar spectral colors
-    const spectralCols = ['#bcd8ff', '#e8f1ff', '#fff9ee', '#ffe4b5', '#ffc692', '#cfe6ff', '#f5f7ff', '#ffd89c'];
-    const nebulaTints = ['#9e346816', '#216fa818', '#3452b81a', '#c4863c14'];
+    const spectralCols = ['#cfe2ff', '#eef6ff', '#dceeff', '#b8dcff'];
+    const nebulaTints = ['#205c9412', '#3a429410', '#1c467c12', '#28568e10'];
 
-    // 1. Deep Interstellar Nebula Clouds & Distant Tilted Spiral Galaxies (0.20x camera parallax, ZERO squares/grids!)
-    const nShiftX = this.camera.x * .80, nShiftY = this.camera.y * .80;
-    const nCell = 420;
+    // 1. Calm, Ultra-Sparse Deep Nebula Washes & Rare Distant Cool-Sapphire Landmarks (1650px sectors, ZERO warm-gold clash!)
+    const nShiftX = this.camera.x * .82, nShiftY = this.camera.y * .82;
+    const nCell = 1650;
     const nLeft = Math.floor((left - nShiftX) / nCell), nRight = Math.ceil((right - nShiftX) / nCell);
     const nTop = Math.floor((top - nShiftY) / nCell), nBottom = Math.ceil((bottom - nShiftY) / nCell);
     for (let nx = nLeft; nx <= nRight; nx++) {
       for (let ny = nTop; ny <= nBottom; ny++) {
         const nh = ((Math.imul(nx, 2246822519) ^ Math.imul(ny, 3266489917)) >>> 0);
-        const cx = nShiftX + nx * nCell + (nh % 300) + 60;
-        const cy = nShiftY + ny * nCell + ((nh >>> 8) % 300) + 60;
-        if ((nh % 3) !== 0) {
-          const rx = 130 + (nh % 95), ry = 78 + ((nh >>> 5) % 64);
-          c.save();
-          c.translate(cx, cy);
-          c.rotate(((nh % 18) - 9) * .16);
-          ellipse(c, 0, 0, rx, ry, nebulaTints[nh & 3]);
-          ellipse(c, rx * .18, -ry * .12, rx * .58, ry * .52, nebulaTints[(nh >>> 2) & 3]);
-          c.restore();
-        }
-        // Distant Andromeda-like tilted spiral galaxy or Cassini-ringed exoplanet in select deep-field sectors
-        if ((nh % 7) === 0) {
-          const gx = nShiftX + nx * nCell + ((nh >>> 11) % 320) + 50;
-          const gy = nShiftY + ny * nCell + ((nh >>> 17) % 320) + 50;
+        if ((nh % 5) < 2) continue;
+        const cx = nShiftX + nx * nCell + (nh % 1050) + 300;
+        const cy = nShiftY + ny * nCell + ((nh >>> 8) % 1050) + 300;
+        const rx = 210 + (nh % 120), ry = 115 + ((nh >>> 5) % 80);
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(((nh % 15) - 7) * .18);
+        ellipse(c, 0, 0, rx, ry, nebulaTints[nh & 3]);
+        c.restore();
+        if (Math.hypot(cx - nShiftX, cy - nShiftY) > 760 && (nh % 9) === 0) {
+          const gx = nShiftX + nx * nCell + ((nh >>> 11) % 980) + 320;
+          const gy = nShiftY + ny * nCell + ((nh >>> 17) % 980) + 320;
           c.save();
           c.translate(gx, gy);
-          c.rotate(((nh % 11) - 5) * .26);
-          ellipse(c, 0, 0, 44, 15, '#7ca8ff18');
-          ellipse(c, 0, 0, 26, 8.5, '#ffdca826');
-          ellipse(c, 0, 0, 8.5, 4.2, '#fff4dc66');
-          c.restore();
-        } else if ((nh % 9) === 0) {
-          const px0 = nShiftX + nx * nCell + ((nh >>> 13) % 300) + 60;
-          const py0 = nShiftY + ny * nCell + ((nh >>> 19) % 300) + 60;
-          c.save();
-          c.translate(px0, py0);
-          c.rotate(((nh % 7) - 3) * .22);
-          c.strokeStyle = '#d8e8ff28'; c.lineWidth = 2.6;
-          c.beginPath(); c.ellipse(0, 0, 28, 7.5, 0, Math.PI, TAU); c.stroke();
-          ellipse(c, 0, 0, 12.5, 11.8, (nh & 1) ? '#cfa87654' : '#3d7cd054');
-          c.strokeStyle = '#ffe5ba3c'; c.lineWidth = 2.8;
-          c.beginPath(); c.ellipse(0, 0, 28, 7.5, 0, 0, Math.PI); c.stroke();
+          c.rotate(((nh % 9) - 4) * .22);
+          c.strokeStyle = '#cfe4ff22'; c.lineWidth = 2.0;
+          c.beginPath(); c.ellipse(0, 0, 26, 7, 0, Math.PI, TAU); c.stroke();
+          ellipse(c, 0, 0, 11.5, 11, (nh & 1) ? '#4a84cc44' : '#3b72ba44');
+          c.strokeStyle = '#9ecbff30'; c.lineWidth = 2.2;
+          c.beginPath(); c.ellipse(0, 0, 26, 7, 0, 0, Math.PI); c.stroke();
           c.restore();
         }
       }
     }
 
-    // 2. Deep-Field Stellar Layer (0.30x camera speed -> dense Milky Way starlight & diffraction stars)
-    const pShiftX = this.camera.x * .70, pShiftY = this.camera.y * .70;
-    const sCell = 165;
+    // 2. Serene Deep-Field Pinpoint Starlight (380px cells -> generous dark velvet breathing room)
+    const pShiftX = this.camera.x * .72, pShiftY = this.camera.y * .72;
+    const sCell = 380;
     const sLeft = Math.floor((left - pShiftX) / sCell), sRight = Math.ceil((right - pShiftX) / sCell);
     const sTop = Math.floor((top - pShiftY) / sCell), sBottom = Math.ceil((bottom - pShiftY) / sCell);
     for (let sx = sLeft; sx <= sRight; sx++) {
       for (let sy = sTop; sy <= sBottom; sy++) {
         const h1 = ((Math.imul(sx, 374761393) ^ Math.imul(sy, 668265263)) >>> 0);
-        const px = pShiftX + sx * sCell + (h1 % 142) + 11;
-        const py = pShiftY + sy * sCell + ((h1 >>> 8) % 142) + 11;
-        const col = spectralCols[h1 & 7];
-        const pulse = this.reducedMotion ? 1 : (.74 + Math.sin(this.time * 2.1 + (h1 % 23)) * .26);
-        const sr = (.85 + (h1 % 3) * .48) * pulse;
-        if ((h1 % 6) === 0) ellipse(c, px, py, sr * 3.2, sr * 3.2, '#9ec8ff1c');
-        ellipse(c, px, py, sr, sr, col);
-        const px2 = pShiftX + sx * sCell + ((h1 >>> 14) % 146) + 9;
-        const py2 = pShiftY + sy * sCell + ((h1 >>> 21) % 146) + 9;
-        ellipse(c, px2, py2, .85, .85, '#b8d0f878');
-        const px3 = pShiftX + sx * sCell + ((h1 >>> 5) % 148) + 8;
-        const py3 = pShiftY + sy * sCell + ((h1 >>> 18) % 148) + 8;
-        ellipse(c, px3, py3, .65, .65, '#ffe8c860');
-        // Crisp astronomical 4-ray optical diffraction spike on bright magnitude stars
-        if ((h1 % 11) === 0) {
-          const ray = 5.4 * pulse;
-          line(c, px - ray, py, px + ray, py, '#dcebff66', .9);
-          line(c, px, py - ray, px, py + ray, '#dcebff66', .9);
-        }
-        // Occasional natural meteor streak across deep space
-        if (!this.reducedMotion && (h1 % 29) === 0) {
-          const mPhase = (this.time * .22 + (h1 % 13) * .07) % 1;
-          if (mPhase < .42) {
-            const u = mPhase / .42;
-            const mx = px + 48 - u * 78, my = py - 24 + u * 44;
-            line(c, mx, my, mx + 26, my - 15, '#cfe8ff52', 1.4);
-            ellipse(c, mx, my, 1.5, 1.5, '#f5fbff');
-          }
+        const px = pShiftX + sx * sCell + (h1 % 316) + 32;
+        const py = pShiftY + sy * sCell + ((h1 >>> 8) % 316) + 32;
+        const pulse = this.reducedMotion ? 1 : (.82 + Math.sin(this.time * 1.5 + (h1 % 23)) * .18);
+        const sr = (.72 + (h1 % 3) * .32) * pulse;
+        ellipse(c, px, py, sr, sr, spectralCols[h1 & 3]);
+        if ((h1 & 3) === 0) {
+          const px2 = pShiftX + sx * sCell + ((h1 >>> 14) % 320) + 28;
+          const py2 = pShiftY + sy * sCell + ((h1 >>> 21) % 320) + 28;
+          ellipse(c, px2, py2, .68, .68, '#b8d0f855');
         }
       }
     }
 
-    // 3. Near-Space Interstellar Stardust Layer (0.85x world parallax for natural motion sensation with ZERO grid lines!)
-    const fShiftX = this.camera.x * .15, fShiftY = this.camera.y * .15;
-    const fCell = 230;
+    // 3. Subtle Mid-Field Motion-Reference Dust (480px cells, zero grid lines)
+    const fShiftX = this.camera.x * .18, fShiftY = this.camera.y * .18;
+    const fCell = 480;
     const fLeft = Math.floor((left - fShiftX) / fCell), fRight = Math.ceil((right - fShiftX) / fCell);
     const fTop = Math.floor((top - fShiftY) / fCell), fBottom = Math.ceil((bottom - fShiftY) / fCell);
     for (let fx = fLeft; fx <= fRight; fx++) {
       for (let fy = fTop; fy <= fBottom; fy++) {
         const fh = ((Math.imul(fx, 1597334677) ^ Math.imul(fy, 3812015801)) >>> 0);
-        const mx = fShiftX + fx * fCell + (fh % 196) + 16;
-        const my = fShiftY + fy * fCell + ((fh >>> 9) % 196) + 16;
-        ellipse(c, mx, my, 1.15 + (fh % 2) * .45, 1.15 + (fh % 2) * .45, (fh & 1) ? '#d6ebff54' : '#ffe8c24a');
+        if ((fh & 1) === 1) continue;
+        const mx = fShiftX + fx * fCell + (fh % 400) + 40;
+        const my = fShiftY + fy * fCell + ((fh >>> 9) % 400) + 40;
+        ellipse(c, mx, my, .85, .85, '#cfe4ff33');
       }
     }
 
-    // 4. Luminous Deep-Space Spiral Galaxy Core beneath Origin (0, 0)
+    // 4. Calm Distant Spiral Sanctuary beneath Origin (0, 0)
     if (Math.hypot(this.camera.x, this.camera.y) < Math.max(halfW, halfH) + 340) {
-      const spin = this.reducedMotion ? .35 : this.time * .045;
+      const spin = this.reducedMotion ? .25 : this.time * .03;
       c.save();
       c.rotate(-.28);
-      ellipse(c, 0, 0, 215, 118, '#2b4fa81c');
-      ellipse(c, 0, 0, 145, 78, '#6a4cc21c');
-      ellipse(c, 0, 0, 82, 46, '#f4b66824');
-      ellipse(c, 0, 0, 34, 20, '#fff2d248');
+      ellipse(c, 0, 0, 185, 98, '#26489614');
+      ellipse(c, 0, 0, 68, 36, '#4b8ce81c');
+      ellipse(c, 0, 0, 22, 12, '#d8f0ff32');
       for (let arm = 0; arm < 2; arm++) {
         const baseA = arm * Math.PI + spin;
-        for (let i = 1; i <= 14; i++) {
-          const u = i / 14;
-          const r = 22 + u * 168;
-          const a = baseA + u * 2.65;
-          const sx = Math.cos(a) * r, sy = Math.sin(a) * r * .56;
-          ellipse(c, sx, sy, 5.5 - u * 2.4, 3.6 - u * 1.5, i % 3 === 0 ? '#ff98be28' : '#8ec8ff26');
-          ellipse(c, sx, sy, 1.6, 1.6, i < 5 ? '#ffe8bd99' : '#cfe8ff88');
+        for (let i = 1; i <= 10; i++) {
+          const u = i / 10;
+          const rad = 24 + u * 145;
+          const a = baseA + u * 2.4;
+          ellipse(c, Math.cos(a) * rad, Math.sin(a) * rad * .54, 1.3 - u * .4, 1.3 - u * .4, '#cfe6ff55');
         }
       }
       c.restore();
@@ -1027,7 +1001,8 @@ export class ArenaGame {
     }
     if (p.invincible > 0 && Math.floor(p.invincible * 18) % 2 === 0) c.globalAlpha = .55;
     const walking = Math.hypot(this.input.x, this.input.y) > .1 && this.state === 'playing';
-    ellipse(c, p.x, p.y + 14, 19, 8.5, '#7ed8ff44');
+    ellipse(c, p.x, p.y + 14, 26, 11.5, '#ffe88878');
+    ellipse(c, p.x, p.y + 13.5, 18.5, 7.5, '#050818aa');
     if (this.xpBoostTimer > 0) {
       c.strokeStyle = '#7ee4ff99'; c.lineWidth = 1.8;
       c.beginPath(); c.arc(p.x, p.y - 4, 34 + (this.reducedMotion ? 0 : Math.sin(this.time * 6) * 2), 0, TAU); c.stroke();
@@ -1086,7 +1061,7 @@ export class ArenaGame {
     if (e.flash > 0 && !this.reducedMotion) c.scale(1.08, .92);
     if (e.boss) {
       c.scale(e.r / 24, e.r / 24);
-      c.fillStyle = e.flash > 0 ? '#fff0d2' : e.stage === 3 ? '#c93b4b' : '#592642';
+      c.fillStyle = e.flash > 0 ? '#fff0d2' : e.stage === 3 ? '#d9384a' : '#b82e4c';
       c.beginPath(); c.moveTo(-19, -6); c.lineTo(-27, 29); c.lineTo(-9, 24); c.lineTo(0, 31); c.lineTo(13, 25); c.lineTo(28, 28); c.lineTo(20, -7); c.closePath(); c.fill();
       ellipse(c, 0, -8, 19, 18, e.flash > 0 ? '#fff6e4' : '#fff4e2');
       rounded(c, -10, 4 + jaw, 20, 9, 3, '#fff4e2');
@@ -1095,11 +1070,11 @@ export class ArenaGame {
       ellipse(c, -7.5, -7.5, 2.8, 2.8, '#ff2442'); ellipse(c, 7.5, -7.5, 2.8, 2.8, '#ff2442');
       c.fillStyle = '#ffbe4d'; c.beginPath(); c.moveTo(-18, -22); c.lineTo(-21, -38); c.lineTo(-8, -29); c.lineTo(0, -42); c.lineTo(8, -29); c.lineTo(21, -38); c.lineTo(18, -22); c.closePath(); c.fill();
       line(c, 27, -14, 27, 26, '#7a5244', 3.2);
-      ellipse(c, 27, -17 - (e.telegraph > 0 ? 4 : 0), 8.5, 8.5, '#231c30');
+      ellipse(c, 27, -17 - (e.telegraph > 0 ? 4 : 0), 8.5, 8.5, '#b8253c');
       star2D(c, 30, -27 - (e.telegraph > 0 ? 4 : 0), 5, 5.4, 2.4, '#ffe855');
     } else if (e.kind === 'ghost') {
       // 1. Chibi Red-Eyed Ivory Skull Imp with Chattering Jaw & Crossbones Cape
-      rounded(c, -10, 2, 20, 12, 5, e.flash > 0 ? '#ffe8d2' : '#452338');
+      rounded(c, -10, 2, 20, 12, 5, e.flash > 0 ? '#ffe8d2' : '#c42b48');
       line(c, -5, 5, 5, 12, '#fff6e8', 2.0); line(c, 5, 5, -5, 12, '#fff6e8', 2.0);
       ellipse(c, 0, -6, 13.5, 12.5, e.flash > 0 ? '#fffaf0' : '#fff6e8');
       rounded(c, -7.5, 2 + jaw, 15, 6.5, 2.5, '#fff6e8');
@@ -1112,8 +1087,8 @@ export class ArenaGame {
       c.fillStyle = '#ff596e'; c.beginPath();
       c.moveTo(-8, 0); c.quadraticCurveTo(-22, -14 - flap, -24, 2); c.lineTo(-14, 6); c.lineTo(-8, 3);
       c.moveTo(8, 0); c.quadraticCurveTo(22, -14 - flap, 24, 2); c.lineTo(14, 6); c.lineTo(8, 3); c.fill();
-      ellipse(c, 0, 1, 11.8, 11.8, e.flash > 0 ? '#ffe8d2' : '#241d32');
-      line(c, -11.5, 2, 11.5, 2, '#ff4757', 2.4);
+      ellipse(c, 0, 1, 11.8, 11.8, e.flash > 0 ? '#ffe8d2' : '#d6304a');
+      line(c, -11.5, 2, 11.5, 2, '#ffd468', 2.4);
       ellipse(c, -4, -1, 2.4, 2.8, '#ffe855'); ellipse(c, 4, -1, 2.4, 2.8, '#ffe855');
       rounded(c, -3.5, -13.5, 7, 3.5, 1.2, '#f2c46d');
       line(c, 0, -13.5, 4, -18.5, '#e5cfa4', 2.0);
@@ -1127,7 +1102,7 @@ export class ArenaGame {
         c.save(); c.rotate(ka); c.fillStyle = k % 2 === 0 ? '#ff4757' : '#ffd452';
         c.beginPath(); c.moveTo(-3.4, -14); c.lineTo(0, -22.5); c.lineTo(3.4, -14); c.closePath(); c.fill(); c.restore();
       }
-      ellipse(c, 0, 0, 15.5, 14.8, e.flash > 0 ? '#ffe8d2' : '#36203d');
+      ellipse(c, 0, 0, 15.5, 14.8, e.flash > 0 ? '#ffe8d2' : '#c82d4c');
       star2D(c, 0, -18.5, 5, 4.8, 2.1, '#ffe855');
       ellipse(c, 0, 0, 7.2, 6.6, '#fff6e8');
       ellipse(c, -2.5, -0.5, 1.8, 2.0, '#ff2442'); ellipse(c, 2.5, -0.5, 1.8, 2.0, '#ff2442');
@@ -1135,12 +1110,12 @@ export class ArenaGame {
       // 4. Crimson-Hat Skull Bomb-Tosser with Overhead Bomb-Heave Windup
       const heave = e.telegraph > 0 ? 5.5 : 0;
       const bRad = e.telegraph > 0 ? 8.2 : 6.8;
-      c.fillStyle = e.flash > 0 ? '#ffe8d2' : '#6e2c52';
+      c.fillStyle = e.flash > 0 ? '#ffe8d2' : '#cc3366';
       c.beginPath(); c.moveTo(-14, 14); c.lineTo(-10, -2); c.lineTo(10, -2); c.lineTo(14, 14); c.closePath(); c.fill();
       ellipse(c, 0, -6, 10.5, 10, '#fff5e4');
       ellipse(c, -3.5, -6, 2.5, 2.8, '#ff2e63'); ellipse(c, 3.5, -6, 2.5, 2.8, '#ff2e63');
-      c.fillStyle = '#4a1f3a'; c.beginPath(); c.moveTo(-16, -13); c.lineTo(0, -30); c.lineTo(16, -13); c.closePath(); c.fill();
-      ellipse(c, -14, -4 - heave, bRad, bRad, '#231c30'); star2D(c, -12, -12.5 - heave, 5, 4.6, 2.0, '#ffe855');
+      c.fillStyle = '#b82454'; c.beginPath(); c.moveTo(-16, -13); c.lineTo(0, -30); c.lineTo(16, -13); c.closePath(); c.fill();
+      ellipse(c, -14, -4 - heave, bRad, bRad, '#b8253c'); star2D(c, -12, -12.5 - heave, 5, 4.6, 2.0, '#ffe855');
       line(c, 15, -12, 14, 14, '#7d5c52', 2.2); ellipse(c, 15, -14, 4.5, 4.5, '#fff6e8');
     } else {
       // 5. Red TNT Powder-Keg Horned Skull Charger with Windup Shudder

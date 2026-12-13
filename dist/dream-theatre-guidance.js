@@ -14,6 +14,7 @@ export const THEATRE_GUIDANCE_STAGES = Object.freeze(['wait', 'board', 'ride', '
  * Returns null, or {stage, text, moverId}. No timers, remembered phase, input
  * writes or progress. A pause leaves the same physical snapshot and same hint.
  */
+/** 根据第三章折镜角度与目标灯台状态生成不剧透的自然舞台光路提示。 */
 export function getTheatreGuidance(context = {}) {
   const { mode, chapterIndex, form, body, level, movers, nearHint } = context;
   if (mode !== 'story' || chapterIndex !== 2 || form !== 'body'

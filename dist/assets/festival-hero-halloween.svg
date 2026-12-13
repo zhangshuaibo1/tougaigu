@@ -1,1 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="title"><title id="title">阿拾 · 南瓜夜邮装扮</title><defs><radialGradient id="bg"><stop stop-color="#65416d"/><stop offset="1" stop-color="#202232"/></radialGradient><linearGradient id="cloth" x1="70" y1="150" x2="180" y2="255" gradientUnits="userSpaceOnUse"><stop stop-color="#ad8bbd"/><stop offset="1" stop-color="#65416d"/></linearGradient><linearGradient id="bone" x1="75" y1="80" x2="170" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1d4"/><stop offset="1" stop-color="#d7bb96"/></linearGradient><radialGradient id="glow"><stop stop-color="#f1aa69" stop-opacity=".3"/><stop offset="1" stop-color="#f1aa69" stop-opacity="0"/></radialGradient><clipPath id="circle"><circle cx="128" cy="128" r="116"/></clipPath></defs><circle cx="128" cy="128" r="121" stroke="#f1aa69" stroke-opacity=".24" stroke-width="2"/><circle cx="128" cy="128" r="116" fill="url(#bg)"/><g clip-path="url(#circle)" stroke="#514254" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="112" r="100" fill="url(#glow)" stroke="none"/><path d="M84 174q-34 20-43 85h176q-7-60-48-85Z" fill="url(#cloth)"/><path d="m88 192 38 19 38-20m-38 20v45" stroke="#f1aa69" stroke-opacity=".65"/><path d="m86 186 89 67" stroke="#493b50" stroke-width="10"/><path d="m86 186 89 67" stroke="#c49379" stroke-width="6"/><circle cx="128" cy="232" r="4" fill="#f1aa69"/><path d="M83 169q41 22 87-1l2 22q-45 19-91-1Z" fill="#f1aa69"/><path d="M83 179q-26 6-39-10 3 28 42 22" fill="#f1aa69"/><path d="M71 84q-19 20-12 55 5 24 26 32v15q40 22 81-2v-15q27-11 29-39 1-31-24-47Z" fill="url(#bone)"/><path d="M73 107q-5 20 3 35" stroke="#fff5e0" stroke-width="4"/><path d="M82 176q42 16 84-2" stroke="#ad927c" stroke-width="2"/><ellipse cx="97" cy="133" rx="19" ry="23" fill="#40344c"/><ellipse cx="156" cy="132" rx="19" ry="22" fill="#40344c"/><ellipse cx="102" cy="130" rx="7" ry="12" fill="#f1aa69" stroke="none"/><ellipse cx="151" cy="129" rx="7" ry="11" fill="#f1aa69" stroke="none"/><ellipse cx="103" cy="124" rx="2.5" ry="4" fill="#fff7e0" stroke="none"/><ellipse cx="152" cy="123" rx="2.5" ry="4" fill="#fff7e0" stroke="none"/><path d="m126 150-4 7h9Z" fill="#b19781" stroke="none"/><path d="m104 179 1 10m17-7v11m16-11v10m16-13v10" stroke="#a58b77" stroke-width="2"/><path d="m72 154 11 2m86-2 9-2" stroke="#e3a08a" stroke-opacity=".65" stroke-width="4"/><path d="m62 92 36-66 38-18-7 23 36 54Z" fill="#564067"/><path d="m74 77 82-10 9 18-99 12Z" fill="#d98c56"/><path d="M48 94q74-22 142-4 12 10-5 17-68-9-132 4-17-8-5-17Z" fill="#665078"/><rect x="119" y="74" width="16" height="15" rx="3" fill="#dcb56d"/><rect x="124" y="78" width="6" height="7" fill="#594261"/><path d="m107 41 2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1Z" fill="#ffe0a1" stroke="none"/><g transform="translate(190 206) scale(0.63)"><path d="m-2-22 3-10 7 2-5 11" fill="#88a47b"/><ellipse rx="26" ry="22" fill="#cf7747"/><ellipse rx="18" ry="23" fill="#f3ab58"/><path d="M0-22v44M-12-20q-12 20 0 40m24-40q12 20 0 40" fill="none" stroke="#bd754a" stroke-width="2"/><path d="m-17-6 8-2-2 8Zm25-2 9 2-7 6ZM-12 8q12 12 24 0l-5 9H-7Z" fill="#563748" stroke="none"/></g><path d="M172 219q10-9 19-4l4 10-14 8Z" fill="url(#bone)"/></g><path d="m36 79 2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1Z" fill="#f1aa69" stroke="none"/><path d="m218 163 1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998-4.199999999999999 1.7999999999999998-1.7999999999999998 4.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998 4.199999999999999-1.7999999999999998Z" fill="#f1aa69" stroke="none"/><path d="m205 50 1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2Z" fill="#f1aa69" stroke="none"/><circle cx="49" cy="188" r="2" fill="#f1aa69"/><circle cx="207" cy="104" r="2" fill="#f1aa69"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#284ca8"/>
+      <stop offset="0.62" stop-color="#122258"/>
+      <stop offset="1" stop-color="#070e28"/>
+    </radialGradient>
+    <radialGradient id="warmHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff2b8" stop-opacity="0.56"/>
+      <stop offset="0.6" stop-color="#ffd86b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffd86b" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip">
+      <circle cx="110" cy="110" r="98"/>
+    </clipPath>
+  </defs>
+  <circle cx="110" cy="110" r="105" fill="#091332" stroke="#ffd86b" stroke-width="4.5"/>
+  <circle cx="110" cy="110" r="98" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+    <!-- Warm Backlight Halo -->
+    <circle cx="110" cy="118" r="78" fill="url(#warmHalo)"/>
+    <path d="M44 64l4 9 9 4-9 4-4 9-4-9-9-4 9-4zM176 58l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z" fill="#fff4c8"/>
+    <!-- Festive Postman Coat & Scarf -->
+    <path d="M54 222L68 152Q110 140 152 152L166 222Z" fill="#ffa434" stroke="#162658" stroke-width="4.2" stroke-linejoin="round"/>
+    <rect x="101" y="156" width="18" height="66" fill="#fff6dc" stroke="#162658" stroke-width="3"/>
+    <path d="M68 150Q110 168 152 150L156 164Q110 182 64 164Z" fill="#ffe888" stroke="#162658" stroke-width="3.8" stroke-linejoin="round"/>
+    <circle cx="110" cy="166" r="6.5" fill="#ffd84d" stroke="#162658" stroke-width="2.5"/>
+    <!-- Champagne-Gold Back Hair & Natural Warm Boy-Postman Face -->
+    <path d="M62 112C60 76 160 76 158 112C160 138 148 152 110 154C72 152 60 138 62 112Z" fill="#ebae42" stroke="#162658" stroke-width="3.6"/>
+    <circle cx="66" cy="120" r="9" fill="#ffe8d6" stroke="#162658" stroke-width="3.2"/>
+    <circle cx="154" cy="120" r="9" fill="#ffe8d6" stroke="#162658" stroke-width="3.2"/>
+    <rect x="70" y="76" width="80" height="76" rx="37" fill="#ffe8d6" stroke="#162658" stroke-width="4"/>
+    <!-- Champagne-Gold Bangs -->
+    <path d="M68 104C76 76 144 76 152 104C140 92 126 98 116 88C104 98 88 92 68 104Z" fill="#ffd970" stroke="#162658" stroke-width="3.4" stroke-linejoin="round"/>
+    <!-- Expressive Amber Eyes & Smile -->
+    <ellipse cx="93" cy="118" rx="6.8" ry="8.2" fill="#122254"/>
+    <ellipse cx="127" cy="118" rx="6.8" ry="8.2" fill="#122254"/>
+    <ellipse cx="93" cy="120" rx="4.2" ry="4.6" fill="#a86438"/>
+    <ellipse cx="127" cy="120" rx="4.2" ry="4.6" fill="#a86438"/>
+    <circle cx="91" cy="115" r="2.4" fill="#ffffff"/>
+    <circle cx="125" cy="115" r="2.4" fill="#ffffff"/>
+    <ellipse cx="81" cy="129" rx="6.5" ry="3.6" fill="#ff8e96" opacity="0.65"/>
+    <ellipse cx="139" cy="129" rx="6.5" ry="3.6" fill="#ff8e96" opacity="0.65"/>
+    <path d="M102 133Q110 140 118 133" stroke="#9c4c4c" stroke-width="3" stroke-linecap="round"/>
+    <!-- Bespoke Festive Hat & Corner Keepsake Emblem -->
+    <ellipse cx="110" cy="82" rx="54" ry="11" fill="#224298" stroke="#162658" stroke-width="3.8"/>
+      <path d="M80 80L106 34L138 80Z" fill="#2c56be" stroke="#162658" stroke-width="3.8" stroke-linejoin="round"/>
+      <rect x="86" y="70" width="46" height="8" rx="4" fill="#ffd86b" stroke="#162658" stroke-width="2.5"/>
+    <circle cx="152" cy="176" r="14" fill="#ff9636" stroke="#162658" stroke-width="3"/><path d="M146 174l4-4 4 4M146 181q6 4 12 0" stroke="#fff6d6" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <circle cx="110" cy="110" r="98" stroke="#fff4cc" stroke-width="2" opacity="0.72"/>
+</svg>

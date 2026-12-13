@@ -20,16 +20,19 @@ const riding = (body, p) => p && ['stage', 'book'].includes(p.kind)
   && ['x', 'y'].includes(p.axis) && typeof p.id === 'string' && p.id.length > 0
   && p.id === body.platform && standing(body, p);
 
+/** createTravelerPerformance：创建并初始化模块实例或结构化数据对象。 */
 export function createTravelerPerformance() {
   return { landingAt: null, landingStrength: 0, landingRunId: null, landingDeaths: null, landingBody: null, stepSeconds: 1 / 60 };
 }
 
+/** settleTravelerPerformance：同步更新状态数据或刷新关联界面视图。 */
 export function settleTravelerPerformance(state) {
   if (state) { state.landingAt = null; state.landingStrength = 0; state.landingRunId = null; state.landingDeaths = null; state.landingBody = null; }
 }
 
 // `before` is a copied pre-update physical sample. The caller supplies the same
 // bounded dt that the existing update consumes, including fixed-step catch-up.
+/** 按帧推进阿拾待机呼吸、落地缓冲、帽盒轻启与同伴呼应的肢体表演状态。 */
 export function advanceTravelerPerformance(state, before, context = {}, dt = 0) {
   if (!state || !before || !inScope(context) || context.state !== 'playing' || !finite(dt) || dt <= 0) return;
   state.stepSeconds = Math.min(.04, dt);
@@ -54,6 +57,7 @@ export function advanceTravelerPerformance(state, before, context = {}, dt = 0) 
 }
 
 /** A frozen view consumed by both the renderer and read-only observations. */
+/** 读取当前帧阿拾肢体倾斜、跳跃弧度与双手抱持姿态的插值视图参数。 */
 export function getTravelerPerformanceView(state, context = {}) {
   if (!inScope(context)) return null;
   const b = context.body, reducedMotion = Boolean(context.reducedMotion);
@@ -93,6 +97,7 @@ export function getTravelerPerformanceView(state, context = {}) {
 }
 
 /** Retain the exact original rig. Only unoccupied portions of each arm act. */
+/** 将阿拾当前帧的肢体表演变换矩阵安全应用至 2D 角色骨骼绘制上下文。 */
 export function applyTravelerPerformance(presentation, view) {
   if (!view) return presentation;
   const p = presentation, arms = {};

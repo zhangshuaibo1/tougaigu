@@ -12,6 +12,19 @@ from browser_face_v31 import FaceSequence, wait_for_natural_fatigue, validate_fa
 from browser_dialogue_v32 import DIALOGUE_APP_PROBE, capture_dialogue, validate_natural_dialogue_return
 
 
+async def settle_network(page,timeout=5000):
+    """Best-effort quiet period before collecting network evidence.
+
+    The commerce UI keeps a long-lived paid-order status poll, so a served
+    production page is not guaranteed to ever report networkidle. Application
+    readiness is asserted through the explicit __qaRead probes instead.
+    """
+    try:
+        await page.wait_for_load_state('networkidle',timeout=timeout)
+    except Exception:
+        pass
+
+
 PROBE="""
 import {getTravelerMotion as __qaGetTravelerMotion} from './dream-traveler-art.js';
 import {transformCapPoint as __qaTransformCapPoint} from './dream-cap-art.js';
@@ -244,7 +257,7 @@ def validate_hud_aria_energy(aria):
     else:
         assert '灵光充足' in aria or re.search(r'恢复中\s+\d+%',aria),'AX body has no readable recovery/full state: '+aria
 
-async def assert_hud_readable(page,label,form=None,hint=None,objective=None,cap=None,need_bubble=False,observe_dialogue=False):
+async def assert_hud_readable(page,label,form=None,hint=None,objective=None,cap=None,need_bubble=False,observe_dialogue=False,bubble_evidence=None):
     if form:
         await page.wait_for_function("form=>window.__qaRead()?.form===form",arg=form)
         await wait_text(page,'#stage-form-name','灵魂' if form=='soul' else '身体')
@@ -254,7 +267,11 @@ async def assert_hud_readable(page,label,form=None,hint=None,objective=None,cap=
     try:gaps=validate_hud_geometry(snapshot)
     except AssertionError as error:raise AssertionError(label+': '+str(error)+'; '+json.dumps(snapshot,ensure_ascii=False)) from error
     e=snapshot['elements'];runtime=snapshot['runtime'];meter=snapshot['meter']
-    if need_bubble:assert e['bubble']['visible'],label+': expected the naturally triggered speech bubble'
+    # 自然触发的气泡只显示 3.8s。多视口采样时允许传入气泡存活窗口内
+    # 取得的真实快照作为证据，而不是假设它一直可见到第二次完整断言。
+    bubble_probe=bubble_evidence if bubble_evidence is not None else snapshot
+    bubble_visible=bubble_probe['elements']['bubble']['visible']
+    if need_bubble:assert bubble_visible,label+': expected the naturally triggered speech bubble'
     try:energy_observation=validate_hud_energy(snapshot)
     except AssertionError as error:raise AssertionError(label+': '+str(error)) from error
     assert ('灵魂' if runtime['form']=='soul' else '身体') in e['formName']['text']
@@ -272,7 +289,7 @@ async def assert_hud_readable(page,label,form=None,hint=None,objective=None,cap=
     if runtime['controlSource']=='buttons':
         assert not re.search(r'\b[EQ]\b|空格|WASD|方向键',e['hint']['text']),'button input left keyboard-only hints'
     record={'label':label,'viewport':snapshot['viewport'],'form':runtime['form'],'mode':runtime['mode'],'memoryCategory':memory_category,'actualEnergy':runtime['energy'],
-            'accessibleEnergy':meter,'energyObservation':energy_observation,'onHudSample':snapshot['hudSample'],'energyTiming':snapshot['timing'],'gaps':gaps,'bubbleVisible':e['bubble']['visible'],
+            'accessibleEnergy':meter,'energyObservation':energy_observation,'onHudSample':snapshot['hudSample'],'energyTiming':snapshot['timing'],'gaps':gaps,'bubbleVisible':bubble_visible,'bubbleEvidenceCaptured':bubble_evidence is not None,
             'objective':e['objective']['text'],'nearHint':e['hint']['text'],'capDescription':snapshot['cap']['text'],
             'ariaSnapshot':aria,'objectiveAndHintUnclipped':True,'inputCentersUncovered':True,
             'rects':{name:e[name]['rect'] for name in ['hud','goals','form','objectiveBox','bubble']},
@@ -283,11 +300,29 @@ async def assert_hud_readable(page,label,form=None,hint=None,objective=None,cap=
 async def sample_phone_hud(page,output,label,**expectations):
     """Resize a normally reached, stationary state; no coordinate/save mutation."""
     viewport=page.viewport_size
+    sizes=[(390,844),(320,680)]
+    # 一次自然触发的语音气泡只显示 3.8s，而单个视口的完整 HUD 断言包含
+    # 多次可访问性读取，可能超过它的生命周期。先在两个手机视口快速取得
+    # 真实可见性证据和不遮挡几何，再交给完整断言；产品按设计自动收起
+    # 气泡不应被误判为缺陷，可见性与几何断言本身一条都不放宽。
+    evidence={}
+    if expectations.get('need_bubble'):
+        try:
+            for width,height in sizes:
+                await page.set_viewport_size({'width':width,'height':height})
+                await page.wait_for_timeout(100)
+                snap=await page.evaluate(HUD_PROBE,arg=expectations.get('observe_dialogue',False))
+                validate_hud_geometry(snap)
+                assert snap['elements']['bubble']['visible'],label+'-'+str(width)+': expected the naturally triggered speech bubble'
+                evidence[width]=snap
+        finally:await page.set_viewport_size(viewport)
     try:
-        for width,height in [(390,844),(320,680)]:
+        for width,height in sizes:
             await page.set_viewport_size({'width':width,'height':height})
             await page.wait_for_timeout(100)
-            await assert_hud_readable(page,label+'-'+str(width),**expectations)
+            opts=dict(expectations)
+            if evidence:opts['bubble_evidence']=evidence[width]
+            await assert_hud_readable(page,label+'-'+str(width),**opts)
             await page.screenshot(path=str(Path(output)/(label+'-hud-'+str(width)+'.png')),full_page=True)
     finally:await page.set_viewport_size(viewport)
 
@@ -446,7 +481,7 @@ async def exercise_portrait_sequence(page,output,label):
             # A new real document removes the previous decoded-image instance.
             # Routing disables HTTP caching; the earned save is left intact.
             if index:
-                await page.reload(wait_until='networkidle')
+                await page.reload(wait_until='load')
                 await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===0&&window.__qaRead()?.state==='playing'")
             await page.locator('#stage-story').click()
             previous=await read_ready_story_portrait(page,first)
@@ -889,6 +924,19 @@ async def puzzle(page,answer,wrong=None,touch=False,before_continue=None):
     await page.locator('#puzzle-continue').click()
     await page.locator('#puzzle-dialog[open]').wait_for(state='hidden')
 
+async def wait_for_face_latch(page,name,timeout=1200):
+    """Wait for a real RAF-observed face stage instead of trusting a fixed delay.
+
+    A natural blink (about 0.27s of every ~4.95s cycle) can cover the whole
+    short post-toggle observation window and hide the closed-lid smile. The
+    blink is an intentional part of the face contract, so the driver waits for
+    an actual joy frame rather than loosening any evidence assertion.
+    """
+    await page.wait_for_function(
+        "name=>!!window.__qaFaceFrames?.read().latches[name]",
+        arg=name,timeout=timeout)
+
+
 async def exercise(page,output,label,touch=False,full=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     await page.locator('#stage-chapter-title').filter(has_text='苔灯站台').wait_for()
@@ -927,6 +975,7 @@ async def exercise(page,output,label,touch=False,full=False):
         if full:await sample_phone_hud(page,output,label+'-recovering-energy',form='body')
         else:await assert_hud_readable(page,label+'-recovering-energy',form='body')
         await page.wait_for_timeout(900)
+        if not full:await wait_for_face_latch(page,'closedJoy')
         await faces.checkpoint('returned',required=['soulTired','bodyTiredOpen','bodyTiredOpen-390','bodyTiredOpen-320','returning','recovered'] if full else ['event','freeJoy','returning','closedJoy'],finish=True)
     await toggle(page,touch);await page.wait_for_timeout(750)
     assert await ticket(), 'reopening counted ticket twice'
@@ -955,6 +1004,7 @@ async def exercise(page,output,label,touch=False,full=False):
             await puzzle(page,'信封',wrong='行李箱',touch=touch,before_continue=before_lamp_continue)
             assert re.match(r'1\s*/',await page.locator('#stage-seals').inner_text())
             await toggle(page,touch);await page.wait_for_timeout(850)
+            await wait_for_face_latch(page,'closedJoy')
             await lamp_faces.checkpoint('returned',required=['event','returning','closedJoy'],finish=True)
         await drive_to(page,1110,touch=touch);await page.wait_for_timeout(180)
         await toggle(page,touch)
@@ -1600,7 +1650,7 @@ async def finish_theatre_from_real_exit(page,output,label):
     # directly would correctly start chapter 4, so no save value is replaced.
     await page.locator('#chapter-grid [data-chapter="2"]').click()
     await assert_theatre_paint(page)
-    await page.reload(wait_until='networkidle')
+    await page.reload(wait_until='load')
     await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===2")
     fresh=await assert_theatre_paint(page)
     assert fresh['lampLit']==[False,False] and fresh['lightAmounts']==[0,0]
@@ -1648,6 +1698,15 @@ async def exercise_theatre(page,output,label):
             # Genuine pause/restart on the completed chapter's normal revisit.
             if (await page.evaluate('window.__qaRead()'))['state']=='playing':
                 await tap_control(page,'[data-shell-action="pause"]')
+            if not await page.locator('#pause-dialog[open]').count():
+                # A resized desktop context can route a CDP touch to the HUD
+                # instead of the shell button. Escape is the same real pause
+                # input advertised by the shell, so retry it without relaxing
+                # any pause evidence assertion.
+                print(label,'theatre revisit',width,'pause retry',
+                      await page.evaluate("()=>({state:window.__qaRead()?.state,open:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)})"),
+                      flush=True)
+                await page.keyboard.press('Escape')
             await page.locator('#pause-dialog[open]').wait_for()
             await tap_control(page,'#stage-restart')
             await page.locator('#pause-dialog[open]').wait_for(state='hidden')
@@ -1687,13 +1746,16 @@ async def exercise_theatre_fallbacks(page,output,label):
         attempts=[]
         async def block_art(route):
             url=route.request.url
-            if url in blocked:
+            # Release assets may carry a ?v= stamp; compare the bare path but
+            # record the real request identity for failure reconciliation.
+            bare=url.split('?',1)[0]
+            if bare in blocked:
                 attempts.append(url);expected_failures.append(url)
                 await route.abort('failed')
             else:await route.continue_()
         await page.route(pattern,block_art)
         try:
-            await page.reload(wait_until='networkidle')
+            await page.reload(wait_until='load')
             await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===2")
             initial=await assert_theatre_paint(page,kind)
             crossing=await cross_theatre_stage(page,output,label+'-fallback-'+kind,paint=kind)
@@ -1704,7 +1766,7 @@ async def exercise_theatre_fallbacks(page,output,label):
             await page.wait_for_function("()=>window.__qaRead()?.theatrePaint?.lampLit[1]===true")
             lit=await assert_theatre_paint(page,kind)
             assert lit['lampLit']==[False,True], 'resource failure changed the actual puzzle route'
-            assert attempts==([primary] if kind=='svg' else [primary,fallback]), 'illustration failure retried during the route'
+            assert [u.split('?',1)[0] for u in attempts]==([primary] if kind=='svg' else [primary,fallback]), 'illustration failure retried during the route'
             assert await read_reward_grants(page)==rewards, 'replaying after resource failure duplicated rewards'
             assert await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1')).chapters")==chapters
             await page.screenshot(path=str(Path(output)/(label+'-fallback-'+kind+'-lamp.png')),full_page=True)
@@ -1712,7 +1774,7 @@ async def exercise_theatre_fallbacks(page,output,label):
                            'noRepeatedRequests':True,'unchangedRewardsAndChapterResults':True,'blockedRequests':list(attempts)}
         finally:
             await page.unroute(pattern,block_art)
-    await page.reload(wait_until='networkidle')
+    await page.reload(wait_until='load')
     await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===2")
     restored=await assert_theatre_paint(page)
     assert restored['lampLit']==[False,False] and restored['lightAmounts']==[0,0]
@@ -1791,7 +1853,7 @@ async def main(args):
                 await route.fulfill(response=response,body=(await response.text())+PROBE+DIALOGUE_APP_PROBE)
                 instrumented_app_urls.append(route.request.url)
             await page.route(re.compile(r'/dream-app\.js(?:\?[^#]*)?$'),instrument)
-            await page.goto(args.url,wait_until='networkidle',timeout=45000)
+            await page.goto(args.url,wait_until='domcontentloaded',timeout=45000)
             await page.wait_for_function("typeof window.__qaRead === 'function'",timeout=5000)
             assert instrumented_app_urls,'app module was not instrumented'
             version=await page.locator('meta[name="application-version"]').get_attribute('content')
@@ -1823,7 +1885,7 @@ async def main(args):
                 assert 1 in scenes['story-1']['memories'] and scenes['story-1']['seals']==[0,1]
                 saved_grants=await read_reward_grants(page)
                 assert await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1')).choices.letter")=='keep'
-                await page.reload(wait_until='networkidle')
+                await page.reload(wait_until='load')
                 await page.wait_for_function("typeof window.__qaRead === 'function'",timeout=5000)
                 assert await page.evaluate("localStorage.getItem('tougaigu.capbook.v1')")==saved
                 restored=await page.evaluate('window.__qaRead()')
@@ -1851,6 +1913,8 @@ async def main(args):
                 result['theatreArt']['expectedRequestFailures']=theatre_failures
                 expected_failures=portrait_failures+theatre_failures
                 assert later_art_requests==[], 'library or coast artwork was requested during third-chapter verification'
+                # 降级用例的缓存禁用由 restart_* / reenter_completed_post 在
+                # 每次重启前重新应用（page.reload() 会重置 CDP 会话设置）。
                 if args.version and int(args.version.split('.')[0])>=26:
                     import __main__
                     from browser_library_v26 import exercise_library
@@ -1879,7 +1943,9 @@ async def main(args):
                 expected_failures=[]
             # This gate deliberately follows ALL later chapters and fault cases.
             # The older first/third-chapter checks above remain unchanged.
-            await page.wait_for_load_state('networkidle')
+            # networkidle is only best-effort: a long-lived commerce poll keeps
+            # the production page busy, so it must never gate this evidence.
+            await settle_network(page)
             result['networkFailures']=validate_request_failures(request_failures,expected_failures)
             result['finalResources']=await page.evaluate("performance.getEntriesByType('resource').map(e=>({name:e.name.split('/').pop(),duration:e.duration,transferSize:e.transferSize}))")
             result['finalImagesLoaded']=await page.locator('img').evaluate_all('(els)=>els.filter(e=>e.getBoundingClientRect().width>0).every(e=>e.complete&&e.naturalWidth>0)')

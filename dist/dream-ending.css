@@ -1,16 +1,16 @@
-/* The epilogue alone owns these styles. No gameplay surface is affected. */
+/* 终章三色破晓信笺专属样式（严格隔离于 #ending-dialog 作用域，午夜皇家蓝与香槟金高对比质感） */
 #ending-dialog {
   width: min(720px, calc(100vw - 28px));
   max-height: calc(100dvh - 28px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 28px 34px 30px;
-  border: 1px solid #8f7b92;
+  border: 1px solid #ffd86b59;
   border-radius: 22px;
-  color: #fff1dc;
-  background: linear-gradient(155deg, #302d43, #242436 65%, #202536);
-  box-shadow: 0 22px 80px #070e1c66, inset 0 1px #ead5bc1f;
-  scrollbar-color: #8d8199 #282a3c;
+  color: #fffaf0;
+  background: linear-gradient(155deg, #152968, #0c1944 65%, #081232);
+  box-shadow: 0 24px 86px #03071899, inset 0 1px #fff6dc26;
+  scrollbar-color: #3b5cb8 #0c1944;
 }
 #ending-dialog .ending-vignette {
   margin: 0 0 21px;
@@ -25,12 +25,13 @@
   aspect-ratio: 32 / 17;
   overflow: hidden;
   border-radius: 20px;
-  background: #374961;
-  box-shadow: 0 8px 23px #10172b33;
+  background: #102052;
+  border: 1px solid #ffd86b42;
+  box-shadow: 0 10px 28px #04091e66;
 }
 #ending-dialog .ending-vignette-caption {
   margin-top: 12px;
-  color: #dfd5d3;
+  color: #e4eeff;
   font-size: 13px;
   line-height: 1.75;
   letter-spacing: .4px;
@@ -41,28 +42,33 @@
   justify-content: center;
   gap: 6px;
   margin-top: 9px;
-  color: #d9cdd8;
+  color: #ffe8a4;
   font-size: 11px;
   line-height: 1.65;
   letter-spacing: 0;
 }
 #ending-dialog .ending-choice-labels > span {
-  border: 1px solid #82708a66;
+  border: 1px solid #ffd86b55;
   border-radius: 6px;
-  background: #44384e55;
+  background: #1a327880;
   padding: 4px 8px;
+  cursor: pointer;
 }
+#ending-dialog .ending-choice-labels > span:hover { border-color: #ffd86b; color: #fffaf0; }
+#ending-dialog .ending-choice-labels > span:focus-visible { outline: 2px solid #ffd86b; outline-offset: 2px; }
+#ending-dialog [data-ending-hotspot] { cursor: pointer; }
+#ending-dialog [data-ending-hotspot]:focus-visible { outline: 2px solid #ffd86b; outline-offset: 3px; }
 #ending-dialog .ending-choice-labels > span:empty { display: none; }
 #ending-dialog .dialog-eyebrow {
   margin-top: 0;
-  color: var(--ending-color, #f7cc8c);
+  color: var(--ending-color, #ffd86b);
   font-size: 11px;
   line-height: 1.7;
   letter-spacing: 1px;
 }
 #ending-dialog h2 {
   margin-top: 9px;
-  color: #fff2df;
+  color: #fffaf0;
   font-size: clamp(24px, 4.5vw, 31px);
   line-height: 1.45;
   letter-spacing: 0;
@@ -74,18 +80,18 @@
   text-align: left;
 }
 #ending-dialog .ending-text p {
-  color: #e7dce5;
+  color: #eef4ff;
   font-size: 15px;
   line-height: 1.95;
 }
 #ending-dialog #ending-last-line {
-  color: var(--ending-color, #f7cc8c);
+  color: var(--ending-color, #ffd86b);
   font-size: 15px;
   line-height: 1.85;
   margin: 22px 0 14px;
 }
 #ending-dialog .ending-collection {
-  color: #c5bbd2;
+  color: #c8daf8;
   font-size: 12px;
   line-height: 1.75;
   margin: 13px 0;
@@ -101,13 +107,12 @@
   gap: 12px;
 }
 #ending-dialog .dialog-note {
-  color: #bdb2ca;
+  color: #b4c8ec;
   font-size: 12px !important;
   line-height: 1.85;
   margin-top: 17px;
 }
-/* One entrance, no perpetual motion. The app setting and OS preference both
-   produce the complete static composition immediately. */
+/* 单次柔和入场，兼容系统与应用双重减少动态偏好 */
 #ending-dialog[open] .ending-vignette-art {
   animation: tougaigu-ending-arrive 620ms cubic-bezier(.2, .65, .3, 1) 1 both;
 }

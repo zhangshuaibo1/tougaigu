@@ -5,7 +5,7 @@ import { createFestivalHub } from './festival-hub.js';
 import { createCommerceStore } from './commerce-ui.js';
 import { SURVIVOR_TACTICAL_ITEMS, loadCommerceSave, persistCommerceSave, consumeTacticalItem, getStarPassStatus } from './commerce.js';
 import { getFestival } from './dream-festivals.js';
-import { CHARACTERS, UPGRADES, SYNERGIES, META_UPGRADES, ACHIEVEMENTS, ENEMIES, HERO_QUOTES, HERO_AFFINITIES, ASTRAL_WONDERS_LORE, BOSS_STAGE_LORE, MODE_STAR_PROLOGUES, SYNERGY_LORE, ENEMY_LORE, UPGRADE_WHISPERS, META_LORE, ACHIEVEMENT_EPIGRAPHS, EVOLUTION_EPIGRAPHS, getHeroStarVow, getHeroNightWatchDiary, getNightWatchSentinelRank, getAstralWonderFieldNote, getCosmicCartographerRank, getBossStageRedemptionEpilogue, getDawnRedeemerRank, getSynergyAwakeningChronicle, getSuperweaponMaestroRank, getAchievementCoronationToast, getStarLaureateHallRank, getWorkshopCraftChronicle, getStarforgeGrandmasterRank, getChronicleKeeperMarginalia, getStarScriptoriumRank, getEnemyPeaceEpilogue, getDawnPeacekeeperRank, getModeJubileeEpigraph, getShrineBlessingInscription, getJubileeStarAdmiralRank, getUpgradeConstellationNote, getConstellationWeaverRank, getDailyWeekdayConstellation, getCelestialArbiterRank, getWaveMilestoneDispatch, getStarWaveCommanderRank, getEnemyCounterTactic, getEnemyStarTrophyNote, getEnemyDawnOriginStory, getMetaMasterySeal, getComboStreakEpithet, getSynergyConstellationEpigraph, getPantheonAchievementHall, getChronicleArchivistRank, getStarLoreChroniclerRank, getWorkshopArtificerRank, getBestiaryWardenRank, getDailyAstrologerRank, getEndlessVoyagerRank, getHeroFellowshipRank, getBoneTreasuryRank, getArsenalAscendantRank, getScoreSovereignRank, getCentennialStarPantheonRank, getExpeditionVanguardRank, getSlayerLegendRank, getSynergyScholarRank, getAstralWonderSeekerRank, getTacticalQuartermasterRank, getNemesisHunterRank, getFrenzyStreakRank, getUpgradeOracleRank, getStarMewBondRank, getTacticalRelicOriginTale, getRelicAlchemistRank, getUpgradeMasterySeal, getRunRankTitle, getAstralWonderVerse, getWaveOmenEpigraph, getModeTacticalCadence, getDawnPostDispatch, getTacticalRelicInscription, getCareerStarfarerRank, getWorkshopMasteryWhisper, buildRunStorySummary, getStarMewCompanionNote, getArenaPauseWhisper, getUpgradeSynergyHint, getDailyAlmanac, getUnlockedChronicles, loadSave, persistSave, metaCost, buyMeta, unlockCharacter, recordRun, getDailyKey, getDailySeed, exportSave, importSave } from './content.js';
+import { CHARACTERS, UPGRADES, SYNERGIES, META_UPGRADES, ACHIEVEMENTS, ENEMIES, HERO_QUOTES, HERO_AFFINITIES, ASTRAL_WONDERS_LORE, BOSS_STAGE_LORE, MODE_STAR_PROLOGUES, SYNERGY_LORE, ENEMY_LORE, UPGRADE_WHISPERS, META_LORE, ACHIEVEMENT_EPIGRAPHS, EVOLUTION_EPIGRAPHS, getHeroStarVow, getHeroNightWatchDiary, getNightWatchSentinelRank, getAstralWonderFieldNote, getCosmicCartographerRank, getBossStageRedemptionEpilogue, getDawnRedeemerRank, getSynergyAwakeningChronicle, getSuperweaponMaestroRank, getAchievementCoronationToast, getStarLaureateHallRank, getWorkshopCraftChronicle, getStarforgeGrandmasterRank, getChronicleKeeperMarginalia, getStarScriptoriumRank, getEnemyPeaceEpilogue, getDawnPeacekeeperRank, getModeJubileeEpigraph, getShrineBlessingInscription, getJubileeStarAdmiralRank, getUpgradeConstellationNote, getConstellationWeaverRank, getDailyWeekdayConstellation, getCelestialArbiterRank, getWaveMilestoneDispatch, getStarWaveCommanderRank, getAstralSanctuaryChant, getHeroEvolutionBallad, getSanctuaryHierophantRank, getHeroCrestChronicle, getWaveBeaconBenediction, getStarlightVanguardRank, getHeroSilhouetteMantra, getSolarHaloChampionRank, getStarMewExpeditionDiary, getAstralCompanionSovereignRank, getHeroCrownRegaliaBallad, getAstralSovereignCrownRank, getStarOrbitArsenalHymn, getCelestialNavigatorRank, getThunderArcBallad, getStormStarlightMarshalRank, getEnemyCounterTactic, getEnemyStarTrophyNote, getEnemyDawnOriginStory, getMetaMasterySeal, getComboStreakEpithet, getSynergyConstellationEpigraph, getPantheonAchievementHall, getChronicleArchivistRank, getStarLoreChroniclerRank, getWorkshopArtificerRank, getBestiaryWardenRank, getDailyAstrologerRank, getEndlessVoyagerRank, getHeroFellowshipRank, getBoneTreasuryRank, getArsenalAscendantRank, getScoreSovereignRank, getCentennialStarPantheonRank, getExpeditionVanguardRank, getSlayerLegendRank, getSynergyScholarRank, getAstralWonderSeekerRank, getTacticalQuartermasterRank, getNemesisHunterRank, getFrenzyStreakRank, getUpgradeOracleRank, getStarMewBondRank, getTacticalRelicOriginTale, getRelicAlchemistRank, getUpgradeMasterySeal, getRunRankTitle, getAstralWonderVerse, getWaveOmenEpigraph, getModeTacticalCadence, getDawnPostDispatch, getTacticalRelicInscription, getCareerStarfarerRank, getWorkshopMasteryWhisper, buildRunStorySummary, getStarMewCompanionNote, getArenaPauseWhisper, getUpgradeSynergyHint, getDailyAlmanac, getUnlockedChronicles, loadSave, persistSave, metaCost, buyMeta, unlockCharacter, recordRun, getDailyKey, getDailySeed, exportSave, importSave } from './content.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -46,19 +46,23 @@ const number = n => Math.floor(n).toLocaleString('zh-CN');
 const heroFor = id => CHARACTERS.find(h => h.id === id) || CHARACTERS[0];
 const touchControls = () => matchMedia('(pointer: coarse), (max-width: 640px)').matches;
 
+/** toast：封装当前模块的子流程逻辑并维护边界安全。 */
 function toast(text) {
   clearTimeout(toastTimer); $('#toast').textContent = text; $('#toast').classList.add('show');
   toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3300);
 }
+/** persist：校验并持久化当前进度数据到本地存储或导出结构。 */
 function persist() {
   const ok = persistSave(save);
   $$('.save-dot').forEach(el => el.style.background = ok ? 'var(--mint)' : 'var(--red)');
   if (!ok && !warnedStorage) { warnedStorage = true; toast('浏览器暂时无法保存进度，请在设置中导出存档备份。'); }
   return ok;
 }
+/** stopPrepShowcaseLoop：管理界面弹窗或游戏会话生命周期状态切换。 */
 function stopPrepShowcaseLoop() {
   if (showcaseRaf) { cancelAnimationFrame(showcaseRaf); showcaseRaf = 0; }
 }
+/** syncPrepShowcaseLoop：同步更新状态数据或刷新关联界面视图。 */
 function syncPrepShowcaseLoop() {
   stopPrepShowcaseLoop();
   if (!$('#prep-dialog')?.open || !stereo3DEnabled || save.settings.reducedMotion) return;
@@ -72,22 +76,27 @@ function syncPrepShowcaseLoop() {
   };
   showcaseRaf = requestAnimationFrame(step);
 }
+/** openDialog：管理界面弹窗或游戏会话生命周期状态切换。 */
 function openDialog(id) {
   const dialog = $(id);
   if (!dialog.open) dialog.showModal();
   if (id === '#prep-dialog') syncPrepShowcaseLoop();
 }
+/** closeDialog：管理界面弹窗或游戏会话生命周期状态切换。 */
 function closeDialog(id) {
   const dialog = $(id);
   if (dialog.open) dialog.close();
   if (id === '#prep-dialog') stopPrepShowcaseLoop();
 }
+/** closeAllDialogs：管理界面弹窗或游戏会话生命周期状态切换。 */
 function closeAllDialogs() { stopPrepShowcaseLoop(); $$('dialog[open]').forEach(d => d.close()); }
+/** 打开系统菜单弹窗前安全暂停当前《再活一局》战局并清空残留输入。 */
 function pauseForMenu() {
   if (!menuLease) menuLease = { game, resume: game?.state === 'playing' && !finished };
   if (game?.state === 'playing') game.pause();
   resetInput();
 }
+/** resumeAfterMenu：管理界面弹窗或游戏会话生命周期状态切换。 */
 function resumeAfterMenu() {
   if (shellOverlayOpen || menuDialogIds.some(id => $(`#${id}`).open)) return;
   const lease = menuLease; menuLease = null;
@@ -96,12 +105,14 @@ function resumeAfterMenu() {
     game.resume(); $('#game-canvas').focus({preventScroll:true});
   }
 }
+/** openMenuDialog：管理界面弹窗或游戏会话生命周期状态切换。 */
 function openMenuDialog(id) {
   if ($('#upgrade-dialog').open || $('#result-dialog').open) return;
   pauseForMenu();
   for (const other of menuDialogIds) if (`#${other}` !== id) closeDialog(`#${other}`);
   openDialog(id);
 }
+/** openPreparation：管理界面弹窗或游戏会话生命周期状态切换。 */
 function openPreparation(page = 'home') {
   showPage(page);
   $('#prep-title').textContent = page === 'journal' ? '冒险档案' : '备战';
@@ -112,6 +123,7 @@ function openPreparation(page = 'home') {
   $('#play-button>span').textContent = game && !finished ? '结算本局并开始' : '开始新局';
   openMenuDialog('#prep-dialog');
 }
+/** updateShell：同步更新状态数据或刷新关联界面视图。 */
 function updateShell() {
   const hero = heroFor(activeRun?.characterId || save.selectedCharacter);
   const careerRank = getCareerStarfarerRank(save.stats);
@@ -122,6 +134,7 @@ function updateShell() {
     pid.title = careerRank.epitaph;
   }
 }
+/** renderTacticalBar：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderTacticalBar() {
   const bar = $('#battle-tactical-bar');
   const cSave = loadCommerceSave();
@@ -146,6 +159,7 @@ function renderTacticalBar() {
     return `<button type="button" class="tactical-slot ${passive ? 'is-passive' : ''} ${count <= 0 ? 'is-empty' : ''}" data-tactical-slot="${item.id}" title="${escapeHtml(`${item.name}（持有 ${count}）：${item.desc}${relicIns ? ` · ${relicIns}` : ''}${originTale ? ` · ${originTale}` : ''}`)}">${passive ? '' : `<kbd>${item.keyHint}</kbd>`}<b style="color:${item.color}">${item.icon}</b><span>${passive ? '复活章' : item.name.slice(2)}</span><em>${count}</em></button>`;
   }).join('');
 }
+/** triggerTacticalItem：响应用户交互或引擎回调事件并协调视图更新。 */
 function triggerTacticalItem(itemId) {
   if (!game || finished || game.state !== 'playing' || activeRun?.mode === 'daily') return false;
   if (itemId === 'revive_ankh') { toast('不灭星魂章为被动守护，致命受击时自动满血复活！'); return false; }
@@ -163,6 +177,7 @@ function triggerTacticalItem(itemId) {
   renderTacticalBar();
   return true;
 }
+/** showPage：管理界面弹窗或游戏会话生命周期状态切换。 */
 function showPage(page) {
   if (!['home','workshop','journal'].includes(page)) return;
   currentPage = page;
@@ -171,6 +186,7 @@ function showPage(page) {
   renderLobby(); $('#prep-dialog').scrollTop = 0;
   syncPrepShowcaseLoop();
 }
+/** selectMode：根据查询条件与状态安全解析并返回目标数据。 */
 function selectMode(next) {
   mode = next in modes ? next : 'standard';
   $$('.mode-tab').forEach(el => { const active = el.dataset.mode === mode; el.classList.toggle('selected',active); el.setAttribute('aria-pressed',String(active)); });
@@ -180,6 +196,7 @@ function selectMode(next) {
   $('#play-button>span').textContent = game && !finished ? '结算本局并开始' : '开始新局';
   renderCharacters();
 }
+/** renderSettings：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderSettings() {
   document.body.classList.toggle('reduced-motion',save.settings.reducedMotion);
   document.body.classList.toggle('stereo-3d-on',stereo3DEnabled);
@@ -189,6 +206,7 @@ function renderSettings() {
   $('#setting-motion').checked = save.settings.reducedMotion;
   game?.stage3D?.setEnabled(stereo3DEnabled);
 }
+/** drawPortraitFrame：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function drawPortraitFrame(t = 0.42) {
   $$('[data-portrait]').forEach(canvas => {
     const hero = heroFor(canvas.dataset.portrait);
@@ -199,6 +217,7 @@ function drawPortraitFrame(t = 0.42) {
     drawSkull(ctx,58,77,65,hero.color,hero.id,0);
   });
 }
+/** drawEnemyPortraits：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function drawEnemyPortraits(t = 0.6) {
   $$('[data-enemy-portrait]').forEach(canvas => {
     const id = canvas.dataset.enemyPortrait;
@@ -209,6 +228,7 @@ function drawEnemyPortraits(t = 0.6) {
     if (fallback) fallback.hidden = ok;
   });
 }
+/** renderCharacters：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderCharacters() {
   const chosen = mode === 'daily' ? 'bone' : save.selectedCharacter;
   const fellowship = getHeroFellowshipRank(save.unlockedCharacters.length, CHARACTERS.length);
@@ -225,24 +245,41 @@ function renderCharacters() {
     const aff = HERO_AFFINITIES[chosen] || HERO_AFFINITIES.bone;
     const vow = getHeroStarVow(chosen);
     const diary = getHeroNightWatchDiary(chosen, save);
+    const ballad = getHeroEvolutionBallad(chosen, []);
+    const crestNote = getHeroCrestChronicle(chosen);
+    const silhouetteMantra = getHeroSilhouetteMantra(chosen);
+    const hasRoyalPass = getStarPassStatus(loadCommerceSave()).active;
+    const mewDiary = getStarMewExpeditionDiary(chosen, hasRoyalPass);
+    const regaliaBallad = getHeroCrownRegaliaBallad(chosen);
+    const arsenalHymn = getStarOrbitArsenalHymn(chosen);
+    const thunderBallad = getThunderArcBallad(chosen);
     const sentinel = getNightWatchSentinelRank({ unlockedHeroes: save.unlockedCharacters.length, runs: save.stats.runs, wins: save.stats.wins, bosses: save.stats.bosses });
-    whisperEl.innerHTML = `<span class="whisper-role">✦ ${escapeHtml(quote.role)} · ${escapeHtml(sentinel.rank)}</span><p>${escapeHtml(quote.motto)}</p><small class="whisper-affinity">✧ ${escapeHtml(aff.badge)} · ${escapeHtml(vow)}<br>📖 ${escapeHtml(diary)}</small>`;
-    whisperEl.title = sentinel.motto;
+    const vanguard = getStarlightVanguardRank({ unlockedHeroes: save.unlockedCharacters.length, wins: save.stats.wins, bosses: save.stats.bosses, runs: save.stats.runs });
+    const solarChamp = getSolarHaloChampionRank({ unlockedHeroes: save.unlockedCharacters.length, wins: save.stats.wins, bosses: save.stats.bosses, maxCombo: save.stats.maxCombo || 0 });
+    const mewSovereign = getAstralCompanionSovereignRank({ runs: save.stats.runs, wins: save.stats.wins, bosses: save.stats.bosses, hasStarPass: hasRoyalPass });
+    const crownSovereign = getAstralSovereignCrownRank({ unlockedHeroes: save.unlockedCharacters.length, wins: save.stats.wins, bosses: save.stats.bosses, maxCombo: save.stats.maxCombo || 0, runs: save.stats.runs });
+    const navRank = getCelestialNavigatorRank({ unlockedHeroes: save.unlockedCharacters.length, wins: save.stats.wins, bosses: save.stats.bosses, kills: save.stats.kills || 0, runs: save.stats.runs });
+    const stormMarshal = getStormStarlightMarshalRank({ unlockedHeroes: save.unlockedCharacters.length, wins: save.stats.wins, bosses: save.stats.bosses, maxCombo: save.stats.maxCombo || 0, kills: save.stats.kills || 0 });
+    whisperEl.innerHTML = `<span class="whisper-role">✦ ${escapeHtml(quote.role)} · ${escapeHtml(sentinel.rank)} · ${escapeHtml(vanguard.rank)} · ${escapeHtml(solarChamp.rank)} · ${escapeHtml(mewSovereign.rank)} · ${escapeHtml(crownSovereign.rank)} · ${escapeHtml(navRank.rank)} · ${escapeHtml(stormMarshal.rank)}</span><p>${escapeHtml(quote.motto)}</p><small class="whisper-affinity">✧ ${escapeHtml(aff.badge)} · ${escapeHtml(vow)}<br>📖 ${escapeHtml(diary)}<br>🎵 ${escapeHtml(ballad)}<br>☀ ${escapeHtml(crestNote)}<br>🔆 ${escapeHtml(silhouetteMantra)}<br>🐾 ${escapeHtml(mewDiary)}<br>👑 ${escapeHtml(regaliaBallad)}<br>🧭 ${escapeHtml(arsenalHymn)}<br>⚡ ${escapeHtml(thunderBallad)}</small>`;
+    whisperEl.title = `${sentinel.motto} | ${vanguard.motto} | ${solarChamp.motto} | ${mewSovereign.motto} | ${crownSovereign.motto} | ${navRank.motto} | ${stormMarshal.motto}`;
   }
   drawPortraitFrame(0.42);
   syncPrepShowcaseLoop();
 }
+/** goalProgress：封装当前模块的子流程逻辑并维护边界安全。 */
 function goalProgress(id) {
   const s=save.stats;
   const mapping={first_run:[s.runs,1],kill100:[s.kills,100],kill1000:[s.kills,1000],boss1:[s.bosses,1],level10:[s.maxLevel,10],survive180:[s.bestTime,180],win:[s.wins,1],allheroes:[save.unlockedCharacters.length,3]};
   return mapping[id] || [0,1];
 }
+/** renderGoal：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderGoal() {
   const goal=ACHIEVEMENTS.find(item=>!save.achievements.includes(item.id));
   if(!goal){$('#next-goal').innerHTML='<div class="goal-name">骨骨皆传奇 <span>全成就 ✓</span></div><p class="goal-desc">去无尽长夜，写下新的纪录。</p><div class="goal-progress"><i style="width:100%"></i></div>';return;}
   const [now,total]=goalProgress(goal.id);
   $('#next-goal').innerHTML=`<div class="goal-name">${goal.name}<span>+${goal.reward} 骨片</span></div><p class="goal-desc">${goal.description}</p><div class="goal-progress"><i style="width:${Math.min(100,now/total*100)}%"></i></div>`;
 }
+/** renderWorkshop：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderWorkshop() {
   const infoSpan = $('#page-workshop .info-banner span');
   const artificer = getWorkshopArtificerRank(save.meta);
@@ -269,12 +306,14 @@ function renderWorkshop() {
   const wonderRank = getAstralWonderSeekerRank(save);
   const unlockedChroniclesCount = getUnlockedChronicles(save).filter(c => c.unlocked).length;
   const cartographer = getCosmicCartographerRank({ runs: save.stats.runs, bestTime: save.stats.bestTime, unlockedChronicles: unlockedChroniclesCount, wins: save.stats.wins });
+  const hierophant = getSanctuaryHierophantRank({ runs: save.stats.runs, bestTime: save.stats.bestTime, wins: save.stats.wins, maxCombo: save.stats.maxCombo || 0 });
   const wonderHeading = wonderGrid?.previousElementSibling;
   if (wonderHeading) {
-    wonderHeading.innerHTML = `<h2>星海奇遇 · 圣坛与礼匣</h2><span title="${escapeHtml(wonderRank.motto + ' | ' + cartographer.motto)}">${ASTRAL_WONDERS_LORE.length} 类星海奇遇 · ${escapeHtml(wonderRank.rank)} · ${escapeHtml(cartographer.rank)}</span>`;
+    wonderHeading.innerHTML = `<h2>星海奇遇 · 圣坛与礼匣</h2><span title="${escapeHtml(wonderRank.motto + ' | ' + cartographer.motto + ' | ' + hierophant.motto)}">${ASTRAL_WONDERS_LORE.length} 类星海奇遇 · ${escapeHtml(wonderRank.rank)} · ${escapeHtml(cartographer.rank)} · ${escapeHtml(hierophant.rank)}</span>`;
   }
-  if (wonderGrid) wonderGrid.innerHTML = ASTRAL_WONDERS_LORE.map(w => { const verse = getAstralWonderVerse(w.id); const fieldNote = getAstralWonderFieldNote(w.id); return `<article><span>${w.symbol}</span><h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.effect)}</p><em class="synergy-lore">${escapeHtml(w.lore)}</em>${verse ? `<small class="workshop-lore">✦ ${escapeHtml(verse)}</small>` : ''}${fieldNote ? `<small class="workshop-lore">🔭 ${escapeHtml(fieldNote)}</small>` : ''}</article>`; }).join('');
+  if (wonderGrid) wonderGrid.innerHTML = ASTRAL_WONDERS_LORE.map(w => { const verse = getAstralWonderVerse(w.id); const fieldNote = getAstralWonderFieldNote(w.id); const chant = getAstralSanctuaryChant(w.id); return `<article><span>${w.symbol}</span><h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.effect)}</p><em class="synergy-lore">${escapeHtml(w.lore)}</em>${verse ? `<small class="workshop-lore">✦ ${escapeHtml(verse)}</small>` : ''}${fieldNote ? `<small class="workshop-lore">🔭 ${escapeHtml(fieldNote)}</small>` : ''}${chant ? `<small class="workshop-lore">🔮 ${escapeHtml(chant)}</small>` : ''}</article>`; }).join('');
 }
+/** renderJournal：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderJournal() {
   const scoreRank=getScoreSovereignRank(save.stats.bestScore);
   const vanguardRank=getExpeditionVanguardRank(save.stats.runs,save.achievements.includes('win'));
@@ -313,7 +352,7 @@ function renderJournal() {
     historyHeading.title = `${voyager.motto} | ${waveCmd.motto}`;
   }
   if(!save.history.length){$('#history-list').innerHTML='<div class="empty-state">这一页还是空白。去梦幻星海里，写下你的第一段冒险吧。</div>';}
-  else{$('#history-list').innerHTML=`<table class="history-table"><thead><tr><th>冒险</th><th>角色</th><th>生存</th><th>击败</th><th>得分</th><th>带回骨片</th></tr></thead><tbody>${save.history.slice(0,10).map(run=>{const wNum=Math.floor((run.time||0)/30)+1;const omen=getWaveOmenEpigraph(wNum);const dispatch=getWaveMilestoneDispatch(wNum);return `<tr title="${escapeHtml(omen + ' | ' + dispatch)}"><td>${modes[run.mode].name} ${run.won?'<span class="won-tag">通关 ✓</span>':''}</td><td>${heroFor(run.characterId).name} · <small>${escapeHtml(getRunRankTitle(run))}</small></td><td>${formatTime(run.time)}</td><td>${number(run.kills)}</td><td>${number(run.score)}</td><td>+${number(run.earned)}</td></tr>`;}).join('')}</tbody></table>`;}
+  else{$('#history-list').innerHTML=`<table class="history-table"><thead><tr><th>冒险</th><th>角色</th><th>生存</th><th>击败</th><th>得分</th><th>带回骨片</th></tr></thead><tbody>${save.history.slice(0,10).map(run=>{const wNum=Math.floor((run.time||0)/30)+1;const omen=getWaveOmenEpigraph(wNum);const dispatch=getWaveMilestoneDispatch(wNum);const beaconBen=getWaveBeaconBenediction(wNum);return `<tr title="${escapeHtml(omen + ' | ' + dispatch + ' | ' + beaconBen)}"><td>${modes[run.mode].name} ${run.won?'<span class="won-tag">通关 ✓</span>':''}</td><td>${heroFor(run.characterId).name} · <small>${escapeHtml(getRunRankTitle(run))}</small></td><td>${formatTime(run.time)}</td><td>${number(run.kills)}</td><td>${number(run.score)}</td><td>+${number(run.earned)}</td></tr>`;}).join('')}</tbody></table>`;}
   const warden = getBestiaryWardenRank(save.stats);
   const nemesis = getNemesisHunterRank(save);
   const enemyHeading = $('#enemy-cards')?.previousElementSibling;
@@ -329,6 +368,7 @@ function renderJournal() {
   drawEnemyPortraits(0.6);
   syncPrepShowcaseLoop();
 }
+/** renderLobby：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderLobby() {
   const treasury=getBoneTreasuryRank(save.bones);$('#wallet').textContent=number(save.bones);if($('#wallet')?.parentElement)$('#wallet').parentElement.title=`${treasury.rank} — ${treasury.motto}`; renderSettings();updateShell();
   if(currentPage==='home'){renderCharacters();renderGoal();const day=getDailyKey();const dailyVals=Object.values(save.dailyBests||{});const bestDaily=dailyVals.reduce((mx,it)=>Math.max(mx,Number(it?.score)||0),0);const arbiter=getCelestialArbiterRank({dailyCount:dailyVals.length,bestDailyScore:bestDaily,runs:save.stats.runs,wins:save.stats.wins});$('#daily-date').textContent=`${day.slice(5).replace('-',' / ')} · 每日试炼 · ${arbiter.rank}`;const best=save.dailyBests[day];$('#daily-score').textContent=best?`今日最高 ${number(best.score)} 分`:'今日暂无纪录';const alm=getDailyAlmanac(day);const astro=getDailyAstrologerRank(save.dailyBests);const wkConst=getDailyWeekdayConstellation(day);if($('#daily-almanac')){$('#daily-almanac').textContent=`✦ ${alm.omen}（${alm.constellation}） · ${astro.rank} — ${alm.motto} · 🪐 ${wkConst}`;$('#daily-almanac').title=`${astro.motto} | ${arbiter.motto}`;}}
@@ -336,6 +376,7 @@ function renderLobby() {
   if(currentPage==='journal')renderJournal();
 }
 
+/** onHud：响应用户交互或引擎回调事件并协调视图更新。 */
 function onHud(hud) {
   currentHud=hud;
   if(activeRun?.runId)festivalHub?.tick({
@@ -362,8 +403,8 @@ function onHud(hud) {
     const pills=[];
     if(hud.frenzyTimer>0.05)pills.push(`<span class="shrine-pill is-frenzy">⚡ 星怒狂飙 ${hud.frenzyTimer.toFixed(1)}s</span>`);
     if(hud.combo>=3)pills.push(`<span class="shrine-pill is-combo ${hud.combo>=15?'is-epic':''}">✦ 连斩 ×${number(hud.combo)}</span>`);
-    if(hud.activeShrines?.length){const sIns=getShrineBlessingInscription(hud.activeShrines[0].kind||'frenzy');pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeShrines[0].color||'#ffe27a'}" title="${escapeHtml(sIns)}">✧ ${escapeHtml(hud.activeShrines[0].name)}已降临</span>`);}
-    if(hud.activePods?.length)pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:#ff9ec8">🎁 流星礼匣${hud.activePods.length>1?` ×${hud.activePods.length}`:''}已坠落</span>`);
+    if(hud.activeShrines?.length){const kindNow=hud.activeShrines[0].kind||'frenzy';const sIns=getShrineBlessingInscription(kindNow);const sChant=getAstralSanctuaryChant(kindNow);pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeShrines[0].color||'#ffe27a'}" title="${escapeHtml([sIns,sChant].filter(Boolean).join(' · '))}">✧ ${escapeHtml(hud.activeShrines[0].name)}已降临</span>`);}
+    if(hud.activePods?.length){const pChant=getAstralSanctuaryChant('meteor_pod');pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:#ff9ec8" title="${escapeHtml(pChant)}">🎁 流星礼匣${hud.activePods.length>1?` ×${hud.activePods.length}`:''}已坠落</span>`);}
     scHud.hidden=pills.length===0;
     const html=pills.join('');
     if(scHud.innerHTML!==html)scHud.innerHTML=html;
@@ -373,6 +414,7 @@ function onHud(hud) {
   const key=JSON.stringify(u);
   if(key!==lastUpgradeKey){lastUpgradeKey=key;$('#active-upgrades').innerHTML=Object.entries(u).filter(([,level])=>level>0).map(([id,level])=>{const up=UPGRADES.find(x=>x.id===id);const evo=Boolean(evoFlags[id]);return `<span class="active-upgrade ${evo?'is-evolved':''}" title="${up.name} Lv.${level}${evo?' · 已觉醒超武共鸣':''}" aria-label="${up.name} ${level} 级">${symbols[up.icon]||'✦'}<small>${level}</small></span>`;}).join('');}
 }
+/** showUpgrade：管理界面弹窗或游戏会话生命周期状态切换。 */
 function showUpgrade(ids) {
   resetInput();choices=ids;
   const curU=currentHud?.upgrades||{};
@@ -383,29 +425,36 @@ function showUpgrade(ids) {
   $('#upgrade-options').innerHTML=ids.map((id,index)=>{const u=UPGRADES.find(x=>x.id===id);const lvl=(curU[id]||0)+1;const synHint=getUpgradeSynergyHint(id,curU);const mastery=lvl>=u.max?getUpgradeMasterySeal(id):'';const whisper=UPGRADE_WHISPERS[id]||'';const starNote=getUpgradeConstellationNote(id);return `<button class="upgrade-option ${(synHint?.ready||mastery)?'is-synergy-ready':''}" data-upgrade="${id}"><kbd>${index+1}</kbd><span class="upgrade-symbol" style="color:${u.color}">${symbols[u.icon]||'✦'}</span><h3>${u.name}</h3><p>${u.description}</p>${whisper?`<em class="upgrade-whisper">“${escapeHtml(whisper)}”</em>`:''}${starNote?`<small class="upgrade-synergy-hint">✦ ${escapeHtml(starNote)}</small>`:''}${synHint?`<span class="upgrade-synergy-hint ${synHint.ready?'is-ready':''}">${escapeHtml(synHint.text)}</span>`:''}${mastery?`<span class="upgrade-synergy-hint is-ready">♛ ${escapeHtml(mastery)}</span>`:''}<small>${({weapon:'异能武器',power:'输出强化',survival:'生存本能'})[u.type]}</small><span class="upgrade-tag">LV.${lvl} / ${u.max}</span></button>`;}).join('');
   openDialog('#upgrade-dialog');
 }
+/** selectUpgrade：根据查询条件与状态安全解析并返回目标数据。 */
 function selectUpgrade(id) {
   if(!game||!choices.includes(id))return;
   if(game.chooseUpgrade(id)){choices=[];closeDialog('#upgrade-dialog');$('#game-canvas').focus({preventScroll:true});}
 }
+/** announce：封装当前模块的子流程逻辑并维护边界安全。 */
 function announce(event) {
   if(event.type==='start')return;
   clearTimeout(announcementTimer);$('#battle-announcement').textContent=event.text;$('#battle-announcement').classList.add('visible');
   announcementTimer=setTimeout(()=>$('#battle-announcement').classList.remove('visible'),event.type==='evolution'?3000:2200);
 }
+/** syncPauseWhisper：同步更新状态数据或刷新关联界面视图。 */
 function syncPauseWhisper() {
   const pEl = $('#pause-dialog > p');
   if (pEl) pEl.textContent = getArenaPauseWhisper(currentHud, activeRun?.characterId || save.selectedCharacter);
 }
+/** pauseRun：管理界面弹窗或游戏会话生命周期状态切换。 */
 function pauseRun() {
   if(!game||finished||$$('dialog[open]').length||shellOverlayOpen)return;
   game.pause();resetInput();syncPauseWhisper();openDialog('#pause-dialog');
 }
+/** resumeRun：管理界面弹窗或游戏会话生命周期状态切换。 */
 function resumeRun(){closeDialog('#pause-dialog');resetInput();if(!finished&&!$$('dialog[open]').length){game?.resume();$('#game-canvas').focus({preventScroll:true});}}
+/** 按玩家选定的头盖骨角色与难度配置正式启动新一局生存战斗。 */
 function startPreparedRun() {
   // Only this explicit action settles a running game; opening preparation does not.
   if (game && !finished && activeRun && game.state !== 'ended') game.finish(false);
   startRun();
 }
+/** startRun：管理界面弹窗或游戏会话生命周期状态切换。 */
 function startRun() {
   menuLease=null;shell?.close();
   closeAllDialogs();game?.destroy();resetInput();finished=false;currentHud=null;lastUpgradeKey='';choices=[];
@@ -424,6 +473,7 @@ function startRun() {
     game.resize();updateShell();renderTacticalBar();$('#game-canvas').focus({preventScroll:true});
   } catch(error){console.error('Unable to start game',error);returnLobby();toast('游戏暂时无法启动，请尝试更新浏览器后再试。');}
 }
+/** finishRun：封装当前模块的子流程逻辑并维护边界安全。 */
 function finishRun(result) {
   if(finished)return;finished=true;menuLease=null;resetInput();closeAllDialogs();choices=[];
   const outcome=recordRun(save,{...result,seed:activeRun.seed,dailyKey:activeRun.dailyKey,runId:activeRun.runId});persist();
@@ -437,25 +487,46 @@ function finishRun(result) {
   const evolutions = game?.evolutions ? [...game.evolutions] : (Array.isArray(result.evolutions) ? result.evolutions : []);
   const mewNote = getStarMewCompanionNote(result, activeRun?.mode);
   const postDispatch = getDawnPostDispatch({ ...result, evolutions });
-  const waveDispatch = getWaveMilestoneDispatch(Math.floor((result.time || 0) / 30) + 1);
-  const runChronicle=`<p class="result-run-chronicle">${escapeHtml(buildRunStorySummary({ ...result, evolutions }, activeRun?.characterId))}<br><small>${escapeHtml(mewNote)}</small><br><small>✉ ${escapeHtml(postDispatch)}</small><br><small>📡 ${escapeHtml(waveDispatch)}</small></p>`;
+  const waveNum = Math.floor((result.time || 0) / 30) + 1;
+  const waveDispatch = getWaveMilestoneDispatch(waveNum);
+  const beaconBen = getWaveBeaconBenediction(waveNum);
+  const heroBallad = getHeroEvolutionBallad(activeRun?.characterId, evolutions);
+  const runChronicle=`<p class="result-run-chronicle">${escapeHtml(buildRunStorySummary({ ...result, evolutions }, activeRun?.characterId))}<br><small>${escapeHtml(mewNote)}</small><br><small>✉ ${escapeHtml(postDispatch)}</small><br><small>📡 ${escapeHtml(waveDispatch)}</small><br><small>🔆 ${escapeHtml(beaconBen)}</small><br><small>🎵 ${escapeHtml(heroBallad)}</small></p>`;
   const arsenalRank=getArsenalAscendantRank(evolutions.length,result.level||1);
   const arsenalTag=`<div class="result-new-achievement">⚔ 秘武评级 · ${escapeHtml(arsenalRank.rank)} — ${escapeHtml(arsenalRank.motto)}</div>`;
   const frenzyRank=getFrenzyStreakRank({maxCombo:result.maxCombo,kills:result.kills});
   const frenzyTag=`<div class="result-new-achievement">☼ 战意评级 · ${escapeHtml(frenzyRank.rank)} — ${escapeHtml(frenzyRank.motto)}</div>`;
-  const mewBondRank=getStarMewBondRank({runs:save.stats.runs,bestTime:Math.max(save.stats.bestTime||0,result.time||0),hasStarPass:getStarPassStatus(loadCommerceSave()).active,won:Boolean(result.won||save.achievements.includes('win'))});
+  const hierophantRank=getSanctuaryHierophantRank({runs:save.stats.runs,bestTime:Math.max(save.stats.bestTime||0,result.time||0),wins:save.stats.wins,maxCombo:result.maxCombo||0});
+  const hierophantTag=`<div class="result-new-achievement">⛩ 圣坛勋阶 · ${escapeHtml(hierophantRank.rank)} — ${escapeHtml(hierophantRank.motto)}</div>`;
+  const vanguardRank=getStarlightVanguardRank({unlockedHeroes:save.unlockedCharacters.length,wins:save.stats.wins,bosses:save.stats.bosses,runs:save.stats.runs});
+  const vanguardTag=`<div class="result-new-achievement">☀ 明彩勋阶 · ${escapeHtml(vanguardRank.rank)} — ${escapeHtml(vanguardRank.motto)}</div>`;
+  const solarRank=getSolarHaloChampionRank({unlockedHeroes:save.unlockedCharacters.length,wins:save.stats.wins,bosses:save.stats.bosses,maxCombo:result.maxCombo||0});
+  const solarTag=`<div class="result-new-achievement">🔆 净界勋阶 · ${escapeHtml(solarRank.rank)} — ${escapeHtml(solarRank.motto)}</div>`;
+  const starPassNow=getStarPassStatus(loadCommerceSave()).active;
+  const crownSovereignRank=getAstralSovereignCrownRank({unlockedHeroes:save.unlockedCharacters.length,wins:save.stats.wins,bosses:save.stats.bosses,maxCombo:result.maxCombo||0,runs:save.stats.runs});
+  const crownSovereignTag=`<div class="result-new-achievement">👑 百卅勋阶 · ${escapeHtml(crownSovereignRank.rank)} — ${escapeHtml(crownSovereignRank.motto)}</div>`;
+  const navResultRank=getCelestialNavigatorRank({unlockedHeroes:save.unlockedCharacters.length,wins:save.stats.wins,bosses:save.stats.bosses,kills:(save.stats.kills||0)+(result.kills||0),runs:save.stats.runs});
+  const navResultTag=`<div class="result-new-achievement">🧭 领航勋阶 · ${escapeHtml(navResultRank.rank)} — ${escapeHtml(navResultRank.motto)}</div>`;
+  const stormMarshalRank=getStormStarlightMarshalRank({unlockedHeroes:save.unlockedCharacters.length,wins:save.stats.wins,bosses:save.stats.bosses,maxCombo:result.maxCombo||0,kills:(save.stats.kills||0)+(result.kills||0)});
+  const stormMarshalTag=`<div class="result-new-achievement">⚡ 雷鸣勋阶 · ${escapeHtml(stormMarshalRank.rank)} — ${escapeHtml(stormMarshalRank.motto)}</div>`;
+  const mewSovereignRank=getAstralCompanionSovereignRank({runs:save.stats.runs,wins:save.stats.wins,bosses:save.stats.bosses,hasStarPass:starPassNow});
+  const mewSovereignTag=activeRun?.mode==='daily'?'':`<div class="result-new-achievement">🔔 灵伴勋阶 · ${escapeHtml(mewSovereignRank.rank)} — ${escapeHtml(mewSovereignRank.motto)}</div>`;
+  const mewBondRank=getStarMewBondRank({runs:save.stats.runs,bestTime:Math.max(save.stats.bestTime||0,result.time||0),hasStarPass:starPassNow,won:Boolean(result.won||save.achievements.includes('win'))});
   const mewBondTag=activeRun?.mode==='daily'?'':`<div class="result-new-achievement">🐾 星宠羁绊 · ${escapeHtml(mewBondRank.rank)} — ${escapeHtml(mewBondRank.motto)}</div>`;
   const evoTags=evolutions.map(id=>EVOLUTION_EPIGRAPHS[id]).filter(Boolean).map(item=>`<div class="result-new-achievement">⚡ 超武共鸣 · ${escapeHtml(item.name)} — ${escapeHtml(item.epigraph)}</div>`).join('');
   const comboEpithet=getComboStreakEpithet(result.maxCombo);
   const comboTag=comboEpithet?`<div class="result-new-achievement">🔥 本局最高连斩 · ${number(result.maxCombo)} 连击（${escapeHtml(comboEpithet.title)}） — ${escapeHtml(comboEpithet.note)}</div>`:'';
-  $('#result-achievements').innerHTML=runChronicle+arsenalTag+frenzyTag+mewBondTag+evoTags+comboTag+outcome.unlockedAchievements.map(id=>`<div class="result-new-achievement">✦ 新成就 · ${ACHIEVEMENTS.find(a=>a.id===id).name}</div>`).join('');
+  $('#result-achievements').innerHTML=runChronicle+arsenalTag+frenzyTag+hierophantTag+vanguardTag+solarTag+crownSovereignTag+navResultTag+stormMarshalTag+mewSovereignTag+mewBondTag+evoTags+comboTag+outcome.unlockedAchievements.map(id=>`<div class="result-new-achievement">✦ 新成就 · ${ACHIEVEMENTS.find(a=>a.id===id).name}</div>`).join('');
   openDialog('#result-dialog');
 }
+/** returnLobby：封装当前模块的子流程逻辑并维护边界安全。 */
 function returnLobby() {
   menuLease=null;resetInput();closeAllDialogs();clearTimeout(tutorialTimer);clearTimeout(announcementTimer);
   openPreparation('home');$('#play-button').focus({preventScroll:true});
 }
+/** resetInput：封装当前模块的子流程逻辑并维护边界安全。 */
 function resetInput(){keys.clear();joystickPointer=null;$('#joystick-stick').style.transform='translate(0,0)';game?.setInput({x:0,y:0});}
+/** 将当前按下的 AWSD / 方向键实时合成为 360° 屏幕对齐二维移动向量。 */
 function syncKeys(){game?.setInput({x:Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),y:Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))});}
 
 document.addEventListener('click',event=>{
@@ -520,6 +591,7 @@ window.addEventListener('blur',()=>{resetInput();if(game&&!finished&&game.state=
 $('#joystick').addEventListener('pointerdown',event=>{if(joystickPointer!==null)return;event.preventDefault();joystickPointer=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);moveJoystick(event);});
 $('#joystick').addEventListener('pointermove',event=>{if(event.pointerId===joystickPointer)moveJoystick(event);});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])$('#joystick').addEventListener(name,event=>{if(event.pointerId===joystickPointer)resetInput();});
+/** moveJoystick：封装当前模块的子流程逻辑并维护边界安全。 */
 function moveJoystick(event){const rect=$('#joystick').getBoundingClientRect();const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);const distance=Math.hypot(dx,dy),max=35,scale=distance>max?max/distance:1;$('#joystick-stick').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;game?.setInput({x:dx*scale/max,y:dy*scale/max});}
 
 $('#export-button').addEventListener('click',()=>{

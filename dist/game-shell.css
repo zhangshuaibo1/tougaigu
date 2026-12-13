@@ -1,20 +1,20 @@
-/* Shared compact navigation with direct top-bar game tabs and legal identity. */
-:root{--shell-top:calc(max(12px,env(safe-area-inset-top,0px)) + 68px);--shell-bottom:calc(42px + env(safe-area-inset-bottom,0px));--shell-ink:#f6eedf;--shell-muted:#a9a5b8;--shell-accent:#c5eadb}
+/* 双游戏顶部直达导航壳层与底部企业备案栏（零青绿残色，皇家深蓝与香槟金高对比配色） */
+:root{--shell-top:calc(max(12px,env(safe-area-inset-top,0px)) + 68px);--shell-bottom:calc(42px + env(safe-area-inset-bottom,0px));--shell-ink:#fffaf0;--shell-muted:#b4c6e8;--shell-accent:#ffd86b}
 .game-shell,.game-shell *{box-sizing:border-box}
-.game-shell{position:fixed;z-index:60;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 32px));height:56px;display:flex;align-items:center;gap:10px;padding:6px 8px;background:linear-gradient(180deg,rgba(31,35,52,.95),rgba(21,24,37,.97));border:1px solid #e2ebef2b;border-radius:16px;box-shadow:0 12px 34px #05081466,0 2px 0 #0b0e1a80,inset 0 1px 0 #fff6e521;color:var(--shell-ink);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;backdrop-filter:blur(18px)}
+.game-shell{position:fixed;z-index:60;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 32px));height:56px;display:flex;align-items:center;gap:10px;padding:6px 8px;background:linear-gradient(180deg,rgba(19,35,84,.95),rgba(11,22,58,.97));border:1px solid #ffd86b3d;border-radius:16px;box-shadow:0 12px 34px #04081880,0 2px 0 #070d2499,inset 0 1px 0 #fff6e526;color:var(--shell-ink);font:13px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans SC","Source Han Sans SC",sans-serif;backdrop-filter:blur(18px)}
 .game-shell button{font:inherit;color:inherit;cursor:pointer;border:0;margin:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:10px;transition:background .16s,color .16s,transform .14s,box-shadow .16s}
-.game-shell button:hover{background:linear-gradient(180deg,#ffffff14,#ffffff08);color:#fff;box-shadow:inset 0 1px 0 #ffffff1c}
+.game-shell button:hover{background:linear-gradient(180deg,#ffffff1a,#ffffff0a);color:#fff;box-shadow:inset 0 1px 0 #ffffff24}
 .game-shell button:active{transform:translateY(1px)}
 .game-shell button:focus-visible,.game-shell a:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
 .game-shell svg{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-/* Official Project Emblem Brand Crest */
-.shell-brand{display:inline-flex;align-items:center;gap:8px;padding:3px 7px 3px 3px;border-radius:12px;text-decoration:none;color:#fff6e2;background:linear-gradient(180deg,#26244ecc,#171734d9);border:1px solid #f4ca7442;box-shadow:0 3px 10px #04061266,inset 0 1px 0 #fff4cf29;flex:none;transition:transform .15s,border-color .16s,box-shadow .16s}
-.shell-brand:hover{border-color:#ffd98280;box-shadow:0 4px 14px #04061280,0 0 12px #ffd87526}
+/* 项目徽记 */
+.shell-brand{display:inline-flex;align-items:center;gap:8px;padding:3px 7px 3px 3px;border-radius:12px;text-decoration:none;color:#fff6e2;background:linear-gradient(180deg,#24387acc,#142254d9);border:1px solid #ffd86b52;box-shadow:0 3px 10px #04061266,inset 0 1px 0 #fff4cf29;flex:none;transition:transform .15s,border-color .16s,box-shadow .16s}
+.shell-brand:hover{border-color:#ffd98299;box-shadow:0 4px 14px #04061280,0 0 12px #ffd87533}
 .shell-brand-logo{width:34px;height:34px;border-radius:50%;display:block;flex:none;filter:drop-shadow(0 2px 5px #04061280)}
 .shell-brand-text{display:grid;gap:1px;line-height:1.05}
 .shell-brand-text b{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#fff6df}
-.shell-brand-text small{font-size:8.2px;font-weight:700;letter-spacing:1.2px;color:#efc776}
+.shell-brand-text small{font-size:8.2px;font-weight:700;letter-spacing:1.2px;color:#ffd86b}
 .survivor-play .shell-brand{padding:2px;border-radius:50%}
 .survivor-play .shell-brand-logo{width:28px;height:28px}
 .survivor-play .shell-brand-text{display:none}
@@ -22,45 +22,45 @@
 .prep-brand-logo{width:50px;height:50px;border-radius:50%;flex:none;box-shadow:0 6px 18px #04061480,0 0 16px #ffd87524}
 .map-brand-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .map-brand-head h2{margin:4px 0 0}
-.map-brand-logo{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 6px 18px #04061475,0 0 16px #9ef5df22}
+.map-brand-logo{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 6px 18px #04061475,0 0 16px #ffd86b2e}
 
-/* Direct Top-Bar Game Switcher Tabs (Zero Dropdowns) */
-.shell-game-tabs{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#0f1322b8;border:1px solid #ffffff14;box-shadow:inset 0 1px 3px #04061099;flex:none}
-.shell-game-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:9px;color:#b2b0c4;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.25px;white-space:nowrap;border:1px solid transparent;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
-.shell-game-tab:hover{color:#fff8ec;background:#ffffff0d}
-.shell-game-tab.is-active{color:#fff9ee;background:linear-gradient(180deg,#39555e,#243744);border-color:#b2f2dc73;box-shadow:0 4px 14px #04081473,0 0 14px #9cead224,inset 0 1px 0 #ebfff83b}
-.shell-game-tab[data-game-tab="survivor"].is-active{background:linear-gradient(180deg,#4c3a73,#2b2148);border-color:#ffdc827a;box-shadow:0 4px 14px #06051880,0 0 14px #ffd87526,inset 0 1px 0 #fff6dc3d}
-.shell-tab-mark{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;color:#eac7a2}
+/* 双游戏顶栏直切标签 */
+.shell-game-tabs{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#08102cb8;border:1px solid #8cb4ff24;box-shadow:inset 0 1px 3px #03061299;flex:none}
+.shell-game-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:9px;color:#b8caec;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.25px;white-space:nowrap;border:1px solid transparent;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
+.shell-game-tab:hover{color:#fffaf0;background:#ffffff12}
+.shell-game-tab.is-active{color:#fffaf0;background:linear-gradient(180deg,#24449a,#152a68);border-color:#ffd86b8c;box-shadow:0 4px 14px #04081880,0 0 14px #ffd86b2b,inset 0 1px 0 #fff6dc3d}
+.shell-game-tab[data-game-tab="survivor"].is-active{background:linear-gradient(180deg,#2b4da8,#172d6e);border-color:#ffdc828c;box-shadow:0 4px 14px #060a2280,0 0 14px #ffd87526,inset 0 1px 0 #fff6dc3d}
+.shell-tab-mark{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;color:#ffd86b}
 .shell-tab-mark.is-star{color:#ffd86b}
 .shell-tab-mark svg{width:18px;height:18px;stroke:none}
 .shell-tab-short{display:none}
 
-.shell-divider{height:24px;width:1px;background:#ffffff14;flex:none}
+.shell-divider{height:24px;width:1px;background:#8cb4ff24;flex:none}
 .game-shell .shell-profile{padding:2px 8px;gap:8px;min-width:0;justify-content:flex-start;text-align:left}
-.shell-avatar{display:flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#385452,#223334);border:1px solid #c6eed942;box-shadow:0 2px 8px #05081259,inset 0 1px 0 #ffffff29;overflow:hidden;color:#edd2b2}
+.shell-avatar{display:flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#2648a0,#112052);border:1px solid #ffd86b66;box-shadow:0 2px 8px #04081866,inset 0 1px 0 #ffffff2e;overflow:hidden;color:#fff6dc}
 .shell-avatar img{width:37px;height:37px;object-fit:contain}
 .shell-avatar svg{stroke:none;width:24px;height:24px}
 .shell-identity{display:grid;gap:3px;min-width:0}
-.shell-role{font-size:12px;font-weight:500}
+.shell-role{font-size:12px;font-weight:600;color:#fffaf0}
 .shell-progress{font-size:10px;white-space:nowrap;color:var(--shell-muted);font-variant-numeric:tabular-nums}
-.shell-profile-label{font-size:11px;color:#b6b1c3;margin-left:4px}
+.shell-profile-label{font-size:11px;color:#c8daf8;margin-left:4px}
 
 .shell-actions{margin-left:auto;display:flex;gap:3px;align-items:center;flex:none}
-.game-shell .shell-labeled-action{position:relative;padding:0 10px;color:#d0cddd;font-size:12px;white-space:nowrap}
-.shell-labeled-action svg{width:16px;height:16px;color:#a5adbb}
-.game-shell .shell-shop-action{background:linear-gradient(180deg,#ffcf6e26,#f59d5614);border:1px solid #ffd57945;color:#ffe6aa}
-.game-shell .shell-shop-action svg{color:#ffd579}
-.game-shell .shell-shop-action:hover{background:linear-gradient(180deg,#ffcf6e3b,#f59d5624);color:#fff7de}
-.shell-shop-action i{position:absolute;top:2px;right:2px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#ff647c;color:#fff;font-style:normal;font-size:8.5px;font-weight:700;line-height:14px;text-align:center}
+.game-shell .shell-labeled-action{position:relative;padding:0 10px;color:#dce8ff;font-size:12px;white-space:nowrap}
+.shell-labeled-action svg{width:16px;height:16px;color:#9ec8ff}
+.game-shell .shell-shop-action{background:linear-gradient(180deg,#ffcf6e2e,#ff2e551c);border:1px solid #ffd86b59;color:#ffe8a4}
+.game-shell .shell-shop-action svg{color:#ffd86b}
+.game-shell .shell-shop-action:hover{background:linear-gradient(180deg,#ffcf6e45,#ff2e552e);color:#fffaf0}
+.shell-shop-action i{position:absolute;top:2px;right:2px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#ff2e55;color:#fff;font-style:normal;font-size:8.5px;font-weight:700;line-height:14px;text-align:center}
 .shell-event-action{position:relative}
-.shell-event-action i{position:absolute;top:3px;right:3px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#f0a365;color:#1b1726;font-style:normal;font-size:9px;font-weight:700;line-height:15px;text-align:center}
-.game-shell .shell-icon-action{width:38px;padding:0;color:#b3b6c4}
-.game-shell .shell-pause{background:linear-gradient(180deg,#c5eadb21,#95cbb812);border:1px solid #c5eadb30;box-shadow:inset 0 1px 0 #ffffff24;color:#c5eadb;margin-left:2px}
+.shell-event-action i{position:absolute;top:3px;right:3px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#ff2e55;color:#fffaf0;font-style:normal;font-size:9px;font-weight:700;line-height:15px;text-align:center}
+.game-shell .shell-icon-action{width:38px;padding:0;color:#c8daf8}
+.game-shell .shell-pause{background:linear-gradient(180deg,#ffd86b24,#78b8ff18);border:1px solid #ffd86b4a;box-shadow:inset 0 1px 0 #ffffff24;color:#ffe69c;margin-left:2px}
 
-/* Keep the requested company identity at the page's bottom without a landing page. */
-body>.corporate-footer{position:fixed;inset:auto 0 0;z-index:45;width:100%;max-width:none;height:var(--shell-bottom);margin:0;padding:4px 22px;display:flex;justify-content:center;gap:20px;border-top:1px solid #c4c4d30e;background:#141827;color:#86899b;font-size:9px;line-height:1.5}
-body>.corporate-footer .corporate-logo{width:64px;min-height:24px;flex:none}.corporate-footer .corporate-logo img{width:64px;height:24px;object-fit:contain;opacity:.7}
-body>.corporate-footer .corporate-legal{display:flex;align-items:center;gap:18px;min-width:0}body>.corporate-footer .corporate-legal p:first-child{color:#a6a6b4;letter-spacing:0}body>.corporate-footer .corporate-legal p+p{margin:0}body>.corporate-footer .corporate-legal span{font-size:9px;letter-spacing:.1px}body>.corporate-footer .corporate-link{font-size:9px;margin:0;grid-column:auto;color:#a6a6b4}
+/* 底部公司版权信息栏 */
+body>.corporate-footer{position:fixed;inset:auto 0 0;z-index:45;width:100%;max-width:none;height:var(--shell-bottom);margin:0;padding:4px 22px;display:flex;justify-content:center;gap:20px;border-top:1px solid #8cb4ff1a;background:#0a1330;color:#9cb0d8;font-size:9px;line-height:1.5}
+body>.corporate-footer .corporate-logo{width:64px;min-height:24px;flex:none}.corporate-footer .corporate-logo img{width:64px;height:24px;object-fit:contain;opacity:.78}
+body>.corporate-footer .corporate-legal{display:flex;align-items:center;gap:18px;min-width:0}body>.corporate-footer .corporate-legal p:first-child{color:#bdd0f2;letter-spacing:0}body>.corporate-footer .corporate-legal p+p{margin:0}body>.corporate-footer .corporate-legal span{font-size:9px;letter-spacing:.1px}body>.corporate-footer .corporate-link{font-size:9px;margin:0;grid-column:auto;color:#c8daf8}
 
 @media(max-width:980px){
   .game-shell{gap:7px}
@@ -105,3 +105,15 @@ body>.corporate-footer .corporate-legal{display:flex;align-items:center;gap:18px
   .game-shell .shell-icon-action{width:25px}
 }
 @media(prefers-reduced-motion:reduce){.game-shell button,.shell-game-tab{transition:none}}
+
+@media(max-width:640px){
+  .game-shell .shell-help-action{display:none}
+  .game-shell .shell-game-tabs{flex:1 1 auto;min-width:0}
+}
+@media(max-width:350px){
+  .game-shell{gap:2px;padding:4px 3px}
+  .game-shell .shell-game-tab{padding:0 3px;font-size:9px;min-width:0}
+  .game-shell .shell-actions{gap:1px}
+  .game-shell .shell-actions .shell-labeled-action{min-width:24px;padding:0 2px;font-size:9px}
+  .game-shell .shell-actions .shell-icon-action{width:24px}
+}

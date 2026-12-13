@@ -16,6 +16,7 @@ const definitions = [
   {id:'midautumn',base:0,title:'月饼里的地图',subtitle:'走到月亮下面，就离团圆近了一点。',anchors:[470,1420],hint:'压住桂花踏板，让拾光找到桂花糖、月饼模和圆邮票。',giftNames:['一小罐桂花糖','刻着小路的月饼模','远方寄来的圆邮票']},
 ];
 
+/** authorStage：封装当前模块的子流程逻辑并维护边界安全。 */
 function authorStage(definition) {
   const level = getDreamLevel(definition.base);
   Object.assign(level, {
@@ -90,6 +91,7 @@ function authorStage(definition) {
 }
 
 export const FESTIVAL_LEVELS = definitions.map(authorStage);
+/** getFestivalLevel：根据查询条件与状态安全解析并返回目标数据。 */
 export function getFestivalLevel(id='halloween') {
   const level=FESTIVAL_LEVELS.find(item=>item.festivalId===id);
   return level ? JSON.parse(JSON.stringify(level)) : null;

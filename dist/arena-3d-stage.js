@@ -18,6 +18,7 @@ const TAU = Math.PI * 2;
 const HALF_PI = Math.PI * 0.5;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const finite = (v, fb = 0) => (Number.isFinite(v) ? v : fb);
+/** shortestAngleDelta：封装当前模块的子流程逻辑并维护边界安全。 */
 function shortestAngleDelta(from, to) {
   let d = (to - from) % TAU;
   if (d > Math.PI) d -= TAU;
@@ -26,6 +27,7 @@ function shortestAngleDelta(from, to) {
 }
 
 let sharedArenaRenderer = null;
+/** getArena3DRenderer：根据查询条件与状态安全解析并返回目标数据。 */
 function getArena3DRenderer() {
   if (sharedArenaRenderer && !sharedArenaRenderer.isLost()) return sharedArenaRenderer;
   sharedArenaRenderer = createDioramaRenderer();
@@ -33,6 +35,7 @@ function getArena3DRenderer() {
 }
 
 /** Draw unmistakable +Z-Upright 3D Damaging Enemy Projectile (Lit Fuse-Bomb or Boss Horned Skull-Bomb). */
+/** 绘制《再活一局》高辨识度 3D 敌方投射物（点燃引信炸弹与首领角冠骷髅弹）。 */
 export function draw3DArenaEnemyShot(r, b, animT = 0, reduced = false) {
   const s = r.stack;
   const rad = Math.max(6.4, finite(b.r, 6) * 1.18);
@@ -89,7 +92,7 @@ export function draw3DArenaEnemyShot(r, b, animT = 0, reduced = false) {
     // Upright (+Z) 3D Sizzling Glossy Black-Red Cartoon Fuse-Bomb + Ember Gyro-Disc!
     s.push().rotateX(HALF_PI).rotateY(shotYaw).rotateZ(Math.sin(spin) * 0.18);
     s.push().scale(rad * 1.22, rad * 1.22, rad * 1.22);
-    r.draw('sphere', '#231c30', { roughness: 0.20, emissive: 0.08, rim: 0.68, rimColor: '#ff4757' });
+    r.draw('sphere', '#b8253c', { roughness: 0.20, emissive: 0.22, rim: 0.72, rimColor: '#ff7a52' });
     s.pop();
     s.push().rotateY(-spin * 0.6).scale(rad * 1.48, 1.2, rad * 1.48);
     r.draw('ringedDisc', '#ff8c42', { alpha: 0.44, emissive: 0.90, doubleSided: true, depthWrite: false });
@@ -141,6 +144,7 @@ export function draw3DArenaEnemyShot(r, b, animT = 0, reduced = false) {
  * Draw +Z-Upright 3D Interactive Astral Shrine standing perpendicular to the XY cosmic plane.
  * Strictly uses ZERO `gem` and ZERO `head` meshes!
  */
+/** 绘制战场中的 3D 星界祭坛底座、悬浮符文环与充能光柱。 */
 export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   const s = r.stack;
   const kind = shrine.kind || 'frenzy';
@@ -156,9 +160,12 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   }
 
   s.push().translate(shrine.x, -shrine.y, 1.2);
-  // Outer capture zone ring + Runic Sanctuary Floor Seal lying flat on the XY cosmic plane
+  // v129.0.0: Dark-Velvet Contrast Base Moat + Outer Capture Zone Ring & Sanctuary Seal
+  s.push().translate(0, 0, -0.7).rotateX(HALF_PI).scale(rad * 1.04, 0.65, rad * 1.04);
+  r.draw('cylinder', '#050818', { alpha: 0.58, roughness: 0.92, depthWrite: false });
+  s.pop();
   s.push().translate(0, 0, -0.4).rotateZ(-spin * 0.25).rotateX(HALF_PI).scale(rad * 0.92, 1.6, rad * 0.92);
-  r.draw('ringedDisc', coreCol, { alpha: 0.22 + charge * 0.24, emissive: 0.86, aniso: 1.0, doubleSided: true, depthWrite: false });
+  r.draw('ringedDisc', coreCol, { alpha: 0.26 + charge * 0.24, emissive: 0.88, aniso: 1.0, doubleSided: true, depthWrite: false });
   s.pop();
   s.push().rotateZ(spin * 0.35).rotateX(HALF_PI).scale(rad, 3.0, rad);
   r.draw('thinTorus', coreCol, { alpha: 0.58 + charge * 0.36, emissive: 0.88, depthWrite: false });
@@ -184,6 +191,9 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   s.push().translate(0, -2.2, 0).scale(16.2, 1.8, 16.2);
   r.draw('torus', '#f5c96b', { roughness: 0.20, emissive: 0.35 });
   s.pop();
+  s.push().translate(0, -4.8, 0).rotateX(HALF_PI).rotateZ(-spin * 0.65).scale(19.2, 19.2, 1.3);
+  r.draw('thinTorus', coreCol, { alpha: 0.62, emissive: 0.88, depthWrite: false });
+  s.pop();
   for (let cb = 0; cb < 4; cb++) {
     const ca = (cb / 4) * TAU;
     s.push().rotateY(ca).translate(15.2, -0.6, 0);
@@ -192,6 +202,9 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
     s.pop();
     s.push().translate(0, 1.4, 0).rotateZ(HALF_PI).scale(1.9, 1.9, 0.75);
     r.draw('crescent3d', '#ffe8a2', { roughness: 0.16, emissive: 0.78 });
+    s.pop();
+    s.push().translate(0, 2.5, 0).scale(1.15);
+    r.draw('star3d', '#fff4cc', { emissive: 0.92 });
     s.pop();
     s.pop();
   }
@@ -257,6 +270,11 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
       s.pop();
     }
   }
+  for (const cSide of [-1, 1]) {
+    s.push().rotateY(-spin * 1.1).translate(cSide * (7.8 + charge * 1.6), 0, 0).rotateZ(cSide * HALF_PI).scale(2.8, 2.8, 0.95);
+    r.draw('crescent3d', '#ffe8a4', { alpha: 0.88, emissive: 0.92 });
+    s.pop();
+  }
   s.push().rotateY(spin * 1.5).scale(6.8 + charge * 2.2);
   r.draw(kind === 'radiance' ? 'heart3d' : 'star3d', kind === 'radiance' ? '#ff6e9c' : accentCol, {
     emissive: 0.96,
@@ -282,10 +300,14 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
   const lidCol = flash ? '#fffaf0' : '#ff9fd0';
 
   if (typeof r.drawHalo === 'function') {
-    r.drawHalo(pod.x, -pod.y, 0.8, 32, 32, '#ff94c8', 0.40);
+    r.drawHalo(pod.x, -pod.y, 0.8, 36, 36, '#ffd898', 0.46);
   }
 
   s.push().translate(pod.x, -pod.y, 1.2);
+  // v129.0.0: Dark-Velvet Contrast Base Moat under Meteor Gift Pod
+  s.push().translate(0, 0, -0.6).rotateX(HALF_PI).scale(27.5, 0.6, 27.5);
+  r.draw('cylinder', '#050818', { alpha: 0.58, roughness: 0.92, depthWrite: false });
+  s.pop();
   if (flash && !reduced) {
     s.push().translate(0, 0, 10 + bob).rotateZ(-spin * 1.6).rotateX(HALF_PI).scale(32, 2.0, 32);
     r.draw('ringedDisc', '#ffe699', { alpha: 0.64, emissive: 0.98, doubleSided: true, depthWrite: false });
@@ -303,6 +325,12 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
   s.push().rotateZ(-spin * 0.5).rotateX(HALF_PI).scale(24, 2.6, 24);
   r.draw('thinTorus', '#ff94c8', { alpha: 0.68, emissive: 0.88, depthWrite: false });
   s.pop();
+  for (let ps = 0; ps < 4; ps++) {
+    const pa = (ps / 4) * TAU - spin * 0.5;
+    s.push().translate(Math.cos(pa) * 24, Math.sin(pa) * 24, 0.6).scale(1.35);
+    r.draw('star3d', '#fff2be', { emissive: 0.92, depthWrite: false });
+    s.pop();
+  }
 
   s.push().translate(0, 0, 11 + bob).rotateX(HALF_PI).rotateY(spin * 0.55).scale(pop, 2 - pop, pop);
   s.push().scale(17.5, 14.8, 17.5);
@@ -330,6 +358,9 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
   for (const side of [-1, 1]) {
     s.push().translate(side * 3.8, 10.6, 0).rotateZ(side * -0.55).scale(3.6, 3.6, 2.2);
     r.draw('heart3d', '#ffe680', { emissive: 0.72, roughness: 0.18 });
+    s.pop();
+    s.push().translate(side * 5.2, 11.4, 0).rotateZ(side * HALF_PI).scale(2.1, 2.1, 0.8);
+    r.draw('crescent3d', '#fff0a6', { emissive: 0.86, roughness: 0.16 });
     s.pop();
     s.push().translate(side * 7.2, 6.4, 2.2).rotateZ(side * 0.45).scale(2.8, 9.5, 2.8);
     r.draw('twistedRibbon', '#ffe896', { emissive: 0.78, doubleSided: true });
@@ -390,20 +421,37 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   const tailWag = reducedMotion ? 0.25 : Math.sin(t * (celebrating ? 9.5 : 6.2)) * (celebrating ? 0.52 : 0.35);
 
   s.push().translate(0, bob, 0).rotateY(joySpin).rotateZ(tilt);
+  // v129.0.0: Dark-Velvet Contrast Cushion + Mini Sunrise-Apricot Courier Satchel + Celebrating Heart-Star Burst!
+  s.push().translate(0, -6.8, 0).scale(10.6, 0.45, 10.6);
+  r.draw('cylinder', '#050818', { alpha: 0.54, roughness: 0.92, depthWrite: false });
+  s.pop();
   if (royal) {
-    s.push().translate(0, -6.5, 0).rotateX(Math.PI * 0.5).rotateZ(t * 2.4).scale(11.5, 11.5, 1.8);
-    r.draw('thinTorus', '#ffd86b', { alpha: 0.78, emissive: 0.90, depthWrite: false });
+    s.push().translate(0, -6.5, 0).rotateX(Math.PI * 0.5).rotateZ(t * 2.4).scale(11.8, 11.8, 1.8);
+    r.draw('thinTorus', '#ffd86b', { alpha: 0.82, emissive: 0.92, depthWrite: false });
     s.pop();
   }
-  // Plump cream cat-dumpling body + coral-gold space collar
+  if (celebrating) {
+    for (const cSide of [-1, 1]) {
+      s.push().translate(cSide * 8.4, 7.6, 2.2).rotateZ(cSide * -0.22).scale(1.85, 1.85, 1.2);
+      r.draw('heart3d', '#ff8db8', { alpha: 0.92, emissive: 0.92, depthWrite: false });
+      s.pop();
+    }
+  }
+  // Plump cream cat-dumpling body + coral-gold space collar + mini astral courier satchel
   s.push().scale(7.6, 7.2, 7.4);
-  r.draw('sphere', '#fff7eb', { roughness: 0.32, subsurface: 0.55, rim: 0.45 });
+  r.draw('sphere', '#fff9ee', { roughness: 0.28, subsurface: 0.55, emissive: 0.28, rim: 0.72, rimColor: '#fff4c4' });
   s.pop();
-  s.push().translate(0, -3.8, 0).rotateX(HALF_PI).rotateZ(reducedMotion ? 0.2 : -t * 1.8).scale(8.2, 8.2, 1.0);
-  r.draw('ringedDisc', royal ? '#ffe89c' : '#9ef6ff', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
+  s.push().translate(-6.6, -1.6, -0.8).rotateZ(0.18).scale(1.85, 3.0, 3.4);
+  r.draw('softBox', '#ff9438', { roughness: 0.36, emissive: 0.32, rim: 0.68, rimColor: '#fff4cc' });
+  s.pop();
+  s.push().translate(-7.6, -1.4, -0.8).rotateY(-HALF_PI).scale(0.85);
+  r.draw('star3d', '#ffe888', { emissive: 0.92 });
+  s.pop();
+  s.push().translate(0, -3.8, 0).rotateX(HALF_PI).rotateZ(reducedMotion ? 0.2 : -t * 1.8).scale(8.5, 8.5, 1.0);
+  r.draw('ringedDisc', '#ffe89c', { alpha: 0.52, emissive: 0.94, doubleSided: true, depthWrite: false });
   s.pop();
   s.push().translate(0, -3.8, 0).scale(6.2, 1.6, 6.2);
-  r.draw('torus', royal ? '#ffc857' : '#7ec8ff', { roughness: 0.22, emissive: 0.35 });
+  r.draw('torus', royal ? '#ffc857' : '#ff9468', { roughness: 0.22, emissive: 0.44 });
   s.pop();
   // Cat ears + inner pink
   for (const side of [-1, 1]) {
@@ -432,7 +480,10 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
     s.push().translate(side * 4.2, -0.8, 6.1).scale(1.5, 0.9, 0.6);
     r.draw('lowSphere', '#ff8da8', { alpha: 0.72, depthWrite: false });
     s.pop();
-    // Cute stubby cream front paws with rosy paw pads
+    // Cute stubby cream front paws with rosy paw pads & starlight cuff rings
+    s.push().translate(side * 3.8, -3.4, 4.4).rotateX(0.35).scale(1.9, 0.55, 1.9);
+    r.draw('thinTorus', royal ? '#ffe484' : '#9eeeff', { alpha: 0.82, emissive: 0.84 });
+    s.pop();
     s.push().translate(side * 3.8, -4.6, 5.2).scale(1.95, 1.45, 2.2);
     r.draw('sphere', '#fff7eb', { roughness: 0.34 });
     s.pop();
@@ -540,6 +591,12 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   s.push().translate(0, 9.6, 1.8).rotateZ(HALF_PI).scale(1.85, 1.85, 0.72);
   r.draw('crescent3d', '#ffe8a2', { emissive: 0.90, roughness: 0.16 });
   s.pop();
+  s.push().translate(0, 10.6, 1.8).rotateZ(reducedMotion ? 0.2 : t * 2.2).scale(2.4, 2.4, 0.65);
+  r.draw('thinTorus', '#9ef6ff', { alpha: 0.80, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.2, 1.8).scale(1.1);
+  r.draw('star3d', '#fff6dc', { emissive: 0.94 });
+  s.pop();
   for (const hSide of [-1, 1]) {
     s.push().translate(hSide * 8.8, -0.6, 1.2).rotateZ(hSide * -HALF_PI).scale(1.35, 1.1, 1.35);
     r.draw('bellDome', '#ffd86b', { emissive: 0.84, roughness: 0.16 });
@@ -639,15 +696,15 @@ export function draw3DSurvivorHero(r, {
       ? (1.03 - hopPhase * 0.04)
       : (1 - breathe * 0.016);
 
-  const faceCream = boneColor === '#cbb8f5' ? '#e5dcff' : boneColor === '#9ee8ff' ? '#d9f6ff' : '#fff7eb';
-  const cloakCol = variant === 'witch' ? '#6c92f4' : variant === 'rogue' ? '#ff7a6b' : '#967cf2';
-  const cloakTrim = variant === 'witch' ? '#fff3d6' : variant === 'rogue' ? '#fff0dc' : '#fff5e4';
-  const bootCol = variant === 'witch' ? '#5674cc' : variant === 'rogue' ? '#e05a52' : '#7b63d4';
+  const faceCream = boneColor === '#cbb8f5' ? '#e5dcff' : boneColor === '#9ee8ff' ? '#d9f6ff' : '#fffaf0';
+  const cloakCol = variant === 'witch' ? '#ff6fa8' : variant === 'rogue' ? '#ff844b' : '#ff9f43';
+  const cloakTrim = variant === 'witch' ? '#fff4dc' : variant === 'rogue' ? '#fff3de' : '#fff6e4';
+  const bootCol = variant === 'witch' ? '#e0528c' : variant === 'rogue' ? '#e8642c' : '#e67e22';
   const irisCol = variant === 'witch' ? '#3cd6b8' : variant === 'rogue' ? '#ff8b5e' : '#56b4ff';
   const irisGlowCol = variant === 'witch' ? '#b8fff0' : variant === 'rogue' ? '#ffe0b8' : '#b8ebff';
-  const skinMat = { alpha: opacity, roughness: 0.36, subsurface: 0.65, rim: 0.44 };
-  const cloakMat = { alpha: opacity, roughness: 0.44, subsurface: 0.32, rim: 0.48, aniso: 0.38 };
-  const goldMat = { alpha: opacity, roughness: 0.16, rim: 0.62 };
+  const skinMat = { alpha: opacity, roughness: 0.32, subsurface: 0.65, emissive: 0.24, rim: 0.68, rimColor: '#fff6d8' };
+  const cloakMat = { alpha: opacity, roughness: 0.36, subsurface: 0.34, emissive: 0.28, rim: 0.72, rimColor: '#ffeab4', aniso: 0.42 };
+  const goldMat = { alpha: opacity, roughness: 0.16, emissive: 0.34, rim: 0.68, rimColor: '#fff8dc' };
 
   s.push().translate(0, bob + celJump + atkHop, 0).rotateY(yaw).rotateX(lean).rotateZ(waddleRoll).scale(squashXZ, squashY, squashXZ);
 
@@ -708,6 +765,13 @@ export function draw3DSurvivorHero(r, {
   s.push().translate(0, 17.8, 10.6).scale(1.25, 1.0, 1.25);
   r.draw('bellDome', variant === 'witch' ? '#9ef8e2' : '#ffd86b', { alpha: opacity, roughness: 0.16, emissive: 0.74 });
   s.pop();
+  // v132.0.0: Sunlit Astral Waist Sash & Golden Buckle Star across all 3 Heroes!
+  s.push().translate(0, 10.6, 0.2).rotateX(HALF_PI).scale(13.2, 12.6, 1.5);
+  r.draw('thinTorus', '#ffe082', { alpha: opacity * 0.90, emissive: 0.56, roughness: 0.20 });
+  s.pop();
+  s.push().translate(0, 10.6, 12.6).rotateZ(t * 1.9).scale(2.05);
+  r.draw('star3d', '#fff8de', { alpha: opacity, emissive: 0.94 });
+  s.pop();
   for (const cSide of [-1, 1]) {
     s.push().translate(cSide * 3.8, 21.0, 10.2).rotateZ(cSide * -0.26).scale(cSide * 2.6, 1.35, 0.85);
     r.draw('wing', '#fff6de', { alpha: opacity, roughness: 0.20, emissive: 0.68 });
@@ -754,6 +818,9 @@ export function draw3DSurvivorHero(r, {
       s.pop();
     }
     for (const ang of [-0.55, 0, 0.55]) {
+      s.push().rotateY(ang).translate(0, 8.0, -13.5 - capeFlare * 0.8).scale(2.1, 2.1, 0.55);
+      r.draw('thinTorus', '#ffd86b', { alpha: opacity * 0.85, emissive: 0.78 });
+      s.pop();
       s.push().rotateY(ang).translate(0, 8.0, -13.6 - capeFlare * 0.8).scale(1.55);
       r.draw('star3d', '#ffe484', { alpha: opacity, emissive: 0.82 });
       s.pop();
@@ -800,7 +867,7 @@ export function draw3DSurvivorHero(r, {
     r.draw('ringedDisc', '#8ef5de', { alpha: opacity * 0.52, emissive: 0.90, doubleSided: true, depthWrite: false });
     s.pop();
     s.push().scale(5.4, 6.8, 1.8);
-    r.draw('softBox', '#523c96', cloakMat);
+    r.draw('softBox', '#d94f8a', cloakMat);
     s.pop();
     s.push().translate(0.3, 0, 0.2).scale(4.8, 6.0, 1.3);
     r.draw('softBox', '#fff5dc', { alpha: opacity, roughness: 0.36 });
@@ -904,7 +971,7 @@ export function draw3DSurvivorHero(r, {
     s.pop();
     s.push().translate(10.8, 10.6, 6.6).rotateY(0.55).rotateZ(-0.15);
     s.push().scale(3.8, 4.2, 2.4);
-    r.draw('softBox', '#7b4c6e', cloakMat);
+    r.draw('softBox', '#d95f4e', cloakMat);
     s.pop();
     s.push().translate(0, 1.6, 1.35).rotateZ(HALF_PI).scale(1.45, 1.45, 0.55);
     r.draw('crescent3d', '#ffe8a2', { alpha: opacity, roughness: 0.16, emissive: 0.78 });
@@ -993,6 +1060,9 @@ export function draw3DSurvivorHero(r, {
         r.draw('wing', '#fff7fc', { alpha: opacity, roughness: 0.28, emissive: 0.32, aniso: 0.85 });
         s.pop();
       }
+      s.push().translate(0, 7.6, 0).scale(2.2, 1.5, 2.2);
+      r.draw('bellDome', '#ffd86b', { alpha: opacity, roughness: 0.16, emissive: 0.76 });
+      s.pop();
       s.push().translate(0, 10.6, 0).rotateY(t * 2.8 + atk * 4).scale(4.4 + atk * 1.4);
       r.draw('star3d', '#ffe066', { alpha: opacity, emissive: 0.95, roughness: 0.12 });
       s.pop();
@@ -1065,11 +1135,17 @@ export function draw3DSurvivorHero(r, {
     s.push().scale(arcScale, arcScale, 3.0);
     r.draw('thinTorus', waveCol, { alpha: opacity * atk * 0.84, emissive: 0.96, depthWrite: false });
     s.pop();
+    s.push().scale(arcScale * 0.62, arcScale * 0.62, 1.1);
+    r.draw('ringedDisc', waveCol, { alpha: opacity * atk * 0.36, emissive: 0.94, doubleSided: true, depthWrite: false });
+    s.pop();
     s.push().scale(arcScale * 0.78, arcScale * 0.78, 3.6);
     r.draw('crescent3d', '#fff8dc', { alpha: opacity * atk * 0.72, emissive: 0.98, depthWrite: false });
     s.pop();
     s.push().translate(0, arcScale * 0.65, 1.2).scale(2.1, 1.8, 2.1);
     r.draw('bellDome', '#ffd86b', { alpha: opacity * atk * 0.88, emissive: 0.90, depthWrite: false });
+    s.pop();
+    s.push().translate(0, arcScale * 0.82, 1.4).scale(2.2 + atk);
+    r.draw('star3d', '#fff6dc', { alpha: opacity * atk * 0.94, emissive: 0.98, depthWrite: false });
     s.pop();
     for (const aSide of [-1, 1]) {
       s.push().translate(aSide * arcScale * 0.72, 0, 0.8).rotateZ(aSide * -0.32).scale(aSide * 4.4, 2.2, 1.1);
@@ -1198,30 +1274,36 @@ export function draw3DSurvivorHero(r, {
   if (variant === 'witch') {
     for (const side of [-1, 1]) {
       s.push().translate(side * 13.8, 1.5, 6.2).rotateZ(side * (0.16 + Math.sin(t * 4.2 + side) * 0.08)).scale(3.8, 11.5, 3.6);
-      r.draw('hairLock', '#d8c2ff', cloakMat);
+      r.draw('hairLock', '#ffd6ea', cloakMat);
       s.pop();
     }
     s.push().translate(0, 11.8, 0).rotateZ(-0.10 + Math.sin(t * 3.2) * 0.03);
     s.push().scale(25.4, 2.8, 25.4);
-    r.draw('cylinder', '#7a68cc', cloakMat);
+    r.draw('cylinder', '#ff7eb3', cloakMat);
     s.pop();
     s.push().translate(0, 3.4, 0).scale(14.2, 3.4, 14.2);
-    r.draw('torus', '#ffadd2', { alpha: opacity, roughness: 0.28 });
+    r.draw('torus', '#ffe488', { alpha: opacity, roughness: 0.24, emissive: 0.32 });
     s.pop();
     for (const bs of [-1, 1]) {
       s.push().translate(-11.5 + bs * 2.6, 4.2, 8.8).rotateZ(bs * 1.35).scale(2.8, 2.8, 1.8);
-      r.draw('heart3d', '#ff8ab8', { alpha: opacity, emissive: 0.45 });
+      r.draw('heart3d', '#ffe078', { alpha: opacity, emissive: 0.55 });
       s.pop();
     }
     s.push().translate(0, 0.4, 0).rotateX(Math.PI * 0.5).scale(25.8, 25.8, 1.8);
-    r.draw('thinTorus', '#ffe48a', { alpha: opacity * 0.85, emissive: 0.68 });
+    r.draw('thinTorus', '#ffe48a', { alpha: opacity * 0.90, emissive: 0.78 });
     s.pop();
     s.push().translate(1.6, 13.2, -1).rotateZ(-0.22).scale(13.5, 22.4, 13.5);
-    r.draw('cone', '#6654b8', cloakMat);
+    r.draw('cone', '#ec5b98', cloakMat);
     s.pop();
     s.push().translate(0, 4.8, 14.4).scale(4.4, 4.4, 2.5);
     r.draw('star3d', '#ffe268', { alpha: opacity, emissive: 0.92 });
     s.pop();
+    // v131.0.0: Twin-Winged Sun-Gold Hat-Brim Brooch on Witch!
+    for (const brSide of [-1, 1]) {
+      s.push().translate(brSide * 4.8, 4.6, 13.8).rotateZ(brSide * -0.24).scale(brSide * 2.6, 1.35, 0.85);
+      r.draw('wing', '#fff6dc', { alpha: opacity * 0.94, emissive: 0.88 });
+      s.pop();
+    }
     s.push().translate(6.8, 21.4, -1.2).rotateZ(0.38).scale(3.9, 3.9, 1.5);
     r.draw('crescent3d', '#ffe288', { alpha: opacity, emissive: 0.88, roughness: 0.16 });
     s.pop();
@@ -1241,24 +1323,27 @@ export function draw3DSurvivorHero(r, {
       s.push().translate(bSide * 14.2, -0.8, 4.5).rotateZ(chimeSwing).scale(2.1, 2.4, 2.1);
       r.draw('bellDome', '#9ef5e2', { alpha: opacity, emissive: 0.78, roughness: 0.18 });
       s.pop();
+      s.push().translate(bSide * 14.2, -3.2, 4.5).rotateY(t * 2.6 * bSide).scale(1.25);
+      r.draw('star3d', '#ffe888', { alpha: opacity, emissive: 0.92 });
+      s.pop();
     }
     s.pop();
   } else if (variant === 'rogue') {
     s.push().translate(0, 3.2, -1.4).scale(18.8, 17.0, 17.8);
-    r.draw('sphere', '#ff7a6b', cloakMat);
+    r.draw('sphere', '#ff844b', cloakMat);
     s.pop();
     s.push().translate(0, 12.6, 15.8).rotateZ(HALF_PI).scale(3.8, 3.8, 1.4);
     r.draw('crescent3d', '#ffe488', { alpha: opacity, emissive: 0.86, roughness: 0.18 });
     s.pop();
     s.push().translate(0, 14.2, 16.4).rotateZ(t * 2.6).scale(2.1);
-    r.draw('star3d', '#9ef6ff', { alpha: opacity, emissive: 0.94 });
+    r.draw('star3d', '#fff4be', { alpha: opacity, emissive: 0.96 });
     s.pop();
     for (const side of [-1, 1]) {
       const earWag = Math.sin(t * (walking ? 9.8 : 4.2) + side * 1.2) * (walking ? 0.16 : 0.08);
       const dashFold = dashing ? -0.48 : 0;
       s.push().translate(side * 8.6, 18.6, 0.5).rotateX(dashFold).rotateZ(side * (-0.18 + earWag));
       s.push().scale(4.5, 11.8, 3.7);
-      r.draw('cone', '#ff7a6b', cloakMat);
+      r.draw('cone', '#ff844b', cloakMat);
       s.pop();
       s.push().translate(0, -0.8, 1.55).scale(2.5, 7.6, 1.8);
       r.draw('cone', '#ffd0d8', { alpha: opacity, roughness: 0.4 });
@@ -1291,6 +1376,21 @@ export function draw3DSurvivorHero(r, {
       r.draw('hairLock', '#fff0d8', cloakMat);
       s.pop();
     }
+    // v130.0.0: Twin Sunrise-Gold Shoulder Epaulette Clasps on Rogue!
+    for (const eSide of [-1, 1]) {
+      s.push().translate(eSide * 9.8, -11.2, 2.2).rotateZ(eSide * -0.24).scale(1.65, 1.25, 1.65);
+      r.draw('bellDome', '#ffd86b', { alpha: opacity, roughness: 0.18, emissive: 0.82 });
+      s.pop();
+      s.push().translate(eSide * 10.4, -10.2, 2.6).scale(1.15);
+      r.draw('star3d', '#fff4be', { alpha: opacity, emissive: 0.94 });
+      s.pop();
+    }
+    s.push().translate(0.55, -18.4, -7.8).scale(1.45, 1.15, 1.45);
+    r.draw('bellDome', '#ffd86b', { alpha: opacity, roughness: 0.18, emissive: 0.76 });
+    s.pop();
+    s.push().translate(0.55, -20.2, -7.8).rotateY(t * 2.8).scale(1.35);
+    r.draw('star3d', '#ffe898', { alpha: opacity, emissive: 0.90 });
+    s.pop();
   } else {
     for (const side of [-1, 1]) {
       const earWiggle = Math.sin(t * 4.4 + side) * 0.10;
@@ -1324,6 +1424,10 @@ export function draw3DSurvivorHero(r, {
     s.push().translate(0, 8.8, 0).rotateY(t * 2.8).scale(2.45);
     r.draw('star3d', '#fff6d2', { alpha: opacity, emissive: 0.96 });
     s.pop();
+    // v130.0.0: Front Royal Sun-Crest Brow Star on Bone's Crown!
+    s.push().translate(0, -1.6, 10.4).rotateZ(t * 2.1).scale(1.85);
+    r.draw('star3d', '#fff8de', { alpha: opacity, emissive: 0.98 });
+    s.pop();
     s.push().translate(0, -2.2, 0).scale(10.2, 1.6, 10.2);
     r.draw('torus', '#ffe89c', goldMat);
     s.pop();
@@ -1353,6 +1457,7 @@ export function draw3DSurvivorHero(r, {
  * Draw Unmistakable Cute-Danger 3D Arena Enemy or 3-Stage Boss!
  * Features reactive hit-squash, chattering skull jaws, bomb-heave windups & TNT charge trembles — zero blue diamonds!
  */
+/** 根据怪物种族、精英词缀与受击状态绘制高对比度 3D 敌军立体模型。 */
 export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0) {
   const s = r.stack;
   const age = Number.isFinite(e.age) ? e.age : time;
@@ -1365,6 +1470,12 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
   const tint = hex => (flash ? '#fff4da' : slow ? '#b8ecff' : hex);
 
   s.push().rotateY(yawOffset).scale(hitPopX, hitPopY, hitPopX);
+  if (e.boss || windup > 0.08) {
+    const warnR = Math.max(15, (e.r || 18) * (e.boss ? 1.18 : 1.05));
+    s.push().translate(0, 0.8, 0).rotateX(HALF_PI).scale(warnR, warnR, 1.4);
+    r.draw('thinTorus', '#ff4d6a', { alpha: e.boss ? 0.72 : 0.45 + windup * 0.4, emissive: 0.90, depthWrite: false });
+    s.pop();
+  }
 
   if (flash && !reduced) {
     const hitR = Math.max(14, (e.r || 16) * 1.12);
@@ -1415,10 +1526,10 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
         }
       }
       s.push().translate(0, 16, 0).scale(20.5 + windup * 1.4, 29, 17.5 + windup * 1.2);
-      r.draw('coat', tint('#4a253b'), { roughness: 0.50, rim: 0.52, rimColor: '#ff5263' });
+      r.draw('coat', tint('#b82e4c'), { roughness: 0.42, emissive: 0.18, rim: 0.62, rimColor: '#ff7a8a' });
       s.pop();
       s.push().translate(0, 27.5, 1.2).scale(16.2, 3.6, 15.2);
-      r.draw('torus', tint('#6c3350'), { roughness: 0.44 });
+      r.draw('torus', tint('#d93b5c'), { roughness: 0.36, emissive: 0.22 });
       s.pop();
       for (const side of [-1, 1]) {
         s.push().translate(side * 16.5, 29.0, 0).rotateZ(side * -0.45).scale(5.4, 5.4, 3.2);
@@ -1489,7 +1600,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       r.draw('bellDome', '#f0c46c', { roughness: 0.24, emissive: 0.28, doubleSided: true });
       s.pop();
       s.push().translate(0, -5.5, 0).scale(8.6 * bombPulse, 8.6 * bombPulse, 8.6 * bombPulse);
-      r.draw('sphere', '#231c30', { roughness: 0.20, rim: 0.68, rimColor: '#ff3b4e' });
+      r.draw('sphere', '#b8253c', { roughness: 0.20, emissive: 0.20, rim: 0.72, rimColor: '#ff7a52' });
       s.pop();
       s.push().translate(0, -5.5, 0).scale(9.6 * bombPulse, 9.6 * bombPulse, 1.8);
       r.draw('thinTorus', '#f0c46c', { roughness: 0.22, emissive: 0.32 });
@@ -1519,7 +1630,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
         s.pop();
       }
       s.push().translate(0, 18, -2).scale(21, 31, 17.5);
-      r.draw('coat', tint('#6e2842'), { roughness: 0.44, rim: 0.55, rimColor: '#ff5964' });
+      r.draw('coat', tint('#c92e4e'), { roughness: 0.38, emissive: 0.18, rim: 0.64, rimColor: '#ff7888' });
       s.pop();
       s.push().translate(0, 23, 14.2).rotateZ(Math.PI).scale(10.5, 8.2, 2.8);
       r.draw('arch', '#ff5263', { roughness: 0.26, emissive: 0.42 });
@@ -1575,7 +1686,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       for (const side of [-1, 1]) {
         s.push().translate(side * 19.5, 30, 1).rotateZ(side * -0.25);
         s.push().scale(9.6, 8.2, 9.6);
-        r.draw('sphere', tint('#261e35'), { roughness: 0.22, rim: 0.6, rimColor: '#ff4757' });
+        r.draw('sphere', tint('#a82846'), { roughness: 0.22, emissive: 0.18, rim: 0.68, rimColor: '#ff6e7e' });
         s.pop();
         s.push().translate(side * 4.2, 7.2, 0).rotateZ(side * -0.35).scale(3.0, 8.8, 3.0);
         r.draw('cone', '#ff4757', { emissive: 0.55 });
@@ -1606,7 +1717,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
         s.pop();
       }
       s.push().translate(0, 22, 0).scale(9.2 * (1 + windup * 0.2), 9.2 * (1 + windup * 0.2), 9.2 * (1 + windup * 0.2));
-      r.draw('sphere', '#231c30', { roughness: 0.22, rim: 0.65, rimColor: '#ff4757' });
+      r.draw('sphere', '#b8253c', { roughness: 0.22, emissive: 0.20, rim: 0.70, rimColor: '#ff7a52' });
       s.pop();
       if (windup > 0.04) {
         s.push().translate(0, 22, 0).rotateZ(age * 6.5).scale(15.5 * (0.85 + windup * 0.35), 15.5 * (0.85 + windup * 0.35), 1.8);
@@ -1717,7 +1828,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
         const bScale = 5.4 * (1 + windup * 0.25);
         s.push().translate(Math.cos(ea) * 30, 28 + Math.sin(ea * 2) * 5 + windup * 3, Math.sin(ea) * 24);
         s.push().scale(bScale, bScale, bScale);
-        r.draw('sphere', '#231c30', { roughness: 0.20, rim: 0.68, rimColor: '#ff3b4e' });
+        r.draw('sphere', '#b8253c', { roughness: 0.20, emissive: 0.20, rim: 0.72, rimColor: '#ff7a52' });
         s.pop();
         s.push().translate(0, 6.8, 0).rotateZ(age * 7).scale(3.6 + windup * 1.4);
         r.draw('star3d', '#ffe855', { emissive: 0.99 });
@@ -1743,7 +1854,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       s.pop();
     }
     s.push().translate(0, 3.0, -1.0).scale(11.5, 11.0, 10.5);
-    r.draw('coat', tint('#452338'), { roughness: 0.48, rim: 0.5, rimColor: '#ff5263' });
+    r.draw('coat', tint('#c42b48'), { roughness: 0.40, emissive: 0.18, rim: 0.62, rimColor: '#ff7588' });
     s.pop();
     s.push().translate(0, -1.8, -5.8).scale(1.65);
     r.draw('star3d', '#ffe8a2', { emissive: 0.88 });
@@ -1813,7 +1924,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     const blinkScale = (!reduced && Math.sin(age * 2.4) > 0.96) ? 0.25 : (flash ? 1.25 : 1.0);
     s.push().translate(0, 16.5 + bob, 0).rotateZ(bank).scale(pulse, pulse, pulse);
     s.push().scale(12.2, 12.2, 12.2);
-    r.draw('sphere', tint('#241d32'), { roughness: 0.20, rim: 0.68, rimColor: '#ff4757' });
+    r.draw('sphere', tint('#d6304a'), { roughness: 0.20, emissive: 0.20, rim: 0.72, rimColor: '#ffd468' });
     s.pop();
     s.push().rotateX(Math.PI * 0.5).scale(12.6, 12.6, 3.0);
     r.draw('thinTorus', '#ff4757', { emissive: 0.76, roughness: 0.22 });
@@ -1869,7 +1980,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     const spikeSpin = reduced ? 0 : age * 1.35;
     s.push().translate(0, 14.0 + hopWave * 3.6, 0).scale(1 + wobble, 1 - wobble, 1 + wobble);
     s.push().scale(16.8, 15.2, 16.8);
-    r.draw('sphere', tint('#36203d'), { roughness: 0.22, rim: 0.65, rimColor: '#ff4757' });
+    r.draw('sphere', tint('#c82d4c'), { roughness: 0.22, emissive: 0.20, rim: 0.70, rimColor: '#ffd452' });
     s.pop();
     s.push().scale(19.2, 2.6, 19.2);
     r.draw('ringedDisc', '#ff4757', { alpha: 0.76, emissive: 0.52, doubleSided: true });
@@ -1926,7 +2037,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     const bombSwell = 1 + windup * 0.34;
     s.push().translate(0, bob, 0).rotateX(-windup * 0.14);
     s.push().translate(0, 12.5, 0).scale(13.8, 19.5, 12.8);
-    r.draw('coat', tint('#6e2c52'), { roughness: 0.46, rim: 0.50, rimColor: '#ff6b8b' });
+    r.draw('coat', tint('#cc3366'), { roughness: 0.40, emissive: 0.20, rim: 0.62, rimColor: '#ff85a8' });
     s.pop();
     s.push().translate(0, 24.5, 1.8).scale(12.2, 11.8, 11.6);
     r.draw('head', tint('#fff5e4'), { roughness: 0.30, emissive: 0.20 });
@@ -1938,7 +2049,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     }
     s.push().translate(0, 33.5, 1.0).rotateZ(-0.12);
     s.push().scale(18.5, 2.4, 18.5);
-    r.draw('cylinder', '#4a1f3a', { roughness: 0.45 });
+    r.draw('cylinder', '#a82452', { roughness: 0.40, emissive: 0.16 });
     s.pop();
     for (const bSide of [-1, 1]) {
       s.push().translate(bSide * 13.8, -0.6, 3.2).rotateZ(reduced ? 0 : Math.sin(age * 5.2 + bSide) * 0.16).scale(2.1, 2.3, 2.1);
@@ -1952,7 +2063,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     r.draw('crescent3d', '#ffe084', { roughness: 0.18, emissive: 0.52 });
     s.pop();
     s.push().translate(0, 8.5, 0).scale(10.2, 15.5, 10.2);
-    r.draw('cone', '#5e2849', { roughness: 0.45 });
+    r.draw('cone', '#c42b5e', { roughness: 0.40, emissive: 0.18 });
     s.pop();
     s.push().translate(0, 15.6, 0).rotateZ(HALF_PI).scale(2.8, 2.8, 1.1);
     r.draw('crescent3d', '#ffe288', { roughness: 0.18, emissive: 0.76 });
@@ -1978,7 +2089,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
     r.draw('thinTorus', '#ff5988', { alpha: 0.72, emissive: 0.90, depthWrite: false });
     s.pop();
     s.push().scale(7.2 * bombSwell, 7.2 * bombSwell, 7.2 * bombSwell);
-    r.draw('sphere', '#231c30', { roughness: 0.20, rim: 0.68, rimColor: '#ff4757' });
+    r.draw('sphere', '#b8253c', { roughness: 0.20, emissive: 0.20, rim: 0.72, rimColor: '#ff7a52' });
     s.pop();
     s.push().translate(1.5, 8.5 * bombSwell, 0).rotateZ(age * 8).scale(4.4 + windup * 2.2);
     r.draw('star3d', '#ffe855', { emissive: 0.99 });
@@ -2018,7 +2129,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       for (const wz of [-6.5, 6.5]) {
         s.push().translate(wx, -10.5, wz).rotateX(wheelSpin);
         s.push().rotateZ(Math.PI * 0.5).scale(4.6, 2.2, 4.6);
-        r.draw('cylinder', '#2b2238', { roughness: 0.35 });
+        r.draw('cylinder', '#b83a4e', { roughness: 0.32, emissive: 0.18, rim: 0.55, rimColor: '#ffd452' });
         s.pop();
         s.push().translate(wx < 0 ? -1.3 : 1.3, 0, 0).scale(0.6, 6.8, 1.4);
         r.draw('softBox', '#ffd452', { emissive: 0.45 });
@@ -2069,7 +2180,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
       s.pop();
     }
     s.push().translate(0, 16.0, -2.0).scale(3.8, 3.5, 3.8);
-    r.draw('cylinder', '#2b2238', { roughness: 0.3 });
+    r.draw('cylinder', '#b83a4e', { roughness: 0.28, emissive: 0.18 });
     s.pop();
     s.push().translate(0, 18.2, -2.0).scale(4.6, 2.4, 4.6);
     r.draw('bellDome', '#ffd452', { roughness: 0.20, emissive: 0.44, doubleSided: true });
@@ -2109,6 +2220,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0)
 }
 
 /** Render a crisp 3D Stereoscopic Hero Portrait onto a character-selection <canvas> with a Starlight Astrolabe pedestal. */
+/** 在备战角色卡画布上渲染带星盘底座的 3D 立体英雄肖像。 */
 export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = '#fff7ea', time = 0.4, yawOffset = 0, customRenderer = null) {
   const r = customRenderer || getArena3DRenderer();
   if (!r || !targetCanvas) return false;
@@ -2132,14 +2244,17 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
   r.addPointLight(-32, 28, 36, 150, '#7ed4ff', 0.65);
   if (!r.beginFrame({
     keyDir: [-0.36, 0.70, 0.62],
-    keyColor: [1.06, 0.98, 0.92],
-    skyAmb: [0.54, 0.62, 0.84],
-    groundAmb: [0.28, 0.34, 0.56],
-    rimColor: [0.92, 0.96, 1.08],
+    keyColor: [1.08, 1.00, 0.92],
+    skyAmb: [0.64, 0.68, 0.82],
+    groundAmb: [0.42, 0.44, 0.58],
+    rimColor: [1.06, 0.96, 0.82],
   })) return false;
 
   const s = r.stack;
-  // R084: Sapphire-Crystal & Thin-Film `ringedDisc` Astrolabe Turntable + 4 `crystalSpire` Corner Pylons
+  // v130.0.0: Dark-Velvet Contrast Cushion + Sapphire-Crystal & Golden Astrolabe Turntable
+  s.push().translate(0, -0.2, 0).scale(26.2, 0.45, 26.2);
+  r.draw('cylinder', '#050818', { alpha: 0.62, roughness: 0.92, depthWrite: false });
+  s.pop();
   s.push().translate(0, -3.2, 0).scale(24.8, 2.6, 24.8);
   r.draw('cylinder', '#f5c96b', { roughness: 0.24, rim: 0.55 });
   s.pop();
@@ -2149,11 +2264,17 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
   s.push().translate(0, 0.1, 0).rotateX(Math.PI * 0.5).rotateZ(time * 0.65).scale(27.5, 27.5, 1.8);
   r.draw('ringedDisc', '#7ee4ff', { alpha: 0.44, emissive: 0.85, aniso: 1.05, doubleSided: true, depthWrite: false });
   s.pop();
+  s.push().translate(0, 0.6, 0).rotateX(Math.PI * 0.5).rotateZ(time * 0.85).scale(19.5, 19.5, 1.1);
+  r.draw('ringedDisc', '#ffe488', { alpha: 0.32, emissive: 0.88, doubleSided: true, depthWrite: false });
+  s.pop();
   s.push().translate(0, 0.4, 0).rotateX(Math.PI * 0.5).rotateZ(-time * 0.6).scale(29.2, 29.2, 1.4);
   r.draw('thinTorus', '#ffd86b', { alpha: 0.56, emissive: 0.82, depthWrite: false });
   s.pop();
   s.push().translate(0, -1.2, 24.6).rotateZ(HALF_PI).scale(3.4, 3.4, 1.1);
   r.draw('crescent3d', '#ffe488', { roughness: 0.16, emissive: 0.84 });
+  s.pop();
+  s.push().translate(0, -2.6, 24.8).scale(1.8, 1.4, 1.8);
+  r.draw('bellDome', '#ffd86b', { roughness: 0.18, emissive: 0.74 });
   s.pop();
   for (const eSide of [-1, 1]) {
     s.push().translate(eSide * 4.6, -1.0, 24.4).rotateZ(eSide * -0.26).scale(eSide * 3.2, 1.6, 1.0);
@@ -2201,6 +2322,7 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
 }
 
 /** Render a 3D Stereoscopic Bestiary Hazard / Boss Portrait onto an enemy card <canvas>. */
+/** 在怪物图鉴卡片画布上渲染 3D 立体怪物与首领肖像。 */
 export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.6, stage = 3, customRenderer = null) {
   const r = customRenderer || getArena3DRenderer();
   if (!r || !targetCanvas) return false;
@@ -2225,14 +2347,18 @@ export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.
   r.addPointLight(28, 46, 44, 165, '#ff8e72', 0.95);
   if (!r.beginFrame({
     keyDir: [-0.36, 0.68, 0.65],
-    keyColor: [1.04, 0.96, 0.90],
-    skyAmb: [0.50, 0.56, 0.78],
-    groundAmb: [0.26, 0.30, 0.48],
-    rimColor: [1.0, 0.76, 0.86],
+    keyColor: [1.06, 0.98, 0.92],
+    skyAmb: [0.60, 0.64, 0.80],
+    groundAmb: [0.38, 0.40, 0.54],
+    rimColor: [1.04, 0.86, 0.88],
   })) return false;
 
   const s = r.stack;
   const ringR = isBoss ? 24 : 15;
+  // v131.0.0: Dark-Obsidian Contrast Cushion on Bestiary 3D Turntable
+  s.push().translate(0, -0.1, 0).scale(ringR * 1.18, 0.45, ringR * 1.18);
+  r.draw('cylinder', '#050818', { alpha: 0.62, roughness: 0.92, depthWrite: false });
+  s.pop();
   s.push().translate(0, 0.2, 0).rotateX(Math.PI * 0.5).rotateZ(time * 0.9).scale(ringR * 1.12, ringR * 1.12, 1.8);
   r.draw('ringedDisc', '#ff3b4e', { alpha: 0.38, emissive: 0.86, doubleSided: true, depthWrite: false });
   s.pop();
@@ -2289,1250 +2415,201 @@ export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.
 }
 
 /**
- * Draw Realistic 3D Deep-Space Interstellar Cosmos (ZERO square tiles, ZERO blocks, ZERO toy buildings):
- * - Luminous 3D Spiral Galaxy Core & Relativistic Accretion Disc deep beneath (0, 0) (Z = -92)
- * - Authentic Banded Gas Giants (Saturnian Cassini rings, Ice Giants, Jovian Worlds & Moons) (Z = -225..-82)
- * - Natural Silicate/Iron Asteroid Clusters, Active Ion-Tail Comets, Binary Pulsars & Volumetric 3D Starfield
+ * Draw Serene, High-Contrast 3D Deep-Space Cosmos (v125.0.0 Anti-Clutter Redesign):
+ * - Vast dark-velvet negative space so heroes, enemies, red danger rings & golden XP stars stay crystal-clear
+ * - Calm distant Spiral Sanctuary far beneath (0, 0) (Z = -235)
+ * - Ultra-sparse 1850px sector spacing (~50% empty void; at most 0-1 distant astronomical landmark per screen)
+ * - Zero toy ornaments in background (0 star3d, 0 wing, 0 crescent3d, 0 twistedRibbon, 0 box/softBox/gem/head, 0 shadows)
  */
+/** 绘制深空星云竞技场周边的立体陨石、星环与远景星轨装饰。 */
 export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT, reduced) {
+  // Support legacy 5-arg test calls: draw3DCosmicSpaceProps(r, cam, halfW, halfH, animT, reduced) or 4-arg
+  let cam = camera || { x: 0, y: 0 };
+  let hw = Number.isFinite(halfW) ? halfW : 960;
+  let hh = Number.isFinite(halfH) ? halfH : 640;
+  let t = Number.isFinite(animT) ? animT : (typeof tiltBlend === 'number' ? tiltBlend : 0);
+  let isReduced = typeof reduced === 'boolean' ? reduced : Boolean(animT);
+  if (typeof halfH === 'boolean') {
+    hw = 960; hh = 640; t = Number.isFinite(halfW) ? halfW : 0; isReduced = halfH;
+  } else if (typeof animT === 'boolean') {
+    t = Number.isFinite(tiltBlend) ? tiltBlend : 0; isReduced = animT;
+  }
   const s = r.stack;
 
-  // R009: 4-Arm Grand-Design Barred Spiral Galaxy & Relativistic Accretion Disc beneath (0, 0)
-  if (Math.hypot(camera.x, camera.y) < Math.max(halfW, halfH) + 340) {
-    const galSpin = reduced ? 0.35 : animT * 0.08;
-    s.push().translate(0, 0, -96).rotateX(0.18).rotateZ(-0.24);
-    r.drawHalo?.(0, 0, 0, 188, 175, '#6898ff', 0.25);
-    r.drawHalo?.(0, 0, 2, 86, 78, '#ffd28a', 0.38);
-    // Barred Galactic Bulge + Quasar Singularity Core + Relativistic Accretion Disc
-    s.push().rotateZ(galSpin).scale(38, 14, 7);
-    r.draw('lowSphere', '#ffcf86', { alpha: 0.56, emissive: 0.86, depthWrite: false });
+  // 1. Calm Distant Grand-Design Spiral Galaxy Sanctuary deep beneath World Origin (0, 0) (Z = -235, strictly cool sapphire/cyan so warm heroes pop!)
+  if (Math.hypot(cam.x, cam.y) < Math.max(hw, hh) + 420) {
+    const galSpin = isReduced ? 0.25 : t * 0.035;
+    s.push().translate(0, 0, -235).rotateX(0.24).rotateZ(-0.28);
+    r.drawHalo?.(0, 0, 0, 210, 185, '#3b68c8', 0.16);
+    r.drawHalo?.(0, 0, 2, 78, 68, '#66b8ff', 0.20);
+    s.push().scale(22, 22, 8);
+    r.draw('lowSphere', '#5caeff', { alpha: 0.34, emissive: 0.76, depthWrite: false });
     s.pop();
-    s.push().scale(24, 24, 11);
-    r.draw('lowSphere', '#f4b968', { alpha: 0.72, emissive: 0.88, depthWrite: false });
+    s.push().scale(8.5, 8.5, 6.0);
+    r.draw('sphere', '#fff6df', { alpha: 0.72, emissive: 0.90, roughness: 0.16, depthWrite: false });
     s.pop();
-    s.push().scale(11, 11, 8);
-    r.draw('sphere', '#fff6df', { emissive: 0.98, roughness: 0.1 });
+    s.push().rotateZ(galSpin).rotateX(HALF_PI).scale(68, 2.2, 68);
+    r.draw('ringedDisc', '#88ceff', { alpha: 0.20, emissive: 0.72, doubleSided: true, depthWrite: false });
     s.pop();
-    s.push().rotateZ(-galSpin * 2.2).scale(15.5);
-    r.draw('star3d', '#fff9e6', { alpha: 0.92, emissive: 0.99, depthWrite: false });
+    s.push().rotateZ(-galSpin * 0.6).rotateX(HALF_PI).scale(128, 1.8, 128);
+    r.draw('thinTorus', '#7ec8ff', { alpha: 0.18, emissive: 0.68, depthWrite: false });
     s.pop();
-    for (const bSide of [-1, 1]) {
-      s.push().rotateZ(galSpin + (bSide > 0 ? 0 : Math.PI)).translate(28, 0, 1.5).scale(6.8, 12.4, 1.8);
-      r.draw('crescent3d', '#ffe298', { alpha: 0.68, emissive: 0.92, depthWrite: false });
-      s.pop();
-      s.push().rotateZ(galSpin + (bSide > 0 ? 0 : Math.PI)).translate(34, bSide * 4.5, 1.8).rotateZ(bSide * -0.28).scale(bSide * 10.5, 4.8, 1.6);
-      r.draw('wing', '#ffe8a8', { alpha: 0.48, emissive: 0.92, depthWrite: false });
-      s.pop();
-    }
-    // Bipolar Relativistic Fermi Gamma-Ray Bubbles & Polar Micro-Jet above/below Galactic Nucleus!
-    for (const pole of [-1, 1]) {
-      s.push().translate(0, 0, pole * 24).rotateX(pole > 0 ? HALF_PI : -HALF_PI).scale(22, 28, 22);
-      r.draw('bellDome', pole > 0 ? '#9e7eff' : '#64d8ff', { alpha: 0.22, emissive: 0.88, aniso: 1.12, doubleSided: true, depthWrite: false });
-      s.pop();
-    }
-    if (!reduced) {
-      s.push().rotateX(HALF_PI).rotateY(galSpin * 4).scale(3.6, 52, 3.6);
-      r.draw('twistedRibbon', '#ffe6a8', { alpha: 0.34, emissive: 0.92, doubleSided: true, depthWrite: false });
-      s.pop();
-    }
-    for (const armSide of [-1, 1]) {
-      s.push().rotateZ(galSpin + (armSide > 0 ? 0.45 : Math.PI + 0.45)).translate(42, 0, 0).rotateZ(-0.62).scale(5.4, 46, 2.6);
-      r.draw('twistedRibbon', armSide > 0 ? '#8ad8ff' : '#ffb8d8', { alpha: 0.28, emissive: 0.86, doubleSided: true, depthWrite: false });
-      s.pop();
-    }
-    s.push().rotateZ(galSpin * 1.6).rotateX(HALF_PI).scale(64, 4.0, 64);
-    r.draw('ringedDisc', '#ffd896', { alpha: 0.38, emissive: 0.82, aniso: 0.95, doubleSided: true, depthWrite: false });
-    s.pop();
-    // Coplanar Relativistic Dust & Ionized Gas Rings
-    s.push().rotateZ(galSpin * 1.4).rotateX(HALF_PI).scale(48, 2.2, 48);
-    r.draw('thinTorus', '#ffd896', { alpha: 0.56, emissive: 0.86, depthWrite: false });
-    s.pop();
-    s.push().rotateZ(-galSpin * 0.9).rotateX(HALF_PI).scale(96, 2.6, 96);
-    r.draw('thinTorus', '#7ec8ff', { alpha: 0.38, emissive: 0.78, depthWrite: false });
-    s.pop();
-    s.push().rotateZ(galSpin * 0.6).rotateX(HALF_PI).scale(148, 3.0, 148);
-    r.draw('thinTorus', '#9d86ff', { alpha: 0.26, emissive: 0.68, depthWrite: false });
-    s.pop();
-    // 4 Sweeping 3D Logarithmic Spiral Arms (2 primary grand-design arms + 2 secondary star-forming spurs)
-    for (let arm = 0; arm < 4; arm++) {
-      const isMajor = arm < 2;
-      const armBase = (arm * HALF_PI) + galSpin + (isMajor ? 0 : 0.26);
-      const steps = isMajor ? 14 : 9;
-      for (let i = 1; i <= steps; i++) {
-        const u = i / steps;
-        const rad = (isMajor ? 26 : 38) + u * (isMajor ? 172 : 128);
-        const ang = armBase + u * (isMajor ? 2.85 : 2.25);
-        const zWave = Math.sin(u * TAU + arm) * (isMajor ? 5.5 : 3.8);
-        const starCol = i <= 3 ? '#ffe7b8' : (i % 4 === 0 ? '#ff98be' : (isMajor ? '#bfe0ff' : '#9ed6ff'));
-        const sc = (isMajor ? 3.8 : 2.6) - u * (isMajor ? 1.5 : 1.1);
-        s.push().orbitXY(rad, ang, zWave).scale(sc);
-        r.draw('lowSphere', starCol, { alpha: (isMajor ? 0.84 : 0.62) - u * 0.30, emissive: 0.92, depthWrite: false });
+    for (let arm = 0; arm < 2; arm++) {
+      const armBase = arm * Math.PI + galSpin;
+      for (let i = 1; i <= 12; i++) {
+        const u = i / 12;
+        const rad = 26 + u * 165;
+        const ang = armBase + u * 2.55;
+        const zOff = Math.sin(u * Math.PI) * 2.5;
+        const starCol = i <= 3 ? '#cbe8ff' : (i % 3 === 0 ? '#b8d0ff' : '#9ecbff');
+        s.push().orbitXY(rad, ang, zOff).scale(2.8 - u * 1.35);
+        r.draw('lowSphere', starCol, { alpha: 0.46 - u * 0.25, emissive: 0.86, depthWrite: false });
         s.pop();
-        if (isMajor && (i === 5 || i === 10)) {
-          s.push().orbitXY(rad, ang, zWave - 1.5).rotateX(HALF_PI).scale(6.8, 5.2, 6.8);
-          r.draw('bellDome', '#ff7eb8', { alpha: 0.24, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().orbitXY(rad, ang, zWave - 0.8).rotateZ(ang + HALF_PI).scale(5.4, 5.4, 1.2);
-          r.draw('crescent3d', '#ffb8dc', { alpha: 0.56, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
       }
     }
     s.pop();
   }
 
-  // 2. Deep-Field Astronomical Wonders: Ringed Gas/Ice Giants, Kerr Black Holes & Supernova Remnants (Z = -225..-88)
-  const deepCell = 420;
-  const dLeft = Math.floor((camera.x - halfW - 220) / deepCell);
-  const dRight = Math.ceil((camera.x + halfW + 220) / deepCell);
-  const dTop = Math.floor((camera.y - halfH - 220) / deepCell);
-  const dBot = Math.ceil((camera.y + halfH + 220) / deepCell);
-  // [bodyColor, bandColor, innerRing, outerRing, rimScatter, auroraTint]
-  const planetClasses = [
-    ['#dfc08a', '#be8e54', '#f2dfc0', '#b8cbe0', '#ffeac4', '#74f2ce'], // Saturnian Ochre Gas Giant
-    ['#397fd4', '#285ea8', '#b8e8ff', '#7ec4f2', '#a8ebff', '#8cf5e2'], // Neptunian Azure Ice Giant
-    ['#cc7e57', '#e8ceb0', '#dfc4a6', '#9eb4cc', '#ffd9b8', '#7ee8ff'], // Jovian Banded Storm Giant
-    ['#46648c', '#2f4668', '#c8dcf2', '#8aa8cc', '#9ad8ff', '#6ef5c8'], // Super-Earth Ocean Exoplanet
-  ];
-  for (let dx = dLeft; dx <= dRight; dx++) {
-    for (let dy = dTop; dy <= dBot; dy++) {
-      const dHash = ((Math.imul(dx, 2654435761) ^ Math.imul(dy, 2246822519)) >>> 0);
-      const slot = dHash % 7;
-      const wx = dx * deepCell + 85 + (dHash % 250);
-      const wy = dy * deepCell + 85 + ((dHash >>> 8) % 250);
-      if (Math.hypot(wx, wy) < 235) continue;
+  // 2. Ultra-Sparse Deep-Abyss Astronomical Landmarks (1850px sector -> 0 to 1 quiet cool-toned landmark per screen, ZERO warm gold clash)
+  const sector = 1850;
+  const sLeft = Math.floor((cam.x - hw - 360) / sector);
+  const sRight = Math.ceil((cam.x + hw + 360) / sector);
+  const sTop = Math.floor((cam.y - hh - 360) / sector);
+  const sBot = Math.ceil((cam.y + hh + 360) / sector);
 
-      if (slot === 5 && ((dHash >>> 3) % 3) === 0) {
-        // R010: Relativistic Kerr Black Hole + Gravitational Lensing Einstein Ring & Doppler Accretion Disc!
-        const bhz = -148 - (dHash % 58);
-        const bhSpin = reduced ? 0.5 : animT * 0.85 + dx;
-        s.push().translate(wx, -wy, bhz).rotateZ(((dHash % 9) - 4) * 0.18);
-        r.drawHalo?.(0, 0, -2, 56, 56, '#ff9e58', 0.28);
-        s.push().scale(13.5);
-        r.draw('sphere', '#05060f', { roughness: 0.95, rim: 0.92, rimColor: '#ffd89a' });
-        s.pop();
-        s.push().rotateX(HALF_PI - 0.24).rotateY(bhSpin).scale(38, 3.2, 38);
-        r.draw('ringedDisc', '#ffb364', { alpha: 0.72, emissive: 0.92, aniso: 1.1, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateX(0.18).scale(16.8, 16.8, 2.2);
-        r.draw('thinTorus', '#ffe6a8', { alpha: 0.68, emissive: 0.96, depthWrite: false });
-        s.pop();
-        s.push().translate(15.2, 0, 1.4).scale(6.8, 13.2, 1.6);
-        r.draw('crescent3d', '#ffe898', { alpha: 0.86, emissive: 0.98, depthWrite: false });
-        s.pop();
-        for (const kSide of [-1, 1]) {
-          s.push().translate(kSide * 22.5, kSide * 2.4, 1.2).rotateZ(kSide * -0.28).scale(kSide * 7.8, 3.6, 1.3);
-          r.draw('wing', '#ffd898', { alpha: 0.62, emissive: 0.94, depthWrite: false });
-          s.pop();
-        }
-        for (const pole of [-1, 1]) {
-          s.push().translate(0, pole * 24, 0).rotateZ(pole < 0 ? Math.PI : 0).scale(4.6, 28, 4.6);
-          r.draw('cone', '#7ee8ff', { alpha: 0.26, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pole * 31.5, 0.8).rotateZ(pole < 0 ? Math.PI : 0).scale(4.4, 3.2, 4.4);
-          r.draw('bellDome', '#8ceeff', { alpha: 0.44, emissive: 0.94, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pole * 26, 0).rotateY(bhSpin * 2.2 * pole).scale(2.6, 24, 2.6);
-          r.draw('twistedRibbon', '#b8f4ff', { alpha: 0.38, emissive: 0.96, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pole * 16.5, 1.2).rotateZ(bhSpin * 1.8).scale(3.8);
-          r.draw('star3d', '#bff8ff', { alpha: 0.92, emissive: 0.99, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-        continue;
-      }
-      if (slot === 6 && ((dHash >>> 5) % 3) === 0) {
-        // R011: Expanding Supernova Remnant (Crab / Veil Ionized Shockwave Filament Shell + Central Pulsar)!
-        const snz = -162 - (dHash % 52);
-        const snPulse = reduced ? 1 : (1 + Math.sin(animT * 0.7 + dy) * 0.04);
-        s.push().translate(wx, -wy, snz).rotateZ((dHash % 11) * 0.3).scale(snPulse);
-        r.drawHalo?.(0, 0, 0, 52, 46, '#ff6ea8', 0.22);
-        r.drawHalo?.(0, 0, 1, 34, 34, '#64e8ff', 0.24);
-        s.push().rotateX(0.42).scale(28, 28, 1.4);
-        r.draw('ringedDisc', '#9ef2ff', { alpha: 0.32, emissive: 0.90, aniso: 1.05, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const dir of [-1, 1]) {
-          s.push().rotateX(dir * 0.92).translate(0, 8, 0).scale(22, 16, 22);
-          r.draw('bellDome', dir > 0 ? '#5ce4ff' : '#ff7ab8', {
-            alpha: 0.26,
-            emissive: 0.86,
-            aniso: 1.15,
-            doubleSided: true,
-            depthWrite: false,
-          });
-          s.pop();
-          s.push().translate(dir * 18.5, 0, 1.0).rotateZ(dir > 0 ? 0.15 : Math.PI + 0.15).scale(4.8, 9.6, 1.3);
-          r.draw('crescent3d', '#ff9ec8', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-          s.pop();
-        }
-        s.push().rotateZ(reduced ? 0.2 : animT * 2.2 + dx).scale(4.6);
-        r.draw('star3d', '#aef8ff', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().scale(2.8);
-        r.draw('sphere', '#ebfbff', { emissive: 0.99 });
-        s.pop();
-        s.pop();
-        continue;
-      }
-      if (slot === 3 && ((dHash >>> 3) % 3) === 0) {
-        // v73: Hoag's Object Detached Ring Galaxy (`PGC 54559` Golden Core + Detached Sapphire OB Star Ring)!
-        const hgz = -172 - (dHash % 48);
-        const hgSpin = reduced ? 0.4 : animT * 0.22 + dx;
-        s.push().translate(wx, -wy, hgz).rotateX(0.38).rotateZ(hgSpin * 0.4);
-        r.drawHalo?.(0, 0, 0, 48, 42, '#72c8ff', 0.24);
-        s.push().scale(6.8);
-        r.draw('sphere', '#ffe6a6', { emissive: 0.96, roughness: 0.12 });
-        s.pop();
-        s.push().rotateZ(HALF_PI).scale(9.6, 9.6, 1.2);
-        r.draw('crescent3d', '#ffe8a8', { alpha: 0.74, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-hgSpin * 1.6).scale(8.8);
-        r.draw('star3d', '#fff6d8', { alpha: 0.92, emissive: 0.99, depthWrite: false });
-        s.pop();
-        for (const hSide of [-1, 1]) {
-          s.push().translate(hSide * 18.5, hSide * 2.2, 0.6).rotateZ(hSide * -0.28).scale(hSide * 7.2, 3.4, 1.2);
-          r.draw('wing', '#9ed8ff', { alpha: 0.58, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.push().rotateX(HALF_PI).rotateY(hgSpin).scale(1.8, 18.5, 1.8);
-        r.draw('twistedRibbon', '#9ed8ff', { alpha: 0.44, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(hgSpin).scale(26.5, 26.5, 1.6);
-        r.draw('ringedDisc', '#72c8ff', { alpha: 0.56, emissive: 0.90, aniso: 1.05, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().scale(27.8, 27.8, 1.4);
-        r.draw('thinTorus', '#bfe8ff', { alpha: 0.68, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (let hi = 0; hi < 6; hi++) {
-          const ha = (hi / 6) * TAU + hgSpin;
-          s.push().orbitXY(26.2, ha, 0.5).scale(1.85);
-          r.draw('lowSphere', '#e8f8ff', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-        continue;
-      }
-      if (slot === 4 && ((dHash >>> 4) % 3) === 0) {
-        // v73: Red Supergiant Mass-Ejection Dust Shell (`Betelgeuse / VY CMa` Crimson Photosphere & Silicate Plume)!
-        const rsz = -158 - (dHash % 50);
-        const rsPulse = reduced ? 1 : (0.96 + Math.sin(animT * 1.1 + dy) * 0.04);
-        s.push().translate(wx, -wy, rsz).rotateZ((dHash % 9) * 0.28).scale(rsPulse);
-        r.drawHalo?.(0, 0, 0, 46, 46, '#ff6b4a', 0.28);
-        s.push().scale(9.4);
-        r.draw('sphere', '#ff6b4a', { emissive: 0.94, roughness: 0.22, rim: 0.72, rimColor: '#ffd488' });
-        s.pop();
-        s.push().rotateZ(reduced ? 0.3 : animT * 1.2 + dx).scale(11.6);
-        r.draw('star3d', '#ffe298', { alpha: 0.90, emissive: 0.98, depthWrite: false });
-        s.pop();
-        s.push().translate(-8.5, -6.2, 1.2).rotateZ(0.45).scale(5.4, 9.6, 1.4);
-        r.draw('crescent3d', '#ff9e68', { alpha: 0.68, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const pSide of [-1, 1]) {
-          s.push().translate(pSide * 13.8, pSide * 3.2, 1.2).rotateZ(pSide * -0.28).scale(pSide * 6.8, 3.2, 1.2);
-          r.draw('wing', '#ffc288', { alpha: 0.58, emissive: 0.90, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 4.5, 0).scale(19.5, 14.5, 19.5);
-        r.draw('bellDome', '#ffb268', { alpha: 0.28, emissive: 0.84, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(6.5, 12.5, 1.0).rotateZ(-0.42).scale(3.8, 22, 3.8);
-        r.draw('twistedRibbon', '#ffd494', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.pop();
-        continue;
-      }
-      if (slot >= 3) continue;
+  for (let sx = sLeft; sx <= sRight; sx++) {
+    for (let sy = sTop; sy <= sBot; sy++) {
+      const h = ((Math.imul(sx, 2654435761) ^ Math.imul(sy, 2246822519) ^ 0x9e3779b9) >>> 0);
+      // Leave ~45% of vast 1850x1850 sectors completely empty dark void for natural breathing room
+      if ((h % 11) < 5) continue;
+      const wx = sx * sector + 360 + (h % 1130);
+      const wy = sy * sector + 360 + ((h >>> 9) % 1130);
+      // Keep wide peaceful clear zone around the origin sanctuary
+      if (Math.hypot(wx, wy) < 920) continue;
 
-      const pz = -92 - (dHash % 118);
-      const pRad = 19 + (dHash % 16);
-      const pClass = (dHash >>> 4) % planetClasses.length;
-      const [pBody, pBand, ringInner, ringOuter, pRim, auroraCol] = planetClasses[pClass];
-      const driftZ = reduced ? 0 : Math.sin(animT * 0.45 + dx * 1.7 + dy) * 2.5;
-      // Orient planet spin axis ~+Z with authentic astronomical axial obliquity (~24°-32°)
-      s.push().translate(wx, -wy, pz + driftZ)
-        .rotateZ(((dHash % 14) - 7) * 0.14)
-        .rotateX(HALF_PI + ((dHash % 7) - 3) * 0.11);
-      // Oblate Planetary Sphere + Dual Cloud Belts
-      s.push().scale(pRad, pRad * 0.92, pRad);
-      r.draw('sphere', pBody, { roughness: 0.56, subsurface: 0.22, rim: 0.62, rimColor: pRim });
-      s.pop();
-      s.push().scale(pRad * 0.99, pRad * 0.22, pRad * 0.99);
-      r.draw('torus', pBand, { alpha: 0.55, roughness: 0.62 });
-      s.pop();
-      // R012: Polar Magnetospheric Aurora Ovals, Curtains & Magnetic-Pole Flares crowning North & South Poles!
-      const aurPulse = reduced ? 0.52 : (0.42 + Math.sin(animT * 2.2 + dHash) * 0.16);
-      for (const pole of [-1, 1]) {
-        s.push().translate(0, pole * pRad * 0.84, 0).scale(pRad * 0.38, 1.4, pRad * 0.38);
-        r.draw('thinTorus', auroraCol, { alpha: aurPulse, emissive: 0.94, depthWrite: false });
+      const kind = (h >>> 4) % 5;
+      if (kind === 0) {
+        // Serene Ringed Ice / Sapphire Giant drifting quietly in the deep abyss
+        const pz = -295 - (h % 65);
+        const pRad = 21 + (h % 11);
+        const isAzure = ((h >>> 7) & 1) === 1;
+        const bodyCol = isAzure ? '#397fd4' : '#468ce0';
+        const bandCol = isAzure ? '#2a5694' : '#2f64ab';
+        const ringCol = isAzure ? '#9ed4f5' : '#b4e2ff';
+        s.push().translate(wx, -wy, pz).rotateZ(((h % 9) - 4) * 0.16).rotateX(HALF_PI + 0.36);
+        s.push().scale(pRad, pRad * 0.92, pRad);
+        r.draw('sphere', bodyCol, { roughness: 0.62, subsurface: 0.18, rim: 0.42, rimColor: ringCol });
         s.pop();
-        s.push().translate(0, pole * pRad * 0.92, 0).rotateZ(pole > 0 ? 0 : Math.PI).scale(pRad * 0.28, pRad * 0.18, pRad * 0.28);
-        r.draw('bellDome', auroraCol, { alpha: aurPulse * 0.46, emissive: 0.92, doubleSided: true, depthWrite: false });
+        s.push().scale(pRad * 1.005, pRad * 0.18, pRad * 1.005);
+        r.draw('torus', bandCol, { alpha: 0.42, roughness: 0.65 });
         s.pop();
-        s.push().translate(0, pole * pRad * 0.98, 0).rotateY(reduced ? 0.2 : animT * 1.4 * pole).scale(pRad * 0.12, pRad * 0.34, pRad * 0.12);
-        r.draw('twistedRibbon', auroraCol, { alpha: aurPulse * 0.72, emissive: 0.94, doubleSided: true, depthWrite: false });
+        s.push().scale(pRad * 1.92, 1.5, pRad * 1.92);
+        r.draw('ringedDisc', ringCol, { alpha: 0.30, emissive: 0.18, roughness: 0.40, doubleSided: true, depthWrite: false });
         s.pop();
-        s.push().translate(0, pole * pRad * 1.06, 0).scale(pRad * 0.12);
-        r.draw('star3d', '#e8ffff', { alpha: aurPulse * 0.88, emissive: 0.98, depthWrite: false });
+        s.push().scale(pRad * 2.12, 1.1, pRad * 2.12);
+        r.draw('thinTorus', ringCol, { alpha: 0.38, emissive: 0.20, depthWrite: false });
         s.pop();
-      }
-      // R013: Jovian Great Red Spot Anticyclonic Storm Vortex & Eye-Wall Crescent on Banded Storm Giants
-      if (pClass === 2) {
-        const stormLon = (reduced ? 0.4 : animT * 0.24) + (dHash % 5);
-        s.push().rotateY(stormLon).translate(0, -pRad * 0.22, pRad * 0.96);
-        s.push().scale(pRad * 0.26, pRad * 0.16, pRad * 0.08);
-        r.draw('lowSphere', '#e26b48', { roughness: 0.42, emissive: 0.22, rim: 0.45, rimColor: '#ffd9b8' });
-        s.pop();
-        s.push().translate(0, 0, pRad * 0.06).scale(pRad * 0.18, pRad * 0.14, 0.8);
-        r.draw('crescent3d', '#ffd9b8', { alpha: 0.76, emissive: 0.84, depthWrite: false });
+        const moonA = (isReduced ? 0.8 : t * 0.16) + (h % 7);
+        s.push().translate(Math.cos(moonA) * pRad * 2.6, 0, Math.sin(moonA) * pRad * 2.6).scale(pRad * 0.16);
+        r.draw('sphere', '#d8e4f2', { roughness: 0.70, rim: 0.35, rimColor: ringCol });
         s.pop();
         s.pop();
-      }
-      // R014: Coplanar Cassini-Division `ringedDisc` + Inner/Outer Shepherd Rings & Moonlets
-      if (pClass <= 2) {
-        s.push().scale(pRad * 1.98, 2.2, pRad * 1.98);
-        r.draw('ringedDisc', ringInner, { alpha: 0.46, emissive: 0.24, roughness: 0.34, doubleSided: true, depthWrite: false });
+      } else if (kind === 1) {
+        // Distant Tilted Sapphire Spiral Galaxy
+        const gz = -335 - (h % 55);
+        const gSpin = isReduced ? 0.3 : t * 0.04 + sx;
+        s.push().translate(wx, -wy, gz).rotateZ(((h % 11) - 5) * 0.24).rotateX(0.95);
+        r.drawHalo?.(0, 0, 0, 58, 34, '#7aa6ff', 0.14);
+        s.push().scale(6.2, 6.2, 4.2);
+        r.draw('sphere', '#e4f4ff', { alpha: 0.78, emissive: 0.90, depthWrite: false });
         s.pop();
-        s.push().scale(pRad * 1.72, 1.8, pRad * 1.72);
-        r.draw('thinTorus', ringInner, { alpha: 0.78, emissive: 0.26, roughness: 0.36 });
+        s.push().rotateZ(gSpin).scale(32, 32, 1.2);
+        r.draw('ringedDisc', '#9ecbff', { alpha: 0.22, emissive: 0.74, doubleSided: true, depthWrite: false });
         s.pop();
-        s.push().scale(pRad * 2.16, 1.4, pRad * 2.16);
-        r.draw('thinTorus', ringOuter, { alpha: 0.54, emissive: 0.22, roughness: 0.40, depthWrite: false });
-        s.pop();
-        for (const arcSide of [-1, 1]) {
-          const ra = (reduced ? 0.5 : animT * 0.22) + (arcSide > 0 ? 0 : Math.PI);
-          s.push().rotateY(ra).translate(pRad * 1.94, 0, 0).rotateX(HALF_PI).scale(pRad * 0.22, pRad * 0.52, 1.0);
-          r.draw('crescent3d', ringOuter, { alpha: 0.58, emissive: 0.46, depthWrite: false });
-          s.pop();
-        }
-      }
-      // R015 + v82: Natural Equatorial Moons + Enceladus-Style Helical Cryovolcanic Plume Geyser!
-      const moonCount = 1 + ((dHash >>> 7) & 1);
-      for (let mi = 0; mi < moonCount; mi++) {
-        const ma = (reduced ? 0.9 : animT * (0.38 - mi * 0.14)) + dHash + mi * 2.4;
-        const mDist = pRad * (2.46 + mi * 0.65);
-        const mRad = pRad * (0.22 - mi * 0.05);
-        s.push().translate(Math.cos(ma) * mDist, Math.sin(ma * 2) * 1.8, Math.sin(ma) * mDist);
-        s.push().scale(mRad);
-        r.draw('sphere', mi === 0 ? '#dce6f2' : '#e6d4b8', { roughness: 0.68, rim: 0.42, rimColor: pRim });
-        s.pop();
-        if (mi === 0 && pClass <= 1) {
-          s.push().translate(0, -mRad * 2.1, 0).scale(mRad * 0.55, mRad * 2.4, mRad * 0.55);
-          r.draw('cone', '#bfefff', { alpha: 0.42, emissive: 0.88, depthWrite: false });
-          s.pop();
-          for (const gSide of [-1, 1]) {
-            s.push().translate(gSide * mRad * 1.4, -mRad * 2.2, 0).rotateZ(gSide * -0.28).scale(gSide * mRad * 1.1, mRad * 0.55, mRad * 0.4);
-            r.draw('wing', '#dffaff', { alpha: 0.62, emissive: 0.92, depthWrite: false });
+        for (let arm = 0; arm < 2; arm++) {
+          const baseA = arm * Math.PI + gSpin;
+          for (let k = 1; k <= 7; k++) {
+            const u = k / 7;
+            s.push().orbitXY(8 + u * 28, baseA + u * 2.1, 0).scale(1.9 - u * 0.8);
+            r.draw('lowSphere', k <= 2 ? '#cce8ff' : '#b8dcff', { alpha: 0.46 - u * 0.22, emissive: 0.84, depthWrite: false });
             s.pop();
           }
-          s.push().translate(0, -mRad * 3.2, 0).rotateY(reduced ? 0.2 : animT * 2.4).scale(mRad * 0.45, mRad * 2.8, mRad * 0.45);
-          r.draw('twistedRibbon', '#9ef4ff', { alpha: 0.48, emissive: 0.90, doubleSided: true, depthWrite: false });
+        }
+        s.pop();
+      } else if (kind === 2) {
+        // Tranquil Deep-Field Planetary Nebula (soft translucent ionized shell)
+        const nz = -320 - (h % 50);
+        s.push().translate(wx, -wy, nz).rotateZ((h % 7) * 0.35).rotateX(0.42);
+        r.drawHalo?.(0, 0, 0, 42, 42, '#5ed8e8', 0.14);
+        s.push().scale(2.1);
+        r.draw('sphere', '#effaff', { alpha: 0.85, emissive: 0.95, depthWrite: false });
+        s.pop();
+        s.push().scale(22, 22, 1.1);
+        r.draw('ringedDisc', '#72f6e8', { alpha: 0.18, emissive: 0.76, doubleSided: true, depthWrite: false });
+        s.pop();
+        s.push().rotateX(HALF_PI).scale(16, 12, 16);
+        r.draw('bellDome', '#72e6ff', { alpha: 0.14, emissive: 0.72, doubleSided: true, depthWrite: false });
+        s.pop();
+        s.pop();
+      } else if (kind === 3) {
+        // Quiet Deep-Space Ice Comet
+        const cz = -265 - (h % 50);
+        const cAng = ((h % 12) / 12) * TAU;
+        s.push().translate(wx, -wy, cz).rotateZ(cAng);
+        r.drawHalo?.(0, 0, 0, 22, 22, '#7ee8ff', 0.16);
+        s.push().scale(2.8);
+        r.draw('sphere', '#e8fbff', { alpha: 0.88, emissive: 0.94, depthWrite: false });
+        s.pop();
+        s.push().translate(0, -18, 0).scale(3.4, 34, 3.4);
+        r.draw('taperCyl', '#6ce0ff', { alpha: 0.22, emissive: 0.82, depthWrite: false });
+        s.pop();
+        s.pop();
+      } else {
+        // Distant Relativistic Pulsar / Black-Hole Horizon (cool cyan-sapphire accretion disc)
+        const bz = -330 - (h % 50);
+        s.push().translate(wx, -wy, bz).rotateZ(((h % 8) - 4) * 0.22);
+        r.drawHalo?.(0, 0, 0, 38, 38, '#7eb4ff', 0.14);
+        s.push().scale(8.5);
+        r.draw('sphere', '#050712', { roughness: 0.92, rim: 0.82, rimColor: '#8ad4ff' });
+        s.pop();
+        s.push().rotateX(1.18).scale(24, 24, 1.4);
+        r.draw('ringedDisc', '#66b8ff', { alpha: 0.26, emissive: 0.80, doubleSided: true, depthWrite: false });
+        s.pop();
+        for (const pole of [-1, 1]) {
+          s.push().translate(0, pole * 14, 0).rotateZ(pole > 0 ? 0 : Math.PI).scale(2.2, 16, 2.2);
+          r.draw('cone', '#88e8ff', { alpha: 0.20, emissive: 0.84, depthWrite: false });
           s.pop();
         }
         s.pop();
       }
-      s.pop();
     }
   }
 
-  // 3. Mid-Space Interstellar Phenomena + Multi-Depth 3D Starfield (ZERO squares/blocks!)
-  const cell = 260;
-  const gLeft = Math.floor((camera.x - halfW - 140) / cell);
-  const gRight = Math.ceil((camera.x + halfW + 140) / cell);
-  const gTop = Math.floor((camera.y - halfH - 140) / cell);
-  const gBot = Math.ceil((camera.y + halfH + 140) / cell);
+  // 3. Delicate, Jittered 2-Layer Pinpoint Starfield (540px cells -> cool silver-cyan stars so golden pickups & heroes pop)
+  const starCell = 540;
+  const gLeft = Math.floor((cam.x - hw - 180) / starCell);
+  const gRight = Math.ceil((cam.x + hw + 180) / starCell);
+  const gTop = Math.floor((cam.y - hh - 180) / starCell);
+  const gBot = Math.ceil((cam.y + hh + 180) / starCell);
+  const starPalette = ['#dcebff', '#e8f4ff', '#bdd8ff', '#cce8ff'];
 
   for (let gx = gLeft; gx <= gRight; gx++) {
     for (let gy = gTop; gy <= gBot; gy++) {
       const hash = ((Math.imul(gx, 374761393) ^ Math.imul(gy, 668265263)) >>> 0);
-      const tx = gx * cell + 28 + (hash % 204);
-      const ty = gy * cell + 28 + ((hash >>> 8) % 204);
-
-      // Deep-field & mid-field 3D stars + subtle Z=0 battle-plane stardust motes for spatial reference
-      const starZ = -175 + ((hash >>> 12) % 150);
-      const starCol = (hash & 3) === 0 ? '#bfe0ff' : ((hash & 3) === 1 ? '#ffe5b4' : '#f4f8ff');
-      s.push().translate(tx, -ty, starZ).scale(1.4 + (hash % 3) * 0.55);
-      r.draw('lowSphere', starCol, { alpha: 0.82, emissive: 0.96, depthWrite: false });
-      s.pop();
-      const mx = gx * cell + ((hash >>> 15) % 220) + 20;
-      const my = gy * cell + ((hash >>> 21) % 220) + 20;
-      s.push().translate(mx, -my, -1.5).scale(0.95 + (hash & 1) * 0.35);
-      r.draw('lowSphere', (hash & 2) ? '#9ed4ff' : '#ffe8c2', { alpha: 0.48, emissive: 0.90, depthWrite: false });
+      // Deep-field pinpoint star (Z = -310..-180)
+      const tx = gx * starCell + 44 + (hash % 452);
+      const ty = gy * starCell + 44 + ((hash >>> 8) % 452);
+      const starZ = -310 + ((hash >>> 16) % 130);
+      s.push().translate(tx, -ty, starZ).scale(0.85 + (hash % 3) * 0.28);
+      r.draw('lowSphere', starPalette[hash & 3], { alpha: 0.44, emissive: 0.90, depthWrite: false });
       s.pop();
 
-      if (Math.hypot(tx, ty) <= 210) continue;
-
-      const pick = hash % 26;
-      if (pick <= 2) {
-        // R017: Binary Silicate & Chondrite Asteroid System with Orbiting Dactyl Mini-Moonlet (zero blocks!)
-        const spin = reduced ? 0.4 : animT * (0.35 + (hash % 3) * 0.12) + gx;
-        const az = -46 - (hash % 32);
-        const rockCol = (hash & 8) ? '#6c6763' : '#585a66';
-        s.push().translate(tx, -ty, az);
-        s.push().rotateX(0.55).scale(16.5, 16.5, 1.2);
-        r.draw('thinTorus', '#9cb8dc', { alpha: 0.34, emissive: 0.68, depthWrite: false });
-        s.pop();
-        s.push().rotateX(spin * 0.7).rotateY(spin);
-        s.push().scale(9.6, 6.8, 7.8);
-        r.draw('lowSphere', rockCol, { roughness: 0.82, rim: 0.35, rimColor: '#9cb8dc' });
-        s.pop();
-        s.push().translate(-3.2, 5.6, 2.2).rotateZ(0.38).scale(1.6, 4.2, 1.6);
-        r.draw('crystalSpire', '#bfe8ff', { roughness: 0.16, emissive: 0.78 });
-        s.pop();
-        s.push().translate(-3.2, 3.8, 2.2).scale(2.4, 1.6, 2.4);
-        r.draw('bellDome', '#9ed8ff', { alpha: 0.48, emissive: 0.84, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(5.4, 1.8, -1.6).scale(5.6, 4.8, 5.2);
-        r.draw('lowSphere', '#7d756d', { roughness: 0.85, rim: 0.30, rimColor: '#b8cbe0' });
-        s.pop();
-        s.pop();
-        const moonA = (reduced ? 1.1 : animT * 0.95) + hash;
-        s.push().orbitXY(16.5, moonA, Math.sin(moonA) * 3.2);
-        s.push().scale(2.6, 2.1, 2.4);
-        r.draw('lowSphere', '#857d76', { roughness: 0.80, rim: 0.35, rimColor: '#bcd2ec' });
-        s.pop();
-        s.push().translate(0, 0, 1.6).rotateX(HALF_PI).scale(2.1, 1.5, 2.1);
-        r.draw('bellDome', '#bfe8ff', { alpha: 0.46, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 2.5).scale(1.35);
-        r.draw('star3d', '#f0f8ff', { alpha: 0.90, emissive: 0.95, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(moonA).scale(3.4, 3.4, 1.0);
-        r.draw('crescent3d', '#cfe8ff', { alpha: 0.72, emissive: 0.86, depthWrite: false });
-        s.pop();
-        for (const dSide of [-1, 1]) {
-          s.push().rotateZ(moonA).translate(dSide * 3.2, 0.4, 0).rotateZ(dSide * -0.26).scale(dSide * 2.2, 1.1, 0.75);
-          r.draw('wing', '#cfe8ff', { alpha: 0.68, emissive: 0.88, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-        s.pop();
-      } else if (pick === 3) {
-        // v72: Helix Planetary Nebula ("Eye of God" `NGC 7293` O-III Inner Iris, H-Alpha Rim & Cometary Knots)!
-        const hxz = -118 - (hash % 42);
-        const hSpin = reduced ? 0.35 : animT * 0.28 + gy;
-        s.push().translate(tx, -ty, hxz).rotateX(0.32).rotateZ(hSpin);
-        r.drawHalo?.(0, 0, 0, 32, 26, '#58ecff', 0.28);
-        s.push().scale(14.5, 11.8, 1.4);
-        r.draw('ringedDisc', '#58ecff', { alpha: 0.54, emissive: 0.90, aniso: 1.05, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const lobe of [-1, 1]) {
-          s.push().translate(0, 0, lobe * 4.5).rotateX(lobe > 0 ? HALF_PI : -HALF_PI).scale(9.2, 6.4, 9.2);
-          r.draw('bellDome', '#72f2ff', { alpha: 0.22, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(lobe * 15.6, lobe * 2.4, 0.8).rotateZ(lobe > 0 ? -0.26 : 0.26).scale(lobe * 5.8, 2.8, 1.2);
-          r.draw('wing', '#aefaff', { alpha: 0.64, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(19.6, 15.8, 1.6);
-        r.draw('thinTorus', '#ff7468', { alpha: 0.66, emissive: 0.88, depthWrite: false });
-        s.pop();
-        s.push().scale(21.4, 17.2, 1.2);
-        r.draw('ringedDisc', '#ffd6a2', { alpha: 0.28, emissive: 0.86, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (let ki = 0; ki < 6; ki++) {
-          const ka = (ki / 6) * TAU;
-          s.push().rotateZ(ka).translate(0, 9.8, 0.4).scale(1.4, 4.2, 1.4);
-          r.draw('cone', '#ffd6a2', { alpha: 0.72, emissive: 0.86, depthWrite: false });
-          s.pop();
-          s.push().rotateZ(ka).translate(0, 8.2, 0.8).scale(1.5, 1.15, 1.5);
-          r.draw('bellDome', '#aefaff', { alpha: 0.52, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().rotateZ(HALF_PI).scale(4.2, 4.2, 1.1);
-        r.draw('crescent3d', '#ffe8a8', { alpha: 0.78, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().scale(2.3);
-        r.draw('sphere', '#f2ffff', { emissive: 0.99 });
-        s.pop();
-        s.push().rotateZ(reduced ? 0.3 : animT * 1.6 + gy).scale(3.6);
-        r.draw('star3d', '#ffffff', { alpha: 0.92, emissive: 1.0, depthWrite: false });
-        s.pop();
-        s.pop();
-      } else if (pick === 4) {
-        // v69 + v104: Active Galactic Nucleus Relativistic Blazar Jet & Accretion Torus (`M87*` MHD Shock Wings & Standing-Shock Bell)!
-        const agnz = -138 - (hash % 42);
-        const jSpin = reduced ? 0.4 : animT * 0.65 + gx;
-        s.push().translate(tx, -ty, agnz).rotateZ(-0.52 + (hash % 5) * 0.18).rotateX(0.46);
-        r.drawHalo?.(0, 0, 0, 32, 32, '#ffaa58', 0.28);
-        s.push().rotateZ(jSpin).scale(16.5, 16.5, 1.6);
-        r.draw('ringedDisc', '#ff9e48', { alpha: 0.78, emissive: 0.94, aniso: 1.08, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const mSide of [-1, 1]) {
-          s.push().translate(mSide * 13.8, 1.6, 0.8).rotateZ(mSide * -0.26).scale(mSide * 5.6, 2.6, 1.2);
-          r.draw('wing', '#ffd89c', { alpha: 0.68, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(4.8, 0, 0.5).scale(3.8, 6.2, 1.2);
-        r.draw('crescent3d', '#ffe294', { alpha: 0.84, emissive: 0.96, depthWrite: false });
-        s.pop();
-        s.push().scale(5.2, 5.2, 1.2);
-        r.draw('thinTorus', '#ffe498', { alpha: 0.78, emissive: 0.96, depthWrite: false });
-        s.pop();
-        s.push().scale(3.4);
-        r.draw('sphere', '#140c24', { roughness: 0.08, rim: 0.92, rimColor: '#ffd478' });
-        s.pop();
-        s.push().translate(0, -10.5, -1.2).rotateZ(Math.PI).scale(2.2, 16, 2.2);
-        r.draw('cone', '#7ce8ff', { alpha: 0.24, emissive: 0.88, depthWrite: false });
-        s.pop();
-        s.push().translate(0, -14.2, -1.2).rotateZ(Math.PI).scale(2.8, 2.1, 2.8);
-        r.draw('bellDome', '#7ce8ff', { alpha: 0.42, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 18.5, 1.5).scale(2.8, 32, 2.8);
-        r.draw('taperCyl', '#6ce8ff', { alpha: 0.38, emissive: 0.96, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 24.5, 1.5).scale(4.2, 3.2, 4.2);
-        r.draw('bellDome', '#8ceeff', { alpha: 0.42, emissive: 0.94, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 17.5, 1.5).rotateY(jSpin * 2).scale(3.6, 28, 3.6);
-        r.draw('twistedRibbon', '#aef6ff', { alpha: 0.62, emissive: 0.98, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 12.0, 1.6).rotateZ(jSpin * 1.5).scale(3.8);
-        r.draw('star3d', '#ffe898', { alpha: 0.90, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.pop();
-      } else if (pick === 5 || pick === 6) {
-        // R016: Active Deep-Space Twin-Tail Ice Comet (`crystalSpire` ice nucleus + Coma Halo + Bow-Shock Wings + Twin Tails)!
-        const cAng = -0.58 - (hash % 5) * 0.09;
-        const cz = -58 - (hash % 36);
-        const pulse = reduced ? 1 : (0.88 + Math.sin(animT * 3.2 + gx) * 0.12);
-        s.push().translate(tx, -ty, cz).rotateZ(cAng);
-        r.drawHalo?.(0, 0, 0, 18, 18, '#7ee8ff', 0.34);
-        s.push().scale(8.8 * pulse, 8.8 * pulse, 1.2);
-        r.draw('ringedDisc', '#9ef4ff', { alpha: 0.38, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(-3.8, 0, 0.4).scale(4.6, 6.8, 1.2);
-        r.draw('crescent3d', '#9ef6ff', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-        s.pop();
-        for (const side of [-1, 1]) {
-          s.push().translate(2.5, side * 4.8, 0).rotateZ(side * -0.45).scale(5.2, side * 2.6, 1.2);
-          r.draw('wing', '#7ee8ff', { alpha: 0.46, emissive: 0.90, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(4.6 * pulse, 4.2 * pulse, 4.2 * pulse);
-        r.draw('sphere', '#eaffff', { emissive: 0.96, roughness: 0.15 });
-        s.pop();
-        s.push().translate(-1.8, 0, 0.4).rotateZ(HALF_PI).scale(5.4 * pulse, 3.8 * pulse, 5.4 * pulse);
-        r.draw('bellDome', '#bff8ff', { alpha: 0.36, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(HALF_PI).scale(4.2, 7.8, 4.2);
-        r.draw('crystalSpire', '#ffffff', { emissive: 0.98, roughness: 0.08 });
-        s.pop();
-        // Straight Anti-Solar Cyan Ion Plasma Tail + Magnetic Reconnection Lunar Knot & Bell
-        s.push().translate(22, 0, -1).rotateZ(-HALF_PI).scale(3.6, 40, 3.6);
-        r.draw('taperCyl', '#6ce0ff', { alpha: 0.36, emissive: 0.92, depthWrite: false });
-        s.pop();
-        s.push().translate(28, 0, -0.8).scale(3.4, 4.6, 1.0);
-        r.draw('crescent3d', '#aef8ff', { alpha: 0.68, emissive: 0.92, depthWrite: false });
-        s.pop();
-        s.push().translate(25.5, 0, -0.4).rotateZ(HALF_PI).scale(2.8, 2.1, 2.8);
-        r.draw('bellDome', '#7ee8ff', { alpha: 0.52, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(31.2, 0, -0.4).rotateZ(reduced ? 0.3 : animT * 3.2).scale(1.85);
-        r.draw('star3d', '#e8fbff', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-        s.pop();
-        // Curved Golden Silicate Helical Dust Tail
-        s.push().translate(20, 5.2, -1.5).rotateZ(-HALF_PI + 0.24).scale(5.4, 34, 5.4);
-        r.draw('twistedRibbon', '#ffe9c4', { alpha: 0.34, emissive: 0.86, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (let di = 1; di <= 3; di++) {
-          s.push().translate(di * 11.5, di * di * 1.15, -1.5).scale(2.3 - di * 0.42);
-          r.draw('lowSphere', '#fff0cf', { alpha: 0.58 - di * 0.12, emissive: 0.86, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 7) {
-        // v66: Circumstellar Protoplanetary Debris Disc & Newborn T-Tauri Protostar with Forming Protoplanet!
-        const pdSpin = reduced ? 0.5 : animT * 0.52 + gx;
-        const pdz = -96 - (hash % 42);
-        s.push().translate(tx, -ty, pdz).rotateX(0.62).rotateZ(((hash % 5) - 2) * 0.24);
-        r.drawHalo?.(0, 0, 0, 28, 28, '#ffd494', 0.28);
-        s.push().rotateZ(pdSpin * 0.45).scale(22, 22, 1.8);
-        r.draw('ringedDisc', '#e8b678', { alpha: 0.72, emissive: 0.76, roughness: 0.24, aniso: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-pdSpin * 0.3).scale(12.5, 12.5, 1.4);
-        r.draw('ringedDisc', '#ffe5a8', { alpha: 0.82, emissive: 0.92, aniso: 1.02, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().scale(4.6);
-        r.draw('sphere', '#fff4d2', { emissive: 0.98, roughness: 0.08 });
-        s.pop();
-        s.push().rotateZ(pdSpin * 1.4).scale(6.2);
-        r.draw('star3d', '#fff8dc', { alpha: 0.92, emissive: 0.99, depthWrite: false });
-        s.pop();
-        for (const pole of [-1, 1]) {
-          s.push().translate(0, 0, pole * 12.5).rotateX(pole > 0 ? HALF_PI : -HALF_PI).scale(2.6, 16.5, 2.6);
-          r.draw('cone', '#9ef2ff', { alpha: 0.28, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, 0, pole * 19.2).rotateX(pole > 0 ? HALF_PI : -HALF_PI).rotateZ(HALF_PI).scale(3.2, 3.2, 1.0);
-          r.draw('crescent3d', '#ffe6a2', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-          s.pop();
-          if (!reduced) {
-            s.push().translate(0, 0, pole * 14).rotateX(pole > 0 ? HALF_PI : -HALF_PI).rotateY(pdSpin * 2 * pole).scale(1.6, 14.5, 1.6);
-            r.draw('twistedRibbon', '#ffe8b0', { alpha: 0.36, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-          }
-        }
-        s.push().scale(6.2, 4.2, 6.2);
-        r.draw('bellDome', '#ffd898', { alpha: 0.24, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().orbitXY(16.8, pdSpin, 0.8);
-        s.push().scale(2.1);
-        r.draw('sphere', '#86dcff', { emissive: 0.72, roughness: 0.20, rim: 0.65 });
-        s.pop();
-        s.push().translate(0, 0, 1.4).rotateX(HALF_PI).scale(2.6, 1.8, 2.6);
-        r.draw('bellDome', '#9ef6ff', { alpha: 0.46, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 2.6).rotateZ(-pdSpin * 2).scale(1.65);
-        r.draw('star3d', '#e8fbff', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(pdSpin).scale(3.6, 3.6, 1.1);
-        r.draw('crescent3d', '#aef4ff', { alpha: 0.78, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const wSide of [-1, 1]) {
-          s.push().rotateZ(pdSpin).translate(wSide * 3.8, 0.4, 0).rotateZ(wSide * -0.26).scale(wSide * 2.8, 1.4, 0.85);
-          r.draw('wing', '#bfefff', { alpha: 0.78, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-        s.pop();
-      } else if (pick === 8) {
-        // v68 + v103: Supernova Remnant Pulsar-Wind Filament Shell (`Veil / Crab` Synchrotron Wings, Arcs & Pulsar Flare)!
-        const snz = -114 - (hash % 42);
-        const snSpin = reduced ? 0.35 : animT * 0.48 + gy;
-        s.push().translate(tx, -ty, snz).rotateZ(snSpin * 0.32);
-        r.drawHalo?.(0, 0, 0, 32, 32, '#ff78a8', 0.25);
-        s.push().rotateX(0.48).scale(20.5, 20.5, 1.6);
-        r.draw('ringedDisc', '#6ce8ff', { alpha: 0.44, emissive: 0.88, aniso: 1.05, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateX(0.48).rotateZ(-snSpin * 0.6).scale(22.2, 22.2, 1.2);
-        r.draw('thinTorus', '#ff9ec4', { alpha: 0.56, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const pole of [-1, 1]) {
-          s.push().translate(0, pole * 8.4, 0).rotateZ(pole > 0 ? 0 : Math.PI).scale(9.2, 6.8, 9.2);
-          r.draw('bellDome', pole > 0 ? '#ff82b2' : '#72f5dc', { alpha: 0.28, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(pole * 14.2, 0, 0.8).rotateZ(pole > 0 ? 0.2 : Math.PI + 0.2).scale(3.8, 7.6, 1.1);
-          r.draw('crescent3d', '#9ef6ff', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(pole * 16.4, pole * 4.2, 1.2).rotateZ(pole * -0.28).scale(pole * 6.8, 3.2, 1.2);
-          r.draw('wing', pole > 0 ? '#ffb8d8' : '#8efae4', { alpha: 0.66, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        for (const [ang, fCol] of [[0.3, '#ff6e9c'], [1.35, '#72f5dc'], [2.4, '#ffd280']]) {
-          s.push().rotateZ(ang).scale(3.4, 22.5, 3.4);
-          r.draw('twistedRibbon', fCol, { alpha: 0.52, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 0, 1.8).rotateZ(reduced ? 0.2 : animT * 2.2).scale(3.4);
-        r.draw('star3d', '#ffffff', { alpha: 0.95, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().scale(2.6);
-        r.draw('sphere', '#ecffff', { emissive: 0.99 });
-        s.pop();
-        s.pop();
-      } else if (pick === 9) {
-        // v71 + v88: Hierarchical Triple-Star System (`Alpha Centauri` Lagrange Star-Knot & Dwarf Wake Ribbon)!
-        const tsz = -112 - (hash % 40);
-        const inOrb = reduced ? 0.5 : animT * 1.55 + gx;
-        const outOrb = reduced ? 1.8 : animT * 0.48 + gy;
-        s.push().translate(tx, -ty, tsz).rotateX(0.48).rotateZ(((hash % 5) - 2) * 0.22);
-        r.drawHalo?.(0, 0, 0, 30, 30, '#ffdca2', 0.28);
-        s.push().rotateZ(inOrb * 0.35).scale(14.8, 14.8, 1.4);
-        r.draw('ringedDisc', '#ffd896', { alpha: 0.52, emissive: 0.86, aniso: 0.98, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 1.4).rotateX(HALF_PI).scale(4.2, 2.8, 4.2);
-        r.draw('bellDome', '#ffe8b8', { alpha: 0.36, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 0.9).rotateZ(-inOrb).scale(2.15);
-        r.draw('star3d', '#fff6d8', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(inOrb).scale(4.6, 4.6, 1.0);
-        r.draw('crescent3d', '#ffe6a2', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().orbitXY(6.2, inOrb, 0).scale(3.8);
-        r.draw('sphere', '#fff0b8', { emissive: 0.98, roughness: 0.08 });
-        s.pop();
-        s.push().orbitXY(7.4, inOrb + Math.PI, 0).scale(3.1);
-        r.draw('sphere', '#bfe8ff', { emissive: 0.96, roughness: 0.10 });
-        s.pop();
-        s.push().rotateX(0.32).scale(22.5, 22.5, 1.2);
-        r.draw('thinTorus', '#ff9e78', { alpha: 0.38, emissive: 0.78, depthWrite: false });
-        s.pop();
-        s.push().orbitXY(22.5, outOrb, Math.sin(outOrb) * 4.5);
-        s.push().scale(2.4);
-        r.draw('sphere', '#ff8e68', { emissive: 0.90, roughness: 0.18 });
-        s.pop();
-        s.push().translate(0, 0, 1.2).rotateZ(HALF_PI).scale(2.8, 2.8, 0.9);
-        r.draw('crescent3d', '#ffb894', { alpha: 0.74, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const pSide of [-1, 1]) {
-          s.push().translate(pSide * 3.2, 0, 0.4).rotateZ(pSide * -0.28).scale(pSide * 3.4, 1.7, 0.9);
-          r.draw('wing', '#ffd2b0', { alpha: 0.64, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().rotateZ(outOrb).translate(0, -4.5, 0).scale(1.4, 7.2, 1.4);
-        r.draw('twistedRibbon', '#ffb894', { alpha: 0.54, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.pop();
-        s.pop();
-      } else if (pick === 10) {
-        // Binary Star & Relativistic Millisecond Pulsar Lighthouse!
-        const bOrb = reduced ? 0.6 : animT * 1.4 + gy;
-        const bz = -72 - (hash % 34);
-        s.push().translate(tx, -ty, bz).rotateX(0.55).rotateZ((hash % 7 - 3) * 0.22);
-        r.drawHalo?.(0, 0, 0, 26, 26, '#8ad8ff', 0.28);
-        s.push().scale(14.5, 14.5, 1.8);
-        r.draw('thinTorus', '#7ad8ff', { alpha: 0.42, emissive: 0.88, depthWrite: false });
-        s.pop();
-        // Neutron Star + Sweeping Bipolar Relativistic Jet Cones + Roche-Lobe Accretion Stream
-        s.push().rotateZ(bOrb - HALF_PI).scale(1.8, 18.5, 1.6);
-        r.draw('twistedRibbon', '#ffcf86', { alpha: 0.58, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(Math.cos(bOrb) * 9.5, Math.sin(bOrb) * 9.5, 0).rotateY(reduced ? 0.2 : Math.sin(animT * 3.4) * 0.22);
-        s.push().scale(3.4);
-        r.draw('sphere', '#d8f6ff', { emissive: 0.98 });
-        s.pop();
-        s.push().translate(0, 0, 1.6).rotateZ(bOrb * 2).scale(2.4);
-        r.draw('star3d', '#ffffff', { alpha: 0.95, emissive: 0.99, depthWrite: false });
-        s.pop();
-        for (const dir of [-1, 1]) {
-          s.push().translate(0, 0, dir * 11).rotateX(dir > 0 ? HALF_PI : -HALF_PI).scale(2.6, 19, 2.6);
-          r.draw('cone', '#88e8ff', { alpha: 0.26, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, 0, dir * 5.8).rotateX(dir > 0 ? HALF_PI : -HALF_PI).scale(3.2, 2.4, 3.2);
-          r.draw('bellDome', '#9ef6ff', { alpha: 0.42, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(dir * 5.2, 0, 0.8).rotateZ(dir * -0.32).scale(dir * 4.8, 2.4, 1.2);
-          r.draw('wing', '#aef6ff', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-        s.push().rotateZ(bOrb).translate(0, 0, 0.9).scale(4.6, 4.6, 1.1);
-        r.draw('crescent3d', '#ffe49e', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-        s.pop();
-        // Mass-Transferring Companion K-Giant Star & Tidal Ring
-        s.push().translate(-Math.cos(bOrb) * 12.5, -Math.sin(bOrb) * 12.5, 0);
-        s.push().scale(4.8);
-        r.draw('sphere', '#ffd088', { emissive: 0.90, roughness: 0.2 });
-        s.pop();
-        s.push().rotateZ(-bOrb).scale(7.2, 7.2, 1.1);
-        r.draw('ringedDisc', '#ffd898', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.pop();
-        s.pop();
-      } else if (pick === 11) {
-        // v70 + v89: Magnetar Ultra-Field Starquake & Dipolar Magnetic Loops (`SGR 1806-20`)!
-        const mgz = -122 - (hash % 42);
-        const mSpin = reduced ? 0.45 : animT * 1.25 + gy;
-        s.push().translate(tx, -ty, mgz).rotateX(0.42).rotateZ(mSpin * 0.4);
-        r.drawHalo?.(0, 0, 0, 28, 28, '#8ae8ff', 0.28);
-        s.push().translate(0, 0, 2.0).rotateZ(-mSpin * 1.8).scale(3.2);
-        r.draw('star3d', '#ffe898', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        for (let ml = 0; ml < 4; ml++) {
-          const ma = (ml / 4) * Math.PI;
-          s.push().rotateY(ma).translate(8.2, 0, 0).scale(8.6, 12.4, 1.4);
-          r.draw('thinTorus', ml % 2 === 0 ? '#7ce8ff' : '#c6a2ff', { alpha: 0.64, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.push().rotateX(0.38).scale(15.2, 15.2, 1.2);
-        r.draw('ringedDisc', '#d6b8ff', { alpha: 0.56, emissive: 0.92, aniso: 1.05, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const dir of [-1, 1]) {
-          s.push().translate(0, dir * 12.5, 0).rotateZ(dir > 0 ? 0 : Math.PI).scale(1.9, 8.2, 1.9);
-          r.draw('crystalSpire', '#e8ffff', { alpha: 0.78, emissive: 0.96, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 16.4, 0.6).rotateZ(dir > 0 ? -HALF_PI : HALF_PI).scale(4.6, 4.6, 1.1);
-          r.draw('crescent3d', '#9ef6ff', { alpha: 0.74, emissive: 0.95, depthWrite: false });
-          s.pop();
-          s.push().translate(dir * 11.2, 0, 0.6).rotateZ(dir * -0.30).scale(dir * 5.8, 2.8, 1.2);
-          r.draw('wing', '#e2c8ff', { alpha: 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 15.8, 0).rotateZ(dir > 0 ? 0.14 : Math.PI + 0.14).scale(2.1, 7.6, 1.8);
-          r.draw('twistedRibbon', '#9ef6ff', { alpha: 0.68, emissive: 0.95, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(3.2);
-        r.draw('sphere', '#f2ffff', { emissive: 0.99, roughness: 0.05 });
-        s.pop();
-        s.pop();
-      } else if (pick === 12) {
-        // v67: Gravitational Einstein-Ring Lensing Quasar (Relativistic Lensed Arcs & Micro-Quasar Core)!
-        const eqSpin = reduced ? 0.4 : animT * 0.42 + gx;
-        const eqz = -126 - (hash % 42);
-        s.push().translate(tx, -ty, eqz).rotateX(0.34).rotateZ(eqSpin * 0.35);
-        r.drawHalo?.(0, 0, 0, 30, 30, '#82e8ff', 0.30);
-        s.push().scale(19.5, 19.5, 1.5);
-        r.draw('ringedDisc', '#7ce8ff', { alpha: 0.56, emissive: 0.92, aniso: 1.08, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-eqSpin * 0.6).scale(21.2, 21.2, 1.2);
-        r.draw('thinTorus', '#ffe8a8', { alpha: 0.58, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const arcSide of [-1, 1]) {
-          s.push().rotateZ(arcSide > 0 ? 0.35 : Math.PI + 0.35).translate(15.5, 0, 0.6).scale(5.4, 9.8, 1.4);
-          r.draw('crescent3d', '#ffe39c', { alpha: 0.84, emissive: 0.96, aniso: 0.95, depthWrite: false });
-          s.pop();
-          s.push().translate(arcSide * 15.2, 0, 1.2).rotateX(HALF_PI).scale(3.4, 2.4, 3.4);
-          r.draw('bellDome', '#aef8ff', { alpha: 0.42, emissive: 0.94, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(arcSide * 11.8, arcSide * 4.2, 0.8).rotateZ(arcSide * -0.32).scale(arcSide * 6.2, 3.0, 1.2);
-          r.draw('wing', '#d8f8ff', { alpha: 0.56, emissive: 0.94, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, arcSide * 12.5, 1.2).rotateZ(arcSide > 0 ? 0.18 : Math.PI + 0.18).scale(1.8, 9.2, 1.6);
-          r.draw('twistedRibbon', '#82e8ff', { alpha: 0.58, emissive: 0.94, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(3.6);
-        r.draw('sphere', '#fff9e2', { emissive: 0.99, roughness: 0.05 });
-        s.pop();
-        s.push().translate(0, 0, 2.2).rotateZ(reduced ? 0.3 : animT * 1.8).scale(4.2);
-        r.draw('star3d', '#aef8ff', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.pop();
-      } else if (pick === 13) {
-        // v72 + v87: Interacting Antennae Starburst Galaxies (`NGC 4038 / NGC 4039` Merger Shock Bridge & Starburst Flare)!
-        const anz = -140 - (hash % 42);
-        const aSpin = reduced ? 0.4 : animT * 0.24 + gx;
-        s.push().translate(tx, -ty, anz).rotateX(0.44).rotateZ(aSpin * 0.35);
-        r.drawHalo?.(0, 0, 0, 34, 28, '#ff82b8', 0.26);
-        s.push().scale(6.8, 6.8, 1.1);
-        r.draw('ringedDisc', '#ffb8dc', { alpha: 0.48, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-aSpin * 0.6).scale(19.5, 19.5, 1.2);
-        r.draw('thinTorus', '#9ed8ff', { alpha: 0.48, emissive: 0.90, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 1.4).rotateZ(reduced ? 0.3 : animT * 1.5).scale(2.6);
-        r.draw('star3d', '#ffe898', { alpha: 0.94, emissive: 0.98, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 1.0).rotateZ(0.42).scale(5.4, 5.4, 1.2);
-        r.draw('crescent3d', '#ffd6ec', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-        s.pop();
-        for (const cSide of [-1, 1]) {
-          s.push().translate(cSide * 6.4, cSide * 2.4, 0);
-          s.push().scale(9.6, 9.6, 1.3);
-          r.draw('ringedDisc', '#ff82b8', { alpha: 0.58, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, 0, 1.2).rotateX(HALF_PI).scale(4.2, 2.8, 4.2);
-          r.draw('bellDome', '#ffb8e2', { alpha: 0.42, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(cSide * 5.2, cSide * -2.2, 0.4).rotateZ(cSide * -0.32).scale(cSide * 6.6, 3.2, 1.4);
-          r.draw('wing', '#ffb8e2', { alpha: 0.48, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().scale(3.2);
-          r.draw('sphere', cSide > 0 ? '#fff2d6' : '#ffe4b8', { emissive: 0.98 });
-          s.pop();
-          s.push().translate(cSide * 9.5, cSide * 10.5, -0.8).rotateZ(cSide * -0.58).scale(2.8, 22.5, 2.2);
-          r.draw('twistedRibbon', cSide > 0 ? '#9ed8ff' : '#cfeaff', { alpha: 0.52, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 14 || pick === 15) {
-        // v87: Stellar Nursery Nebula Knot (Ionized Cocoon Disc + Newborn O-Type Protostar Flare)!
-        const nz = -96 - (hash % 48);
-        const nebCol = (hash & 16) ? '#ff7eb6' : '#5ed8ff';
-        const pSway = reduced ? 0.18 : Math.sin(animT * 0.45 + gx) * 0.12;
-        s.push().translate(tx, -ty, nz);
-        r.drawHalo?.(0, 0, 0, 34, 24, nebCol, 0.22);
-        s.push().rotateZ(reduced ? 0.25 : animT * 0.28).scale(11.6, 9.2, 1.1);
-        r.draw('ringedDisc', nebCol, { alpha: 0.32, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 1.2, 1.6).rotateZ(reduced ? 0.2 : -animT * 1.4).scale(2.35);
-        r.draw('star3d', '#ffffff', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 1.2, 1.1).rotateZ(0.48).scale(4.6, 4.6, 1.1);
-        r.draw('crescent3d', '#ffe6a8', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-        s.pop();
-        for (const pSide of [-1, 1]) {
-          s.push().translate(pSide * 6.2, pSide * 1.8, -1.5).rotateZ(pSide * (0.24 + pSway)).scale(3.2, 10.4, 2.8);
-          r.draw('bellDome', nebCol, { alpha: 0.52, emissive: 0.84, depthWrite: false });
-          s.pop();
-          s.push().translate(pSide * 7.8, pSide * -1.4, 0.2).rotateZ(pSide * -0.30).scale(pSide * 5.8, 2.8, 1.3);
-          r.draw('wing', '#bfefff', { alpha: 0.44, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(pSide * 5.8, pSide * 3.4, 0.5).rotateZ(pSide * (-0.18 + pSway)).scale(1.8, 8.2, 1.6);
-          r.draw('twistedRibbon', '#ffd8a8', { alpha: 0.58, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        for (let si = 0; si < 3; si++) {
-          const sa = si * 2.1 + hash;
-          s.push().translate(Math.cos(sa) * 7.5, Math.sin(sa) * 5.2, si * 2 - 2).scale(1.9 - si * 0.35);
-          r.draw('lowSphere', '#e8f6ff', { alpha: 0.88, emissive: 0.96, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 16) {
-        // v68: Interacting Whirlpool Twin Spiral Galaxies (`M51` Galactic Tidal Star-Bridge)!
-        const m51z = -142 - (hash % 44);
-        const gSpin = reduced ? 0.4 : animT * 0.26 + gx;
-        s.push().translate(tx, -ty, m51z).rotateX(0.56).rotateZ((hash % 5) * 0.35);
-        r.drawHalo?.(0, 0, 0, 34, 28, '#9ecbff', 0.26);
-        s.push().rotateZ(gSpin).scale(19.5, 19.5, 1.5);
-        r.draw('ringedDisc', '#9ecbff', { alpha: 0.68, emissive: 0.86, aniso: 1.02, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().scale(4.2);
-        r.draw('sphere', '#fff2d2', { emissive: 0.98 });
-        s.pop();
-        s.push().translate(14.5, 5.2, 0.5).rotateZ(-0.95).scale(2.8, 16.5, 2.2);
-        r.draw('twistedRibbon', '#bfe4ff', { alpha: 0.58, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(-15.5, -4.8, -0.4).rotateZ(2.45).scale(4.6, 9.2, 1.2);
-        r.draw('crescent3d', '#cfe8ff', { alpha: 0.54, emissive: 0.88, depthWrite: false });
-        s.pop();
-        for (const wSide of [-1, 1]) {
-          s.push().translate(wSide * 11.4, wSide * -3.6, 0.4).rotateZ(wSide * -0.34).scale(wSide * 7.8, 3.8, 1.5);
-          r.draw('wing', '#cfe8ff', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(22.5, 9.5, 1.0);
-        s.push().rotateZ(-gSpin * 1.2).scale(8.8, 8.8, 1.2);
-        r.draw('ringedDisc', '#ffd996', { alpha: 0.72, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 1.2).rotateX(HALF_PI).scale(4.6, 3.2, 4.6);
-        r.draw('bellDome', '#ffd898', { alpha: 0.36, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const cSide of [-1, 1]) {
-          s.push().translate(cSide * 5.8, cSide * -1.8, 0.6).rotateZ(cSide * -0.28).scale(cSide * 4.4, 2.2, 1.0);
-          r.draw('wing', '#ffe8b8', { alpha: 0.56, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 0, 0.8).rotateZ(0.55).scale(4.8, 4.8, 1.1);
-        r.draw('crescent3d', '#ffe6a8', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().scale(2.6);
-        r.draw('sphere', '#fff6dc', { emissive: 0.98 });
-        s.pop();
-        s.push().translate(5.2, 3.2, 0.6).scale(1.65);
-        r.draw('star3d', '#fff4c8', { alpha: 0.88, emissive: 0.95, depthWrite: false });
-        s.pop();
-        s.pop();
-        s.pop();
-      } else if (pick === 17) {
-        // v71 + v120: Butterfly Bipolar Proto-Planetary Nebula (`M2-9 / NGC 6302` Symmetric Iridescent Ionized Wings & Polar Bells)!
-        const bfz = -128 - (hash % 42);
-        const bfPulse = reduced ? 1 : (0.96 + Math.sin(animT * 1.3 + gx) * 0.04);
-        s.push().translate(tx, -ty, bfz).rotateZ(-0.42 + (hash % 6) * 0.24).scale(bfPulse);
-        r.drawHalo?.(0, 0, 0, 34, 28, '#ff7eb8', 0.26);
-        s.push().rotateX(HALF_PI).scale(7.8, 1.5, 7.8);
-        r.draw('ringedDisc', '#e6a87c', { alpha: 0.72, emissive: 0.78, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateX(HALF_PI).scale(9.2, 1.1, 9.2);
-        r.draw('thinTorus', '#ff9ec4', { alpha: 0.62, emissive: 0.90, depthWrite: false });
-        s.pop();
-        for (const wSide of [-1, 1]) {
-          for (const vSign of [-1, 1]) {
-            s.push().translate(wSide * 10.5, vSign * 5.8, 0).rotateZ(wSide * vSign * 0.48).scale(wSide * 13.5, 6.4, 4.2);
-            r.draw('wing', vSign > 0 ? '#ff7eb8' : '#6cf0ff', { alpha: 0.46, emissive: 0.90, aniso: 1.1, doubleSided: true, depthWrite: false });
-            s.pop();
-          }
-          s.push().translate(wSide * 9.2, 0, 0).rotateZ(wSide > 0 ? -HALF_PI : HALF_PI).scale(7.5, 12.5, 7.5);
-          r.draw('bellDome', '#aef8ff', { alpha: 0.28, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(wSide * 18.8, 0, 0.8).rotateZ(wSide > 0 ? -HALF_PI : HALF_PI).scale(2.8, 2.2, 2.8);
-          r.draw('bellDome', '#ffb8e6', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(wSide * 16.8, 0, 0.8).rotateZ(wSide > 0 ? 0 : Math.PI).scale(5.2, 5.2, 1.2);
-          r.draw('crescent3d', '#ffe8b8', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(wSide * 15.2, 0, 0.5).rotateZ(wSide > 0 ? -HALF_PI : HALF_PI).scale(1.8, 9.6, 1.8);
-          r.draw('twistedRibbon', '#ffb8e6', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 0, 1.6).rotateZ(reduced ? 0.3 : animT * 1.6).scale(2.9);
-        r.draw('star3d', '#ffffff', { alpha: 0.95, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().scale(2.5);
-        r.draw('sphere', '#f5ffff', { emissive: 0.99 });
-        s.pop();
-        s.pop();
-      } else if (pick === 18 || pick === 19) {
-        // R018 + v120: Pillars of Creation Molecular Cloud Spires with Photo-Evaporating Protostar Tips & Ionization Halos!
-        const pz2 = -108 - (hash % 44);
-        s.push().translate(tx, -ty, pz2).rotateZ(-0.35 + (hash % 5) * 0.12);
-        r.drawHalo?.(0, 0, 0, 36, 28, '#c97856', 0.20);
-        for (let pi = 0; pi < 3; pi++) {
-          const pxOff = (pi - 1) * 8.5;
-          const pLen = 24 - pi * 4.5;
-          s.push().translate(pxOff, pi * 2.5, -pi * 2).rotateZ((pi - 1) * 0.08);
-          s.push().scale(4.8 - pi * 0.7, pLen, 4.8 - pi * 0.7);
-          r.draw('cone', pi === 1 ? '#8c566e' : '#6c4e68', { alpha: 0.52, roughness: 0.72, rim: 0.78, rimColor: '#ffd699', depthWrite: false });
-          s.pop();
-          s.push().translate(0, pLen * 0.50, 0.3).scale(2.8 - pi * 0.3, 2.2 - pi * 0.2, 2.8 - pi * 0.3);
-          r.draw('bellDome', '#ffb894', { alpha: 0.44, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pLen * 0.52, 0.4).scale(4.2 - pi * 0.4, 4.2 - pi * 0.4, 0.85);
-          r.draw('ringedDisc', '#ffd699', { alpha: 0.38, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pLen * 0.58, 0.8).rotateZ(reduced ? 0.2 : animT * 1.8 + pi).scale(1.65 - pi * 0.15);
-          r.draw('star3d', '#fff4c8', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pLen * 0.48, 0).scale(1.9 - pi * 0.25);
-          r.draw('lowSphere', '#ffe8bc', { alpha: 0.92, emissive: 0.96, depthWrite: false });
-          s.pop();
-          s.push().translate(0, pLen * 0.54, 0.6).rotateZ(HALF_PI).scale(3.6 - pi * 0.4, 3.6 - pi * 0.4, 1.0);
-          r.draw('crescent3d', '#ffe29e', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-          s.pop();
-          if (pi === 1) {
-            s.push().translate(0, pLen * 0.56, 0.8).rotateZ(reduced ? 0.2 : animT * 1.6).scale(2.5);
-            r.draw('star3d', '#fff4d2', { alpha: 0.94, emissive: 0.98, depthWrite: false });
-            s.pop();
-            for (const wSide of [-1, 1]) {
-              s.push().translate(wSide * 4.8, pLen * 0.46, 0.4).rotateZ(wSide * -0.32).scale(wSide * 5.2, 2.5, 1.2);
-              r.draw('wing', '#ffc8a2', { alpha: 0.52, emissive: 0.90, doubleSided: true, depthWrite: false });
-              s.pop();
-            }
-            s.push().translate(0, pLen * 0.72, 0.4).rotateZ(0.24).scale(1.6, 8.2, 1.6);
-            r.draw('twistedRibbon', '#ffb894', { alpha: 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-          }
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 20) {
-        // v69 + v84: Pleiades Open Star Cluster & Merope Reflection Nebula (`M45` Seven Sisters + Alcyone Flare & Sapphire Halo)!
-        const m45z = -124 - (hash % 40);
-        s.push().translate(tx, -ty, m45z).rotateZ((hash % 6) * 0.28);
-        r.drawHalo?.(0, 0, 0, 32, 26, '#74c8ff', 0.26);
-        s.push().rotateZ(reduced ? 0.2 : animT * 0.25).scale(16.5, 13.5, 1.2);
-        r.draw('ringedDisc', '#8ad8ff', { alpha: 0.34, emissive: 0.86, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(reduced ? -0.35 : -animT * 0.32).scale(19.2, 15.6, 1.2);
-        r.draw('thinTorus', '#9edfff', { alpha: 0.46, emissive: 0.90, depthWrite: false });
-        s.pop();
-        for (const [wx, wy, wa] of [[-5, 2, 0.42], [6, -3, -0.36]]) {
-          s.push().translate(wx, wy, -1.5).rotateZ(wa).scale(3.8, 22, 2.4);
-          r.draw('twistedRibbon', '#74c8ff', { alpha: 0.38, emissive: 0.86, aniso: 1.0, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(2.8, 3.6, 1.2).rotateZ(reduced ? 0.3 : animT * 1.4).scale(3.4);
-        r.draw('star3d', '#ffffff', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().translate(-3.2, 7.8, 1.1).rotateX(HALF_PI).scale(2.8, 2.2, 2.8);
-        r.draw('bellDome', '#cfefff', { alpha: 0.42, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(2.8, 3.6, 0.6).rotateX(HALF_PI).scale(5.8, 3.8, 5.8);
-        r.draw('bellDome', '#8ad8ff', { alpha: 0.32, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(2.8, 3.6, 0.9).rotateZ(0.65).scale(5.6, 5.6, 1.2);
-        r.draw('crescent3d', '#cfefff', { alpha: 0.62, emissive: 0.94, depthWrite: false });
-        s.pop();
-        for (const wSide of [-1, 1]) {
-          s.push().translate(wSide * 8.4, wSide * -1.8, -0.8).rotateZ(wSide * -0.32).scale(wSide * 8.6, 4.2, 1.6);
-          r.draw('wing', '#9edfff', { alpha: 0.38, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        for (const [sx, sy, sr] of [[-9.5, 5.5, 2.2], [-3.2, 7.8, 1.8], [2.8, 3.6, 2.5], [9.6, 6.2, 1.9], [-6.4, -4.8, 1.7], [1.4, -6.5, 2.0], [8.8, -3.2, 1.6]]) {
-          s.push().translate(sx, sy, 0.8).scale(sr);
-          r.draw('lowSphere', '#e4f6ff', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 21) {
-        // R019 + v84 + v97 + v121: Bipolar Hourglass Planetary Nebula (`MyCn 18` Ionized Shells + Polar Eye Bells & Stars)!
-        const pnz = -118 - (hash % 40);
-        s.push().translate(tx, -ty, pnz).rotateZ(0.42 + (hash % 6) * 0.2).rotateX(0.35);
-        r.drawHalo?.(0, 0, 0, 28, 28, '#6ef2d8', 0.24);
-        s.push().rotateX(HALF_PI).scale(8.8, 1.4, 8.8);
-        r.draw('ringedDisc', '#ffe29c', { alpha: 0.64, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const eSide of [-1, 1]) {
-          s.push().translate(eSide * 9.8, 0, 0.5).rotateZ(eSide * -0.26).scale(eSide * 5.6, 2.6, 1.1);
-          r.draw('wing', '#aef8ec', { alpha: 0.56, emissive: 0.92, depthWrite: false });
-          s.pop();
-        }
-        for (const lobe of [-1, 1]) {
-          s.push().translate(0, lobe * 8.5, 0).rotateZ(lobe > 0 ? Math.PI : 0).scale(11.5, 14.5, 11.5);
-          r.draw('bellDome', lobe > 0 ? '#6ef2d8' : '#ff8ec6', {
-            alpha: 0.32,
-            emissive: 0.88,
-            aniso: 1.1,
-            doubleSided: true,
-            depthWrite: false,
-          });
-          s.pop();
-          s.push().translate(0, lobe * 17.6, 0.9).rotateZ(lobe > 0 ? Math.PI : 0).scale(2.8, 2.2, 2.8);
-          r.draw('bellDome', '#ffe8b8', { alpha: 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(0, lobe * 19.2, 1.2).rotateZ(reduced ? 0.2 : animT * 1.8 * lobe).scale(2.1);
-          r.draw('star3d', '#b8fff2', { alpha: 0.90, emissive: 0.98, depthWrite: false });
-          s.pop();
-          s.push().translate(0, lobe * 15.8, 0.6).rotateZ(lobe > 0 ? -HALF_PI : HALF_PI).scale(5.4, 5.4, 1.2);
-          r.draw('crescent3d', '#aef8ec', { alpha: 0.66, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, lobe * 11.2, 0).rotateY(reduced ? 0.3 : animT * 1.2 * lobe).scale(1.9, 9.6, 1.9);
-          r.draw('twistedRibbon', '#ffb8de', { alpha: 0.48, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 0, 1.4).rotateZ(reduced ? 0.2 : animT * 1.6).scale(2.6);
-        r.draw('star3d', '#ffffff', { alpha: 0.95, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().scale(2.2);
-        r.draw('sphere', '#effdff', { emissive: 0.99 });
-        s.pop();
-        s.pop();
-      } else if (pick === 22) {
-        // v70 + v105: Sombrero Edge-On Equatorial Dust-Lane Galaxy (`M104` Luminous Halo Bulge, Halo Wings & Lunar Corona)!
-        const m104z = -146 - (hash % 40);
-        const sRot = reduced ? 0.3 : animT * 0.22 + gx;
-        s.push().translate(tx, -ty, m104z).rotateZ(-0.28 + (hash % 5) * 0.14).rotateX(1.22);
-        r.drawHalo?.(0, 0, 0, 36, 22, '#ffe4b4', 0.28);
-        s.push().rotateZ(sRot).scale(23.5, 23.5, 1.4);
-        r.draw('ringedDisc', '#c89664', { alpha: 0.78, emissive: 0.68, roughness: 0.35, aniso: 0.95, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-sRot * 0.6).scale(25.2, 25.2, 1.2);
-        r.draw('thinTorus', '#9ecbff', { alpha: 0.62, emissive: 0.88, depthWrite: false });
-        s.pop();
-        s.push().scale(9.2, 9.2, 6.4);
-        r.draw('sphere', '#fff0cf', { alpha: 0.88, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 7.2).rotateX(HALF_PI).rotateZ(HALF_PI).scale(5.4, 5.4, 1.2);
-        r.draw('crescent3d', '#fff0c8', { alpha: 0.76, emissive: 0.94, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(sRot * 1.8).scale(4.2);
-        r.draw('star3d', '#fff6e0', { alpha: 0.94, emissive: 0.99, depthWrite: false });
-        s.pop();
-        for (const hPole of [-1, 1]) {
-          s.push().translate(0, 0, hPole * 7.8).rotateX(HALF_PI).scale(2.6, 2.0, 2.6);
-          r.draw('bellDome', '#ffe8c2', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(hPole * 12.6, 0, hPole * 6.8).rotateX(HALF_PI).rotateZ(hPole * -0.26).scale(hPole * 6.4, 3.0, 1.2);
-          r.draw('wing', '#ffe8c2', { alpha: 0.62, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(hPole * 7.5, 0, hPole * 8.2).scale(1.65);
-          r.draw('star3d', '#ffe8b8', { alpha: 0.86, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, 0, hPole * 9.5).rotateX(HALF_PI).rotateY(sRot * hPole).scale(1.8, 9.4, 1.8);
-          r.draw('twistedRibbon', '#ffdcb0', { alpha: 0.44, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 23) {
-        // R020 + v86 + v123: Resolved Globular Star Cluster (`M13` Ancient Halo Disc & Blue-Straggler Companion Stars)!
-        const gcz = -132 - (hash % 46);
-        s.push().translate(tx, -ty, gcz);
-        r.drawHalo?.(0, 0, 0, 24, 24, '#ffe2a8', 0.26);
-        s.push().rotateZ(reduced ? 0.3 : animT * 0.22).scale(15.2, 15.2, 1.2);
-        r.draw('ringedDisc', '#ffe4a8', { alpha: 0.30, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(reduced ? -0.25 : -animT * 0.3).scale(16.8, 16.8, 1.2);
-        r.draw('thinTorus', '#ffe8b8', { alpha: 0.52, emissive: 0.88, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 1.2).rotateX(HALF_PI).scale(5.4, 3.6, 5.4);
-        r.draw('bellDome', '#bfe2ff', { alpha: 0.34, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().scale(4.6);
-        r.draw('lowSphere', '#fff3d6', { alpha: 0.78, emissive: 0.95, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 0, 2.2).rotateZ(reduced ? 0.2 : animT * 1.4).scale(2.8);
-        r.draw('star3d', '#dff2ff', { alpha: 0.94, emissive: 0.98, depthWrite: false });
-        s.pop();
-        for (const bSide of [-1, 1]) {
-          const bAng = (reduced ? 0.6 : animT * 0.85) + (bSide > 0 ? Math.PI : 0);
-          s.push().translate(Math.cos(bAng) * 8.4, Math.sin(bAng) * 8.4, 1.8).rotateZ(-bAng).scale(1.65);
-          r.draw('star3d', '#9ef6ff', { alpha: 0.88, emissive: 0.98, depthWrite: false });
-          s.pop();
-        }
-        s.push().translate(0, 0, 1.6).rotateZ(0.52).scale(6.2, 6.2, 1.2);
-        r.draw('crescent3d', '#cfe8ff', { alpha: 0.64, emissive: 0.94, depthWrite: false });
-        s.pop();
-        for (const tSide of [-1, 1]) {
-          s.push().translate(tSide * 10.6, tSide * 2.4, -0.8).rotateZ(tSide * -0.34).scale(tSide * 6.8, 3.2, 1.4);
-          r.draw('wing', '#ffe8b8', { alpha: 0.44, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        for (let ci = 0; ci < 9; ci++) {
-          const ca = ci * 2.39996 + hash;
-          const cr = 4.5 + (ci * 1.65);
-          const czOff = ((ci % 3) - 1) * 3.5;
-          s.push().orbitXY(cr, ca, czOff).scale(1.35 - ci * 0.06);
-          r.draw('lowSphere', ci % 3 === 0 ? '#bfe2ff' : '#ffe8bd', { alpha: 0.86, emissive: 0.96, depthWrite: false });
-          s.pop();
-        }
-        s.pop();
-      } else if (pick === 24) {
-        // v66 + v105: Wolf-Rayet Luminous Stellar Wind Bubble (Equatorial Ionization Wings, Bipolar Shock Crescents & Hypergiant Flare)!
-        const wrz = -118 - (hash % 44);
-        const wrPulse = reduced ? 1 : (0.95 + Math.sin(animT * 1.4 + gy) * 0.05);
-        s.push().translate(tx, -ty, wrz).rotateZ(((hash % 7) - 3) * 0.32);
-        r.drawHalo?.(0, 0, 0, 30, 30, '#7ce8ff', 0.28);
-        s.push().rotateX(1.12).rotateZ(reduced ? 0.2 : animT * 0.35).scale(18.2 * wrPulse, 18.2 * wrPulse, 1.3);
-        r.draw('ringedDisc', '#8cecff', { alpha: 0.36, emissive: 0.90, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateX(1.12).rotateZ(reduced ? -0.2 : -animT * 0.5).scale(19.8 * wrPulse, 19.8 * wrPulse, 1.2);
-        r.draw('thinTorus', '#aef8ff', { alpha: 0.56, emissive: 0.92, depthWrite: false });
-        s.pop();
-        for (const wSide of [-1, 1]) {
-          s.push().translate(wSide * 17.5, 0, 0.8).rotateZ(wSide * -0.26).scale(wSide * 6.8, 3.2, 1.2);
-          r.draw('wing', '#9ef6ff', { alpha: 0.64, emissive: 0.92, depthWrite: false });
-          s.pop();
-          s.push().translate(0, wSide * 16.2, 0.6).rotateZ(wSide > 0 ? HALF_PI : -HALF_PI).scale(4.8, 4.8, 1.1);
-          r.draw('crescent3d', '#d8c2ff', { alpha: 0.68, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, wSide * 14.5, 0.4).rotateZ(wSide > 0 ? 0.16 : Math.PI + 0.16).scale(1.8, 8.6, 1.8);
-          r.draw('twistedRibbon', '#d8c2ff', { alpha: 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        for (const pSide of [-1, 1]) {
-          s.push().translate(0, pSide * 18.2, 0.9).rotateZ(pSide > 0 ? Math.PI : 0).scale(2.6, 2.0, 2.6);
-          r.draw('bellDome', '#ffe8b8', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(pSide * 11.4, pSide * 6.2, 1.4).rotateZ(reduced ? 0.2 : animT * 1.6 * pSide).scale(1.85);
-          r.draw('star3d', '#9ef6ff', { alpha: 0.90, emissive: 0.98, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(3.4);
-        r.draw('sphere', '#e8faff', { emissive: 0.99, roughness: 0.06 });
-        s.pop();
-        s.push().translate(0, 0, 2.4).rotateZ(reduced ? 0.4 : -animT * 1.8).scale(3.1);
-        r.draw('star3d', '#ffffff', { alpha: 0.95, emissive: 0.99, depthWrite: false });
-        s.pop();
-        s.push().translate(0, 4.2, 0).scale(16.5 * wrPulse, 12.2 * wrPulse, 16.5 * wrPulse);
-        r.draw('bellDome', '#72e6ff', { alpha: 0.34, emissive: 0.86, roughness: 0.08, rim: 0.82, aniso: 1.15, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(0, -4.2, 0).rotateZ(Math.PI).scale(14.5 * wrPulse, 10.6 * wrPulse, 14.5 * wrPulse);
-        r.draw('bellDome', '#c09eff', { alpha: 0.28, emissive: 0.80, roughness: 0.10, rim: 0.78, aniso: 1.12, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.pop();
-      } else if (pick === 25) {
-        // v67 + v85 + v124: Cat's Eye Multi-Shell Planetary Nebula (`NGC 6543` Concentric Ejection Disc & Polar Micro-Jet Stars)!
-        const cez = -134 - (hash % 40);
-        const ceRot = reduced ? 0.5 : animT * 0.38 + gy;
-        s.push().translate(tx, -ty, cez).rotateZ(ceRot * 0.4);
-        r.drawHalo?.(0, 0, 0, 28, 28, '#6ef6d8', 0.26);
-        s.push().scale(19.2, 19.2, 1.2);
-        r.draw('ringedDisc', '#72f6e8', { alpha: 0.34, emissive: 0.88, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().rotateZ(-ceRot * 0.8).scale(9.2, 9.2, 1.0);
-        r.draw('ringedDisc', '#ffe8a8', { alpha: 0.44, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        for (const [rx, ry, col] of [[0.65, 0.2, '#6ef6d8'], [-0.65, 0.85, '#ff8ec8']]) {
-          s.push().rotateX(rx).rotateY(ry).scale(15.5, 15.5, 1.8);
-          r.draw('thinTorus', col, { alpha: 0.58, emissive: 0.90, depthWrite: false });
-          s.pop();
-        }
-        for (const dir of [-1, 1]) {
-          s.push().translate(0, dir * 8.2, 0).rotateZ(dir > 0 ? 0 : Math.PI).scale(9.4, 6.2, 9.4);
-          r.draw('bellDome', '#72f6e8', { alpha: 0.26, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(dir * 14.8, dir * 2.2, 0.6).rotateZ(dir * -0.28).scale(dir * 6.2, 3.0, 1.2);
-          r.draw('wing', '#aefaff', { alpha: 0.62, emissive: 0.92, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 18.8, 0.4).rotateZ(dir > 0 ? HALF_PI : -HALF_PI).scale(4.2, 4.2, 1.1);
-          r.draw('crescent3d', '#ffe8b8', { alpha: 0.72, emissive: 0.94, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 20.6, 0.8).rotateZ(ceRot * 2.2 * dir).scale(1.95);
-          r.draw('star3d', '#fff4d2', { alpha: 0.92, emissive: 0.98, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 13.5, 0).rotateZ(dir > 0 ? 0 : Math.PI).scale(2.4, 9.5, 2.4);
-          r.draw('crystalSpire', '#aefaff', { alpha: 0.62, emissive: 0.94, aniso: 1.05, depthWrite: false });
-          s.pop();
-          s.push().translate(0, dir * 16.5, 0).rotateZ(dir > 0 ? 0.15 : Math.PI + 0.15).scale(1.8, 7.2, 1.8);
-          r.draw('twistedRibbon', '#ffb8e2', { alpha: 0.52, emissive: 0.92, doubleSided: true, depthWrite: false });
-          s.pop();
-        }
-        s.push().scale(2.5);
-        r.draw('sphere', '#f2ffff', { emissive: 0.99 });
-        s.pop();
+      // Subtle mid-depth stardust speck for smooth movement reference (only in 50% of cells)
+      if ((hash & 4) === 0) {
+        const mx = gx * starCell + 52 + ((hash >>> 11) % 436);
+        const my = gy * starCell + 52 + ((hash >>> 19) % 436);
+        s.push().translate(mx, -my, -82).scale(0.68);
+        r.draw('lowSphere', starPalette[(hash >>> 2) & 3], { alpha: 0.22, emissive: 0.82, depthWrite: false });
         s.pop();
       }
     }
@@ -3543,6 +2620,7 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
  * Attach real-time 3D Cosmic Starlight Space & Cute-Danger Arena rendering, 360° forward-facing heroes & hazards,
  * wheel vertical 3D tumbling & mouse-drag horizontal 3D rotation to a live ArenaGame instance.
  */
+/** 为《头盖骨 · 再活一局》挂载实时 WebGL 3D 竞技场渲染器与相机跟随管线。 */
 export function attachArena3DStage(game, options = {}) {
   if (!game || !game.canvas) return null;
   const r = options.renderer || getArena3DRenderer();
@@ -3561,11 +2639,42 @@ export function attachArena3DStage(game, options = {}) {
   let prevFireTimer = finite(game.fireTimer, 0);
   let prevShotCount = Array.isArray(game.shots) ? game.shots.length : 0;
   let prevLevel = finite(game.level, 1);
-  const dragState = { active: false, pointerId: null, lastX: 0 };
+  let rawInputX = finite(game.input?.x, 0);
+  let rawInputY = finite(game.input?.y, 0);
+  let hasRawInput = false;
+  let renderCamX = finite(game.camera?.x, 0);
+  let renderCamY = finite(game.camera?.y, 0);
+  let lastEngineCamX = renderCamX;
+  let lastEngineCamY = renderCamY;
+  const dragState = { active: false, moved: false, pointerId: null, startX: 0, lastX: 0 };
 
   const baseRender = game.render.bind(game);
   const baseUpdate = typeof game.update === 'function' ? game.update.bind(game) : null;
+  const baseSetInput = typeof game.setInput === 'function' ? game.setInput.bind(game) : null;
   const baseDestroy = typeof game.destroy === 'function' ? game.destroy.bind(game) : null;
+
+  const applyCameraAlignedInput = (sx, sy) => {
+    if (!baseSetInput) return;
+    const yaw = enabled ? smoothAzimuth * 1.42 : 0;
+    if (Math.abs(yaw) < 1e-5) {
+      baseSetInput({ x: sx, y: sy });
+      return;
+    }
+    const cy = Math.cos(yaw), syaw = Math.sin(yaw);
+    baseSetInput({
+      x: sx * cy - sy * syaw,
+      y: sx * syaw + sy * cy,
+    });
+  };
+
+  if (baseSetInput) {
+    game.setInput = function setArena3DCameraAlignedInput(next = {}) {
+      rawInputX = finite(next?.x, 0);
+      rawInputY = finite(next?.y, 0);
+      hasRawInput = true;
+      applyCameraAlignedInput(rawInputX, rawInputY);
+    };
+  }
 
   const canInteractCamera = () => (
     enabled
@@ -3588,11 +2697,12 @@ export function attachArena3DStage(game, options = {}) {
     if (game.reducedMotion) smoothTumble = targetTumble;
   };
 
-  // Mouse LEFT/RIGHT Drag -> True 3D 360° Turntable Orbit around World +Z (rotates characters & cosmos in lockstep!)
+  // Mouse LEFT/RIGHT Drag -> True 3D 360° Turntable Orbit around World +Z (with 6px guard against casual clicks)
   const endDrag = () => {
     if (!dragState.active) return;
     const pid = dragState.pointerId;
     dragState.active = false;
+    dragState.moved = false;
     dragState.pointerId = null;
     try { if (pid !== null) game.canvas?.releasePointerCapture?.(pid); } catch { /* ignore */ }
     if (game.canvas?.style) game.canvas.style.cursor = '';
@@ -3602,11 +2712,12 @@ export function attachArena3DStage(game, options = {}) {
     if (!canInteractCamera()) return;
     if (event.pointerType === 'touch') return;
     if (event.button !== undefined && event.button !== 0) return;
+    const startX = finite(event.clientX, 0);
     dragState.active = true;
+    dragState.moved = false;
     dragState.pointerId = event.pointerId ?? null;
-    dragState.lastX = finite(event.clientX, 0);
-    try { if (event.pointerId !== undefined) game.canvas.setPointerCapture?.(event.pointerId); } catch { /* ignore */ }
-    if (game.canvas?.style) game.canvas.style.cursor = 'grabbing';
+    dragState.startX = startX;
+    dragState.lastX = startX;
   };
 
   const onPointerMove = event => {
@@ -3614,6 +2725,12 @@ export function attachArena3DStage(game, options = {}) {
     if (dragState.pointerId !== null && event.pointerId !== undefined && event.pointerId !== dragState.pointerId) return;
     if (!canInteractCamera()) { endDrag(); return; }
     const curX = finite(event.clientX, dragState.lastX);
+    if (!dragState.moved) {
+      if (Math.abs(curX - dragState.startX) < 6) return;
+      dragState.moved = true;
+      try { if (dragState.pointerId !== null) game.canvas?.setPointerCapture?.(dragState.pointerId); } catch { /* ignore */ }
+      if (game.canvas?.style) game.canvas.style.cursor = 'grabbing';
+    }
     const dx = curX - dragState.lastX;
     dragState.lastX = curX;
     if (Math.abs(dx) < 0.2) return;
@@ -3622,6 +2739,7 @@ export function attachArena3DStage(game, options = {}) {
     targetAzimuth = (prev * next < 0 && Math.abs(prev) > 0.02 && Math.abs(dx) < 5) ? 0 : next;
     compassHudTimer = 2.5;
     if (game.reducedMotion) smoothAzimuth = targetAzimuth;
+    if (hasRawInput) applyCameraAlignedInput(rawInputX, rawInputY);
   };
 
   const resetCameraView = event => {
@@ -3635,6 +2753,7 @@ export function attachArena3DStage(game, options = {}) {
       smoothAzimuth = 0;
       smoothTumble = 0;
     }
+    if (hasRawInput) applyCameraAlignedInput(rawInputX, rawInputY);
   };
 
   if (typeof game.canvas.addEventListener === 'function') {
@@ -3650,6 +2769,18 @@ export function attachArena3DStage(game, options = {}) {
 
   if (baseUpdate) {
     game.update = function updateArenaWith3DCamera(dt) {
+      const stepDt = Math.max(0, Number(dt) || 0);
+      if (enabled && this.state === 'playing') {
+        if (this.reducedMotion) {
+          smoothAzimuth = targetAzimuth;
+          smoothTumble = targetTumble;
+        } else {
+          const kCam = Math.min(1, stepDt * 10.5);
+          smoothAzimuth += (targetAzimuth - smoothAzimuth) * kCam;
+          smoothTumble += (targetTumble - smoothTumble) * kCam;
+        }
+        if (hasRawInput) applyCameraAlignedInput(rawInputX, rawInputY);
+      }
       const beforeLevel = finite(this.level, prevLevel);
       const beforeShots = Array.isArray(this.shots) ? this.shots.length : 0;
       const beforeFireTimer = finite(this.fireTimer, prevFireTimer);
@@ -3662,8 +2793,29 @@ export function attachArena3DStage(game, options = {}) {
         attackPulse = 0;
       }
       prevLevel = finite(this.level, 1);
+      if (this.player && this.camera) {
+        const px = finite(this.player.x, 0), py = finite(this.player.y, 0);
+        if (this.state !== 'playing' || finite(this.time, 0) < 0.04 || Math.hypot(px - renderCamX, py - renderCamY) > 620) {
+          renderCamX = finite(this.camera.x, px);
+          renderCamY = finite(this.camera.y, py);
+        } else {
+          const yawNow = enabled ? smoothAzimuth * 1.42 : 0;
+          const cy = Math.cos(yawNow), syaw = Math.sin(yawNow);
+          const dx = px - renderCamX, dy = py - renderCamY;
+          let sr = clamp(dx * cy + dy * syaw, -108, 108);
+          let sd = clamp(-dx * syaw + dy * cy, -72, 72);
+          if (Math.hypot(finite(this.input?.x, 0), finite(this.input?.y, 0)) < 0.08 && !this.reducedMotion) {
+            const relax = Math.max(0, 1 - stepDt * 1.35);
+            sr *= relax;
+            sd *= relax;
+          }
+          renderCamX = px - (sr * cy - sd * syaw);
+          renderCamY = py - (sr * syaw + sd * cy);
+        }
+        lastEngineCamX = finite(this.camera.x, 0);
+        lastEngineCamY = finite(this.camera.y, 0);
+      }
       if (this.state !== 'playing') return;
-      const stepDt = Math.max(0, Number(dt) || 0);
       const curShots = Array.isArray(this.shots) ? this.shots.length : 0;
       const curFireTimer = finite(this.fireTimer, 0);
       if (curShots > beforeShots || (curFireTimer > beforeFireTimer + 0.08 && this.enemies?.length > 0)) {
@@ -3682,13 +2834,8 @@ export function attachArena3DStage(game, options = {}) {
       }
       if (this.reducedMotion) {
         heroHeadingYaw = targetHeroHeading;
-        smoothAzimuth = targetAzimuth;
-        smoothTumble = targetTumble;
       } else {
         heroHeadingYaw += shortestAngleDelta(heroHeadingYaw, targetHeroHeading) * Math.min(1, stepDt * 16);
-        const k = Math.min(1, stepDt * 10.5);
-        smoothAzimuth += (targetAzimuth - smoothAzimuth) * k;
-        smoothTumble += (targetTumble - smoothTumble) * k;
       }
       if (compassHudTimer > 0) compassHudTimer = Math.max(0, compassHudTimer - stepDt);
     };
@@ -3697,6 +2844,7 @@ export function attachArena3DStage(game, options = {}) {
   if (baseDestroy) {
     game.destroy = function destroyArena3D() {
       endDrag();
+      if (baseSetInput) game.setInput = baseSetInput;
       if (typeof game.canvas?.removeEventListener === 'function') {
         game.canvas.removeEventListener('wheel', onWheel);
         game.canvas.removeEventListener('pointerdown', onPointerDown);
@@ -3715,6 +2863,14 @@ export function attachArena3DStage(game, options = {}) {
     if (!enabled || this.destroyed || !this.player || !this.ctx || r.isLost()) {
       return baseRender();
     }
+    const engCamX = finite(this.camera?.x, 0), engCamY = finite(this.camera?.y, 0);
+    if (Math.abs(engCamX - lastEngineCamX) > 1e-3 || Math.abs(engCamY - lastEngineCamY) > 1e-3) {
+      renderCamX = engCamX;
+      renderCamY = engCamY;
+      lastEngineCamX = engCamX;
+      lastEngineCamY = engCamY;
+    }
+    const viewCam = { x: renderCamX, y: renderCamY };
     const c = this.ctx, w = this.width, h = this.height;
     const shakeX = this.shake ? Math.sin(this.time * 79) * this.shake : 0;
     const shakeY = this.shake ? Math.cos(this.time * 61) * this.shake : 0;
@@ -3736,161 +2892,84 @@ export function attachArena3DStage(game, options = {}) {
       h * 0.5,
       Math.max(w, h) * 0.92,
     );
-    bg.addColorStop(0, '#0c132d');
-    bg.addColorStop(0.50, '#060a1b');
-    bg.addColorStop(1, '#02040b');
+    bg.addColorStop(0, '#090f24');
+    bg.addColorStop(0.52, '#040714');
+    bg.addColorStop(1, '#020309');
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
 
-    // Diagonal Milky Way Galactic Star-Cloud Band rotating & pitching with the 3D celestial sphere
+    // Serene Diagonal Milky Way Silk Veil (subtle, calm atmospheric depth with zero clutter)
     if (typeof c.createLinearGradient === 'function') {
       c.save();
-      c.translate(w * 0.5, h * 0.5 + skyPitchShift * 0.4);
-      c.rotate(-Math.sin(orbitYaw) * Math.cos(orbitPitch) * 0.32);
-      const mw = c.createLinearGradient(-w * 0.6, h * 0.45, w * 0.6, -h * 0.45);
-      mw.addColorStop(0, 'rgba(18,28,68,0)');
-      mw.addColorStop(0.35, 'rgba(56,88,168,0.11)');
-      mw.addColorStop(0.52, 'rgba(188,152,225,0.12)');
-      mw.addColorStop(0.68, 'rgba(64,116,192,0.10)');
-      mw.addColorStop(1, 'rgba(18,28,68,0)');
+      c.translate(w * 0.5, h * 0.5 + skyPitchShift * 0.35);
+      c.rotate(-0.48 - Math.sin(orbitYaw) * Math.cos(orbitPitch) * 0.22);
+      const mw = c.createLinearGradient(0, -h * 0.52, 0, h * 0.52);
+      mw.addColorStop(0, 'rgba(14,22,54,0)');
+      mw.addColorStop(0.38, 'rgba(46,76,152,0.055)');
+      mw.addColorStop(0.50, 'rgba(128,116,196,0.065)');
+      mw.addColorStop(0.62, 'rgba(42,88,158,0.050)');
+      mw.addColorStop(1, 'rgba(14,22,54,0)');
       c.fillStyle = mw;
       c.fillRect(-w, -h, w * 2, h * 2);
       c.restore();
     }
 
+    // Two wide, whisper-soft deep-space nebula washes on a vast non-repeating sky span
     const nebWrap = (val, span) => ((val % span) + span) % span;
-    const nebulae = [
-      [nebWrap(w * 0.24 - this.camera.x * 0.04 + skyYawShift, w + 360) - 180, nebWrap(h * 0.28 - this.camera.y * 0.04 + skyPitchShift, h + 320) - 160, Math.max(w, h) * 0.44, '#9e346822', '#3d19580c'],
-      [nebWrap(w * 0.78 - this.camera.x * 0.05 + skyYawShift, w + 360) - 180, nebWrap(h * 0.70 - this.camera.y * 0.05 + skyPitchShift, h + 320) - 160, Math.max(w, h) * 0.48, '#207ca824', '#102f6c0c'],
-      [nebWrap(w * 0.54 - this.camera.x * 0.035 + skyYawShift, w + 360) - 180, nebWrap(h * 0.42 - this.camera.y * 0.035 + skyPitchShift, h + 320) - 160, Math.max(w, h) * 0.40, '#4c46b81f', '#1c18520a'],
-      [nebWrap(w * 0.84 - this.camera.x * 0.025 + skyYawShift, w + 360) - 180, nebWrap(h * 0.20 - this.camera.y * 0.025 + skyPitchShift, h + 320) - 160, Math.max(w, h) * 0.28, '#d998481a', '#00000000'],
-    ];
-    for (const [nx, ny, nr, c0, c1] of nebulae) {
-      const ng = c.createRadialGradient(nx, ny, 8, nx, ny, nr);
+    const spanW = Math.max(w * 2.2, 2600);
+    const spanH = Math.max(h * 2.2, 2000);
+    for (const [ox, oy, radScale, c0, c1] of [
+      [0.28, 0.30, 0.52, '#225e9616', '#10285408'],
+      [0.76, 0.72, 0.48, '#5a328614', '#1d144406'],
+    ]) {
+      const nx = nebWrap(w * ox - viewCam.x * 0.018 + skyYawShift * 0.7, spanW) - spanW * 0.22;
+      const ny = nebWrap(h * oy - viewCam.y * 0.018 + skyPitchShift * 0.7, spanH) - spanH * 0.22;
+      const nr = Math.max(w, h) * radScale;
+      const ng = c.createRadialGradient(nx, ny, 16, nx, ny, nr);
       ng.addColorStop(0, c0);
-      ng.addColorStop(0.55, c1);
+      ng.addColorStop(0.58, c1);
       ng.addColorStop(1, '#00000000');
       c.fillStyle = ng;
       c.fillRect(0, 0, w, h);
     }
 
-    // Distant Andromeda Tilted Spiral Galaxy & Cassini-Ringed Saturn locked to the 3D sky dome
-    const galX = nebWrap(w * 0.16 - this.camera.x * 0.03 + skyYawShift, w + 260) - 130;
-    const galY = nebWrap(h * 0.20 - this.camera.y * 0.03 + skyPitchShift, h + 240) - 120;
-    c.save();
-    c.translate(galX, galY); c.rotate(-0.38 - orbitYaw * 0.25);
-    c.fillStyle = '#7ca8ff18'; c.beginPath(); c.ellipse(0, 0, 56, 17, 0, 0, TAU); c.fill();
-    c.fillStyle = '#ffdba829'; c.beginPath(); c.ellipse(0, 0, 32, 10, 0, 0, TAU); c.fill();
-    c.fillStyle = '#fff5df78'; c.beginPath(); c.ellipse(0, 0, 10, 4.5, 0, 0, TAU); c.fill();
-    c.restore();
-
-    const satX = nebWrap(w * 0.84 - this.camera.x * 0.04 + skyYawShift, w + 280) - 140;
-    const satY = nebWrap(h * 0.22 - this.camera.y * 0.04 + skyPitchShift, h + 280) - 140;
-    c.save();
-    c.translate(satX, satY); c.rotate(-0.28 - orbitYaw * 0.2);
-    c.fillStyle = '#f2d29b14'; c.beginPath(); c.arc(0, 0, 50, 0, TAU); c.fill();
-    c.strokeStyle = '#e8cfa642'; c.lineWidth = 4.6;
-    c.beginPath(); c.ellipse(0, 0, 52, 13.5, 0, Math.PI, TAU); c.stroke();
-    c.strokeStyle = '#a8c6e62e'; c.lineWidth = 2.0;
-    c.beginPath(); c.ellipse(0, 0, 61, 16, 0, Math.PI, TAU); c.stroke();
-    c.fillStyle = '#cfa87278'; c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.fill();
-    c.fillStyle = '#f5dfb848'; c.beginPath(); c.arc(-5, -5, 16, 0, TAU); c.fill();
-    c.strokeStyle = '#f0dab466'; c.lineWidth = 4.8;
-    c.beginPath(); c.ellipse(0, 0, 52, 13.5, 0, 0, Math.PI); c.stroke();
-    c.strokeStyle = '#b4d2f242'; c.lineWidth = 2.0;
-    c.beginPath(); c.ellipse(0, 0, 61, 16, 0, 0, Math.PI); c.stroke();
-    c.restore();
-
-    // R021: Large & Small Magellanic Dwarf Irregular Satellite Galaxies locked to the Southern Celestial Sphere
-    for (const [mxFrac, myFrac, rx, ry, rot, tintA, tintB] of [
-      [0.44, 0.82, 46, 22, 0.32, '#78b4ff19', '#ff9ec81c'],
-      [0.58, 0.88, 28, 14, -0.24, '#8ec8ff17', '#ffe2b018'],
-    ]) {
-      const lmcX = nebWrap(w * mxFrac - this.camera.x * 0.022 + skyYawShift, w + 240) - 120;
-      const lmcY = nebWrap(h * myFrac - this.camera.y * 0.022 + skyPitchShift, h + 220) - 110;
-      c.save();
-      c.translate(lmcX, lmcY); c.rotate(rot - orbitYaw * 0.18);
-      c.fillStyle = tintA; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); c.fill();
-      c.fillStyle = tintB; c.beginPath(); c.ellipse(rx * 0.18, -ry * 0.12, rx * 0.56, ry * 0.48, 0, 0, TAU); c.fill();
-      c.restore();
-    }
-
-    // R022: 9 Named Astronomical Star Constellations (Cassiopeia, Cygnus, Orion, Lyra, Corona Borealis, Ursa Major, Crux, Scorpius & Gemini)
-    const constellations = [
-      { ox: 0.34, oy: 0.18, col: '#ffe8c4b8', pts: [[-24, 8], [-12, -10], [0, 2], [12, -10], [24, 8]] },
-      { ox: 0.66, oy: 0.30, col: '#cfe8ffb8', pts: [[-20, 0], [0, 0], [22, 0], [0, 0], [0, -16], [0, 18]] },
-      { ox: 0.24, oy: 0.68, col: '#ffd9b8b8', pts: [[-14, -18], [12, -16], [4, 0], [-4, 2], [-12, 18], [14, 16], [4, 0]] },
-      { ox: 0.78, oy: 0.62, col: '#d8f0ffb8', pts: [[0, -16], [-10, -4], [-6, 12], [8, 10], [6, -6], [-10, -4]] },
-      { ox: 0.50, oy: 0.14, col: '#fff2d2b0', pts: [[-18, -4], [-10, 6], [0, 10], [10, 6], [18, -4]] },
-      { ox: 0.14, oy: 0.36, col: '#e2f2ffb8', pts: [[-28, -6], [-16, -2], [-6, 4], [4, 4], [6, 16], [20, 15], [18, 3], [4, 4]] },
-      { ox: 0.88, oy: 0.80, col: '#bfe6ffb8', pts: [[0, -16], [0, 16], [0, -2], [-12, 0], [12, -2]] },
-      { ox: 0.40, oy: 0.76, col: '#ff9e80c4', pts: [[-16, -12], [-8, -6], [0, 0], [4, 10], [2, 18], [-6, 20], [-10, 14]] },
-      { ox: 0.60, oy: 0.50, col: '#ffe6a8bf', pts: [[-10, -16], [-8, 0], [-6, 16], [8, 16], [10, 0], [12, -16], [-10, -16]] },
-    ];
-    c.save();
-    for (let k = 0; k < constellations.length; k++) {
-      const con = constellations[k];
-      const cx0 = nebWrap(w * con.ox - this.camera.x * 0.025 + skyYawShift, w + 180) - 90;
-      const cy0 = nebWrap(h * con.oy - this.camera.y * 0.025 + skyPitchShift, h + 180) - 90;
-      c.strokeStyle = '#8ee4ff24';
-      c.lineWidth = 1.05;
-      c.beginPath();
-      con.pts.forEach(([px, py], idx) => {
-        if (idx === 0) c.moveTo(cx0 + px, cy0 + py);
-        else c.lineTo(cx0 + px, cy0 + py);
-      });
-      c.stroke();
-      for (let pi = 0; pi < con.pts.length; pi++) {
-        const [px, py] = con.pts[pi];
-        c.fillStyle = pi === 0 ? '#ffffffd8' : con.col;
-        c.beginPath(); c.arc(cx0 + px, cy0 + py, pi === 0 ? 2.1 : 1.5, 0, TAU); c.fill();
-      }
-    }
-    c.restore();
-
-    // R023: Perseid Bolide Fireballs with Emerald-Cyan Ionization Wake & Warm Dust Trail
+    // Single rare, quiet distant shooting star (~once every 16s)
     if (!this.reducedMotion) {
-      for (let ci = 0; ci < 3; ci++) {
-        const cyc = (this.time * (0.19 + ci * 0.07) + ci * 0.37) % 1;
-        if (cyc < 0.58) {
-          const u = cyc / 0.58;
-          const sx0 = nebWrap(w * (0.86 - ci * 0.31) - this.camera.x * 0.02 + skyYawShift, w) - u * w * 0.44;
-          const sy0 = nebWrap(h * (0.07 + ci * 0.13) + skyPitchShift * 0.6, h) + u * h * 0.26;
-          const fade = Math.sin(u * Math.PI);
-          let strokeStyle = ci === 0 ? `rgba(126,245,212,${(0.62 * fade).toFixed(3)})` : `rgba(142,232,255,${(0.52 * fade).toFixed(3)})`;
-          if (typeof c.createLinearGradient === 'function') {
-            const grad = c.createLinearGradient(sx0, sy0, sx0 + 76, sy0 - 44);
-            grad.addColorStop(0, ci === 0 ? `rgba(140,255,220,${(0.84 * fade).toFixed(3)})` : `rgba(255,238,168,${(0.78 * fade).toFixed(3)})`);
-            grad.addColorStop(0.45, `rgba(126,220,255,${(0.36 * fade).toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(142,232,255,0)');
-            strokeStyle = grad;
-          }
-          c.save();
-          c.strokeStyle = strokeStyle; c.lineWidth = ci === 0 ? 2.5 : 2.0; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx0 + 76, sy0 - 44); c.stroke();
-          c.fillStyle = `rgba(255,252,235,${(0.95 * fade).toFixed(3)})`;
-          c.beginPath(); c.arc(sx0, sy0, ci === 0 ? 2.7 : 2.2, 0, TAU); c.fill();
-          c.restore();
+      const cyc = (this.time * 0.062) % 1;
+      if (cyc < 0.14) {
+        const u = cyc / 0.14;
+        const sx0 = w * 0.78 - u * w * 0.30;
+        const sy0 = h * 0.12 + u * h * 0.18;
+        const fade = Math.sin(u * Math.PI);
+        let strokeStyle = `rgba(168,224,255,${(0.36 * fade).toFixed(3)})`;
+        if (typeof c.createLinearGradient === 'function') {
+          const grad = c.createLinearGradient(sx0, sy0, sx0 + 58, sy0 - 34);
+          grad.addColorStop(0, `rgba(235,248,255,${(0.56 * fade).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(142,212,255,0)');
+          strokeStyle = grad;
         }
+        c.save();
+        c.strokeStyle = strokeStyle; c.lineWidth = 1.4; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx0 + 58, sy0 - 34); c.stroke();
+        c.restore();
       }
     }
 
-    // R024: Subtle Planetary Limb Atmospheric Airglow Arc when Pitching Camera Toward Low Horizon
-    if (orbitPitch > 0.96 && typeof c.createLinearGradient === 'function') {
-      const limbStrength = clamp((orbitPitch - 0.96) / 0.46, 0, 1) * 0.22;
-      const limbH = h * 0.26;
+    // Subtle horizon airglow when pitching camera toward low horizon
+    if (orbitPitch > 0.98 && typeof c.createLinearGradient === 'function') {
+      const limbStrength = clamp((orbitPitch - 0.98) / 0.46, 0, 1) * 0.14;
+      const limbH = h * 0.22;
       const lg = c.createLinearGradient(0, 0, 0, limbH);
-      lg.addColorStop(0, `rgba(76,188,255,${limbStrength.toFixed(3)})`);
-      lg.addColorStop(0.45, `rgba(92,235,198,${(limbStrength * 0.48).toFixed(3)})`);
-      lg.addColorStop(1, 'rgba(12,20,56,0)');
+      lg.addColorStop(0, `rgba(68,162,235,${limbStrength.toFixed(3)})`);
+      lg.addColorStop(1, 'rgba(10,16,42,0)');
       c.fillStyle = lg;
       c.fillRect(0, 0, w, limbH);
     }
 
     const viewW = w / this.zoom;
     const viewH = h / this.zoom;
-    const centerX = this.camera.x - shakeX / this.zoom;
-    const centerY = -(this.camera.y - shakeY / this.zoom);
+    const centerX = viewCam.x - shakeX / this.zoom;
+    const centerY = -(viewCam.y - shakeY / this.zoom);
 
     r.resize(this.canvas.width, this.canvas.height);
     buildArenaOrbitViewProj(r.viewProj, r.eyePos, {
@@ -3905,7 +2984,7 @@ export function attachArena3DStage(game, options = {}) {
     });
 
     r.clearLights();
-    r.addPointLight(this.player.x, -this.player.y, 48, 280, this.frenzyTimer > 0 ? '#ffd269' : '#fff0c2', this.frenzyTimer > 0 ? 0.95 : 0.68);
+    r.addPointLight(this.player.x, -this.player.y, 52, 310, this.frenzyTimer > 0 ? '#ffd269' : '#fff2c6', this.frenzyTimer > 0 ? 1.05 : 0.88);
     for (const sh of (this.shrines || [])) {
       r.addPointLight(sh.x, -sh.y, 42, 220, sh.kind === 'radiance' ? '#7ef2c8' : sh.kind === 'wealth' ? '#7ee4ff' : '#ffb347', 0.82);
     }
@@ -3925,14 +3004,14 @@ export function attachArena3DStage(game, options = {}) {
     const keySin = Math.sin(orbitYaw - 0.45), keyCos = Math.cos(orbitYaw - 0.45);
     if (r.beginFrame({
       keyDir: [-keySin * 0.56, -keyCos * 0.56, 0.78],
-      keyColor: [1.06, 0.98, 0.92],
-      skyAmb: [0.50, 0.58, 0.82],
-      groundAmb: [0.44, 0.50, 0.74],
-      rimColor: [0.88, 0.94, 1.08],
-      fogColor: [0.05, 0.08, 0.20],
-      fogStart: -150,
-      fogSpan: 640,
-      fogMax: 0.28,
+      keyColor: [1.08, 1.00, 0.92],
+      skyAmb: [0.64, 0.68, 0.78],
+      groundAmb: [0.54, 0.56, 0.66],
+      rimColor: [1.05, 0.96, 0.82],
+      fogColor: [0.03, 0.05, 0.13],
+      fogStart: -120,
+      fogSpan: 440,
+      fogMax: 0.50,
     })) {
       const s = r.stack;
       const cullSpan = Math.max(viewW, viewH) * (0.68 + Math.sin(orbitPitch) * 0.52) + 220;
@@ -3940,21 +3019,54 @@ export function attachArena3DStage(game, options = {}) {
       const animT = this.reducedMotion ? 0 : this.time;
 
       // 1. 3D Deep-Space Interstellar Cosmos (Spiral Galaxy, Ringed Gas Giants, Comets, Asteroids & 3D Stars)
-      draw3DCosmicSpaceProps(r, this.camera, halfW, halfH, tiltBlend, animT, this.reducedMotion);
+      draw3DCosmicSpaceProps(r, viewCam, halfW, halfH, tiltBlend, animT, this.reducedMotion);
+
+      // v130.0.0: Serene Origin Astrolabe Sanctuary Compass Dial at (0, 0, -2.5) (cool sapphire-cyan, zero clutter)
+      if (Math.hypot(viewCam.x, viewCam.y) < halfW + 160) {
+        s.push().translate(0, 0, -2.5);
+        s.push().rotateX(HALF_PI).scale(64, 0.5, 64);
+        r.draw('cylinder', '#050818', { alpha: 0.44, roughness: 0.92, depthWrite: false });
+        s.pop();
+        s.push().rotateZ(animT * 0.14).rotateX(HALF_PI).scale(62, 1.2, 62);
+        r.draw('thinTorus', '#5eb8ff', { alpha: 0.36, emissive: 0.78, depthWrite: false });
+        s.pop();
+        s.push().rotateZ(-animT * 0.22).rotateX(HALF_PI).scale(42, 1.0, 42);
+        r.draw('thinTorus', '#8ad8ff', { alpha: 0.28, emissive: 0.76, depthWrite: false });
+        s.pop();
+        // v131.0.0: 4 Cardinal Cool-Ice-Blue Compass Star Pointers at Origin
+        for (let ci = 0; ci < 4; ci++) {
+          const ca = (ci / 4) * TAU;
+          s.push().translate(Math.cos(ca) * 62, Math.sin(ca) * 62, 0.6).rotateZ(ca).scale(2.4);
+          r.draw('star3d', '#b8e4ff', { alpha: 0.54, emissive: 0.84, depthWrite: false });
+          s.pop();
+        }
+        s.pop();
+      }
+      if (activeBoss && Math.abs(activeBoss.x - viewCam.x) < halfW + 120 && Math.abs(activeBoss.y - viewCam.y) < halfH + 120) {
+        // v132.0.0: 3D Boss Duel Sanctuary Arena Ring framing Bomb King encounters!
+        s.push().translate(activeBoss.x, -activeBoss.y, -1.8);
+        s.push().rotateX(HALF_PI).scale(78, 0.5, 78);
+        r.draw('cylinder', '#050818', { alpha: 0.48, roughness: 0.92, depthWrite: false });
+        s.pop();
+        s.push().rotateZ(animT * 0.45).rotateX(HALF_PI).scale(76, 1.5, 76);
+        r.draw('thinTorus', '#ff4d6a', { alpha: 0.54, emissive: 0.88, depthWrite: false });
+        s.pop();
+        s.pop();
+      }
 
       // 1.5. +Z-Upright 3D Interactive Astral Shrines & Ribboned Meteor Gift Pods
       for (const sh of (this.shrines || [])) {
-        if (Math.abs(sh.x - this.camera.x) > halfW + 60 || Math.abs(sh.y - this.camera.y) > halfH + 60) continue;
+        if (Math.abs(sh.x - viewCam.x) > halfW + 60 || Math.abs(sh.y - viewCam.y) > halfH + 60) continue;
         draw3DAstralShrine(r, sh, animT, this.reducedMotion);
       }
       for (const pod of (this.pods || [])) {
-        if (pod.opened || Math.abs(pod.x - this.camera.x) > halfW + 60 || Math.abs(pod.y - this.camera.y) > halfH + 60) continue;
+        if (pod.opened || Math.abs(pod.x - viewCam.x) > halfW + 60 || Math.abs(pod.y - viewCam.y) > halfH + 60) continue;
         draw3DMeteorPod(r, pod, animT, this.reducedMotion);
       }
 
       // 2. +Z-Upright Pickups: Sunny 3D Golden Stars & Cherub-Winged Strawberry Hearts
       for (const g of this.gems) {
-        if (Math.abs(g.x - this.camera.x) > halfW || Math.abs(g.y - this.camera.y) > halfH) continue;
+        if (Math.abs(g.x - viewCam.x) > halfW || Math.abs(g.y - viewCam.y) > halfH) continue;
         const bob = this.reducedMotion ? 0 : Math.sin(this.time * 3.8 + g.x) * 2.4;
         const rad = (g.rare ? 9.6 : 7.0) / Math.min(1, this.zoom);
         r.drawHalo?.(g.x, -g.y, 0.5, rad * 1.4, rad * 1.4, g.rare ? '#ffae42' : '#ffe04d', 0.26);
@@ -3979,8 +3091,11 @@ export function attachArena3DStage(game, options = {}) {
           s.push().translate(g.x, -g.y, 22.6 + bob).rotateZ(animT * 3.2).scale(rad * 0.44);
           r.draw('star3d', '#fff6d8', { alpha: 0.95, emissive: 0.98, depthWrite: false });
           s.pop();
+          s.push().translate(g.x, -g.y, 1.2).rotateX(HALF_PI).scale(rad * 1.65, 0.45, rad * 1.65);
+          r.draw('cylinder', '#050818', { alpha: 0.54, roughness: 0.92, depthWrite: false });
+          s.pop();
           s.push().translate(g.x, -g.y, 2.2).rotateZ(-animT * 2.2).scale(rad * 1.55, rad * 1.55, 1.2);
-          r.draw('ringedDisc', '#ffe694', { alpha: 0.52, emissive: 0.88, depthWrite: false });
+          r.draw('ringedDisc', '#ffe694', { alpha: 0.56, emissive: 0.92, depthWrite: false });
           s.pop();
         } else {
           s.push().translate(g.x, -g.y, 2.0).rotateZ(animT * 2.1).rotateX(HALF_PI).scale(rad * 1.25, 1.2, rad * 1.25);
@@ -4003,7 +3118,7 @@ export function attachArena3DStage(game, options = {}) {
         }
       }
       for (const heart of this.hearts) {
-        if (Math.abs(heart.x - this.camera.x) > halfW || Math.abs(heart.y - this.camera.y) > halfH) continue;
+        if (Math.abs(heart.x - viewCam.x) > halfW || Math.abs(heart.y - viewCam.y) > halfH) continue;
         const hBob = this.reducedMotion ? 0 : Math.sin(this.time * 4.0 + heart.x) * 2.5;
         const hFlap = this.reducedMotion ? 0.25 : Math.sin(this.time * 10 + heart.x) * 0.28;
         r.drawHalo?.(heart.x, -heart.y, 0.6, 18, 18, '#ff7aa2', 0.34);
@@ -4056,11 +3171,45 @@ export function attachArena3DStage(game, options = {}) {
         if (ent.isHero) {
           const heroAlpha = p.invincible > 0 && Math.floor(p.invincible * 18) % 2 === 0 ? 0.55 : 1;
           const walking = Math.hypot(this.input.x, this.input.y) > 0.1 && this.state === 'playing';
-          r.drawHalo?.(p.x, -p.y, 0.4, 22, 22, '#060c28', 0.46);
-          // Friendly XY-plane starlight-cyan foot ring right on Z = 0.8
-          s.push().translate(p.x, -p.y, 0.8).rotateX(HALF_PI).scale(19.5, 2.2, 19.5);
-          r.draw('thinTorus', '#7ed8ff', { alpha: 0.62, emissive: 0.84, depthWrite: false });
+          // v128.0.0: Dark-Velvet Contrast Moat + Warm Golden Hero Spotlight + Solar-Flare Action Pulse
+          r.drawHalo?.(p.x, -p.y, 0.5, 35, 35, '#ffe88e', 0.48);
+          s.push().translate(p.x, -p.y, 0.35).rotateX(HALF_PI).scale(26.5, 0.7, 26.5);
+          r.draw('cylinder', '#050818', { alpha: 0.64, roughness: 0.92, depthWrite: false });
           s.pop();
+          s.push().translate(p.x, -p.y, 0.65).rotateZ(animT * 0.65).rotateX(HALF_PI).scale(24.0, 1.4, 24.0);
+          r.draw('ringedDisc', '#ffe88e', { alpha: 0.48, emissive: 0.94, doubleSided: true, depthWrite: false });
+          s.pop();
+          s.push().translate(p.x, -p.y, 0.95).rotateX(HALF_PI).scale(23.2, 2.6, 23.2);
+          r.draw('thinTorus', '#fff4be', { alpha: 0.90, emissive: 0.96, depthWrite: false });
+          s.pop();
+          s.push().translate(p.x, -p.y, 1.15).rotateX(HALF_PI).scale(16.8, 1.9, 16.8);
+          r.draw('thinTorus', '#7efad8', { alpha: 0.78, emissive: 0.94, depthWrite: false });
+          s.pop();
+          if ((p.attackAnim > 0.08 || levelCelebrateTimer > 0) && !this.reducedMotion) {
+            const flare = clamp(Math.max(p.attackAnim || 0, levelCelebrateTimer > 0 ? 0.85 : 0), 0, 1);
+            const flareR = 25 + (1 - flare) * 14;
+            s.push().translate(p.x, -p.y, 2.4).rotateZ(-animT * 3.2).rotateX(HALF_PI).scale(flareR, 1.6, flareR);
+            r.draw('thinTorus', '#ffae42', { alpha: flare * 0.74, emissive: 0.98, depthWrite: false });
+            s.pop();
+          }
+          for (let bi = 0; bi < 4; bi++) {
+            const ba = animT * 1.35 + (bi / 4) * TAU;
+            s.push().translate(p.x + Math.cos(ba) * 22.5, -(p.y + Math.sin(ba) * 22.5), 1.6).rotateZ(ba).scale(2.0);
+            r.draw('star3d', '#fff6d2', { alpha: 0.92, emissive: 0.96, depthWrite: false });
+            s.pop();
+          }
+          if (walking && !this.reducedMotion) {
+            const moveDx = this.input.x || p.facing || 1;
+            const moveDy = this.input.y || 0;
+            for (let si = 1; si <= 3; si++) {
+              const stepPhase = (animT * 5.2 + si * 0.33) % 1;
+              const trailDist = 14 + si * 9 + stepPhase * 7;
+              const mAlpha = (1 - stepPhase) * 0.72;
+              s.push().translate(p.x - moveDx * trailDist, -(p.y - moveDy * trailDist), 1.4 + stepPhase * 3.2).rotateZ(animT * 3.5 + si).scale((1.15 - stepPhase * 0.45) * 2.4);
+              r.draw('star3d', si % 2 === 0 ? '#ffe885' : '#ffd0a8', { alpha: mAlpha, emissive: 0.96, depthWrite: false });
+              s.pop();
+            }
+          }
 
           const heroHurt = (p.invincible > 0 && p.dashTime <= 0) ? clamp(p.invincible / 0.8, 0, 1) : 0;
           const heroCelebrate = levelCelebrateTimer > 0 ? clamp(levelCelebrateTimer / 1.15, 0, 1) : 0;
@@ -4205,6 +3354,24 @@ export function attachArena3DStage(game, options = {}) {
             }
           }
 
+          if ((this.frenzyTimer > 0 || (this.combo || 0) >= 15) && !this.reducedMotion) {
+            // v130.0.0: 3D Frenzy & High-Combo Orbiting Solar Star-Crown!
+            s.push().translate(p.x, -p.y, 26).rotateZ(animT * 2.8).rotateX(HALF_PI).scale(24, 1.5, 24);
+            r.draw('thinTorus', '#ffae42', { alpha: 0.72, emissive: 0.96, depthWrite: false });
+            s.pop();
+            for (let fi = 0; fi < 3; fi++) {
+              const fa = animT * 3.6 + (fi / 3) * TAU;
+              s.push().translate(p.x + Math.cos(fa) * 24, -(p.y + Math.sin(fa) * 24), 26.5).rotateZ(fa).scale(2.15);
+              r.draw('star3d', '#ffe066', { alpha: 0.92, emissive: 0.98, depthWrite: false });
+              s.pop();
+            }
+          }
+          if (this.xpBoostTimer > 0 && !this.reducedMotion) {
+            s.push().translate(p.x, -p.y, 12).rotateZ(-animT * 2.4).rotateX(HALF_PI).scale(27.5, 1.4, 27.5);
+            r.draw('thinTorus', '#7ee4ff', { alpha: 0.74, emissive: 0.94, depthWrite: false });
+            s.pop();
+          }
+
           if (this.upgrades.shield && this.shieldCooldown <= 0) {
             s.push().translate(p.x, -p.y, 18);
             s.push().rotateZ(-animT * 0.9).rotateX(HALF_PI).scale(30.5, 1.6, 30.5);
@@ -4268,6 +3435,9 @@ export function attachArena3DStage(game, options = {}) {
               s.pop();
               s.pop();
             }
+            s.push().translate(0, 0, 26.5).rotateZ(-animT * 2.2).scale(5.4, 5.4, 0.9);
+            r.draw('thinTorus', '#9ef6df', { alpha: 0.72, emissive: 0.92, depthWrite: false });
+            s.pop();
             s.push().translate(0, 0, 26.5).rotateZ(animT * 2.8).scale(3.4);
             r.draw('star3d', '#b8ffdf', { alpha: 0.92, emissive: 0.96, depthWrite: false });
             s.pop();
@@ -4280,6 +3450,9 @@ export function attachArena3DStage(game, options = {}) {
             s.push().translate(p.x, -p.y, 4);
             s.push().rotateZ(animT * 2.4).rotateX(HALF_PI).scale(42, 1.8, 42);
             r.draw('ringedDisc', '#7ee4ff', { alpha: boostAlpha * 0.34, emissive: 0.90, aniso: 1.05, doubleSided: true, depthWrite: false });
+            s.pop();
+            s.push().rotateZ(-animT * 2.8).rotateX(HALF_PI).scale(25, 1.4, 25);
+            r.draw('ringedDisc', '#ffe694', { alpha: boostAlpha * 0.28, emissive: 0.92, doubleSided: true, depthWrite: false });
             s.pop();
             s.push().rotateZ(animT * 3.8).rotateX(HALF_PI).scale(40, 3.2, 40);
             r.draw('thinTorus', '#7ee4ff', { alpha: boostAlpha * 0.68, emissive: 0.92, depthWrite: false });
@@ -4601,7 +3774,7 @@ export function attachArena3DStage(game, options = {}) {
             const petOrbit = animT * 1.4;
             const petX = p.x - Math.sin(heroHeadingYaw) * 26 + Math.cos(petOrbit) * 4.5;
             const petY = p.y - Math.cos(heroHeadingYaw) * 20 + Math.sin(petOrbit) * 4.5;
-            r.drawHalo?.(petX, -petY, 0.5, 10, 10, '#7ed8ff', 0.24);
+            r.drawHalo?.(petX, -petY, 0.6, 15, 15, '#ffe694', 0.38);
             s.push().translate(petX, -petY, 26).rotateX(HALF_PI).rotateY(heroHeadingYaw);
             draw3DStarMewPet(r, {
               royal: Boolean(this.hasStarPass),
@@ -4611,7 +3784,7 @@ export function attachArena3DStage(game, options = {}) {
             });
             s.pop();
           }
-        } else if (Math.abs(ent.x - this.camera.x) < halfW && Math.abs(ent.y - this.camera.y) < halfH) {
+        } else if (Math.abs(ent.x - viewCam.x) < halfW && Math.abs(ent.y - viewCam.y) < halfH) {
           r.drawHalo?.(ent.x, -ent.y, 0.4, ent.r * 1.15, ent.r * 1.15, '#070618', 0.44);
           // Crisp XY-plane crimson hazard ring under every damaging enemy + Dual Overlord Rune Crest under Bosses!
           s.push().translate(ent.x, -ent.y, 0.8).rotateX(HALF_PI).scale(ent.r * 1.06, 2.5, ent.r * 1.06);
@@ -4682,7 +3855,7 @@ export function attachArena3DStage(game, options = {}) {
 
       // R043 + v86: Hero-Specific Sculpted 3D Projectiles & Signature Motion Accents at chest altitude (Z = 18)
       for (const b of this.shots) {
-        if (Math.abs(b.x - this.camera.x) > halfW || Math.abs(b.y - this.camera.y) > halfH) continue;
+        if (Math.abs(b.x - viewCam.x) > halfW || Math.abs(b.y - viewCam.y) > halfH) continue;
         if (this.characterId === 'witch') {
           const wCol = b.crit ? '#ffe268' : '#7ef5dc';
           s.push().translate(b.x, -b.y, 18);
@@ -4746,6 +3919,9 @@ export function attachArena3DStage(game, options = {}) {
           s.push().scale(b.r * 1.75, b.r * 1.75, 0.85);
           r.draw('ringedDisc', '#ffe484', { alpha: 0.40, emissive: 0.88, doubleSided: true, depthWrite: false });
           s.pop();
+          s.push().scale(b.r * 1.95, b.r * 1.95, 0.95);
+          r.draw('thinTorus', '#ffe898', { alpha: 0.72, emissive: 0.90, depthWrite: false });
+          s.pop();
           s.push().scale(b.r * 0.60, 9.6, b.r * 0.60);
           r.draw('cylinder', bCol, bMat);
           s.pop();
@@ -4800,8 +3976,13 @@ export function attachArena3DStage(game, options = {}) {
         }
       }
       for (const ps of (this.petShots || [])) {
-        if (Math.abs(ps.x - this.camera.x) > halfW || Math.abs(ps.y - this.camera.y) > halfH) continue;
+        if (Math.abs(ps.x - viewCam.x) > halfW || Math.abs(ps.y - viewCam.y) > halfH) continue;
         const pAng = Math.atan2(ps.vy || 0, ps.vx || 1);
+        if (!this.reducedMotion) {
+          s.push().translate(ps.x - Math.cos(pAng) * 8.5, -(ps.y - Math.sin(pAng) * 8.5), 21.6).rotateZ(-pAng - HALF_PI).scale(1.6, 9.2, 1.6);
+          r.draw('twistedRibbon', '#ffe888', { alpha: 0.68, emissive: 0.94, doubleSided: true, depthWrite: false });
+          s.pop();
+        }
         s.push().translate(ps.x, -ps.y, 21.8).rotateZ(-animT * 5.2).scale(8.8, 8.8, 1.1);
         r.draw('ringedDisc', '#9ef6ff', { alpha: 0.52, emissive: 0.92, doubleSided: true, depthWrite: false });
         s.pop();
@@ -4838,7 +4019,7 @@ export function attachArena3DStage(game, options = {}) {
         s.pop();
       }
       for (const b of this.enemyShots) {
-        if (Math.abs(b.x - this.camera.x) > halfW || Math.abs(b.y - this.camera.y) > halfH) continue;
+        if (Math.abs(b.x - viewCam.x) > halfW || Math.abs(b.y - viewCam.y) > halfH) continue;
         draw3DArenaEnemyShot(r, b, animT, this.reducedMotion);
       }
 
@@ -4965,6 +4146,9 @@ export function attachArena3DStage(game, options = {}) {
           r.draw('wing', thunderEvolved ? '#fff4b8' : '#bff8ff', { alpha: la * 0.84, emissive: 0.95, depthWrite: false });
           s.pop();
         }
+        s.push().translate(a.bx, -a.by, 1.8).rotateZ(-animT * 4.5).rotateX(HALF_PI).scale(thunderEvolved ? 22 : 16, 1.4, thunderEvolved ? 22 : 16);
+        r.draw('ringedDisc', '#fff2b2', { alpha: la * 0.56, emissive: 0.96, doubleSided: true, depthWrite: false });
+        s.pop();
         s.push().translate(a.bx, -a.by, 16).rotateX(HALF_PI).rotateY(animT * 6).scale(thunderEvolved ? 10.5 : 7.5);
         r.draw('star3d', '#ffe869', { alpha: la, emissive: 0.98, depthWrite: false });
         s.pop();
@@ -5143,8 +4327,8 @@ export function attachArena3DStage(game, options = {}) {
     }
     for (const sh of (this.shrines || [])) {
       const sp = proj(sh.x, sh.y, 16);
-      const sx = sp ? sp[0] : ((sh.x - this.camera.x) * this.zoom + w / 2);
-      const sy = sp ? sp[1] : ((sh.y - this.camera.y) * this.zoom + h / 2);
+      const sx = sp ? sp[0] : ((sh.x - viewCam.x) * this.zoom + w / 2);
+      const sy = sp ? sp[1] : ((sh.y - viewCam.y) * this.zoom + h / 2);
       if (sx < 32 || sx > w - 32 || sy < 32 || sy > h - 32) {
         const ix = clamp(sx, 30, w - 30), iy = clamp(sy, 24, h - 40);
         const ia = Math.atan2(sy - h / 2, sx - w / 2);
@@ -5157,8 +4341,8 @@ export function attachArena3DStage(game, options = {}) {
     for (const pod of (this.pods || [])) {
       if (pod.opened) continue;
       const pp = proj(pod.x, pod.y, 16);
-      const sx = pp ? pp[0] : ((pod.x - this.camera.x) * this.zoom + w / 2);
-      const sy = pp ? pp[1] : ((pod.y - this.camera.y) * this.zoom + h / 2);
+      const sx = pp ? pp[0] : ((pod.x - viewCam.x) * this.zoom + w / 2);
+      const sy = pp ? pp[1] : ((pod.y - viewCam.y) * this.zoom + h / 2);
       if (sx < 32 || sx > w - 32 || sy < 32 || sy > h - 32) {
         const ix = clamp(sx, 30, w - 30), iy = clamp(sy, 24, h - 40);
         const ia = Math.atan2(sy - h / 2, sx - w / 2);
@@ -5170,8 +4354,8 @@ export function attachArena3DStage(game, options = {}) {
     }
     if (activeBoss) {
       const bp = proj(activeBoss.x, activeBoss.y, 20);
-      const sx = bp ? bp[0] : ((activeBoss.x - this.camera.x) * this.zoom + w / 2);
-      const sy = bp ? bp[1] : ((activeBoss.y - this.camera.y) * this.zoom + h / 2);
+      const sx = bp ? bp[0] : ((activeBoss.x - viewCam.x) * this.zoom + w / 2);
+      const sy = bp ? bp[1] : ((activeBoss.y - viewCam.y) * this.zoom + h / 2);
       if (sx < 30 || sx > w - 30 || sy < 30 || sy > h - 30) {
         const ix = clamp(sx, 28, w - 28), iy = clamp(sy, 24, h - 38);
         const ia = Math.atan2(sy - h / 2, sx - w / 2);

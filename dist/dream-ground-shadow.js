@@ -12,6 +12,7 @@ export const GROUND_SHADOW_MAX_DISTANCE = 360;
  * closedBarriers must be level.barriers filtered with the actual barrierOpen
  * result. Missing closedBarriers means no barrier evidence, never all closed.
  */
+/** 根据角色离地高度与平台落点计算脚底投影椭圆的缩放与不透明度参数。 */
 export function getGroundShadowView(context = {}) {
   const { body, level, movers, closedBarriers } = context;
   if (!body || !finite(body.x) || !finite(body.y) || !finite(body.w) || body.w <= 0) return null;
@@ -45,6 +46,7 @@ export function getGroundShadowView(context = {}) {
 }
 
 /** Draw a world-coordinate view; preserves transform, alpha, paints and clip. */
+/** 在世界坐标系下绘制角色与伙伴的柔和落地投影并完整恢复画布状态。 */
 export function drawGroundShadow(c, view) {
   if (!c || !view || !rect(view.clip) || !finite(view.x) || !finite(view.y)
       || !finite(view.radiusX) || !finite(view.radiusY) || view.radiusX <= 0 || view.radiusY <= 0

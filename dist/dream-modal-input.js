@@ -14,12 +14,14 @@ const pointerId = event => {
 const pointerType = event => typeof event?.pointerType === 'string' ? event.pointerType : '';
 const compatibleType = (record, event) => !record.pointerType || !pointerType(event) || record.pointerType === pointerType(event);
 
+/** createModalInputGuard：创建并初始化模块实例或结构化数据对象。 */
 export function createModalInputGuard({ maxRecords = 32 } = {}) {
   const limit = Number.isInteger(maxRecords) && maxRecords > 0 ? Math.min(64, maxRecords) : 32;
   const origins = new Map();
   let openings = new WeakMap(), generation = 0;
   const openingOf = dialog => isObject(dialog) ? openings.get(dialog) || 0 : 0;
 
+  /** reserve：封装当前模块的子流程逻辑并维护边界安全。 */
   function reserve() {
     while (origins.size >= limit) {
       // Prefer a completed/cancelled gesture. No active long press expires
@@ -29,6 +31,7 @@ export function createModalInputGuard({ maxRecords = 32 } = {}) {
     }
   }
 
+  /** associateClick：封装当前模块的子流程逻辑并维护边界安全。 */
   function associateClick(event) {
     const id = pointerId(event);
     if (id !== null) {

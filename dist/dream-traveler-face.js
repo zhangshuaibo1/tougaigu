@@ -8,12 +8,14 @@ const REQUIRED = ['save', 'restore', 'beginPath', 'moveTo', 'lineTo',
   'bezierCurveTo', 'quadraticCurveTo', 'closePath', 'ellipse', 'fill', 'stroke',
   'clip', 'createLinearGradient'];
 
+/** isTravelerFaceScene：校验输入值或运行状态是否满足业务与安全边界约束。 */
 export function isTravelerFaceScene(game) {
   return game?.mode === 'story' && Number.isInteger(game.chapterIndex)
     && game.chapterIndex >= 0 && game.chapterIndex < 6;
 }
 
 /** Read the original facts, without reading or reconstructing a presentation. */
+/** 根据阿拾运动速度、拾光距离与剧情情绪计算当前帧面部神态与视线偏移。 */
 export function getTravelerFaceView(game, body = game?.body, t = 0, shown = null) {
   if (!isTravelerFaceScene(game) || !body) return null;
   const time = game.options?.reducedMotion ? 0 : finite(t);
@@ -33,14 +35,17 @@ export function getTravelerFaceView(game, body = game?.body, t = 0, shown = null
 }
 
 /** A real success may change a free soul's face, never its return/peek pose. */
+/** 判断拾光是否正处于雀跃伴飞或解谜点亮的欢欣互动状态。 */
 export function hasSoulJoy(game, shown) {
   return isTravelerFaceScene(game) && finite(game.emoteTime) > 0
     && finite(game.energy, 100) >= 25 && shown?.pose === 'free' && shown.layer === 'world';
 }
 
+/** oval：封装当前模块的子流程逻辑并维护边界安全。 */
 function oval(c, x, y, rx, ry, paint) {
   c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = paint; c.fill();
 }
+/** line：封装当前模块的子流程逻辑并维护边界安全。 */
 function line(c, points, paint, width) {
   c.beginPath(); c.moveTo(...points[0]);
   for (const point of points.slice(1)) c.lineTo(...point);
@@ -48,11 +53,13 @@ function line(c, points, paint, width) {
 }
 // Human skin and brown side-swept bangs, painted in the original head rig.
 // The lifted "idea" is a metaphor: never render a literal bone face or helmet.
+/** 构建阿拾圆润象牙白头盖骨正脸轮廓路径。 */
 function faceOutline(c) {
   c.beginPath(); c.moveTo(-22, -13); c.bezierCurveTo(-25, -1, -22, 13, -14, 17);
   c.lineTo(-11, 23); c.quadraticCurveTo(0, 27, 11, 23); c.lineTo(14, 17);
   c.bezierCurveTo(22, 13, 25, -1, 22, -13); c.closePath();
 }
+/** skinPlanes：封装当前模块的子流程逻辑并维护边界安全。 */
 function skinPlanes(c) {
   // Ears stay below the cheek silhouette and never become skull plates.
   oval(c, -22, 4, 3.5, 6, '#c78f77');
@@ -87,6 +94,7 @@ function skinPlanes(c) {
   c.lineTo(16,-1); c.quadraticCurveTo(16,-7,21,-11); c.closePath();
   c.fillStyle='#513426'; c.fill();
 }
+/** eyeSocket：封装当前模块的子流程逻辑并维护边界安全。 */
 function eyeSocket(c, x, view) {
   c.beginPath();
   if (view.kind === 'joy' && view.blink > .2) {
@@ -98,6 +106,7 @@ function eyeSocket(c, x, view) {
     c.quadraticCurveTo(x - 4.1, 4.5, x - 4.3, -.6); c.closePath();
   } else c.ellipse(x, 1, 4.2, 5.3 * view.blink, 0, 0, TAU);
 }
+/** lips：封装当前模块的子流程逻辑并维护边界安全。 */
 function lips(c, joyful) {
   if (joyful) {
     c.beginPath(); c.moveTo(-7.2, 16.8); c.quadraticCurveTo(0, 20.3, 7.2, 16.8);
@@ -114,6 +123,7 @@ function lips(c, joyful) {
 }
 
 /** Paint in the caller's existing head space; never transform the shared rig. */
+/** 绘制阿拾高对比度象牙白头盖骨正脸五官、暖粉腮红与灵动眼神高光。 */
 export function drawTravelerSkullFront(c, game, body, t, shown) {
   const view = getTravelerFaceView(game, body, t, shown);
   if (!view || !c || !REQUIRED.every(name => typeof c[name] === 'function')) return false;

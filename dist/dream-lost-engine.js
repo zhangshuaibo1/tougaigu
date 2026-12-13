@@ -11,13 +11,16 @@ export const LOST_BOX_ANCHOR=Object.freeze({x:465,y:560,r:30});
 export const LOST_INTERACTION_RADIUS=36;
 export const LOST_ENCORE_DURATION=3;
 
+/** createLostLayout：创建并初始化模块实例或结构化数据对象。 */
 export function createLostLayout(sceneId){
   // The library's first memory occupies the shared object position.
   return {box:{...LOST_BOX_ANCHOR},object:{x:sceneId==='story-3'?450:390,y:430,r:LOST_INTERACTION_RADIUS},claimants:[{x:175,y:285,r:LOST_INTERACTION_RADIUS},{x:355,y:265,r:LOST_INTERACTION_RADIUS},{x:460,y:340,r:LOST_INTERACTION_RADIUS}]};
 }
+/** 归一化单宗失物招领案件的线索收集、推论草稿与结案状态记录。 */
 export function normalizeLostCaseRecord(value){
   return {activeVariant:value?.activeVariant===1?1:0,seenClues:{0:indexes(value?.seenClues?.[0]),1:indexes(value?.seenClues?.[1])},solvedVariants:indexes(value?.solvedVariants)};
 }
+/** pointOnLostHandoff：封装当前模块的子流程逻辑并维护边界安全。 */
 export function pointOnLostHandoff(from,to,progress,kind='solve'){
   const raw=clamp(finite(progress),0,1),p=kind==='wrong'?(raw<.45?smooth(raw/.45):1-smooth((raw-.45)/.55)):smooth(raw),u=1-p;
   const control={x:(from.x+to.x)/2,y:Math.min(from.y,to.y)-52};

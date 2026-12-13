@@ -4,20 +4,22 @@ const finite=Number.isFinite;
 const valid=p=>p&&['ground','book','shelf'].includes(p.kind||'shelf')&&
   [p.x,p.y,p.w,p.h].every(finite)&&p.w>0&&p.h>0&&p.x+p.w<Number.MAX_VALUE;
 const grad=(c,x0,y0,x1,y1,stops)=>{const g=c.createLinearGradient(x0,y0,x1,y1);stops.forEach(([at,color])=>g.addColorStop(at,color));return g;};
+
+/** 绘制书册封皮、奶油书页与鎏金包角细节。 */
 function cover(c,p,moving,left,right) {
   const y=p.y,w=p.w,h=p.h;
-  c.fillStyle=grad(c,0,y,0,y+h,[[0,moving?'#9584a9':'#946d67'],[.22,moving?'#564d79':'#674e54'],[.85,moving?'#293c5a':'#302e43'],[1,'#1e2a3e']]);
+  c.fillStyle=grad(c,0,y,0,y+h,[[0,moving?'#78aff2':'#d4925c'],[.24,moving?'#2c56b8':'#9c6444'],[.85,moving?'#183078':'#182e70'],[1,'#0c1944']]);
   c.fillRect(p.x,y,w,h);
   if(moving) {
     // Woven spine, layered cream paper: all detail BELOW collision top.
-    c.fillStyle=grad(c,0,y+5,0,y+h,[[0,'#f7e5c0'],[.55,'#d9c8b1'],[1,'#857d89']]);
+    c.fillStyle=grad(c,0,y+5,0,y+h,[[0,'#fffaf0'],[.58,'#f5deb4'],[1,'#d4ab74']]);
     c.fillRect(p.x+5,y+5,w-10,Math.max(0,h-8));
     for(let row=0;row<3;row++){
-      c.fillStyle=row===0?'#fff8dfba':'#776b8478';
+      c.fillStyle=row===0?'#ffffffcc':'#b88c5c78';
       c.fillRect(p.x+8,y+7+row*3,w-16,.8);
     }
-    c.fillStyle='#353851';c.fillRect(p.x+4,y+5,5,Math.max(0,h-5));
-    c.fillStyle='#ccae78';
+    c.fillStyle='#d8224a';c.fillRect(p.x+4,y+5,5,Math.max(0,h-5));
+    c.fillStyle='#ffd86b';
     for(const x of [p.x+4,p.x+w-9]){
       c.fillRect(x,y+3,5,3);
       c.fillRect(x,y+h-5,5,3);
@@ -25,14 +27,16 @@ function cover(c,p,moving,left,right) {
   }else{
     const start=Math.floor((left-p.x)/77)*77+p.x;
     for(let x=start,i=0;x<right&&i<90;x+=77,i++){
-      c.fillStyle=i%2?'#d4b6a51a':'#3e38491e';c.fillRect(x+2,y+4,Math.min(70,right-x),Math.min(h-4,18));
-      c.fillStyle='#e4ba9150';c.fillRect(x+6,y+Math.min(h-2,11),Math.min(51,right-x-8),.8);
+      c.fillStyle=i%2?'#ffe4a422':'#0a163e28';c.fillRect(x+2,y+4,Math.min(70,right-x),Math.min(h-4,18));
+      c.fillStyle='#ffd86b66';c.fillRect(x+6,y+Math.min(h-2,11),Math.min(51,right-x-8),.8);
     }
-    if(h>13){c.fillStyle='#b79c7e';for(const x of [p.x+6,p.x+w-10])c.fillRect(x,y+6,4,Math.min(7,h-6));}
+    if(h>13){c.fillStyle='#ffd86b';for(const x of [p.x+6,p.x+w-10])c.fillRect(x,y+6,4,Math.min(7,h-6));}
   }
   // A 1px truthful landing line, strictly y = physical surface.
-  c.fillStyle=moving?'#f5e2be':'#d6bb9e';c.fillRect(p.x,y,p.w,Math.min(1,h));
+  c.fillStyle=moving?'#fffaf0':'#ffe4a4';c.fillRect(p.x,y,p.w,Math.min(1,h));
 }
+
+/** 绘制第四章《鲸落图书馆》高对比精装书页与书架平台。 */
 export function drawLibraryPlatform(c,p,{camera=0,viewWidth=Infinity}={}) {
   if(!c||typeof c.save!=='function'||typeof c.restore!=='function'||typeof c.rect!=='function'||
      !valid(p)||!finite(camera)||(!finite(viewWidth)&&viewWidth!==Infinity)||viewWidth<=0)return false;

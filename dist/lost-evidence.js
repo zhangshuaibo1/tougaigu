@@ -6,6 +6,7 @@ const rhythmSymbols = new Set(['moon', 'bell', 'star', 'wave']);
 const badges = new Set(['pinecone', 'envelope', 'moon']);
 const validCells = values => Array.isArray(values) && values.length <= 4 && new Set(values).size === values.length && Array.from(values).every(value => Number.isInteger(value) && value >= 0 && value < 4);
 
+/** lostDiagramModel：封装当前模块的子流程逻辑并维护边界安全。 */
 export function lostDiagramModel(diagram) {
   if (!diagram || typeof diagram !== 'object') return null;
   if (diagram.type === 'light-stencil' || diagram.type === 'lamp-badge') {
@@ -49,6 +50,7 @@ const iconPaths = Object.freeze({
   envelope: 'M3 5h18v14H3V5Zm0 0 9 8 9-8M3 19l6-7m12 7-6-7',
 });
 
+/** symbolIcon：封装当前模块的子流程逻辑并维护边界安全。 */
 function symbolIcon(doc, symbol) {
   const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -59,6 +61,7 @@ function symbolIcon(doc, symbol) {
   return svg;
 }
 
+/** createLostDiagram：创建并初始化模块实例或结构化数据对象。 */
 export function createLostDiagram(diagram, doc = document) {
   const model = lostDiagramModel(diagram);
   if (!model) return null;

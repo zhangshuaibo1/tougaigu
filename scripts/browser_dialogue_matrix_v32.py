@@ -193,7 +193,12 @@ async def exercise_dialogue_matrix(browser, args, output, api):
             await page.screenshot(path=str(output/(case['label']+'-ticket.png')), full_page=True)
             record['ticketSurface']=await page.evaluate('window.__qaDialogueSurfaceRead()')
             validate_surface(record['ticketSurface'], case['width'] >= 900)
-            await page.wait_for_load_state('networkidle')
+            # Best-effort settle only: a long-lived commerce order-status poll
+            # can keep the production page from ever reaching networkidle.
+            try:
+                await page.wait_for_load_state('networkidle', timeout=5000)
+            except Exception:
+                pass
             assert not errors and not http_errors and not failed, {'page': errors, 'http': http_errors, 'network': failed}
             record['status']='passed'; record['version']=version
         except Exception as error:

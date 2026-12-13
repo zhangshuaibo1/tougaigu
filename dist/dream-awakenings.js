@@ -12,13 +12,13 @@ const awakenings = [
     id: 'awakening-platform-1', puzzleId: 'platform-1', chapterIndex: 0, sealIndex: 1,
     kind: 'station-crossing', title: '各渡一程',
     caption: '旧画里的旅客，各自找到了过海的办法。',
-    accent: '#bedbb6', duration: 1.8,
+    accent: '#a8d4ff', duration: 1.8,
   },
   {
     id: 'awakening-greenhouse-0', puzzleId: 'greenhouse-0', chapterIndex: 1, sealIndex: 0,
     kind: 'greenhouse-willow', title: '春风裁叶',
     caption: '春风剪出细叶，柳枝从玻璃边舒展开。',
-    accent: '#a9e2b5', duration: 1.8,
+    accent: '#a8d4ff', duration: 1.8,
   },
   {
     id: 'awakening-greenhouse-1', puzzleId: 'greenhouse-1', chapterIndex: 1, sealIndex: 1,
@@ -76,6 +76,7 @@ const awakenings = [
   },
 ];
 
+/** freezeDeep：封装当前模块的子流程逻辑并维护边界安全。 */
 function freezeDeep(value) {
   for (const child of Object.values(value)) {
     if (child && typeof child === 'object' && !Object.isFrozen(child)) freezeDeep(child);
@@ -85,6 +86,7 @@ function freezeDeep(value) {
 
 export const STORY_AWAKENINGS = freezeDeep(awakenings);
 
+/** getStoryAwakening：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStoryAwakening(chapterIndex, sealIndex) {
   if (!Number.isInteger(chapterIndex) || chapterIndex < 0 || chapterIndex > 5
       || !Number.isInteger(sealIndex) || sealIndex < 0 || sealIndex > 1) return null;

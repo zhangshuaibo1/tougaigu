@@ -52,7 +52,7 @@ export const SURVIVOR_TACTICAL_ITEMS = Object.freeze([
     badge: '回血圣盾',
     keyHint: 'R',
     icon: '⬡',
-    color: '#9bf0c9',
+    color: '#a8d4ff',
     bonePrice: 75,
     stardustPrice: 10,
     desc: '立即恢复 60% 最大生命值，并张开可额外抵挡 2 次伤害的星辉晶盾。',
@@ -86,7 +86,7 @@ export const COMMERCE_PRODUCTS = Object.freeze([
     amountFen: 1800,
     priceLabel: '¥18',
     tag: '双端热销',
-    accent: '#8ee6d0',
+    accent: '#a8d4ff',
     onceOnly: false,
     firstDouble: false,
     grants: Object.freeze({
@@ -194,7 +194,7 @@ export const COMMERCE_PRODUCTS = Object.freeze([
     amountFen: 1800,
     priceLabel: '¥18',
     tag: '首充双倍星砂',
-    accent: '#a7ecda',
+    accent: '#a8d4ff',
     onceOnly: false,
     firstDouble: true,
     grants: Object.freeze({

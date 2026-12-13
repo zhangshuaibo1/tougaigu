@@ -18,7 +18,7 @@ const makeFestival = spec => ({
 export const FESTIVALS = [
   makeFestival({
     id: 'halloween', name: '万圣节', title: '南瓜夜邮', shortName: '南瓜夜邮', tagline: '把不敢敲门的心愿，送进一盏南瓜灯。',
-    periodLabel: '10月24日—11月3日', priority: 100, color: '#ffbb70', accent: '#c8a7f4', weather: 'bats', motif: 'pumpkin', costume: 'halloween', outfitName: '南瓜小巫师',
+    periodLabel: '10月24日—11月3日', priority: 100, color: '#ffaa5c', accent: '#9ecfff', weather: 'bats', motif: 'pumpkin', costume: 'halloween', outfitName: '南瓜小巫师',
     npc: { name: '南瓜先生', role: '害怕吓到人的夜邮局长' },
     gifts: ['会发光的薄荷糖', '装着笑声的糖纸', '最后一颗南瓜软糖'],
     item: { name: '不吓人的南瓜灯', description: '敲一下，会说“请进”。为那些还没勇气敲门的人留着。' },
@@ -56,7 +56,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'christmas', name: '圣诞节', title: '雪夜失物所', shortName: '雪夜失物', tagline: '丢失的礼物，也想找到真正需要它的人。',
-    periodLabel: '12月18日—27日', priority: 70, color: '#a9dce7', accent: '#ee9b9b', weather: 'snow', motif: 'snow', costume: 'christmas', outfitName: '铃雪快递员',
+    periodLabel: '12月18日—27日', priority: 70, color: '#8ec8ff', accent: '#ff5c82', weather: 'snow', motif: 'snow', costume: 'christmas', outfitName: '铃雪快递员',
     npc: { name: '铃铛', role: '第一次独自送礼的驯鹿学徒' },
     gifts: ['一只红色手套', '装着星光的玻璃球', '不会熄灭的小火柴'],
     item: { name: '慢一点的雪铃', description: '铃响时，赶路的人会想起看看身边。送得慢，也可以送得很准。' },
@@ -75,7 +75,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'newyear', name: '元旦', title: '零点修理铺', shortName: '零点修理', tagline: '不是把过去清零，是把新的第一步装好。',
-    periodLabel: '12月28日—1月4日', priority: 75, color: '#ead38a', accent: '#aebaf3', weather: 'confetti', motif: 'clock', costume: 'newyear', outfitName: '零点星旅人',
+    periodLabel: '12月28日—1月4日', priority: 75, color: '#ffd86b', accent: '#8fb8ff', weather: 'confetti', motif: 'clock', costume: 'newyear', outfitName: '零点星旅人',
     npc: { name: '分针叔', role: '总在最后一秒犹豫的猫头鹰钟匠' },
     gifts: ['第一颗许愿齿轮', '写着再试一次的刻度', '零点的小铜锤'],
     item: { name: '第一秒怀表', description: '表盘没有“太晚了”。每次打开，都是一个可以开始的现在。' },
@@ -132,7 +132,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'valentine', name: '情人节', title: '两封没有地址的信', shortName: '无址情书', tagline: '有些话绕了很远，只差一次敲门。',
-    periodLabel: '2月10日—17日', priority: 80, color: '#eea4bd', accent: '#c5b0ee', weather: 'hearts', motif: 'rose', costume: 'valentine', outfitName: '玫瑰信使',
+    periodLabel: '2月10日—17日', priority: 80, color: '#ff6e9c', accent: '#ffd86b', weather: 'hearts', motif: 'rose', costume: 'valentine', outfitName: '玫瑰信使',
     npc: { name: '阿翎', role: '总替别人传话的纸鹤邮差' },
     gifts: ['一枚半心邮戳', '一根蓝色羽毛', '带着铃声的信封'],
     item: { name: '愿意开口的半心邮戳', description: '另一半不属于某个固定的人，属于每一次认真说出的喜欢与感谢。' },
@@ -151,7 +151,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'dragonboat', name: '端午节', title: '逆风龙舟局', shortName: '逆风龙舟', tagline: '这次回头，是为了把同伴一起带过终点。',
-    periodLabel: '农历五月初三—初七', priority: 75, color: '#9dd6bc', accent: '#e7c97e', weather: 'reeds', motif: 'dragonboat', costume: 'dragonboat', outfitName: '青叶龙舟手',
+    periodLabel: '农历五月初三—初七', priority: 75, color: '#a8d4ff', accent: '#e7c97e', weather: 'reeds', motif: 'dragonboat', costume: 'dragonboat', outfitName: '青叶龙舟手',
     npc: { name: '粽队长', role: '把队友看得比奖杯重要的浣熊船长' },
     gifts: ['一片有字的粽叶', '一支漂远的木桨', '同伴留下的五彩绳'],
     item: { name: '会回头的小船哨', description: '吹响时，船队会先数一数同伴，再数还剩多少路。' },
@@ -170,7 +170,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'qixi', name: '七夕', title: '鹊桥维修日', shortName: '鹊桥维修', tagline: '桥不是谁的特权，是每次愿意靠近的路。',
-    periodLabel: '农历七月初五—初十', priority: 80, color: '#b6b4ed', accent: '#e6b8dc', weather: 'stars', motif: 'bridge', costume: 'qixi', outfitName: '星河补桥匠',
+    periodLabel: '农历七月初五—初十', priority: 80, color: '#78aff2', accent: '#ffd86b', weather: 'stars', motif: 'bridge', costume: 'qixi', outfitName: '星河补桥匠',
     npc: { name: '点点', role: '第一次当工头的小喜鹊' },
     gifts: ['一根星河针', '一截借来的云线', '不会压弯桥的羽毛'],
     item: { name: '留着门的星桥扣', description: '合起来能接住一段距离，打开时也不会失去彼此的方向。' },
@@ -189,7 +189,7 @@ export const FESTIVALS = [
   }),
   makeFestival({
     id: 'midautumn', name: '中秋节', title: '月饼里的地图', shortName: '月饼地图', tagline: '把圆分成几份，团圆反而更大了。',
-    periodLabel: '农历八月十二—十八', priority: 85, color: '#edd29a', accent: '#b1d5c5', weather: 'osmanthus', motif: 'moon', costume: 'midautumn', outfitName: '桂月巡游者',
+    periodLabel: '农历八月十二—十八', priority: 85, color: '#edd29a', accent: '#a8d4ff', weather: 'osmanthus', motif: 'moon', costume: 'midautumn', outfitName: '桂月巡游者',
     npc: { name: '桂桂', role: '总把月饼烤成地图的月兔面点师' },
     gifts: ['一小罐桂花糖', '刻着小路的月饼模', '远方寄来的圆邮票'],
     item: { name: '分不散的圆月饼模', description: '每块月饼上都有一段路。分给不同的人，大家仍能找到同一张桌子。' },
@@ -225,6 +225,7 @@ const asDate = value => {
 };
 const pad = value => String(value).padStart(2, '0');
 
+/** chineseCalendarDate：封装当前模块的子流程逻辑并维护边界安全。 */
 function chineseCalendarDate(date, stamp) {
   // Official anchors also work on browsers without the Chinese Intl calendar.
   if (stamp >= HKO_MONTHS[0].stamp && stamp < HKO_MONTHS.at(-1).stamp) {
@@ -255,6 +256,7 @@ function chineseCalendarDate(date, stamp) {
 }
 
 /** Civil date in Shanghai; lunar=null means lunar scheduling is unavailable. */
+/** 解析东八区公历与农历日期信息，供四季节庆日程自动匹配使用。 */
 export function getCalendarDate(value = new Date()) {
   const date = asDate(value);
   if (!date) return null;
@@ -275,6 +277,7 @@ export function getCalendarDate(value = new Date()) {
   return { dateKey: `${year}-${pad(month)}-${pad(day)}`, year, month, day, weekday: new Date(stamp).getUTCDay(), lunar, lunarAvailable: lunar !== null };
 }
 
+/** festivalIsActive：封装当前模块的子流程逻辑并维护边界安全。 */
 function festivalIsActive(id, calendar) {
   const { year, month, day, lunar } = calendar;
   const md = month * 100 + day;
@@ -296,6 +299,7 @@ function festivalIsActive(id, calendar) {
 }
 
 /** Every overlapping event is returned, ordered by priority then stable ID. */
+/** 返回指定日期正在进行的所有四季节庆列表，按优先级与稳定 ID 排序。 */
 export function getActiveFestivals(date = new Date()) {
   const calendar = getCalendarDate(date);
   if (!calendar) return [];
@@ -304,6 +308,7 @@ export function getActiveFestivals(date = new Date()) {
 }
 
 /** Dec/Jan New Year and lunar Dec/Jan Spring share the upcoming year's key. */
+/** 生成跨年与农历春节共享新岁年份归属的节庆周期唯一键。 */
 export function getFestivalOccurrenceKey(id, date = new Date()) {
   if (!getFestival(id)) return null;
   const calendar = getCalendarDate(date);
@@ -327,11 +332,13 @@ const validContainer = save => plain(save) && save.version === 1 && plain(save.r
 const MAX_RECORDS = 300;
 const MAX_SAVE_SIZE = 300000;
 
+/** createFestivalSave：创建并初始化模块实例或结构化数据对象。 */
 export function createFestivalSave() {
   return { version: 1, records: {}, outfits: [], settings: { selectedOutfit: 'auto' } };
 }
 
 /** Whitelist keys, limits and story choices; never merge untrusted save objects. */
+/** 按白名单严格校验节庆存档键值、数值上限与分支选择，拒绝不可信输入。 */
 export function validateFestivalSave(value) {
   const clean = createFestivalSave();
   if (!plain(value) || value.version !== 1) return clean;
@@ -378,6 +385,7 @@ export function validateFestivalSave(value) {
   return clean;
 }
 
+/** loadFestivalSave：读取并解析持久化数据，遇到异常输入时安全降级。 */
 export function loadFestivalSave(storage) {
   try {
     const target = storage === undefined ? globalThis.localStorage : storage;
@@ -387,6 +395,7 @@ export function loadFestivalSave(storage) {
   } catch { return createFestivalSave(); }
 }
 
+/** persistFestivalSave：校验并持久化当前进度数据到本地存储或导出结构。 */
 export function persistFestivalSave(save, storage) {
   try {
     const target = storage === undefined ? globalThis.localStorage : storage;
@@ -398,11 +407,13 @@ export function persistFestivalSave(save, storage) {
   } catch { return false; }
 }
 
+/** getFestivalRecord：根据查询条件与状态安全解析并返回目标数据。 */
 export function getFestivalRecord(save, id, date = new Date()) {
   const key = getFestivalOccurrenceKey(id, date);
   return key && plain(save?.records) && Object.hasOwn(save.records, key) && plain(save.records[key]) ? save.records[key] : null;
 }
 
+/** ensureRecord：封装当前模块的子流程逻辑并维护边界安全。 */
 function ensureRecord(save, id, date) {
   if (!validContainer(save)) return null;
   const key = getFestivalOccurrenceKey(id, date);
@@ -412,6 +423,7 @@ function ensureRecord(save, id, date) {
 }
 
 /** Permanent collection totals count each story once, across annual records. */
+/** 跨年度汇总已送达的节庆故事数量、解锁装扮与永久纪念物统计。 */
 export function getFestivalStats(save) {
   const clean = validateFestivalSave(save);
   let completed = 0, gifts = 0, stars = 0, annualCompletions = 0, runs = 0;
@@ -431,6 +443,7 @@ export function getFestivalStats(save) {
 }
 
 /** Called by the engine's gated exit: three gifts and two lit puzzle lamps. */
+/** 在集齐三份心意并点亮两盏谜灯通关后记录节庆故事送达与装扮解锁。 */
 export function recordFestivalComplete(save, id, result, date = new Date()) {
   const rejected = { ok: false, firstCompletion: false, newItem: null, newOutfit: null };
   if (!validContainer(save) || !getFestival(id) || !plain(result)) return rejected;
@@ -455,6 +468,7 @@ export function recordFestivalComplete(save, id, result, date = new Date()) {
   return { ok: true, firstCompletion, newItem, newOutfit, key, record };
 }
 
+/** recordFestivalChoice：记录玩家交互事件并幂等推进存档进度状态。 */
 export function recordFestivalChoice(save, id, choiceId, date = new Date()) {
   const festival = getFestival(id), record = getFestivalRecord(save, id, date);
   if (!festival || !completedRecord(record) || !festival.choice.options.some(option => option.id === choiceId)) return false;
@@ -462,6 +476,7 @@ export function recordFestivalChoice(save, id, choiceId, date = new Date()) {
   return true;
 }
 
+/** recordFestivalPuzzle：记录玩家交互事件并幂等推进存档进度状态。 */
 export function recordFestivalPuzzle(save, id, puzzleId, assisted = false, date = new Date()) {
   const festival = getFestival(id);
   if (!festival || !festival.puzzles.some(puzzle => puzzle.id === puzzleId) || typeof assisted !== 'boolean') return false;
@@ -474,6 +489,7 @@ export function recordFestivalPuzzle(save, id, puzzleId, assisted = false, date 
   return true;
 }
 
+/** isFestivalOutfitUnlocked：校验输入值或运行状态是否满足业务与安全边界约束。 */
 export function isFestivalOutfitUnlocked(save, id) {
   if (!OUTFIT_IDS.has(id)) return false;
   if (Array.isArray(save?.outfits) && save.outfits.includes(id)) return true;
@@ -481,6 +497,7 @@ export function isFestivalOutfitUnlocked(save, id) {
 }
 
 /** Grant only after a legitimate story completion or playtime reward claim. */
+/** 在完成节庆故事或达成时光礼物里程碑后安全解锁对应节庆装扮。 */
 export function unlockFestivalOutfit(save, id) {
   if (!validContainer(save) || !OUTFIT_IDS.has(id)) return false;
   if (save.outfits.includes(id)) return false;
@@ -488,6 +505,7 @@ export function unlockFestivalOutfit(save, id) {
   return true;
 }
 
+/** equipFestivalOutfit：记录玩家交互事件并幂等推进存档进度状态。 */
 export function equipFestivalOutfit(save, idOrAuto) {
   if (!validContainer(save) || (idOrAuto !== 'auto' && !isFestivalOutfitUnlocked(save, idOrAuto))) return false;
   save.settings.selectedOutfit = idOrAuto;
@@ -507,6 +525,7 @@ export const FESTIVAL_MEMORY_POSTSCRIPTS = Object.freeze({
   midautumn: '佳节附言：桂桂拂去月饼模上的桂花糖霜，无论身在哪一站，头顶那轮圆月都算团圆。',
 });
 
+/** getFestivalPostscript：根据查询条件与状态安全解析并返回目标数据。 */
 export function getFestivalPostscript(id) {
   return FESTIVAL_MEMORY_POSTSCRIPTS[id] || '';
 }

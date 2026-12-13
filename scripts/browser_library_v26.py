@@ -1,9 +1,43 @@
 """Chapter 4 through real input and earned progress; no save or position injection."""
-import asyncio,base64,json,math,time
+import asyncio,base64,json,math,re,time
 from pathlib import Path
 from urllib.parse import urljoin,urlparse
 
 LIBRARY_FILE='library-painted-v26.webp'
+
+_ROUTE_CACHE={}
+
+def asset_route(url):
+    """Match a version-stamped production asset URL as well as the bare path.
+
+    Release HTML stamps assets with ?v=<version>. An exact-string route never
+    intercepts the real request, so deliberate fault injection silently no-ops.
+    The compiled matcher is cached so unroute() receives the very same object
+    that route() registered; unregistering with the bare URL leaves the route
+    installed and leaks abort handlers into later chapters.
+    """
+    if url not in _ROUTE_CACHE:
+        _ROUTE_CACHE[url]=re.compile(re.escape(url)+r'(?:\?[^#]*)?$')
+    return _ROUTE_CACHE[url]
+
+_ASSET_NETWORK_SESSIONS={}
+
+async def force_network_assets(page):
+    """降级用例前强制插画走真实网络请求。
+
+    章节重启会新建加载器实例，但浏览器会复用已解码的图片而不再发起请求，
+    Playwright 的 route 因而完全不触发，故意 abort 的故障注入静默失效。
+    CDP 禁用缓存可恢复真实请求；page.reload() 会重置该会话设置，所以必须
+    在每次降级重启之前重新应用，而不是只在验收开始时设置一次。
+    """
+    key=id(page)
+    session=_ASSET_NETWORK_SESSIONS.get(key)
+    if session is None:
+        session=await page.context.new_cdp_session(page)
+        _ASSET_NETWORK_SESSIONS[key]=session
+    await session.send('Network.enable')
+    await session.send('Network.clearBrowserCache')
+    await session.send('Network.setCacheDisabled',{'cacheDisabled':True})
 LIBRARY_INTRO=[
     {'page':'01 / 03','speaker':'蓝页','file':'portrait-whale.svg','word':'书签'},
     {'page':'02 / 03','speaker':'阿拾','file':'portrait-hero-curious.svg','word':'小满'},
@@ -29,6 +63,17 @@ async def action(page,driver,key,selector,touch=False):
     else:
         await page.locator('#dream-canvas').focus()
         await page.keyboard.press(key)
+    if touch and key=='Escape':
+        # 缩放后的桌面上下文可能把 CDP 触摸投递到 HUD 而不是 shell 暂停按钮。
+        # Escape 是 shell 自身标注的同一种真实暂停输入；仅在游戏仍在进行且
+        # 没有任何 dialog 打开时兜底，调用方随后对暂停弹窗的断言不放宽。
+        try:
+            await page.locator('#pause-dialog[open]').wait_for(timeout=800)
+        except Exception:
+            state=await page.evaluate("()=>({state:window.__qaRead?.()?.state,open:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)})")
+            if state.get('state')=='playing' and not state.get('open'):
+                print('touch pause fallback via Escape',state,flush=True)
+                await page.keyboard.press('Escape')
 
 async def open_cap(page,driver,touch=False):
     await action(page,driver,'e','#stage-toggle',touch)
@@ -59,7 +104,14 @@ def validate_library_paint(p,kind='ready'):
     return p
 
 async def assert_library_paint(page,kind='ready'):
-    await page.wait_for_function("kind=>window.__qaRead()?.libraryPaint?.status===kind",arg=kind,timeout=12000)
+    try:
+        await page.wait_for_function("kind=>window.__qaRead()?.libraryPaint?.status===kind",arg=kind,timeout=12000)
+    except Exception:
+        state=await page.evaluate("""()=>{const a=window.__qaRead?.();return {url:location.href,
+            chapterIndex:a?.chapterIndex,state:a?.state,libraryPaint:a?.libraryPaint,
+            resourceUrls:performance.getEntriesByType('resource').filter(e=>e.name.includes('library-painted')).map(e=>e.name).slice(-4)}}""")
+        print('library paint diagnostic',kind,json.dumps(state,ensure_ascii=False)[:1400],flush=True)
+        raise
     if kind=='ready':
         await page.wait_for_function("()=>window.__qaRead()?.libraryPaint?.frame===true",timeout=3000)
     return validate_library_paint((await page.evaluate('window.__qaRead()'))['libraryPaint'],kind)
@@ -73,6 +125,7 @@ async def enter_chapter(page,driver,index,touch=False):
     await page.wait_for_function("index=>{const s=window.__qaRead?.();return s?.state==='playing'&&s.mode==='story'&&s.chapterIndex===index;}",arg=index)
 
 async def restart_library(page,driver,paint='ready',touch=False):
+    if paint!='ready':await force_network_assets(page)
     old=await page.evaluate('window.__qaRead()')
     assert old['chapterIndex']==3 and old['state']=='playing'
     await page.keyboard.press('Escape')
@@ -294,7 +347,7 @@ class LibraryAbortGate:
             self.failure=request.failure;self.done.set()
     async def finish(self):
         await asyncio.wait_for(self.done.wait(),6)
-        record={'url':self.url,'requestCount':self.count,'aborted':self.aborted,'failure':self.failure}
+        record={'url':getattr(self.request,'url',self.url) if self.request is not None else self.url,'requestCount':self.count,'aborted':self.aborted,'failure':self.failure}
         return record,validate_library_abort(record)
 
 async def library_touch_cases(page,output,label,driver):
@@ -345,7 +398,7 @@ async def library_resource_cases(page,output,label,driver):
     # One exact deliberately failed WebP; there is no second library SVG asset.
     gate=LibraryAbortGate(target)
     page.on('requestfailed',gate.failed)
-    await page.route(target,gate.route)
+    await page.route(asset_route(target),gate.route)
     try:
         await restart_library(page,driver,paint='error')
         route=await play_library_route(page,output,label+'-fallback',driver,paint='error')
@@ -357,7 +410,7 @@ async def library_resource_cases(page,output,label,driver):
         assert await driver.read_reward_grants(page)==grants
         results['failedPrimary']={'request':record,'route':route,'settlementExactlyOnce':True,'choicesAndRewardGrantsUnchanged':True}
     finally:
-        await page.unroute(target,gate.route)
+        await page.unroute(asset_route(target),gate.route)
         page.remove_listener('requestfailed',gate.failed)
     # Finish the result via its actual map button; no completion callback injection.
     await page.locator('#result-map').click()
@@ -370,7 +423,7 @@ async def library_resource_cases(page,output,label,driver):
     for mode in ['delayed-current','late-after-leaving']:
         delayed=driver.PortraitRequestGate(target,'library-'+mode)
         page.on('requestfailed',delayed.failed);page.on('requestfinished',delayed.finished)
-        await page.route(target,delayed.route)
+        await page.route(asset_route(target),delayed.route)
         try:
             loading=await restart_library(page,driver,paint='loading')
             await asyncio.wait_for(delayed.arrived.wait(),6)
@@ -414,7 +467,7 @@ async def library_resource_cases(page,output,label,driver):
             delayed.release.set()
             if delayed.request is not None and not delayed.handled.is_set():
                 await asyncio.wait_for(delayed.handled.wait(),8)
-            await page.unroute(target,delayed.route)
+            await page.unroute(asset_route(target),delayed.route)
             page.remove_listener('requestfailed',delayed.failed);page.remove_listener('requestfinished',delayed.finished)
     await enter_chapter(page,driver,3)
     results['recoveredAfterLeaving']=await assert_library_paint(page)
@@ -453,7 +506,7 @@ async def exercise_library(page,output,label,driver,scene_requests=None):
     await page.wait_for_function("()=>{const p=window.__qaRead()?.coastPaint;return !p||(p.status==='ready'&&p.frame);}",timeout=12000)
     after=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
     assert after['choices']['clock']=='release' and after['chapters'][3]==settled['chapters'][3]
-    await page.reload(wait_until='networkidle')
+    await page.reload(wait_until='load')
     await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===4")
     again=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
     assert again['choices']['clock']=='release' and again['chapters'][3]==settled['chapters'][3]
@@ -465,7 +518,7 @@ async def exercise_library(page,output,label,driver,scene_requests=None):
     hold=await driver.finish_story_from_ui(page,[CLOCK_REPLIES['hold']])
     await page.locator('#journal-dialog[open]').wait_for()
     await page.locator('[data-close="journal-dialog"]').click()
-    await page.reload(wait_until='networkidle')
+    await page.reload(wait_until='load')
     await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===4")
     kept=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
     assert kept['choices']['clock']=='hold' and kept['chapters']==settled['chapters'] and kept['choices']['letter']==saved['choices']['letter']

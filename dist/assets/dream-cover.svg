@@ -1,221 +1,242 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 850" fill="none" role="img" aria-labelledby="title desc">
-<title id="title">阿拾与拾光的月夜邮路</title>
-<desc id="desc">披着紫色邮差斗篷的小骷髅掀起头盖骨，薄荷色灵魂从星光中升起。远处有灯火站台、玻璃温室、漂浮书页与鲸鱼。</desc>
-<defs>
- <radialGradient id="night"><stop stop-color="#594065" stop-opacity=".65"/><stop offset=".62" stop-color="#30263f" stop-opacity=".42"/><stop offset="1" stop-color="#171522" stop-opacity="0"/></radialGradient>
- <radialGradient id="aura"><stop stop-color="#b8ffe3" stop-opacity=".42"/><stop offset=".5" stop-color="#97e9cd" stop-opacity=".12"/><stop offset="1" stop-color="#b8ffe3" stop-opacity="0"/></radialGradient>
- <radialGradient id="warm"><stop stop-color="#ffc47a" stop-opacity=".56"/><stop offset="1" stop-color="#ffb76c" stop-opacity="0"/></radialGradient>
- <linearGradient id="bone" x1="460" y1="350" x2="610" y2="570" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4d8"/><stop offset=".62" stop-color="#efdfb8"/><stop offset="1" stop-color="#cfb58e"/></linearGradient>
- <linearGradient id="cap" x1="420" y1="320" x2="625" y2="397" gradientUnits="userSpaceOnUse"><stop stop-color="#fff5dc"/><stop offset="1" stop-color="#dbc397"/></linearGradient>
- <linearGradient id="coat" x1="470" y1="540" x2="620" y2="697" gradientUnits="userSpaceOnUse"><stop stop-color="#9b83bf"/><stop offset=".55" stop-color="#746198"/><stop offset="1" stop-color="#453752"/></linearGradient>
- <linearGradient id="glass" x1="795" y1="340" x2="933" y2="585" gradientUnits="userSpaceOnUse"><stop stop-color="#8db3ac" stop-opacity=".32"/><stop offset="1" stop-color="#28484b" stop-opacity=".1"/></linearGradient>
- <linearGradient id="spirit" x1="564" y1="202" x2="603" y2="316" gradientUnits="userSpaceOnUse"><stop stop-color="#f4ffe4"/><stop offset=".55" stop-color="#b1efd5"/><stop offset="1" stop-color="#73cbb5"/></linearGradient>
- <linearGradient id="island" x1="490" y1="688" x2="559" y2="833" gradientUnits="userSpaceOnUse"><stop stop-color="#574d63"/><stop offset="1" stop-color="#282233"/></linearGradient>
- <linearGradient id="wood" x1="179" y1="502" x2="322" y2="650" gradientUnits="userSpaceOnUse"><stop stop-color="#705461"/><stop offset="1" stop-color="#3c3148"/></linearGradient>
- <linearGradient id="water" x1="677" y1="727" x2="677" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#8dd0c4" stop-opacity=".7"/><stop offset="1" stop-color="#8dd0c4" stop-opacity="0"/></linearGradient>
- <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
- <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
- <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="8"/><feColorMatrix type="matrix" values="0 0 0 0 0.06 0 0 0 0 0.05 0 0 0 0 0.09 0 0 0 .4 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <pattern id="stone" width="64" height="40" patternUnits="userSpaceOnUse"><path d="M0 1h64M32 1v20M0 21h64M11 21v19" stroke="#b6a8bc" stroke-opacity=".1" stroke-width="2"/></pattern>
- <g id="star"><path d="m0-12 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#f8cb91"/></g>
- <g id="letter"><rect x="-22" y="-15" width="44" height="30" rx="3" fill="#f7e8c7" stroke="#b69d82" stroke-width="2"/><path d="m-20-12 20 15 20-15M-20 12l13-10m27 10L7 2" stroke="#c4a88a" stroke-width="1.7"/><circle cy="3" r="4" fill="#c8857f"/></g>
- <g id="leaf"><path d="M0 0C-24-30-17-47-8-51 10-40 13-15 0 0Z" fill="#83a98f"/><path d="M0 0-7-35" stroke="#435e58" stroke-width="2"/></g>
- <g id="smallSkull"><path d="M-15 4c-8-16-2-30 15-30S23-12 15 4l-4 2v8h-22V6Z" fill="#e7d7b8"/><ellipse cx="-7" cy="-6" rx="4" ry="6" fill="#3c3248"/><ellipse cx="7" cy="-6" rx="4" ry="6" fill="#3c3248"/><path d="m0 1-3 5h6ZM-5 9v7m10-7v7" stroke="#86715e" stroke-width="2"/></g>
-</defs>
-<style>
-.soul{animation:soulfloat 5.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.cap-lift{animation:capfloat 5.4s ease-in-out infinite;transform-box:fill-box;transform-origin:82% 80%}.scarf-tail{animation:scarfwave 6s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 20%}.float-book{animation:bookfloat 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.twinkle{animation:twinkle 4s ease-in-out infinite}.blink{animation:blink 8s infinite;transform-box:fill-box;transform-origin:center}.moth{animation:mothfloat 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes soulfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(4deg)}}@keyframes capfloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-3deg)}}@keyframes scarfwave{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}@keyframes bookfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}@keyframes twinkle{0%,100%{opacity:.4}50%{opacity:1}}@keyframes blink{0%,44%,48%,94%,98%,100%{transform:scaleY(1)}46%,96%{transform:scaleY(.08)}}@keyframes mothfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<!-- Moonlit world: layered silhouettes and orbital postal route. -->
-<ellipse cx="559" cy="443" rx="526" ry="406" fill="url(#night)"/>
-<ellipse cx="572" cy="287" rx="210" ry="209" fill="url(#aura)"/>
-<path d="M142 439C116 222 290 132 463 120c223-16 470 83 507 281" stroke="#c4b0cd" stroke-opacity=".14" stroke-dasharray="3 12" stroke-width="2"/>
-<path d="M124 608c24-171 186-346 435-365 281-21 419 126 438 253" stroke="#b5a3bf" stroke-opacity=".1" stroke-width="1.5"/>
-<path d="M112 628 151 520l43 66 47-132 52 112 28-72 63 99 44-155 61 160 38-86 65 76 76-107 47 101 35-67 64 83 59-94 55 121 52-76 33 128Z" fill="#282638" opacity=".65"/>
-<path d="M82 675c77-23 139-23 218-10 137 23 185-5 287-22 146-25 268-9 420 37l-30 69H119Z" fill="#211e2d" opacity=".8"/>
-<g opacity=".8"><circle cx="259" cy="203" r="48" fill="#ae9aae" opacity=".2"/><path d="M267 160c-41 4-55 63-15 86-27 0-46-19-46-43 0-28 25-50 61-43Z" fill="#f0d8ac" opacity=".77"/><path d="m236 204 5-2m-14 16 4 2" stroke="#ac9a96" stroke-width="2"/></g>
-<g class="twinkle"><use href="#star" xlink:href="#star" transform="translate(384 157) scale(.72)"/><use href="#star" xlink:href="#star" transform="translate(719 123) scale(.4)"/><use href="#star" xlink:href="#star" transform="translate(987 466) scale(.8)"/><use href="#star" xlink:href="#star" transform="translate(121 363) scale(.58)"/></g>
-<g fill="#bdadc7"><circle cx="150" cy="239" r="2"/><circle cx="347" cy="262" r="2.3"/><circle cx="451" cy="215" r="1.8"/><circle cx="671" cy="170" r="2"/><circle cx="915" cy="210" r="2"/><circle cx="977" cy="343" r="2"/><circle cx="102" cy="523" r="2"/><circle cx="764" cy="291" r="1.7"/><circle cx="611" cy="120" r="2"/><circle cx="834" cy="85" r="2"/></g>
-<!-- Gentle cosmic whale, with books carried along its mail route. -->
-<g class="float-book" opacity=".77">
- <path d="M742 178c37-48 115-56 159-21 22 17 30 41 43 43 21 3 32-20 36-34 7 25 3 49-19 60 14 2 28 0 41-10-5 23-20 37-44 37-23 0-34-18-46-20-55 34-138 28-170-7-14-15-13-33 0-48Z" fill="#7c829d"/>
- <path d="M751 206c52 25 101 28 152 9-35 36-118 40-151 9" fill="#b5b7bd"/>
- <path d="M805 237c-3 17 10 26 28 26-8-12-7-25-1-34" fill="#69738e"/>
- <path d="M747 184c-15 3-24 11-31 22 19-2 30-7 39-15" fill="#8e95aa"/>
- <circle cx="768" cy="190" r="5.2" fill="#2b2a3c"/><circle cx="769.7" cy="188" r="1.8" fill="#f5e2bd"/>
- <path d="M766 207q10 6 18-2" stroke="#46465d" stroke-width="2.4" stroke-linecap="round"/>
- <path d="m844 142 1-20m-2 6-12-10m15 5 9-11" stroke="#aacdc4" stroke-width="3" stroke-linecap="round"/>
- <circle cx="843" cy="108" r="3" fill="#abd9cf"/>
- <path d="m805 170 22 8 13-19 19 6" stroke="#d4bdad" stroke-width="2" stroke-opacity=".4"/>
-</g>
-<g transform="translate(924 316)"><g class="float-book">
- <path d="m-36-17 33 2L27-31 38 6 7 23l-35-4Z" fill="#d8ccb8" stroke="#716579" stroke-width="3"/>
- <path d="m-35-24 33 5L26-37 36-2 6 17l-35-7Z" fill="#f0e0bd" stroke="#8d7b86" stroke-width="2"/>
- <path d="m-2-19 8 36" stroke="#a18c88" stroke-width="2"/>
- <path d="m-27-15 17 3m-15 5 16 3m-14 5 16 3m14-24 15-8m-12 15 15-8m-13 16 15-8" stroke="#c1ab93" stroke-width="2" stroke-linecap="round"/>
-</g>
-</g>
-<!-- Forgotten station, clock, light and abandoned letter box. -->
-<g filter="url(#shadow)">
- <path d="M167 509h175v167H167Z" fill="url(#wood)" stroke="#3a3148" stroke-width="4"/>
- <path d="m149 511 109-120 109 120Z" fill="#3d354b" stroke="#817084" stroke-width="4" stroke-linejoin="round"/>
- <path d="m158 503 100-109 99 109" stroke="#b79285" stroke-width="5" stroke-linecap="round"/>
- <path d="m180 478 78-84 76 82" stroke="#5c4c65" stroke-width="8"/>
- <path d="M198 531v93h44v-93Z" fill="#f1b975" opacity=".58"/>
- <path d="M263 531v93h45v-93Z" fill="#e6b677" opacity=".43"/>
- <path d="M219 532v91m-20-48h43m43-43v91m-22-48h44" stroke="#4e3d51" stroke-width="5"/>
- <path d="M182 644h145m-145 12h145" stroke="#a7827b" stroke-opacity=".4" stroke-width="3"/>
- <circle cx="258" cy="461" r="29" fill="#e9d3ac" stroke="#aa8c88" stroke-width="5"/>
- <circle cx="258" cy="461" r="22" stroke="#85727b" stroke-width="1.5"/>
- <path d="M258 443v18l-12 8m12-33v4m24 21h-4m-20 25v-4m-24-21h4" stroke="#665168" stroke-width="3" stroke-linecap="round"/>
- <circle cx="258" cy="461" r="3" fill="#665168"/>
- <path d="M330 475c15 30 16 83 8 127" stroke="#708f79" stroke-width="5"/>
- <use href="#leaf" xlink:href="#leaf" transform="translate(339 518) rotate(62) scale(.5)"/><use href="#leaf" xlink:href="#leaf" transform="translate(342 549) rotate(-49) scale(.55)"/><use href="#leaf" xlink:href="#leaf" transform="translate(341 579) rotate(68) scale(.56)"/>
-</g>
-<g>
- <path d="M121 665V475q0-18 17-18h28" stroke="#6b6178" stroke-width="7" stroke-linecap="round"/>
- <path d="M160 456v23" stroke="#6b6178" stroke-width="4"/><ellipse cx="160" cy="503" rx="57" ry="66" fill="url(#warm)"/>
- <path d="m143 485 6-11h24l6 11-5 42h-26Z" fill="#f5ba70" stroke="#746076" stroke-width="4"/>
- <path d="M146 485h31m-26 2 3 34m15-34-3 34" stroke="#a67f77" stroke-width="2"/>
- <path d="M155 483v40" stroke="#ffe6a9" stroke-width="4" stroke-linecap="round"/>
- <path d="M124 674h-15" stroke="#53485e" stroke-width="8" stroke-linecap="round"/>
-</g>
-<g transform="translate(325 631) rotate(-5)">
- <path d="M-27 38v-79q27-32 54 0v79Z" fill="#ba747c" stroke="#473747" stroke-width="4"/>
- <path d="M-27-40q26-30 54 0" stroke="#e2a58f" stroke-width="4"/>
- <rect x="-17" y="-25" width="34" height="7" rx="3.5" fill="#513a4b"/>
- <path d="M-15-9h30v29h-30Z" fill="#9a6571" stroke="#d39485" stroke-width="2"/>
- <path d="M-10 27h20" stroke="#d39485" stroke-width="3"/>
- <path d="M-17 40v16m34-16v16" stroke="#503f51" stroke-width="6"/>
- <use href="#letter" xlink:href="#letter" transform="translate(3 -26) rotate(8) scale(.65)"/>
-</g>
-<!-- Greenhouse and lantern vines. -->
-<g opacity=".95">
- <path d="M773 628V414q0-80 83-105 83 25 83 105v214Z" fill="url(#glass)" stroke="#7c9a91" stroke-width="4"/>
- <path d="M773 418h166m-166 80h166m-166 81h166M856 309v319m-47 0V409q0-48 47-100 47 52 47 100v219" stroke="#607c7b" stroke-width="3"/>
- <path d="M786 625h139" stroke="#bdd1ad" stroke-width="8" stroke-linecap="round"/>
- <path d="M825 619c-27-53-16-85 11-117 34-41 21-72 12-100" stroke="#779b82" stroke-width="6"/>
- <use href="#leaf" xlink:href="#leaf" transform="translate(821 565) rotate(-46) scale(.8)"/><use href="#leaf" xlink:href="#leaf" transform="translate(834 530) rotate(61) scale(.7)"/><use href="#leaf" xlink:href="#leaf" transform="translate(851 480) rotate(-45) scale(.75)"/><use href="#leaf" xlink:href="#leaf" transform="translate(853 445) rotate(51) scale(.65)"/>
- <path d="M885 620c27-39 33-82 7-105" stroke="#617a70" stroke-width="5"/>
- <use href="#leaf" xlink:href="#leaf" transform="translate(902 564) rotate(54) scale(.55)"/><use href="#leaf" xlink:href="#leaf" transform="translate(898 539) rotate(-38) scale(.7)"/>
- <ellipse cx="841" cy="476" rx="38" ry="45" fill="url(#warm)"/><path d="M832 457q10-12 20 0v23q-10 17-20 0Z" fill="#e9bb73" stroke="#82a18c" stroke-width="2"/><path d="M842 447v11m-4 8v10" stroke="#ffe2a0" stroke-width="3"/>
- <path d="M790 349 803 338m87-1 12 11M783 439l19-23m106 124 18-22" stroke="#d1e0c6" stroke-opacity=".2" stroke-width="3"/>
-</g>
-<!-- Suspended moss island, staircase and stream. -->
-<path d="M149 700c46-47 122-48 186-33 101-40 215-40 323-17 101-31 216-10 285 41l-74 62-105 35-103 8-125 22-139-23-101-27-88-30Z" fill="url(#island)" stroke="#6b5d73" stroke-width="3"/>
-<path d="m149 700 59 38 88 30 101 27 139 23 125-22 103-8 105-35 74-62c-94 59-209 67-347 69-176 15-282-7-447-60Z" fill="url(#stone)" opacity=".75"/>
-<path d="M149 700c46-47 122-48 186-33 101-40 215-40 323-17 101-31 216-10 285 41-96 29-195 39-293 37-174 10-336 2-501-28Z" fill="#74836d"/>
-<path d="M149 700c46-47 122-48 186-33 101-40 215-40 323-17 101-31 216-10 285 41" stroke="#a3b28d" stroke-width="8" stroke-linecap="round"/>
-<path d="m205 710 23 20 39 5 26 17m130-11 10 27 33 16m328-50-31 29-38 6m-119-24-7 37-24 16" stroke="#2e293a" stroke-width="4" stroke-linecap="round"/>
-<path d="M626 700c7-18 24-25 40-22s25 23 42 31c8 5-1 19-13 22l-1 88h-42l1-96Z" fill="url(#water)"/>
-<path d="M666 711v87m16-67v111m-22-41v12" stroke="#cef0d3" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
-<path d="M382 687c74-17 179-18 254-2m-252 13c75-16 173-16 239-2" stroke="#e1c797" stroke-opacity=".24" stroke-width="5" stroke-linecap="round"/>
-<ellipse cx="558" cy="713" rx="140" ry="28" fill="#282438" opacity=".35"/>
-<!-- Boots, jointed bones and layered postal coat. -->
-<g filter="url(#shadow)">
- <path d="M492 663v42m64-43 5 42" stroke="#cfbfa0" stroke-width="18" stroke-linecap="round"/>
- <path d="M492 665v35m64-34 5 35" stroke="#f1e2bd" stroke-width="8" stroke-linecap="round"/>
- <path d="M476 702c-8 4-20 9-22 19-2 12 41 15 55 4l-2-23Z" fill="#332c40" stroke="#857185" stroke-width="3"/>
- <path d="M546 704c-5 12-3 24 13 28 21 4 43-1 43-12 0-8-17-13-26-17Z" fill="#332c40" stroke="#857185" stroke-width="3"/>
- <path d="M456 722c17 8 38 9 53 0m39 5c17 7 38 7 51-3" stroke="#b39281" stroke-width="4" stroke-linecap="round"/>
- <path d="m483 709 16 3m-18 3 16 3m63-8 15 2m-15 4 17 2" stroke="#d0bea2" stroke-width="2.5" stroke-linecap="round"/>
- <path d="M476 537c-31 26-43 88-46 128l42-3 17 26 37-15 40 18 16-27 48 4c-9-50-24-109-51-133Z" fill="url(#coat)" stroke="#393044" stroke-width="5" stroke-linejoin="round"/>
- <path d="m514 552 8 123m-46-124 26 20 22-13 25 16 25-23" stroke="#c5abd2" stroke-opacity=".55" stroke-width="3"/>
- <path d="m449 650 23-2 19 22 34-12 39 16 13-24 35 3" stroke="#c4a8c8" stroke-opacity=".45" stroke-dasharray="4 6" stroke-width="2"/>
- <path d="M479 578c-14 15-19 34-16 54m112-53c10 14 17 34 20 48" stroke="#4c3f65" stroke-width="4" stroke-linecap="round"/>
- <circle cx="525" cy="594" r="5" fill="#e7c392" stroke="#64485a" stroke-width="2"/><circle cx="527" cy="624" r="5" fill="#e7c392" stroke="#64485a" stroke-width="2"/>
- <path d="m449 560-27 32 10 26 26-20" fill="#746197" stroke="#3e334e" stroke-width="4" stroke-linejoin="round"/>
- <path d="m582 556 34 31-4 23-28-20" fill="#746197" stroke="#3e334e" stroke-width="4" stroke-linejoin="round"/>
- <!-- left hand holds a warm letter, right hand steadies satchel -->
- <path d="M427 601c-11-9-19-3-16 8-8-2-12 5-5 11 3 10 18 17 29 6l10-14" fill="#f3e2bd" stroke="#5b4659" stroke-width="3" stroke-linecap="round"/>
- <path d="m416 610 12 6m-14 1 9 5" stroke="#bca285" stroke-width="2.5" stroke-linecap="round"/>
- <path d="M606 599c8-10 16-7 15 4 10-1 13 6 7 13-6 12-20 15-27 4l-3-8" fill="#f3e2bd" stroke="#5b4659" stroke-width="3" stroke-linecap="round"/>
- <path d="m615 610-8 6m13 0-8 6" stroke="#bca285" stroke-width="2.5" stroke-linecap="round"/>
- <use href="#letter" xlink:href="#letter" transform="translate(416 585) rotate(-16) scale(1.4)"/>
- <!-- crossbody strap and satchel -->
- <path d="M472 552c38 16 71 44 111 83" stroke="#3b2f43" stroke-width="19"/>
- <path d="M472 552c38 16 71 44 111 83" stroke="#c48e79" stroke-width="12"/>
- <path d="m480 558 16 8" stroke="#efd0a0" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
- <path d="M574 615h61l6 56q-36 18-71-1Z" fill="#996a68" stroke="#402f43" stroke-width="4" stroke-linejoin="round"/>
- <path d="M570 616h67l-7 29q-29 14-58-1Z" fill="#ba8576" stroke="#493446" stroke-width="3"/>
- <path d="M576 626h54l-4 14q-23 8-48-1Z" stroke="#e4ba91" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 4"/>
- <rect x="597" y="638" width="13" height="16" rx="3" fill="#d6ad79" stroke="#6f5152" stroke-width="2"/><path d="M604 641v9" stroke="#755254" stroke-width="2"/>
- <path d="m578 615 5-24 28 5-4 19" fill="#ead6b4" stroke="#755c65" stroke-width="2"/>
- <path d="m585 599 17 3m-18 4 14 3" stroke="#c1a58c" stroke-width="2"/>
-</g>
-<!-- Scarf tail is separately animated at its neck anchor. -->
-<g class="scarf-tail"><path d="M495 546c-63 18-83 23-105 1-13-14-22-10-36-8 19-33 48-26 63-17 17 11 42 12 70 5Z" fill="#dc957c" stroke="#604352" stroke-width="3"/><path d="M365 536c25-9 29 26 65 19" stroke="#f4bd8e" stroke-width="3" stroke-linecap="round"/><path d="m356 537 2 11m7-10 4 9m6-7 5 10" stroke="#bd7c72" stroke-width="3" stroke-linecap="round"/></g>
-<path d="M469 524c24 11 80 14 111-1l-2 30c-27 19-85 9-111-3Z" fill="#df9a7d" stroke="#684758" stroke-width="3"/>
-<path d="M478 536c31 12 68 12 94 1m-85 13c22 7 55 8 75 1" stroke="#f1ba90" stroke-width="3" stroke-linecap="round"/>
-<!-- Open skull: expressive eyes, bevelled rim, tooth joints, hinge. -->
-<g filter="url(#shadow)">
- <path d="M419 393c-8 15-16 37-12 63 3 27 21 47 39 54v28c19 22 114 31 146-1v-29c25-9 43-34 43-63 0-23-8-41-20-54Z" fill="url(#bone)" stroke="#59445a" stroke-width="5"/>
- <path d="M417 392c30-17 160-19 198 0-5 21-167 27-198 0Z" fill="#897273" stroke="#59445a" stroke-width="4"/>
- <ellipse cx="519" cy="394" rx="79" ry="11" fill="#303743"/>
- <ellipse cx="526" cy="393" rx="49" ry="7" fill="#9bdbc0" opacity=".55"/>
- <path d="M420 410c-7 24-5 56 11 70" stroke="#fff8df" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
- <path d="M452 415c22-9 40-7 51 7m38-4c17-10 35-8 47 1" stroke="#c6b08b" stroke-width="5" stroke-linecap="round"/>
- <g class="blink">
-  <ellipse cx="469" cy="457" rx="30" ry="35" transform="rotate(-8 469 457)" fill="#392d46"/>
-  <ellipse cx="568" cy="457" rx="29" ry="34" transform="rotate(9 568 457)" fill="#392d46"/>
-  <ellipse cx="480" cy="454" rx="11" ry="19" fill="#e8b47d"/><ellipse cx="558" cy="453" rx="11" ry="18" fill="#e8b47d"/>
-  <ellipse cx="483" cy="447" rx="4" ry="7" fill="#fff4cf"/><ellipse cx="560" cy="446" rx="4" ry="6" fill="#fff4cf"/>
- </g>
- <path d="m520 481-8 14q9 5 17 0Z" fill="#8b746c"/>
- <path d="M456 519c31 17 94 19 128-1" stroke="#a48a77" stroke-width="3.5" stroke-linecap="round"/>
- <path d="m476 528-1 16m25-12v16m26-15v16m26-17 1 16m22-20 1 15" stroke="#ba9e81" stroke-width="3" stroke-linecap="round"/>
- <path d="m440 479-9 4m163-5 8 4" stroke="#d3a486" stroke-width="5" stroke-linecap="round"/>
- <path d="m604 390 16-11 12 15-13 11" fill="#a99177" stroke="#59445a" stroke-width="3"/>
- <circle cx="620" cy="392" r="5" fill="#e1be8a"/>
-</g>
-<g class="cap-lift">
- <g transform="rotate(18 618 383)">
-  <path d="M415 369c3-67 39-103 106-103 61 0 94 39 100 103-39 23-164 23-206 0Z" fill="url(#cap)" stroke="#59445a" stroke-width="5"/>
-  <path d="M423 347c11-45 43-68 84-72" stroke="#fff9e5" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-  <path d="M416 369c43 22 167 23 204 0l-2 14c-56 22-157 20-202-1Z" fill="#c5ad8b" stroke="#59445a" stroke-width="4"/>
-  <path d="m514 291-14 18 20 13-4 18 18-7" stroke="#bba17f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m586 338 7 10" stroke="#dac299" stroke-width="5" stroke-linecap="round"/>
- </g>
-</g>
-<!-- The spirit leaves the cap on a ribbon of tiny stars. -->
-<path d="M530 392c22-21 30-43 21-66s6-48 33-63" stroke="#b6f3d5" stroke-opacity=".3" stroke-width="13" stroke-linecap="round" filter="url(#soft)"/>
-<path d="M530 392c22-21 30-43 21-66s6-48 33-63" stroke="#b6f3d5" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 10"/>
-<g class="soul">
- <ellipse cx="588" cy="254" rx="81" ry="91" fill="#b6f3d5" opacity=".1" filter="url(#glow)"/>
- <path d="M550 271c-21-32-7-60 17-72 12-6 19-17 19-27 25 15 18 37 29 46 27 23 20 60-4 73-15 8-29 5-37-1-7 15-22 19-30 13 11-12 12-22 6-32Z" fill="url(#spirit)" stroke="#def8d6" stroke-width="3"/>
- <path d="M565 213c-14 9-21 25-17 39" stroke="#f4ffe7" stroke-width="5" stroke-linecap="round" opacity=".8"/>
- <ellipse cx="568" cy="250" rx="5" ry="9" fill="#3e6e68"/><ellipse cx="598" cy="249" rx="5" ry="9" fill="#3e6e68"/>
- <path d="M577 265q6 7 12-1" stroke="#548e7b" stroke-width="3" stroke-linecap="round"/>
- <path d="M553 261h5m49 0h5" stroke="#93c9ab" stroke-width="4" stroke-linecap="round"/>
- <path d="m560 283-9 5m57-8 11 6" stroke="#d5f4cd" stroke-width="5" stroke-linecap="round"/>
-</g>
-<g class="twinkle" fill="#b5edcc"><circle cx="601" cy="341" r="3"/><circle cx="489" cy="295" r="2.5"/><circle cx="625" cy="291" r="2.7"/><circle cx="549" cy="164" r="2"/><circle cx="635" cy="205" r="2.5"/></g>
-<use href="#star" xlink:href="#star" transform="translate(640 337) scale(.55)"/><use href="#star" xlink:href="#star" transform="translate(513 209) scale(.35)"/>
-<!-- Moth messenger with folded paper wings. -->
-<g transform="translate(732 449)"><g class="moth">
- <path d="M-5-4c-28-32-60-27-53-5 5 17 30 24 47 17-25 16-30 32-12 36 16 3 28-20 29-33" fill="#deb992" stroke="#816879" stroke-width="2"/>
- <path d="M5-4c28-32 60-27 53-5-5 17-30 24-47 17 25 16 30 32 12 36C7 47-5 24-6 11" fill="#ddc4a4" stroke="#816879" stroke-width="2"/>
- <path d="m-48-11 31 16-28-2m90-14L17 5l28-2" stroke="#a88d86" stroke-width="2"/>
- <ellipse cy="9" rx="9" ry="25" fill="#8f7896"/><circle cy="-12" r="13" fill="#e8d1ac"/>
- <path d="m-4-23-7-11m15 11 7-11" stroke="#baa9a5" stroke-width="2" stroke-linecap="round"/>
- <circle cx="-4" cy="-13" r="2.3" fill="#43354c"/><circle cx="4" cy="-13" r="2.3" fill="#43354c"/>
- <path d="M-6 5h12m-13 10h14m-11 10h8" stroke="#c0a1a3" stroke-width="2"/>
-</g>
-</g>
-<!-- Foreground botanicals, bouncing mushroom and lantern stamp. -->
-<g transform="translate(256 693)">
- <path d="M-5-8-8-45m17 39 13-48m-10 44 32-25" stroke="#9eb591" stroke-width="4" stroke-linecap="round"/>
- <use href="#leaf" xlink:href="#leaf" transform="translate(-6 -22) rotate(-50) scale(.55)"/><use href="#leaf" xlink:href="#leaf" transform="translate(14 -22) rotate(45) scale(.6)"/><use href="#leaf" xlink:href="#leaf" transform="translate(33 -23) rotate(83) scale(.5)"/>
-</g>
-<g transform="translate(798 682)">
- <path d="M-7 14c4-17 2-32 0-46h18c-3 18-4 34 1 46" fill="#d5c2a3" stroke="#655366" stroke-width="3"/>
- <path d="M-38-26c3-38 69-53 82-4-16 16-62 18-82 4Z" fill="#c58791" stroke="#574258" stroke-width="3"/>
- <path d="M-28-25c16 5 44 6 62-3" stroke="#e4ad9f" stroke-width="3"/>
- <ellipse cx="-16" cy="-43" rx="7" ry="4" transform="rotate(-25 -16 -43)" fill="#efcbb1"/><ellipse cx="17" cy="-43" rx="8" ry="5" transform="rotate(19 17 -43)" fill="#efcbb1"/><ellipse cx="3" cy="-54" rx="5" ry="3" fill="#efcbb1"/>
- <path d="m34 12 4-20m-4 20 16-9m-17 7-5-9" stroke="#8ead91" stroke-width="4" stroke-linecap="round"/>
-</g>
-<g transform="translate(880 678) rotate(11)"><path d="m-31-30 39 0 18 24-16 35h-41l-17-35Z" fill="#74637b" stroke="#b89a99" stroke-width="3"/><circle cx="-9" cy="-2" r="23" fill="#a18893"/><use href="#smallSkull" xlink:href="#smallSkull" transform="translate(-9 2) scale(.58)"/><path d="M-36-8h6m32 0h5m-17-22v6m0 32v6" stroke="#d0b195" stroke-width="2"/></g>
-<g fill="#cbdbb2"><path d="m371 698 5-9 5 9-5 4Zm337-16 4-8 4 8-4 4Zm-523 3 4-7 4 7-4 4Z"/><circle cx="297" cy="707" r="2.5"/><circle cx="753" cy="716" r="2.8"/></g>
-<g opacity=".6" stroke="#a9c9b0" stroke-width="2" stroke-linecap="round"><path d="m312 738-5 17m7-9 6 15m472-18 10 9m-6-12 11-2"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 850" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="550" y1="0" x2="550" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#070e28"/>
+      <stop offset="0.52" stop-color="#142b68"/>
+      <stop offset="0.82" stop-color="#264d9e"/>
+      <stop offset="1" stop-color="#0d1c44"/>
+    </linearGradient>
+    <radialGradient id="moonHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4c8" stop-opacity="0.72"/>
+      <stop offset="0.55" stop-color="#ffe08c" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ffe08c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff0b2" stop-opacity="0.54"/>
+      <stop offset="0.58" stop-color="#ffd86b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffd86b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stageSpotlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe89c" stop-opacity="0.52"/>
+      <stop offset="0.6" stop-color="#ff9ab8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#091330" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="platformEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6caeff"/>
+      <stop offset="0.5" stop-color="#b8dcff"/>
+      <stop offset="1" stop-color="#6caeff"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .soul{animation:floatSoul 4.6s ease-in-out infinite;transform-origin:565px 255px}
+    .cap-lift{animation:capFloat 4.6s ease-in-out infinite;transform-origin:548px 395px}
+    .scarf-tail{animation:scarfWave 3.4s ease-in-out infinite;transform-origin:510px 555px}
+    .float-book{animation:bookBob 5.2s ease-in-out infinite}
+    .moth{animation:mothHover 4.2s ease-in-out infinite;transform-origin:835px 315px}
+    .twinkle{animation:starTwinkle 3.2s ease-in-out infinite}
+    .blink{animation:eyeBlink 5.5s ease-in-out infinite;transform-origin:548px 476px}
+    @keyframes floatSoul{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    @keyframes capFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+    @keyframes scarfWave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(5deg)}}
+    @keyframes bookBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+    @keyframes mothHover{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(-6px,-10px) rotate(3deg)}}
+    @keyframes starTwinkle{0%,100%{opacity:.95}50%{opacity:.42}}
+    @keyframes eyeBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}
+    @media (prefers-reduced-motion:reduce){.soul,.cap-lift,.scarf-tail,.float-book,.moth,.twinkle,.blink{animation:none!important}}
+  </style>
+  <!-- Cool Nocturne Royal-Indigo & Moonlit Cobalt Backdrop -->
+  <rect width="1100" height="850" fill="url(#sky)"/>
+  <circle cx="835" cy="182" r="195" fill="url(#moonHalo)"/>
+  <circle cx="835" cy="182" r="76" fill="#fff6d6"/>
+  <circle cx="858" cy="166" r="64" fill="#132964" opacity="0.14"/>
+
+  <!-- Distant Royal-Cobalt Glass Arches & Dawn Post Clocktower Silhouette -->
+  <g opacity="0.46">
+    <path d="M90 710V450C90 385 145 335 210 335C275 335 330 385 330 450V710Z" fill="#0f2254" stroke="#6aa8ff" stroke-width="2.5"/>
+    <path d="M775 710V420L845 330L915 420V710Z" fill="#102458" stroke="#7cb6ff" stroke-width="2.5"/>
+    <circle cx="845" cy="452" r="28" fill="#1b3982" stroke="#ffd86b" stroke-width="2.5"/>
+    <path d="M845 434V452L857 460" stroke="#fff4c8" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M40 625Q280 575 540 615T1060 595V850H40Z" fill="#0b183c"/>
+  </g>
+
+  <!-- Twinkling Starfield -->
+  <g class="twinkle" fill="#fff5cc">
+    <path d="M175 142l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M362 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    <path d="M680 112l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+    <path d="M962 248l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="248" cy="224" r="3.5" fill="#bce2ff"/>
+    <circle cx="468" cy="154" r="3" fill="#ffe89c"/>
+    <circle cx="942" cy="128" r="3.5" fill="#bce2ff"/>
+  </g>
+
+  <!-- Floating Storybook Letter & Brass Poem-Lantern (Left) -->
+  <g class="float-book">
+    <line x1="226" y1="0" x2="226" y2="278" stroke="#ffd86b" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <ellipse cx="226" cy="316" rx="54" ry="62" fill="url(#warmHalo)"/>
+    <rect x="200" y="280" width="52" height="68" rx="18" fill="#fff6d8" stroke="#ffd86b" stroke-width="4"/>
+    <path d="M194 282h64l-10-14h-44z" fill="#ff2e55" stroke="#162658" stroke-width="2.5"/>
+    <circle cx="226" cy="314" r="11" fill="#ffd84d"/>
+    <g transform="translate(250,492) rotate(-9)">
+      <rect x="-54" y="-34" width="108" height="68" rx="10" fill="#fffbf2" stroke="#162658" stroke-width="3.5"/>
+      <path d="M-50 -30L0 8L50 -30" stroke="#e0284d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="0" cy="6" r="10" fill="#ff2e55" stroke="#ffd86b" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- Stationmaster Moth Rongrong with Brass Lantern (Right) -->
+  <g class="moth" transform="translate(835,342)">
+    <ellipse cx="0" cy="8" rx="68" ry="54" fill="url(#warmHalo)"/>
+    <ellipse cx="-32" cy="6" rx="28" ry="18" transform="rotate(-24 -32 6)" fill="#fff6df" stroke="#162658" stroke-width="3"/>
+    <ellipse cx="32" cy="6" rx="28" ry="18" transform="rotate(24 32 6)" fill="#fff6df" stroke="#162658" stroke-width="3"/>
+    <path d="M-20 42L-8 6H8L20 42Q0 48 -20 42Z" fill="#ff4d68" stroke="#162658" stroke-width="3"/>
+    <ellipse cx="0" cy="6" rx="18" ry="7" fill="#fffdf8" stroke="#162658" stroke-width="2.5"/>
+    <circle cx="0" cy="-12" r="18" fill="#fff7ea" stroke="#162658" stroke-width="3"/>
+    <circle cx="-6" cy="-12" r="3" fill="#1e2d5e"/>
+    <circle cx="6" cy="-12" r="3" fill="#1e2d5e"/>
+    <path d="M-12 -28h24l-3-9h-18z" fill="#fffbf2" stroke="#162658" stroke-width="2.5"/>
+    <line x1="-13" y1="-28" x2="13" y2="-28" stroke="#ff2e55" stroke-width="3.5"/>
+    <circle cx="-26" cy="30" r="9" fill="#ffe898" stroke="#ffd84d" stroke-width="2.5"/>
+  </g>
+
+  <!-- Nocturne Stage Platform & Warm Golden Contrast Moat -->
+  <path d="M120 712H980V850H120Z" fill="#0d1e48"/>
+  <rect x="110" y="698" width="880" height="18" rx="9" fill="url(#platformEdge)" stroke="#162658" stroke-width="3"/>
+  <ellipse cx="550" cy="712" rx="275" ry="36" fill="url(#stageSpotlight)"/>
+  <ellipse cx="548" cy="708" rx="195" ry="22" fill="#070d22" opacity="0.72"/>
+  <ellipse cx="548" cy="708" rx="184" ry="19" fill="none" stroke="#ffd86b" stroke-width="3.5"/>
+
+  <!-- Luminous Spirit Tether & Cap Miniature Train Stage -->
+  <path d="M548 418C512 355 524 298 564 248" stroke="#ffe89c" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>
+  <g transform="translate(548,412)">
+    <ellipse cx="0" cy="0" rx="76" ry="20" fill="url(#warmHalo)"/>
+    <ellipse cx="0" cy="0" rx="62" ry="13" fill="#162b68" stroke="#ffd86b" stroke-width="3"/>
+    <!-- Miniature Dawn Express Train inside Ashi's Open Cap Theater -->
+    <rect x="-32" y="-22" width="38" height="20" rx="5" fill="#ff2e55" stroke="#162658" stroke-width="2.5"/>
+    <rect x="4" y="-30" width="24" height="28" rx="4" fill="#fffbf2" stroke="#162658" stroke-width="2.5"/>
+    <rect x="-26" y="-34" width="9" height="12" rx="2" fill="#ffd84d" stroke="#162658" stroke-width="2"/>
+    <circle cx="-20" cy="0" r="5.5" fill="#ffd86b" stroke="#162658" stroke-width="2"/>
+    <circle cx="0" cy="0" r="5.5" fill="#ffd86b" stroke="#162658" stroke-width="2"/>
+    <circle cx="18" cy="0" r="5.5" fill="#ffd86b" stroke="#162658" stroke-width="2"/>
+  </g>
+
+  <!-- Shiguang (拾光 — Luminous Spirit Girl in Ivory Cape, Chestnut Hair & Red Scarf) -->
+  <g class="soul">
+    <circle cx="566" cy="236" r="84" fill="url(#warmHalo)"/>
+    <ellipse cx="534" cy="242" rx="28" ry="13" transform="rotate(-26 534 242)" fill="#fffaf0" opacity="0.88" stroke="#ffd86b" stroke-width="2"/>
+    <ellipse cx="598" cy="242" rx="28" ry="13" transform="rotate(26 598 242)" fill="#fffaf0" opacity="0.88" stroke="#ffd86b" stroke-width="2"/>
+    <!-- Flowing Chestnut Hair -->
+    <path d="M542 206C526 228 524 268 536 292C554 282 578 282 596 292C608 268 606 228 590 206Z" fill="#6a4436" stroke="#162658" stroke-width="3"/>
+    <!-- Ivory Spirit Coat -->
+    <path d="M546 236L534 288Q566 298 598 288L586 236Z" fill="#fffef8" stroke="#162658" stroke-width="3"/>
+    <!-- Red Scarf & Gold Crescent Brooch -->
+    <path d="M545 236Q566 247 587 236L592 248Q566 258 540 248Z" fill="#e63b56" stroke="#162658" stroke-width="2.5"/>
+    <path d="M582 244C606 252 622 268 632 284L618 290C608 274 594 260 576 252Z" fill="#ff526c" stroke="#162658" stroke-width="2.5"/>
+    <circle cx="566" cy="244" r="5" fill="#ffd84d"/>
+    <!-- Natural Warm Girl Face -->
+    <circle cx="566" cy="212" r="24" fill="#ffebd9" stroke="#162658" stroke-width="3"/>
+    <path d="M542 208C544 190 588 190 590 208C580 198 552 198 542 208Z" fill="#7d5441" stroke="#162658" stroke-width="2.5"/>
+    <circle cx="557" cy="214" r="3.6" fill="#23489e"/>
+    <circle cx="575" cy="214" r="3.6" fill="#23489e"/>
+    <circle cx="556" cy="212.5" r="1.3" fill="#ffffff"/>
+    <circle cx="574" cy="212.5" r="1.3" fill="#ffffff"/>
+    <ellipse cx="549" cy="220" rx="4.5" ry="2.5" fill="#ff94a2" opacity="0.65"/>
+    <ellipse cx="583" cy="220" rx="4.5" ry="2.5" fill="#ff94a2" opacity="0.65"/>
+    <path d="M561 222Q566 226 571 222" stroke="#9e5252" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Dawn-Postman Ashi (阿拾 — Snow-Ivory Coat, Vivid Crimson Scarf & Boots, Champagne-Gold Hair) -->
+  <g id="ashi-hero">
+    <!-- Berry-Crimson Postman Rucksack + Swaying Brass Mini-Lantern -->
+    <rect x="476" y="538" width="44" height="84" rx="14" fill="#e0284d" stroke="#162658" stroke-width="3.5"/>
+    <rect x="474" y="536" width="48" height="24" rx="10" fill="#fffbf2" stroke="#162658" stroke-width="3"/>
+    <circle cx="472" cy="594" r="11" fill="#ffe882" stroke="#ffd84d" stroke-width="3"/>
+
+    <!-- Fluttering Vivid Crimson Scarf Tails -->
+    <g class="scarf-tail">
+      <path d="M506 544C466 554 436 576 418 604L438 616C456 592 482 572 514 562Z" fill="#ff2e55" stroke="#162658" stroke-width="3.2"/>
+      <path d="M512 556C478 574 456 600 446 626L466 632C476 608 496 586 522 570Z" fill="#ff5474" stroke="#162658" stroke-width="3"/>
+    </g>
+
+    <!-- Crisp White Stockings & Vivid Crimson-Gold Postman Boots -->
+    <rect x="520" y="642" width="18" height="38" rx="8" fill="#ffffff" stroke="#162658" stroke-width="3"/>
+    <rect x="560" y="642" width="18" height="38" rx="8" fill="#ffffff" stroke="#162658" stroke-width="3"/>
+    <path d="M508 674H542V698H502C502 684 504 676 508 674Z" fill="#e8264c" stroke="#162658" stroke-width="3.2"/>
+    <path d="M556 674H594C598 676 600 684 600 698H556Z" fill="#ff3358" stroke="#162658" stroke-width="3.2"/>
+    <rect x="515" y="668" width="24" height="8" rx="4" fill="#ffd84d" stroke="#162658" stroke-width="2.5"/>
+    <rect x="558" y="668" width="24" height="8" rx="4" fill="#ffd84d" stroke="#162658" stroke-width="2.5"/>
+
+    <!-- Flared Snow-Ivory A-Line Postman Coat + Crimson Hem & Placket + Gold Belt -->
+    <path d="M508 538L490 650Q548 666 606 650L588 538Z" fill="#fffbf2" stroke="#162658" stroke-width="3.8"/>
+    <path d="M492 640Q548 656 604 640L606 650Q548 666 490 650Z" fill="#ff2e55" stroke="#162658" stroke-width="3"/>
+    <rect x="538" y="544" width="20" height="98" rx="6" fill="#ff2e55" stroke="#162658" stroke-width="2.8"/>
+    <rect x="502" y="592" width="92" height="12" rx="6" fill="#ffd84d" stroke="#162658" stroke-width="2.8"/>
+    <circle cx="548" cy="598" r="7" fill="#fffbe6" stroke="#162658" stroke-width="2.2"/>
+
+    <!-- Snow-Ivory Sleeves & Warm Hands Holding Letter -->
+    <path d="M508 546L482 596L500 606L520 562Z" fill="#fffbf2" stroke="#162658" stroke-width="3.4"/>
+    <path d="M588 546L618 588L602 602L576 562Z" fill="#fffbf2" stroke="#162658" stroke-width="3.4"/>
+    <circle cx="490" cy="604" r="9.5" fill="#ffe8d6" stroke="#162658" stroke-width="2.8"/>
+    <circle cx="612" cy="596" r="9.5" fill="#ffe8d6" stroke="#162658" stroke-width="2.8"/>
+    <!-- Held Letter to Tomorrow -->
+    <g transform="translate(626,586) rotate(14)">
+      <rect x="-22" y="-15" width="44" height="30" rx="5" fill="#fffdf6" stroke="#162658" stroke-width="2.8"/>
+      <path d="M-19 -12L0 3L19 -12" stroke="#ff2e55" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="0" cy="2" r="4.5" fill="#ffd84d"/>
+    </g>
+
+    <!-- Vivid Crimson Sailor Collar -->
+    <path d="M506 534Q548 556 590 534L596 550Q548 570 500 550Z" fill="#ff2e55" stroke="#162658" stroke-width="3.4"/>
+    <circle cx="548" cy="552" r="6.5" fill="#ffd84d" stroke="#162658" stroke-width="2.2"/>
+
+    <!-- Natural Warm Boy-Postman Head & Champagne-Gold Layered Hair -->
+    <path d="M490 474C488 432 608 432 606 474C608 504 594 522 548 524C502 522 488 504 490 474Z" fill="#f0ba4e" stroke="#162658" stroke-width="3.5"/>
+    <circle cx="494" cy="482" r="10" fill="#ffe8d6" stroke="#162658" stroke-width="3"/>
+    <circle cx="602" cy="482" r="10" fill="#ffe8d6" stroke="#162658" stroke-width="3"/>
+    <rect x="498" y="428" width="100" height="96" rx="46" fill="#ffe8d6" stroke="#162658" stroke-width="3.8"/>
+    <!-- Champagne-Gold Bangs -->
+    <path d="M496 462C504 426 592 426 600 462C586 446 570 456 558 442C544 456 526 446 496 462Z" fill="#ffd970" stroke="#162658" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Sparkling Amber Eyes -->
+    <g class="blink">
+      <ellipse cx="527" cy="478" rx="8.5" ry="10" fill="#122254"/>
+      <ellipse cx="569" cy="478" rx="8.5" ry="10" fill="#122254"/>
+      <ellipse cx="527" cy="480" rx="5.5" ry="6" fill="#a86438"/>
+      <ellipse cx="569" cy="480" rx="5.5" ry="6" fill="#a86438"/>
+      <circle cx="524" cy="474" r="3" fill="#ffffff"/>
+      <circle cx="566" cy="474" r="3" fill="#ffffff"/>
+    </g>
+    <ellipse cx="512" cy="492" rx="8" ry="4.5" fill="#ff8e96" opacity="0.62"/>
+    <ellipse cx="584" cy="492" rx="8" ry="4.5" fill="#ff8e96" opacity="0.62"/>
+    <path d="M539 498Q548 506 557 498" stroke="#9c4c4c" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Lifted Snow-Ivory & Crimson Dawn-Postman Peaked Cap (Hinged Open for Brain-Hole Stage!) -->
+    <g class="cap-lift" transform="translate(0,-38) rotate(-8 548 395)">
+      <path d="M488 392C492 346 604 346 608 392Z" fill="#fffbf2" stroke="#162658" stroke-width="3.8"/>
+      <rect x="492" y="384" width="112" height="16" rx="7" fill="#ff2e55" stroke="#162658" stroke-width="3.4"/>
+      <path d="M502 398Q548 412 594 398" stroke="#ffd84d" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Winged Gold Mail Badge -->
+      <path d="M532 378l-14-6 4 12 10 2zM564 378l14-6-4 12-10 2z" fill="#fff4cc" stroke="#162658" stroke-width="2"/>
+      <circle cx="548" cy="378" r="8.5" fill="#ffd84d" stroke="#162658" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- Ginger-Apricot Postman Cat (橘球 — Plump Orange-Cream Cat with Coral Bandana & Gold Bell) -->
+  <g transform="translate(412,652)">
+    <ellipse cx="0" cy="46" rx="46" ry="11" fill="#070d22" opacity="0.68"/>
+    <ellipse cx="0" cy="46" rx="42" ry="9" fill="none" stroke="#ffd86b" stroke-width="2.5"/>
+    <path d="M-26 28C-52 20 -58 -4 -42 -14C-32 -18 -26 -4 -34 10" stroke="#ffa654" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="-42" cy="-12" r="7" fill="#fff8ec"/>
+    <ellipse cx="0" cy="20" rx="30" ry="26" fill="#ffaa5c" stroke="#162658" stroke-width="3.4"/>
+    <ellipse cx="2" cy="24" rx="19" ry="18" fill="#fff7ea"/>
+    <path d="M-22 6Q0 14 22 6" stroke="#ff5468" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="2" cy="12" r="6" fill="#ffd86b" stroke="#162658" stroke-width="2.2"/>
+    <circle cx="0" cy="-10" r="25" fill="#ffb266" stroke="#162658" stroke-width="3.4"/>
+    <path d="M-20 -24L-26 -46L-6 -32Z" fill="#ffa24e" stroke="#162658" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M20 -24L26 -46L6 -32Z" fill="#ffa24e" stroke="#162658" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="-9" cy="-10" r="4" fill="#1e2848"/>
+    <circle cx="11" cy="-10" r="4" fill="#1e2848"/>
+    <circle cx="-10" cy="-11.5" r="1.4" fill="#ffffff"/>
+    <circle cx="10" cy="-11.5" r="1.4" fill="#ffffff"/>
+    <path d="M-4 -2Q1 2 6 -2" stroke="#8c4646" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
 </svg>

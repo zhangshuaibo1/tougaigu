@@ -20,6 +20,7 @@ const positive=value=>Number.isFinite(value)&&value>0;
  * Returns frozen {x,y,width,height,parallax,cameraX,scrollRange}, or null.
  * Extra portrait space above/below the painting remains the sky layer's job.
  */
+/** 计算第一章雾中车站手绘景片在当前画布尺寸下的视差对齐与裁剪布局。 */
 export function getPaintedStationLayout(view){
   const viewport=view?.viewport;
   if(!positive(viewport?.width)||!positive(view?.worldWidth)||
@@ -39,6 +40,7 @@ export function getPaintedStationLayout(view){
   return Object.values(layout).every(Number.isFinite)?Object.freeze(layout):null;
 }
 
+/** readyImage：读取并解析持久化数据，遇到异常输入时安全降级。 */
 function readyImage(image){
   if(!image||typeof image!=='object')return false;
   try{
@@ -54,6 +56,7 @@ function readyImage(image){
  * False asks the engine to use its existing procedural fallback. No clipping
  * holes, following fog, clocks or animation are added to the painted asset.
  */
+/** 绘制第一章雾中车站的多层视差背景景片与站台暖光氛围。 */
 export function drawPaintedStation(context,view,image){
   const layout=getPaintedStationLayout(view);
   if(!layout||!readyImage(image)||typeof context?.save!=='function'||
@@ -81,6 +84,7 @@ export const PAINTED_STATION_WINDOWS=Object.freeze([
   Object.freeze({x:.614,y:.746,w:.043,h:.142}),
   Object.freeze({x:.690,y:.746,w:.043,h:.142}),
 ]);
+/** drawPaintedStationLights：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedStationLights(c,view,lit=[]){
   const layout=getPaintedStationLayout(view);if(!layout)return;
   c.save();
@@ -103,6 +107,7 @@ export function drawPaintedStationLights(c,view,lit=[]){
   c.restore();
 }
 
+/** loadBrowserImage：读取并解析持久化数据，遇到异常输入时安全降级。 */
 function loadBrowserImage(src){
   return new Promise((resolve,reject)=>{
     const ImageConstructor=globalThis.Image;
@@ -125,12 +130,14 @@ function loadBrowserImage(src){
  * request(context) resolves to readiness; failure is stable and never blocks
  * gameplay. getImage(context) is null outside its story chapter or before readiness.
  */
+/** 预加载并管理六章手绘场景底图与光照遮罩贴图资源缓存。 */
 export function createPaintedSceneAssets(options={}){
   const loadImage=options?.loadImage===undefined?loadBrowserImage:options.loadImage;
   const src=typeof options?.src==='string'&&options.src.length?options.src:PAINTED_STATION_URL;
   const chapterIndex=Number.isInteger(options?.chapterIndex)&&options.chapterIndex>=0&&options.chapterIndex<=5?options.chapterIndex:0;
   const eligible=context=>context?.mode==='story'&&context?.chapterIndex===chapterIndex;
   let status='idle',image=null,pending=null;
+  /** request：封装当前模块的子流程逻辑并维护边界安全。 */
   function request(context){
     if(status==='destroyed'||!eligible(context))return Promise.resolve(false);
     if(pending)return pending;

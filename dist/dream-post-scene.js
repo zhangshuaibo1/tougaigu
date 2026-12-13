@@ -11,9 +11,11 @@ export const POST_WARM_ZONES=Object.freeze([
 const finite=Number.isFinite;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const eligiblePost=context=>context?.mode==='story'&&context?.chapterIndex===5;
+/** createPostSceneAssets：创建并初始化模块实例或结构化数据对象。 */
 export function createPostSceneAssets({loadImage,src=POST_PAINT_URL}={}){
   return createPaintedSceneAssets({loadImage,src,chapterIndex:5});
 }
+/** getPaintedPostLayout：根据查询条件与状态安全解析并返回目标数据。 */
 export function getPaintedPostLayout(view){
   const v=view?.viewport;
   if(!finite(v?.width)||v.width<=0||!finite(view?.worldWidth)||view.worldWidth<=0||
@@ -26,6 +28,7 @@ export function getPaintedPostLayout(view){
   const layout={x,y:-55,width,height:width/3,cameraX:camera,parallax:POST_PAINT_PARALLAX};
   return Object.values(layout).every(finite)?Object.freeze(layout):null;
 }
+/** drawPaintedPost：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedPost(c,view,image){
   const l=getPaintedPostLayout(view);
   if(!l||!image||typeof c?.drawImage!=='function'||typeof c?.save!=='function')return false;
@@ -39,6 +42,7 @@ export function drawPaintedPost(c,view,image){
   }catch{drawn=false;}finally{if(saved)try{c.restore();}catch{drawn=false;}}
   return drawn;
 }
+/** drawPaintedPostLights：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function drawPaintedPostLights(c,view,amounts=[]){
   const l=getPaintedPostLayout(view);if(!l||typeof c?.save!=='function'||typeof c?.createRadialGradient!=='function')return false;
   let saved=false,drawn=false;

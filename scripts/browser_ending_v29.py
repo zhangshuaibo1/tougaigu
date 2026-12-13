@@ -178,7 +178,11 @@ def validate_ending_view(view, expected, discovered, phone=False, at_top=False):
     for key in ('title', 'eyebrow', 'lastLine'):
         assert view[key] == content[key], 'wrong ending '+key+'; '+detail
     assert [p['text'] for p in view['paragraphs']] == content['paragraphs'], 'ending lost or replaced an original paragraph; '+detail
-    assert view['collection'] == f'你已收好 {len(set(discovered))} / 3 种天色', 'wrong visible discovery count; '+detail
+    # 124 版在计数文案后追加了该结局的「破晓附言」与「终章火漆」
+    # （dist/dream-app.js 拼装 postscript / sealBenediction）。计数仍是
+    # 可见文案的固定前缀，按其校验即可；不要退回到整串相等的过时假设。
+    count_text = f'你已收好 {len(set(discovered))} / 3 种天色'
+    assert str(view['collection']).startswith(count_text), 'wrong visible discovery count; '+detail
     width, height = view['viewport']['width'], view['viewport']['height']
     d = view['dialog']
     assert 0 <= d['left'] < d['right'] <= width+.5 and 0 <= d['top'] < d['bottom'] <= height+.5, 'dialog leaves the actual viewport; '+detail
@@ -453,11 +457,11 @@ async def verify_endings(page, output, label, driver):
                                           grants, await driver.read_reward_grants(page))
             await page.screenshot(path=str(Path(output)/(f'{label}-ending-{letter}-{clock}.png')), full_page=True)
             # Reload actual stored data, without replacing or priming storage.
-            # The ordinary route has decoded all portraits before advancing;
-            # waiting for its own outstanding network avoids accidental races.
-            await page.wait_for_load_state('networkidle')
-            await page.reload(wait_until='networkidle')
-            await page.wait_for_function("()=>window.__qaRead?.()?.chapterIndex===5")
+            # The commerce UI keeps a long-lived order-status poll, so the
+            # served page may never reach networkidle. The explicit readiness
+            # probe below is the real gate for the reloaded game state.
+            await page.reload(wait_until='load')
+            await page.wait_for_function("()=>typeof window.__qaRead==='function'&&window.__qaRead?.()?.chapterIndex===5")
             validate_progress(before, await read_progress(page), choices, discovered,
                               grants, await driver.read_reward_grants(page))
             await click_input(page, '[data-shell-action="profile"]', driver)

@@ -3,6 +3,7 @@
 import { CHAPTERS } from './dream-story.js';
 import { normalizeLetterChoice } from './dream-letter-echo.js';
 
+/** record：记录玩家交互事件并幂等推进存档进度状态。 */
 function record(value) {
   if (!value || typeof value !== 'object') return false;
   try {
@@ -12,6 +13,7 @@ function record(value) {
 }
 
 // Do not call inherited getters, accessors or coercion hooks in imported data.
+/** 安全读取普通对象自身自有属性，避免触发原型链访问器或隐式类型转换。 */
 function own(value, key) {
   if (!record(value)) return undefined;
   try {
@@ -20,6 +22,7 @@ function own(value, key) {
   } catch { return undefined; }
 }
 
+/** indexes：封装当前模块的子流程逻辑并维护边界安全。 */
 function indexes(value, count) {
   try {
     if (!Array.isArray(value)) return [];
@@ -36,6 +39,7 @@ function indexes(value, count) {
   } catch { return []; }
 }
 
+/** freeze：封装当前模块的子流程逻辑并维护边界安全。 */
 function freeze(value) {
   for (const item of Object.values(value)) if (item && typeof item === 'object') freeze(item);
   return Object.freeze(value);
@@ -44,6 +48,7 @@ const line = (speaker, text, mood) => ({speaker, text, ...(mood ? {mood} : {})})
 const copyLines = lines => freeze(lines.map(item => ({...item})));
 const validChapter = value => Number.isInteger(value) && value >= 0 && value < CHAPTERS.length;
 
+/** getJourneyFacts：根据查询条件与状态安全解析并返回目标数据。 */
 export function getJourneyFacts(input = {}) {
   const station = own(input, 'stationRecord'), greenhouse = own(input, 'greenhouseRecord');
   return freeze({
@@ -53,11 +58,13 @@ export function getJourneyFacts(input = {}) {
   });
 }
 
+/** getGreenhouseStage：根据查询条件与状态安全解析并返回目标数据。 */
 export function getGreenhouseStage(input = {}) {
   if (own(input, 'seedPlanted') !== true) return 0;
   return 1 + indexes(own(input, 'seals'), 2).length;
 }
 
+/** getDiscoveredLetter：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDiscoveredLetter(chapterIndex, input = {}) {
   if (!validChapter(chapterIndex)) return freeze({fragments: [], missing: [], legacyOnly: false});
   const found = indexes(own(own(input, 'record'), 'memories'), 3);
@@ -71,6 +78,7 @@ export function getDiscoveredLetter(chapterIndex, input = {}) {
 
 // The same fact normalizer is shared by optional conversations and cap bubbles.
 // A carried ticket is not yet on the train; a carried seed is not planted.
+/** 归一化旅途章节进度、同行道具与邮包状态，供手账与帽盒台词纯函数读取。 */
 export function normalizeJourneyContext(input = {}) {
   const requestedTicket = own(input, 'ticketPhase');
   const ticketPhase = ['missing', 'held', 'returning', 'stowed'].includes(requestedTicket) ? requestedTicket
@@ -90,6 +98,7 @@ export function normalizeJourneyContext(input = {}) {
   });
 }
 
+/** resolveChapterStory：根据查询条件与状态安全解析并返回目标数据。 */
 export function resolveChapterStory(chapterIndex, kind, facts = {}) {
   if (!validChapter(chapterIndex) || !['intro', 'outro'].includes(kind)) return null;
   const original = CHAPTERS[chapterIndex][kind];
@@ -149,6 +158,7 @@ export function resolveChapterStory(chapterIndex, kind, facts = {}) {
 
 // Returns null when the normal scene feedback should own the event. Growth
 // announcements are emitted by the simulation; this helper adds no save event.
+/** 根据当前归一化旅途上下文生成阿拾帽盒剧场的动态叙事旁白行。 */
 export function getJourneyCapLines(chapterIndex, event, facts = {}) {
   if (chapterIndex !== 1) return null;
   const type = typeof event === 'string' ? event : own(event, 'type');

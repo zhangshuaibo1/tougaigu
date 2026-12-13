@@ -29,7 +29,7 @@ const encounters = [
   {
     id: 'story-npc-1', chapterIndex: 1, sceneId: 'story-1',
     speaker: 'keeper', name: '归先生', motif: 'keeper', prop: 'greenhouse-can',
-    x: 190, y: 560, accent: '#a9d4b5',
+    x: 190, y: 560, accent: '#a8d4ff',
     lines: [
       [
         { speaker: 'keeper', text: '我替主人看一会儿花。阿拾，掀盖借点光，别把嫩芽扣在里面。' },
@@ -53,7 +53,7 @@ const encounters = [
   {
     id: 'story-npc-2', chapterIndex: 2, sceneId: 'story-2',
     speaker: 'moth', name: '绒绒', motif: 'moth', prop: 'theatre-ticket',
-    x: 190, y: 560, accent: '#d9b3dd',
+    x: 190, y: 560, accent: '#9ecfff',
     lines: [
       [
         { speaker: 'moth', text: '纸月亮就位了。先跳上踏台，等移动舞台靠近，身体再上场。' },
@@ -148,6 +148,7 @@ const encounters = [
   },
 ];
 
+/** freezeDeep：封装当前模块的子流程逻辑并维护边界安全。 */
 function freezeDeep(value) {
   for (const child of Object.values(value)) {
     if (child && typeof child === 'object' && !Object.isFrozen(child)) freezeDeep(child);
@@ -157,11 +158,13 @@ function freezeDeep(value) {
 
 export const STORY_ENCOUNTERS = freezeDeep(encounters);
 
+/** getStoryNPC：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStoryNPC(chapterIndex) {
   return Number.isInteger(chapterIndex) && chapterIndex >= 0 && chapterIndex < STORY_ENCOUNTERS.length
     ? STORY_ENCOUNTERS[chapterIndex] : null;
 }
 
+/** plainRecord：封装当前模块的子流程逻辑并维护边界安全。 */
 function plainRecord(value) {
   if (!value || typeof value !== 'object') return false;
   try {
@@ -170,6 +173,7 @@ function plainRecord(value) {
   } catch { return false; }
 }
 
+/** option：封装当前模块的子流程逻辑并维护边界安全。 */
 function option(value, key) {
   if (!plainRecord(value)) return undefined;
   try {
@@ -178,6 +182,7 @@ function option(value, key) {
   } catch { return undefined; }
 }
 
+/** encounterState：封装当前模块的子流程逻辑并维护边界安全。 */
 function encounterState(chapterIndex, options) {
   const seals = option(options, 'seals');
   const stage = Number.isInteger(seals) && seals >= 0 && seals <= 2 ? seals : 0;
@@ -190,6 +195,7 @@ function encounterState(chapterIndex, options) {
 
 // Earlier chapters may greet a newly delivered object even if the same friend
 // was already visited. Later chapters retain their established NPC-level repeat.
+/** 生成主线章节 NPC 奇遇对话的幂等去重键，区分初见与重访台词分支。 */
 export function getStoryEncounterKey(chapterIndex, options = {}) {
   const npc = getStoryNPC(chapterIndex);
   if (!npc) return null;
@@ -202,6 +208,7 @@ export function getStoryEncounterKey(chapterIndex, options = {}) {
 }
 
 const dialogue = (speaker, text, mood) => ({speaker, text, ...(mood ? {mood} : {})});
+/** stationJourneyLines：封装当前模块的子流程逻辑并维护边界安全。 */
 function stationJourneyLines(stage, repeated, journey) {
   if (journey.ticketPhase === 'held' || journey.ticketPhase === 'returning') {
     const returning = journey.ticketPhase === 'returning';
@@ -259,6 +266,7 @@ function stationJourneyLines(stage, repeated, journey) {
   return [dialogue('moth', text[stage])];
 }
 
+/** greenhouseJourneyLines：封装当前模块的子流程逻辑并维护边界安全。 */
 function greenhouseJourneyLines(stage, repeated, journey) {
   const direction = [
     '让身体借蘑菇站稳，拾光去够诗灯。',
@@ -304,6 +312,7 @@ function greenhouseJourneyLines(stage, repeated, journey) {
   return lines;
 }
 
+/** getStoryEncounter：根据查询条件与状态安全解析并返回目标数据。 */
 export function getStoryEncounter(chapterIndex, options = {}) {
   const npc = getStoryNPC(chapterIndex);
   if (!npc) return null;
