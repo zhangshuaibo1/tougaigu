@@ -269,3 +269,5 @@ python scripts/browser-smoke.py --url http://127.0.0.1:8080/ --version 20.0.0 --
 [完整v2–v14历史](docs/README-v14.md) · [v16验收](docs/QA-v16.md) · [素材来源](docs/CREDITS.md)
 
 © 2026 上海九喵科技有限公司。统一社会信用代码：91310109MAKQBAFQ2B。仓库公开展示，不另行授予开源许可。
+【2026-12-20 · v379.0.0 已部署】生产入口为 `https://biu.tougaigu.cn/`，部署提交为 `790d219824e335a4368572b49b0907368db0a250`。
+
