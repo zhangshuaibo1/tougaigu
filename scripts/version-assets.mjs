@@ -32,7 +32,7 @@ for(const path of files){
   });
   if(/<script\b[^>]*\btype=["']module["']/.test(after)){
     after=after.replace(/<script\b[^>]*\bid=["']release-modules["'][^>]*>[\s\S]*?<\/script>\s*/g,'');
-    after=after.replace(/(?=<script\b[^>]*\btype=["']module["'])/,mapTag+'\n');
+    after=after.replace(/(?=<link\b[^>]*\brel=["']modulepreload["']|<script\b[^>]*\btype=["']module["'])/,mapTag+'\n');
     refs+=Object.keys(imports).length;
   }
   if(after!==before){changed++;if(check)console.error('Stale release reference: '+path.slice(root.length));else writeFileSync(path,after);}

@@ -39,7 +39,7 @@ import {
   purchaseRewardItem,
 } from './play-rewards.js';
 import { PAID_DELIVERY_LOCK, PAID_PROJECTION_KEY, restorePaidProjection, WALLET_MUTATION_LOCK } from './paid-delivery.js';
-import { getSailingGalleonBrimAnthem, getTripleAqueductHairpinCanticle, getMirrorBeaconAnkletSonnet, getConservatoryBelvedereWatchBallad, getCarillonBargeFobLyric, getSundialColonnadeStudOde, getHarpBridgeLapelPsalm, getHarborGateLapelChanty, getPendulumTowerCollarVerse, getWindchimeRotundaBeltRhyme, getPostalAirshipLapelAnthem, getAmphitheaterShellCollarCantata, getHourglassBelfryBeltSonnet, getPlanetariumDomePocketBallad, getSextantArchwayFlankSong, getChronographPavilionEpauletteOde, getCompassRotundaEpauletteLay, getOrreryPavilionCrownSonnet, getPlanisphereBridgeClaspAnthem, getMeridianObservatoryClaspOde, getArmillaryGateClaspVerse, getEquatorialRotundaBuckleSonnet, getEclipticBridgeClaspAnthem, getAzimuthPavilionCuffBallad, getQuadrantArchwayBuckleLyric, getSolsticeDomeCombCantata, getEquinoxBelfryClaspPsalm, getHeliometerPavilionBroochSong, getOctantRotundaStudOde, getAlidadeBelvedereSpurChanty, getNocturnalArchRosetteRhyme, getTriquetrumPavilionClaspSonnet, getTorquetumBridgeTasselVerse, getDioptraPavilionAgraffeSong, getVolvelleRotundaPendantOde, getEquatoriumDomeRosetteCanticle, getTellurionArchHairpinHymn, getCosmolabeBelvedereMedallionBallad, getAnalemmaArchwayDropPsalm, getAstrometerPavilionClaspLyric, getUranometerRotundaPinChant, getSelenometerPavilionStudSong, getClinometerBelfryBarretteOde, getScaphePavilionBuckleHymn, getHorologiumRotundaPinVerse, getParallacticonDomePinCanticle, getGoniometerArchwayCrestBallad, getCollimatorBelvedereAgraffeSonnet, getCoelostatRotundaDropPsalm, getSiderostatPavilionRosetteOde, getHeliostatBelfryClaspChant, getZenithSectorTowerDropSong, getPyrheliometerRotundaClaspOde, getBolometerPavilionStudVerse, getActinometerArchwayClaspHymn, getCoronagraphDomePinCanticle, getHelioscopeBelfryBeadBallad, getPolarimeterBelvederePlumeSonnet, getInterferometerBridgePinPsalm, getBlinkComparatorPavilionBuckleOde, getSpectroheliographRotundaRingCanticle, getNephelometerPavilionStudBallad, getMicrodensitometerBelfryClaspHymn, getSpectrophotometerDomeClaspSonnet, getPhotoheliographArchwayPinChant, getAstrographBelvedereHairpinAnthem, getRadiometerRotundaClaspOde, getMagnetographPavilionBadgeVerse, getHeliomicrometerBelfryClaspHymn, getPyrgeometerBelvedereBadgeCanticle, getAethrioscopeRotundaClaspSonnet, getCyanometerPavilionClaspOde, getDiaphanometerArchwayClaspChant, getDrosometerPavilionStudBallad, getAtmometerBelfryBucklePsalm, getEriometerDomePinAnthem, getKoniscopeRotundaDropVerse, getScintillometerPavilionBeadHymn, getPhotochronographBelfryBuckleOde, getNephoscopeBelvedereClaspCanticle, getSelenographRotundaClaspSonnet, getAstromicrometerPavilionClaspOde, getBarographBelfryClaspSonnet, getAnemographBelvedereClaspCanticle, getHygrographRotundaClaspSonnet, getThermographPavilionClaspOde, getPluviographBelfryClaspSonnet, getActinographBelvedereClaspCanticle, getSolarigraphRotundaClaspSonnet, getAlbedometerPavilionClaspOde, getPyranometerBelfryClaspSonnet, getCeilometerBelvedereClaspCanticle, getTransmissometerRotundaClaspSonnet, getLuxmeterPavilionClaspOde, getOzonographBelfryClaspSonnet, getAerosolmeterBelvedereClaspCanticle, getPsychrometerRotundaClaspSonnet, getEvaporimeterPavilionClaspOde, getBarocyclonometerBelfryClaspSonnet, getElectrometerBelvedereClaspCanticle, getKeraunographRotundaClaspSonnet, getMeteorospectrographPavilionClaspOde, getAuroragraphBelfryClaspSonnet, getMagnetometerBelvedereClaspCanticle, getIonographRotundaClaspSonnet, getCoronameterPavilionClaspOde, getSpectropolarimeterBelfryClaspSonnet, getRefractometerBelvedereClaspCanticle, getPyrheliographRotundaClaspSonnet, getInterferographPavilionClaspOde, getBolidegraphBelfryClaspSonnet, getZodiacographBelvedereClaspCanticle, getTellurographRotundaClaspSonnet, getSelenopolarimeterPavilionClaspOde, getHeliopolarigraphBelfryClaspSonnet, getCosmographBelvedereClaspCanticle, getEchellegraphRotundaClaspSonnet, getAstropolarimeterPavilionClaspOde, getZeemanographBelfryClaspSonnet, getChronomicrometerBelvedereClaspCanticle, getHeliometrographRotundaClaspSonnet, getDopplerographPavilionClaspOde, getEtalonographBelfryClaspSonnet, getChromospherographBelvedereClaspCanticle, getJubileeDawnVoyagerRank, getStarlightCollectorRank, getWardrobeTailorRank, getFestivalRelicRank } from './dream-story.js';
+import { getSailingGalleonBrimAnthem, getTripleAqueductHairpinCanticle, getMirrorBeaconAnkletSonnet, getConservatoryBelvedereWatchBallad, getCarillonBargeFobLyric, getSundialColonnadeStudOde, getHarpBridgeLapelPsalm, getHarborGateLapelChanty, getPendulumTowerCollarVerse, getWindchimeRotundaBeltRhyme, getPostalAirshipLapelAnthem, getAmphitheaterShellCollarCantata, getHourglassBelfryBeltSonnet, getPlanetariumDomePocketBallad, getSextantArchwayFlankSong, getChronographPavilionEpauletteOde, getCompassRotundaEpauletteLay, getOrreryPavilionCrownSonnet, getPlanisphereBridgeClaspAnthem, getMeridianObservatoryClaspOde, getArmillaryGateClaspVerse, getEquatorialRotundaBuckleSonnet, getEclipticBridgeClaspAnthem, getAzimuthPavilionCuffBallad, getQuadrantArchwayBuckleLyric, getSolsticeDomeCombCantata, getEquinoxBelfryClaspPsalm, getHeliometerPavilionBroochSong, getOctantRotundaStudOde, getAlidadeBelvedereSpurChanty, getNocturnalArchRosetteRhyme, getTriquetrumPavilionClaspSonnet, getTorquetumBridgeTasselVerse, getDioptraPavilionAgraffeSong, getVolvelleRotundaPendantOde, getEquatoriumDomeRosetteCanticle, getTellurionArchHairpinHymn, getCosmolabeBelvedereMedallionBallad, getAnalemmaArchwayDropPsalm, getAstrometerPavilionClaspLyric, getUranometerRotundaPinChant, getSelenometerPavilionStudSong, getClinometerBelfryBarretteOde, getScaphePavilionBuckleHymn, getHorologiumRotundaPinVerse, getParallacticonDomePinCanticle, getGoniometerArchwayCrestBallad, getCollimatorBelvedereAgraffeSonnet, getCoelostatRotundaDropPsalm, getSiderostatPavilionRosetteOde, getHeliostatBelfryClaspChant, getZenithSectorTowerDropSong, getPyrheliometerRotundaClaspOde, getBolometerPavilionStudVerse, getActinometerArchwayClaspHymn, getCoronagraphDomePinCanticle, getHelioscopeBelfryBeadBallad, getPolarimeterBelvederePlumeSonnet, getInterferometerBridgePinPsalm, getBlinkComparatorPavilionBuckleOde, getSpectroheliographRotundaRingCanticle, getNephelometerPavilionStudBallad, getMicrodensitometerBelfryClaspHymn, getSpectrophotometerDomeClaspSonnet, getPhotoheliographArchwayPinChant, getAstrographBelvedereHairpinAnthem, getRadiometerRotundaClaspOde, getMagnetographPavilionBadgeVerse, getHeliomicrometerBelfryClaspHymn, getPyrgeometerBelvedereBadgeCanticle, getAethrioscopeRotundaClaspSonnet, getCyanometerPavilionClaspOde, getDiaphanometerArchwayClaspChant, getDrosometerPavilionStudBallad, getAtmometerBelfryBucklePsalm, getEriometerDomePinAnthem, getKoniscopeRotundaDropVerse, getScintillometerPavilionBeadHymn, getPhotochronographBelfryBuckleOde, getNephoscopeBelvedereClaspCanticle, getSelenographRotundaClaspSonnet, getAstromicrometerPavilionClaspOde, getBarographBelfryClaspSonnet, getAnemographBelvedereClaspCanticle, getHygrographRotundaClaspSonnet, getThermographPavilionClaspOde, getPluviographBelfryClaspSonnet, getActinographBelvedereClaspCanticle, getSolarigraphRotundaClaspSonnet, getAlbedometerPavilionClaspOde, getPyranometerBelfryClaspSonnet, getCeilometerBelvedereClaspCanticle, getTransmissometerRotundaClaspSonnet, getLuxmeterPavilionClaspOde, getOzonographBelfryClaspSonnet, getAerosolmeterBelvedereClaspCanticle, getPsychrometerRotundaClaspSonnet, getEvaporimeterPavilionClaspOde, getBarocyclonometerBelfryClaspSonnet, getElectrometerBelvedereClaspCanticle, getKeraunographRotundaClaspSonnet, getMeteorospectrographPavilionClaspOde, getAuroragraphBelfryClaspSonnet, getMagnetometerBelvedereClaspCanticle, getIonographRotundaClaspSonnet, getCoronameterPavilionClaspOde, getSpectropolarimeterBelfryClaspSonnet, getRefractometerBelvedereClaspCanticle, getPyrheliographRotundaClaspSonnet, getInterferographPavilionClaspOde, getBolidegraphBelfryClaspSonnet, getZodiacographBelvedereClaspCanticle, getTellurographRotundaClaspSonnet, getSelenopolarimeterPavilionClaspOde, getHeliopolarigraphBelfryClaspSonnet, getCosmographBelvedereClaspCanticle, getEchellegraphRotundaClaspSonnet, getAstropolarimeterPavilionClaspOde, getZeemanographBelfryClaspSonnet, getChronomicrometerBelvedereClaspCanticle, getHeliometrographRotundaClaspSonnet, getDopplerographPavilionClaspOde, getEtalonographBelfryClaspSonnet, getChromospherographBelvedereClaspCanticle, getAberratographRotundaClaspSonnet, getNutatographPavilionClaspOde, getLibratographBelfryClaspSonnet, getPrecessiographBelvedereClaspCanticle, getOccultographRotundaClaspSonnet, getGranulographPavilionClaspOde, getFaculographBelfryClaspSonnet, getAsteroseismographBelvedereClaspCanticle, getAstroluminographRotundaClaspSonnet, getSpiculographPavilionClaspOde, getHeliotachographBelfryClaspSonnet, getAstrotachographBelvedereClaspCanticle, getCoronascopographRotundaClaspSonnet, getPhotopolarigraphPavilionClaspOde, getPlageographBelfryClaspSonnet, getSelenotachographBelvedereClaspCanticle, getAstrogoniometerRotundaClaspSonnet, getJubileeDawnVoyagerRank, getStarlightCollectorRank, getWardrobeTailorRank, getFestivalRelicRank } from './dream-story.js';
 const PAYMENT_RECOVERY_KEY = 'tougaigu.payment-recovery.v1';
 // 将动态数据转义后再写入商城模板。
 const esc = val => String(val ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -67,6 +67,8 @@ export function createCommerceStore({
   onSyncRewards,
   onUseDreamItem,
   onUseSurvivorItem,
+  canUseSurvivorItem,
+  onRequireAuth,
   onOpen,
   onClose,
   onNotice,
@@ -89,30 +91,30 @@ export function createCommerceStore({
     <header class="commerce-head">
       <div class="commerce-brand-block">
         <h2 id="commerce-title" data-commerce-heading="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星帆两百十五颂与破晓远航勋阶">星海补给商城</h2>
-        <small class="commerce-brand-badge" data-commerce-brand-badge="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听子午两百卅四歌与双端互通徽记">双端互通 · 子午星驿</small>
-        <small class="commerce-brand-milestone" data-commerce-jubilee-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听行星两百五十章与双游同源存档保障">同源存档免登录</small>
-        <small class="commerce-brand-offline" data-commerce-offline-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听视差两百六十章与已得资产离线畅玩说明">已得资产离线可用</small>
-        <small class="commerce-brand-direct" data-commerce-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉两百七十三咏与零第三方中转官方直营说明">九喵官方自研直营</small>
-        <small class="commerce-brand-astro" data-commerce-astro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天照两百八十颂与两百八十版双端星图总览说明">两百八十版星图同辉</small>
-        <small class="commerce-brand-droso" data-commerce-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听夜露两百八十八谣与关闭商城即回当前战局零重开说明">关窗即续原战局</small>
-        <small class="commerce-brand-erio" data-commerce-erio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听衍射两百九十颂与两百九十版双端同源里程碑总览">两百九十版星冕同辉</small>
+        <small class="commerce-brand-badge" data-commerce-brand-badge="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听子午两百卅四歌">子午两百卅四歌</small>
+        <small class="commerce-brand-milestone" data-commerce-jubilee-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听行星两百五十章">行星两百五十章</small>
+        <small class="commerce-brand-offline" data-commerce-offline-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听视差两百六十章">视差两百六十章</small>
+        <small class="commerce-brand-direct" data-commerce-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉两百七十三咏">干涉两百七十三咏</small>
+        <small class="commerce-brand-astro" data-commerce-astro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天照两百八十颂">天照两百八十颂</small>
+        <small class="commerce-brand-droso" data-commerce-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听夜露两百八十八谣">夜露两百八十八谣</small>
+        <small class="commerce-brand-erio" data-commerce-erio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听衍射两百九十颂">衍射两百九十颂</small>
       </div>
       <div class="commerce-wallets" aria-label="当前账户余额">
         <span class="commerce-pill is-bone" data-wallet-pill="bones" tabindex="0" role="button" style="cursor:pointer" title="轻触查看骨片用途与当前双端储蓄">✦ <b id="commerce-bones">0</b> <small>骨片</small></span>
         <span class="commerce-pill is-star" data-wallet-pill="stardust" tabindex="0" role="button" style="cursor:pointer" title="轻触查看星砂用途与当前邮包储蓄">★ <b id="commerce-stardust">0</b> <small>星砂</small></span>
-        <small class="commerce-wallet-hint" data-commerce-wallet-hint="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听八分两百四十三辞与双币跨页共享说明">双币实时互通</small>
-        <small class="commerce-wallet-lock" data-commerce-wallet-lock="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三球两百五十一颂与跨标签页原子锁保障">跨页防覆盖保护</small>
-        <small class="commerce-wallet-persist" data-commerce-wallet-persist="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听视差两百六十章与冷启动离线投影自愈说明">冷启动自动校账</small>
-        <small class="commerce-wallet-nocap" data-commerce-wallet-nocap="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉两百七十三咏与双币长期累计零衰减说明">双币累计永不衰减</small>
-        <small class="commerce-wallet-astro" data-commerce-wallet-astro="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天照两百八十颂与双币读写事务强一致说明">读写事务强一致</small>
-        <small class="commerce-wallet-atmo" data-commerce-wallet-atmo="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸散两百八十九咏与双币余额零负值越界保护说明">非负整数零越界</small>
+        <small class="commerce-wallet-hint" data-commerce-wallet-hint="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听八分两百四十三辞">八分两百四十三辞</small>
+        <small class="commerce-wallet-lock" data-commerce-wallet-lock="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听三球两百五十一颂">三球两百五十一颂</small>
+        <small class="commerce-wallet-persist" data-commerce-wallet-persist="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听视差两百六十章">视差两百六十章</small>
+        <small class="commerce-wallet-nocap" data-commerce-wallet-nocap="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉两百七十三咏">干涉两百七十三咏</small>
+        <small class="commerce-wallet-astro" data-commerce-wallet-astro="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天照两百八十颂">天照两百八十颂</small>
+        <small class="commerce-wallet-atmo" data-commerce-wallet-atmo="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蒸散两百八十九咏">蒸散两百八十九咏</small>
       </div>
       <button type="button" class="commerce-close" aria-label="关闭星海商城">×</button>
     </header>
     <nav class="commerce-tabs" aria-label="商城分类">
       <button type="button" data-store-tab="bundles" aria-pressed="true">超值礼包</button>
-      <button type="button" data-store-tab="upgrade" aria-pressed="false">骨片与技能升级</button>
-      <button type="button" data-store-tab="items" aria-pressed="false">星砂与双端道具</button>
+      <button type="button" data-store-tab="upgrade" aria-pressed="false">骨片强化</button>
+      <button type="button" data-store-tab="items" aria-pressed="false">星砂道具</button>
       <button type="button" data-store-tab="orders" aria-pressed="false">订单</button>
     </nav>
     <p id="commerce-payment-state" class="commerce-status" role="status" aria-live="polite"></p>
@@ -123,6 +125,9 @@ export function createCommerceStore({
   document.body.append(dialog);
   // 在当前商城中定位元素，多个游戏页使用同一套选择器。
   const $ = sel => dialog.querySelector(sel);
+
+  // 顶栏短章首次渲染时移动到当前分类的乐章集，保留原事件委托。
+  const headerVerses = [...dialog.querySelectorAll('.commerce-head small[data-verse]')];
 
   // 同步两端游戏和商城最新存档，避免用旧界面余额覆盖已发放骨片。
   function readStates() {
@@ -336,11 +341,12 @@ export function createCommerceStore({
     }
   }
 
-  // 仅向服务端提交商品和待核对价格；超时后读取同一浏览器的现有订单。
+  // 仅向服务端提交商品和待核对价格；游客点击付费购买时先唤起登录/注册门禁。
   async function initiateCheckout(productId) {
     if (!paymentReady || paymentBusy) return;
     const product = getCommerceProduct(productId);
     if (!product) return;
+    if (typeof onRequireAuth === 'function' && !onRequireAuth(productId, selectedTab)) return;
     paymentBusy = true;
     try {
       await navigator.locks.request(PAID_DELIVERY_LOCK, async () => {
@@ -373,7 +379,7 @@ export function createCommerceStore({
           activeOrder = order;
           await syncOrderState();
         } catch (error) {
-          if (['PRODUCT_LIMIT', 'PRICE_CHANGED', 'INVALID_ORDER', 'PREPAY_REJECTED'].includes(error.message)) {
+          if (['PRODUCT_LIMIT', 'PRICE_CHANGED', 'INVALID_ORDER', 'PREPAY_REJECTED', 'ACCOUNT_AUTH_REQUIRED'].includes(error.message)) {
             localStorage.removeItem(PAYMENT_RECOVERY_KEY);
           } else {
             await recoverCheckout(input);
@@ -390,7 +396,11 @@ export function createCommerceStore({
         PREVIOUS_REQUEST: '上次下单结果尚未确认。请选择上次商品查询该笔请求。',
         SAVE_CAPACITY: '存档空间不足，请使用部分货币或道具后再购买。',
         PREPAY_REJECTED: '本次下单未成功，订单已关闭且不会扣款，请重新发起购买。',
+        ACCOUNT_AUTH_REQUIRED: '充值前请先在「快乐biubiubiu」点击「登录」注册或登录星海账号，支付资产将永久绑定至您的账户。',
       };
+      if (error.message === 'ACCOUNT_AUTH_REQUIRED' && typeof onRequireAuth === 'function' && !onRequireAuth(productId, selectedTab)) {
+        return;
+      }
       flashStatus(Object.hasOwn(message, error.message) ? message[error.message] : '订单结果暂未确认，请先在订单页查询。');
     } finally {
       paymentBusy = false;
@@ -413,19 +423,19 @@ export function createCommerceStore({
       <article class="commerce-card ${soldOut ? 'is-claimed' : ''}" style="--card-accent:${esc(product.accent)}">
         <div class="commerce-card-top">
           <span class="commerce-tag" data-commerce-card-tag="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望海两百十八歌与首充礼遇说明">${esc(soldOut ? '已享首充礼' : grants?.firstBonusApplied && product.firstDouble ? '✦ 首充双倍生效中' : product.tag)}</span>
-          <small class="commerce-card-merchant" data-commerce-card-merchant="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听夜晷两百四十五韵与官方直充保障">微信直连</small>
-          <small class="commerce-card-nofee" data-commerce-card-nofee="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听定天两百六十三咏与标价直收零手续费说明">零手续费</small>
+          <small class="commerce-card-merchant" data-commerce-card-merchant="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听夜晷两百四十五韵">夜晷两百四十五韵</small>
+          <small class="commerce-card-nofee" data-commerce-card-nofee="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听定天两百六十三咏">定天两百六十三咏</small>
           <strong class="commerce-price" data-commerce-card-price="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听贝台两百廿六歌与礼包单价明细">${esc(product.priceLabel)}</strong>
         </div>
         <h3 data-commerce-card-title="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望海两百十八歌与礼包发放清单">${esc(product.name)}</h3>
         <p class="commerce-sub" data-commerce-card-sub="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望海两百十八歌与破晓远航勋阶">${esc(product.subtitle)}</p>
         <div class="commerce-chip-group">${chipsHtml}</div>
-        <small class="commerce-card-sync" data-commerce-card-sync="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听象限两百卅九吟与双端即时入账保障">双端共享 · 核销秒入账</small>
-        <small class="commerce-card-vip" data-commerce-card-vip="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听璇玑两百四十九颂与实付累充自动计入说明">实付计入摘星累充</small>
-        <small class="commerce-card-perm" data-commerce-card-perm="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天图两百五十五咏与充值资产永久有效说明">永久资产零过期</small>
-        <small class="commerce-card-crosstab" data-commerce-card-crosstab="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微热两百六十八辞与双端背包秒级互通说明">双游背包同仓直达</small>
-        <small class="commerce-card-atomic" data-commerce-card-atomic="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微密两百七十七咏与每档商品回执分厘精度核验说明">分厘精度直连核验</small>
-        <small class="commerce-card-diaphano" data-commerce-card-diaphano="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透光两百八十七辞与商品实得明细公开透明零暗箱概率说明">实得定额零概率</small>
+        <small class="commerce-card-sync" data-commerce-card-sync="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听象限两百卅九吟">象限两百卅九吟</small>
+        <small class="commerce-card-vip" data-commerce-card-vip="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听璇玑两百四十九颂">璇玑两百四十九颂</small>
+        <small class="commerce-card-perm" data-commerce-card-perm="${esc(product.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听天图两百五十五咏">天图两百五十五咏</small>
+        <small class="commerce-card-crosstab" data-commerce-card-crosstab="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微热两百六十八辞">微热两百六十八辞</small>
+        <small class="commerce-card-atomic" data-commerce-card-atomic="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微密两百七十七咏">微密两百七十七咏</small>
+        <small class="commerce-card-diaphano" data-commerce-card-diaphano="${esc(product.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透光两百八十七辞">透光两百八十七辞</small>
         <button type="button" class="commerce-buy-btn" data-buy-product="${esc(product.id)}" ${soldOut || !paymentReady ? 'disabled' : ''}>
           <span>${soldOut ? '已购' : `购买 · ${product.priceLabel}`}</span>
         </button>
@@ -444,8 +454,8 @@ export function createCommerceStore({
         <article class="welfare-card is-daily ${daily.claimedToday ? 'is-done' : ''}">
           <div class="welfare-top">
             <span class="welfare-badge" data-daily-welfare-badge="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星帆两百十五颂与每日星礼连签回响">✦ 每日免费星海签到 · 连签 ${daily.streak} 天</span>
-            <small class="welfare-free-pill" data-daily-free-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听简仪两百四十七章与零门槛每日星礼说明">零门槛双端领</small>
-            <small class="welfare-streak-keep" data-daily-keep-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听定天两百六十三咏与已领签到奖励永不回退说明">已领奖励永不扣回</small>
+            <small class="welfare-free-pill" data-daily-free-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听简仪两百四十七章">简仪两百四十七章</small>
+            <small class="welfare-streak-keep" data-daily-keep-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听定天两百六十三咏">定天两百六十三咏</small>
             <small data-daily-entry-title="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星摆两百廿三辞与今日补给明细">${esc(daily.entry.title)}</small>
           </div>
           <div class="daily-cycle-track">
@@ -459,23 +469,27 @@ export function createCommerceStore({
           <span class="welfare-streak-pill" data-daily-streak-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浑天两百卅五章与连签星程记录">连签第 ${daily.streak} 日星程</span>
           <div class="commerce-chip-group compact">${renderChipPills(daily.grants)}</div>
           <small class="welfare-reset-note" data-daily-reset-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听象限两百卅九吟与每日零点刷新规则">每日零点刷新 · 断签不扣已得奖励</small>
-          <small class="welfare-cycle-note" data-daily-cycle-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听日迹两百五十三咏与七日满轮自动循环说明">满 7 日自动开启新轮</small>
-          <small class="welfare-shared-note" data-daily-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听碗晷两百五十八咏与签到双币同步入账说明">签到双币即领即用</small>
-          <small class="welfare-offline-note" data-daily-offline-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微热两百六十八辞与单机离线亦可免费签到说明">纯离线亦可领星礼</small>
-          <small class="welfare-atomic-note" data-daily-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微密两百七十七咏与每日星礼连签进度同帧落盘说明">签收连签同帧落盘</small>
-          <small class="welfare-helio-note" data-daily-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测微两百八十三咏与每日星礼跨页签幂等防重领说明">跨标签防重领保护</small>
-          <small class="welfare-chrono-note" data-daily-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照计两百九十三辞与每日零点本机时区准点刷新说明">本机零点准时刷新</small>
-          <small class="welfare-baro-note" data-daily-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气压两百九十七章与每日星礼七日满轮后无缝开启新一轮说明">七日满轮自动续期</small>
-          <small class="welfare-pluvio-note" data-daily-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听雨量三百零一章与每日星礼漏签零惩罚不倒退说明">漏签不倒退天数</small>
-          <small class="welfare-pyrano-note" data-daily-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听总辐三百零五章与每日星礼四档连续叠加无上限说明">四档奖励全领足</small>
-          <small class="welfare-ozono-note" data-daily-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听臭氧三百零九章与每日星礼双币立即可用于消费说明">领奖立即可消费</small>
-          <small class="welfare-barocyclo-note" data-daily-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与每日星礼纯福利零门槛点击即领说明">零付费纯享福利</small>
-          <small class="welfare-aurora-note" data-daily-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与每日星礼满四日自动开启新一轮福利说明">满轮自动续新章</small>
-          <small class="welfare-spectropolar-note" data-daily-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与每日星礼零广告直接秒领说明">零广告纯净秒领</small>
-          <small class="welfare-bolideg-note" data-daily-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与每日星礼断签不惩罚不扣已领奖励说明">断签零罚保进度</small>
-          <small class="welfare-heliopolar-note" data-daily-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与每日星礼离线无网环境亦可本地签收说明">离线环境亦可领</small>
-          <small class="welfare-zeemanog-note" data-daily-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与每日星礼签收后按钮自动锁定防重复误点说明">签收锁定防误点</small>
-          <small class="welfare-etalonog-note" data-daily-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与每日星礼四档轮次当前高亮星标直观定位说明">当前轮次高亮标</small>
+          <small class="welfare-cycle-note" data-daily-cycle-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听日迹两百五十三咏">日迹两百五十三咏</small>
+          <small class="welfare-shared-note" data-daily-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听碗晷两百五十八咏">碗晷两百五十八咏</small>
+          <small class="welfare-offline-note" data-daily-offline-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微热两百六十八辞">微热两百六十八辞</small>
+          <small class="welfare-atomic-note" data-daily-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微密两百七十七咏">微密两百七十七咏</small>
+          <small class="welfare-helio-note" data-daily-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测微两百八十三咏">测微两百八十三咏</small>
+          <small class="welfare-chrono-note" data-daily-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照计两百九十三辞">照计两百九十三辞</small>
+          <small class="welfare-baro-note" data-daily-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气压两百九十七章">气压两百九十七章</small>
+          <small class="welfare-pluvio-note" data-daily-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听雨量三百零一章">雨量三百零一章</small>
+          <small class="welfare-pyrano-note" data-daily-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听总辐三百零五章">总辐三百零五章</small>
+          <small class="welfare-ozono-note" data-daily-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听臭氧三百零九章">臭氧三百零九章</small>
+          <small class="welfare-barocyclo-note" data-daily-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气旋三百十三章">气旋三百十三章</small>
+          <small class="welfare-aurora-note" data-daily-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听极光三百十七章">极光三百十七章</small>
+          <small class="welfare-spectropolar-note" data-daily-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏谱三百二十一章">偏谱三百二十一章</small>
+          <small class="welfare-bolideg-note" data-daily-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流火三百二十五章">流火三百二十五章</small>
+          <small class="welfare-heliopolar-note" data-daily-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日偏三百二十九章">日偏三百二十九章</small>
+          <small class="welfare-zeemanog-note" data-daily-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁裂三百三十三章">磁裂三百三十三章</small>
+          <small class="welfare-etalonog-note" data-daily-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听叠镜三百三十七章">叠镜三百三十七章</small>
+          <small class="welfare-libratog-note" data-daily-libratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听平动三百四十一章">平动三百四十一章</small>
+          <small class="welfare-faculog-note" data-daily-faculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光斑三百四十五章">光斑三百四十五章</small>
+          <small class="welfare-heliotach-note" data-daily-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日速三百四十九章">日速三百四十九章</small>
+          <small class="welfare-plageog-note" data-daily-plageog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听谱斑三百五十三章">谱斑三百五十三章</small>
           <button type="button" class="welfare-claim-btn" data-claim-daily ${daily.claimedToday ? 'disabled' : ''}>
             ${daily.claimedToday ? '今日免费补给已签收 ✓（明日继续）' : `免费领取今日星礼（${daily.entry.title}）`}
           </button>
@@ -484,40 +498,44 @@ export function createCommerceStore({
         <article class="welfare-card is-vip">
           <div class="welfare-top">
             <span class="welfare-badge is-gold" data-vip-welfare-badge="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星帆两百十五颂与摘星典藏勋阶">♛ ${esc(vip.activeBadge)}</span>
-            <small class="welfare-vip-pill" data-vip-verify-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听简仪两百四十七章与实付自动累计规则">实付核销自动累计</small>
-            <small class="welfare-vip-nocap" data-vip-nodecay-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微热两百六十八辞与贵宾累充进度终身不降阶说明">累充等阶终身不降</small>
+            <small class="welfare-vip-pill" data-vip-verify-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听简仪两百四十七章">简仪两百四十七章</small>
+            <small class="welfare-vip-nocap" data-vip-nodecay-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微热两百六十八辞">微热两百六十八辞</small>
             <small data-vip-progress-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听灯港两百廿二谣与贵宾累充进度">累计核销订单金额 <b>${esc(formatYuan(vip.totalPaidFen))}</b>${vip.nextTier ? ` · 距下一档差 ${esc(formatYuan(vip.nextTier.thresholdFen - vip.totalPaidFen))}` : ' · 已满阶 ✓'}</small>
           </div>
           <div class="vip-bar-track" data-vip-bar-track="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浑仪两百卅二辞与贵宾累充进度条"><i style="width:${vipRatio}%"></i></div>
           <small class="vip-benefit-note" data-vip-benefit-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听赤道两百卅六辞与贵宾永久累计说明">核销金额永久累计 · 跨季保留</small>
-          <small class="vip-multi-note" data-vip-multi-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听日迹两百五十三咏与跨档一次性连领说明">跨档达标可依次全领</small>
-          <small class="vip-shared-note" data-vip-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听定天两百六十三咏与双游订单合并累充说明">双游核销合并累计</small>
-          <small class="vip-instant-note" data-vip-instant-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听观日两百七十一歌与贵宾达标当场解锁领取说明">达标当场立领无延迟</small>
-          <small class="vip-atomic-note" data-vip-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微密两百七十七咏与贵宾回馈每档终身幂等防漏领说明">每档礼遇幂等保底</small>
-          <small class="vip-pyrgeo-note" data-vip-pyrgeo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听长波两百八十四章与贵宾进度离线缓存校验说明">离线重开进度恒固</small>
-          <small class="vip-chrono-note" data-vip-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照计两百九十三辞与贵宾进度条百分比实时精确映射说明">进度刻度毫厘映射</small>
-          <small class="vip-baro-note" data-vip-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气压两百九十七章与贵宾跨档累充金额全额继承不重置说明">跨档累充全额继承</small>
-          <small class="vip-pluvio-note" data-vip-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听雨量三百零一章与贵宾累充支持多笔小额订单合并累计说明">多笔小额合并累计</small>
-          <small class="vip-pyrano-note" data-vip-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听总辐三百零五章与贵宾专属礼包与每日特权永久叠加说明">特权永久叠加生效</small>
-          <small class="vip-ozono-note" data-vip-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听臭氧三百零九章与贵宾档位达标自动解锁无需手动激活说明">达标自动解锁</small>
-          <small class="vip-barocyclo-note" data-vip-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与贵宾进度条实时展示距离下一档差额说明">差额进度实时明</small>
-          <small class="vip-aurora-note" data-vip-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与贵宾等级终身保级绝不降级说明">终身保级不降阶</small>
-          <small class="vip-spectropolar-note" data-vip-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与贵宾档位奖励明细全部公开透明说明">各档礼单全公开</small>
-          <small class="vip-bolideg-note" data-vip-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与贵宾跨多档充值一次性解锁全部达标礼遇说明">跨档一次全解锁</small>
-          <small class="vip-heliopolar-note" data-vip-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与贵宾已达标档位礼遇可随时补领不设时限说明">达标礼遇随时领</small>
-          <small class="vip-zeemanog-note" data-vip-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与贵宾每档里程碑领奖后状态即时持久落盘说明">领奖状态持久存</small>
-          <small class="vip-etalonog-note" data-vip-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与贵宾满级达成后进度条定格荣耀金辉说明">满阶进度定金辉</small>
+          <small class="vip-multi-note" data-vip-multi-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听日迹两百五十三咏">日迹两百五十三咏</small>
+          <small class="vip-shared-note" data-vip-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听定天两百六十三咏">定天两百六十三咏</small>
+          <small class="vip-instant-note" data-vip-instant-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听观日两百七十一歌">观日两百七十一歌</small>
+          <small class="vip-atomic-note" data-vip-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微密两百七十七咏">微密两百七十七咏</small>
+          <small class="vip-pyrgeo-note" data-vip-pyrgeo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听长波两百八十四章">长波两百八十四章</small>
+          <small class="vip-chrono-note" data-vip-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照计两百九十三辞">照计两百九十三辞</small>
+          <small class="vip-baro-note" data-vip-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气压两百九十七章">气压两百九十七章</small>
+          <small class="vip-pluvio-note" data-vip-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听雨量三百零一章">雨量三百零一章</small>
+          <small class="vip-pyrano-note" data-vip-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听总辐三百零五章">总辐三百零五章</small>
+          <small class="vip-ozono-note" data-vip-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听臭氧三百零九章">臭氧三百零九章</small>
+          <small class="vip-barocyclo-note" data-vip-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气旋三百十三章">气旋三百十三章</small>
+          <small class="vip-aurora-note" data-vip-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听极光三百十七章">极光三百十七章</small>
+          <small class="vip-spectropolar-note" data-vip-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏谱三百二十一章">偏谱三百二十一章</small>
+          <small class="vip-bolideg-note" data-vip-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流火三百二十五章">流火三百二十五章</small>
+          <small class="vip-heliopolar-note" data-vip-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日偏三百二十九章">日偏三百二十九章</small>
+          <small class="vip-zeemanog-note" data-vip-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁裂三百三十三章">磁裂三百三十三章</small>
+          <small class="vip-etalonog-note" data-vip-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听叠镜三百三十七章">叠镜三百三十七章</small>
+          <small class="vip-libratog-note" data-vip-libratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听平动三百四十一章">平动三百四十一章</small>
+          <small class="vip-faculog-note" data-vip-faculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光斑三百四十五章">光斑三百四十五章</small>
+          <small class="vip-heliotach-note" data-vip-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日速三百四十九章">日速三百四十九章</small>
+          <small class="vip-plageog-note" data-vip-plageog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听谱斑三百五十三章">谱斑三百五十三章</small>
           <div class="vip-tier-list">
             ${vip.tiers.map(tier => `
               <div class="vip-tier-pill ${tier.claimed ? 'is-claimed' : tier.claimable ? 'is-ready' : ''}" title="${esc(summarizeGrants(tier.grants))}">
                 <div>
                   <b data-vip-tier-title="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星摆两百廿三辞与贵宾里程碑档位">${esc(tier.badge.split(' ')[0])} · ${esc(formatYuan(tier.thresholdFen))}</b>
                   <small data-vip-tier-grants="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星摆两百廿三辞与里程碑礼遇明细">${esc(summarizeGrants(tier.grants))}</small>
-                  <small class="vip-tier-sync" data-vip-tier-note="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听二分两百四十一颂与里程碑永久保留规则">达标即解锁 · 双端同享</small>
-                  <small class="vip-tier-perm" data-vip-tier-perm="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听碗晷两百五十八咏与里程碑奖励永不过期说明">待领资格永不过期</small>
-                  <small class="vip-tier-direct" data-vip-tier-direct="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听观日两百七十一歌与里程碑领取即入双端共享仓说明">领取即入双游同仓</small>
-                  <small class="vip-tier-magneto" data-vip-tier-magneto="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁像两百八十二辞与里程碑跨档连领幂等保护">跨档连领幂等入账</small>
-                  <small class="vip-tier-scint" data-vip-tier-scint="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪烁两百九十二吟与里程碑已领勋章永久高亮说明">已领档位常驻点亮</small>
+                  <small class="vip-tier-sync" data-vip-tier-note="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听二分两百四十一颂">二分两百四十一颂</small>
+                  <small class="vip-tier-perm" data-vip-tier-perm="${esc(tier.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听碗晷两百五十八咏">碗晷两百五十八咏</small>
+                  <small class="vip-tier-direct" data-vip-tier-direct="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听观日两百七十一歌">观日两百七十一歌</small>
+                  <small class="vip-tier-magneto" data-vip-tier-magneto="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁像两百八十二辞">磁像两百八十二辞</small>
+                  <small class="vip-tier-scint" data-vip-tier-scint="${esc(tier.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪烁两百九十二吟">闪烁两百九十二吟</small>
                 </div>
                 <button type="button" data-claim-vip="${esc(tier.id)}" ${!tier.claimable ? 'disabled' : ''}>
                   ${tier.claimed ? '已领 ✓' : tier.claimable ? '领取' : '待解锁'}
@@ -537,28 +555,28 @@ export function createCommerceStore({
       <section class="commerce-starpass-card ${pass.active ? 'is-active' : ''}" aria-label="九喵星旅30日通行月卡">
         <div class="starpass-main">
           <div class="starpass-title-row">
-            <span class="starpass-emblem" data-starpass-emblem="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浮虹两百十六咏与皇冠星宠伴飞特权">👑 ${esc(STAR_PASS_SPEC.tag)}</span>
+            <span class="starpass-emblem" data-starpass-emblem="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浮虹两百十六咏与皇冠星宠伴飞特权">♛ ${esc(STAR_PASS_SPEC.tag)}</span>
             ${pass.active
               ? `<span class="starpass-days-pill" data-starpass-status="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浮虹两百十六咏与星旅月卡余期">✦ 月卡生效中 · 剩余 <b>${pass.daysLeft}</b> 天（至 ${esc(pass.untilKey)}）</span>`
               : '<span class="starpass-days-pill is-idle" data-starpass-status="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浮虹两百十六咏与星旅月卡特权">双端通用 · 皇冠九喵星宠伴飞特权</span>'}
-            <small class="starpass-shared-pill" data-starpass-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听简仪两百四十七章与双端月卡同享说明">一次开通双游同享</small>
-            <small class="starpass-norenew-pill" data-starpass-norenew-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听导星两百六十四颂与单次购买绝不自动扣费说明">单次购买零自动扣费</small>
-            <small class="starpass-spec-pill" data-starpass-spec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听分光两百七十八吟与月卡立得津贴分项清晰入账说明">立得津贴分项明晰</small>
-            <small class="starpass-erio-pill" data-starpass-erio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听衍射两百九十颂与月卡续期上限叠加零截断说明">叠期无上限零截断</small>
+            <small class="starpass-shared-pill" data-starpass-shared-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听简仪两百四十七章">简仪两百四十七章</small>
+            <small class="starpass-norenew-pill" data-starpass-norenew-pill="0" tabindex="0" role="button" style="cursor:pointer" title="聆听导星两百六十四颂">单次购买，不自动续费</small>
+            <small class="starpass-spec-pill" data-starpass-spec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听分光两百七十八吟">分光两百七十八吟</small>
+            <small class="starpass-erio-pill" data-starpass-erio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听衍射两百九十颂">衍射两百九十颂</small>
           </div>
           <h3 data-starpass-heading="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浮虹两百十六咏与裁云巧匠勋阶">${esc(STAR_PASS_SPEC.name)}</h3>
           <p data-starpass-subtitle="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与双端星旅礼遇">${esc(STAR_PASS_SPEC.subtitle)}</p>
           <div class="starpass-rewards-dual">
-            <div><small data-starpass-imm-label="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听风铃两百廿四吟与月卡立得礼遇">开通/续期立得：</small><div class="commerce-chip-group compact">${renderChipPills(pass.immediateGrants)}</div><small class="starpass-imm-note" data-starpass-imm-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听照准两百四十四吟与月卡立得即时发放说明">每次续期均立发一次</small><small class="starpass-imm-perm" data-starpass-imm-perm="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听导星两百六十四颂与立得双币永久保留说明">立得双币永久有效</small><small class="starpass-imm-magneto" data-starpass-imm-magneto="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁像两百八十二辞与月卡立得核销同帧落库说明">核销同帧即时落库</small></div>
-            <div><small data-starpass-daily-label="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听风铃两百廿四吟与月卡每日津贴">连续30天每日领：</small><div class="commerce-chip-group compact">${renderChipPills(pass.dailyGrants)}</div><small class="starpass-daily-note" data-starpass-daily-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听照准两百四十四吟与月卡津贴零点刷新规则">每日零点重置可领状态</small><small class="starpass-daily-perm" data-starpass-daily-perm="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测日两百六十七颂与已领每日津贴永久入账说明">已领津贴永不回收</small><small class="starpass-daily-koni" data-starpass-daily-koni="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听霞彩两百九十一歌与月卡津贴签收按钮已领自动锁定说明">当日已领防误触</small></div>
+            <div><small data-starpass-imm-label="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听风铃两百廿四吟与月卡立得礼遇">开通/续期立得：</small><div class="commerce-chip-group compact">${renderChipPills(pass.immediateGrants)}</div><small class="starpass-imm-note" data-starpass-imm-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听照准两百四十四吟">照准两百四十四吟</small><small class="starpass-imm-perm" data-starpass-imm-perm="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听导星两百六十四颂">导星两百六十四颂</small><small class="starpass-imm-magneto" data-starpass-imm-magneto="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁像两百八十二辞">磁像两百八十二辞</small></div>
+            <div><small data-starpass-daily-label="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听风铃两百廿四吟与月卡每日津贴">连续30天每日领：</small><div class="commerce-chip-group compact">${renderChipPills(pass.dailyGrants)}</div><small class="starpass-daily-note" data-starpass-daily-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听照准两百四十四吟">照准两百四十四吟</small><small class="starpass-daily-perm" data-starpass-daily-perm="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测日两百六十七颂">测日两百六十七颂</small><small class="starpass-daily-koni" data-starpass-daily-koni="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听霞彩两百九十一歌">霞彩两百九十一歌</small></div>
           </div>
           <small class="starpass-pet-note" data-starpass-pet-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听量日两百四十二歌与皇冠星宠伴飞说明">生效期间皇冠九喵星宠双端全程伴飞</small>
-          <small class="starpass-vip-note" data-starpass-vip-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听碗晷两百五十八咏与月卡开通计入累充说明">开通同计贵宾累充</small>
-          <small class="starpass-chrono-note" data-starpass-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照计两百九十三辞与月卡到期截止日期明晰标注说明">到期日历清晰标注</small>
+          <small class="starpass-vip-note" data-starpass-vip-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听碗晷两百五十八咏">碗晷两百五十八咏</small>
+          <small class="starpass-chrono-note" data-starpass-chrono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照计两百九十三辞">照计两百九十三辞</small>
         </div>
         <div class="starpass-actions">
-          <small class="starpass-cycle-note" data-starpass-cycle-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浑天两百卅五章与月卡三十日循环说明">30 日周期循环 · 自动叠期</small>
-          <small class="starpass-extend-note" data-starpass-extend-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听日迹两百五十三咏与提前续期天数完整累加说明">提前续期天数不折损</small>
+          <small class="starpass-cycle-note" data-starpass-cycle-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听浑天两百卅五章">浑天两百卅五章</small>
+          <small class="starpass-extend-note" data-starpass-extend-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听日迹两百五十三咏">日迹两百五十三咏</small>
           ${pass.active ? `
             <button type="button" class="welfare-claim-btn" data-claim-starpass ${pass.claimedToday ? 'disabled' : ''}>
               ${pass.claimedToday ? '今日月卡津贴已领 ✓' : '领取今日月卡津贴 ✦'}
@@ -567,22 +585,26 @@ export function createCommerceStore({
           <button type="button" class="commerce-buy-btn is-pass" data-buy-product="${esc(STAR_PASS_SPEC.id)}" ${paymentReady ? '' : 'disabled'}>
             <span>${pass.active ? `续期 30 天 · ${STAR_PASS_SPEC.priceLabel}` : `开通 · ${STAR_PASS_SPEC.priceLabel}`}</span>
           </button>
-          <small class="starpass-buy-note" data-starpass-buy-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听照准两百四十四吟与月卡累充计入说明">购买金额同步计入贵宾累充</small>
-          <small class="starpass-offline-note" data-starpass-offline-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听测角两百六十一歌与月卡星宠离线伴飞说明">离线游玩星宠常伴</small>
-          <small class="starpass-crosstab-note" data-starpass-crosstab-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测日两百六十七颂与双页签月卡余期实时同步说明">双页签余期秒同步</small>
-          <small class="starpass-atomic-note" data-starpass-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪比两百七十四颂与月卡津贴前后双帧账本比对校验说明">津贴入账双帧核对</small>
-          <small class="starpass-droso-note" data-starpass-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听夜露两百八十八谣与月卡每日津贴跨天不断档说明">漏领不扣剩余天数</small>
-          <small class="starpass-baro-note" data-starpass-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气压两百九十七章与月卡有效期内随时续费直加三十天说明">期内续费直加30天</small>
-          <small class="starpass-pluvio-note" data-starpass-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听雨量三百零一章与月卡每日津贴发放双币可自由跨游使用说明">津贴双币跨游通用</small>
-          <small class="starpass-pyrano-note" data-starpass-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听总辐三百零五章与月卡激活即刻发放首日双币津贴说明">激活即领首日津贴</small>
-          <small class="starpass-ozono-note" data-starpass-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听臭氧三百零九章与月卡剩余有效天数跨终端自动同步说明">剩余天数跨端同步</small>
-          <small class="starpass-barocyclo-note" data-starpass-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听气旋三百十三章与月卡到期前可随时续期无缝衔接天数说明">到期续期无缝接</small>
-          <small class="starpass-aurora-note" data-starpass-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听极光三百十七章与月卡纯手动购买绝无自动扣费陷阱说明">绝无自动续扣费</small>
-          <small class="starpass-spectropolar-note" data-starpass-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏谱三百二十一章与月卡购买金额同步计入贵宾累充进度说明">开通同步累贵宾</small>
-          <small class="starpass-bolideg-note" data-starpass-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流火三百二十五章与月卡首日开通立领即刻奖加首份日签双礼说明">首日双礼齐入包</small>
-          <small class="starpass-heliopolar-note" data-starpass-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日偏三百二十九章与月卡有效期内每日津贴在双游戏任一入口皆可签收说明">双游入口随心签</small>
-          <small class="starpass-zeemanog-note" data-starpass-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁裂三百三十三章与月卡有效期内重复续购天数全额顺延绝不覆盖说明">续购天数全顺延</small>
-          <small class="starpass-etalonog-note" data-starpass-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听叠镜三百三十七章与月卡每日津贴签收后剩余有效天数实时扣减透明展示说明">余日天数实时明</small>
+          <small class="starpass-buy-note" data-starpass-buy-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听照准两百四十四吟">照准两百四十四吟</small>
+          <small class="starpass-offline-note" data-starpass-offline-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听测角两百六十一歌">测角两百六十一歌</small>
+          <small class="starpass-crosstab-note" data-starpass-crosstab-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测日两百六十七颂">测日两百六十七颂</small>
+          <small class="starpass-atomic-note" data-starpass-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪比两百七十四颂">闪比两百七十四颂</small>
+          <small class="starpass-droso-note" data-starpass-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听夜露两百八十八谣">夜露两百八十八谣</small>
+          <small class="starpass-baro-note" data-starpass-baro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气压两百九十七章">气压两百九十七章</small>
+          <small class="starpass-pluvio-note" data-starpass-pluvio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听雨量三百零一章">雨量三百零一章</small>
+          <small class="starpass-pyrano-note" data-starpass-pyrano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听总辐三百零五章">总辐三百零五章</small>
+          <small class="starpass-ozono-note" data-starpass-ozono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听臭氧三百零九章">臭氧三百零九章</small>
+          <small class="starpass-barocyclo-note" data-starpass-barocyclo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听气旋三百十三章">气旋三百十三章</small>
+          <small class="starpass-aurora-note" data-starpass-aurora-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听极光三百十七章">极光三百十七章</small>
+          <small class="starpass-spectropolar-note" data-starpass-spectropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏谱三百二十一章">偏谱三百二十一章</small>
+          <small class="starpass-bolideg-note" data-starpass-bolideg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流火三百二十五章">流火三百二十五章</small>
+          <small class="starpass-heliopolar-note" data-starpass-heliopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日偏三百二十九章">日偏三百二十九章</small>
+          <small class="starpass-zeemanog-note" data-starpass-zeemanog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁裂三百三十三章">磁裂三百三十三章</small>
+          <small class="starpass-etalonog-note" data-starpass-etalonog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听叠镜三百三十七章">叠镜三百三十七章</small>
+          <small class="starpass-libratog-note" data-starpass-libratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听平动三百四十一章">平动三百四十一章</small>
+          <small class="starpass-faculog-note" data-starpass-faculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光斑三百四十五章">光斑三百四十五章</small>
+          <small class="starpass-heliotach-note" data-starpass-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日速三百四十九章">日速三百四十九章</small>
+          <small class="starpass-plageog-note" data-starpass-plageog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听谱斑三百五十三章">谱斑三百五十三章</small>
         </div>
       </section>
     `;
@@ -597,23 +619,27 @@ export function createCommerceStore({
       <div class="commerce-section-head">
         <h3 data-bundles-sec-head="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星盘两百卅三颂与破晓星旅精选礼包">破晓星旅精选礼包</h3>
         <small class="commerce-bundles-note" data-bundles-double-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听经仪两百卅八谣与精选礼包首充礼遇">首充双倍 · 骨片星砂同享</small>
-        <small class="commerce-bundles-vip" data-bundles-vip-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听璇玑两百四十九颂与礼包双币一次配齐说明">双币奇物一次配齐</small>
-        <small class="commerce-bundles-flex" data-bundles-flex-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天图两百五十五咏与各档礼包独立首充说明">各档礼包首充独立</small>
-        <small class="commerce-bundles-perm" data-bundles-perm-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听光化两百六十九咏与首充双倍资格跨期常驻说明">未用首充永不过期</small>
-        <small class="commerce-bundles-atomic" data-bundles-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪比两百七十四颂与礼包多奇物同帧原子发放说明">多奇物同帧齐发</small>
-        <small class="commerce-bundles-pyrgeo" data-bundles-pyrgeo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听长波两百八十四章与礼包发放前双仓容量预检说明">发放前双仓预校验</small>
-        <small class="commerce-bundles-nepho" data-bundles-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云镜两百九十四章与已享首充礼包自动标注说明">已享首充明晰标注</small>
-        <small class="commerce-bundles-anemo" data-bundles-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听风速两百九十八章与精选礼包双币折算直省对比明晰说明">折算直省明晰可见</small>
-        <small class="commerce-bundles-actino" data-bundles-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日射三百零二章与精选礼包整包单次购齐省心免多次扫码说明">整包一次购齐省心</small>
-        <small class="commerce-bundles-ceilo" data-bundles-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云高三百零六章与精选礼包内含双币与专属福利明码标示说明">内含物明码标示</small>
-        <small class="commerce-bundles-aerosol" data-bundles-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微粒三百一十章与精选礼包购入后全奖励原子级一次性入包说明">全项一次到账</small>
-        <small class="commerce-bundles-electro" data-bundles-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与精选礼包实付金额直计入贵宾累充进度说明">直计贵宾累充</small>
-        <small class="commerce-bundles-magnetom" data-bundles-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与精选礼包支持微信与支付宝双通道任选支付说明">双通道随心付</small>
-        <small class="commerce-bundles-refractom" data-bundles-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与精选礼包购入权益永久绑定存档不过期说明">购入权益不过期</small>
-        <small class="commerce-bundles-zodiacog" data-bundles-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与精选礼包双币内容与数量在卡面逐项清晰列明说明">双币内容逐项明</small>
-        <small class="commerce-bundles-cosmog" data-bundles-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与精选礼包到账双币支持双游戏商城全品目自由支配说明">双游全品自由配</small>
-        <small class="commerce-bundles-chronomicrom" data-bundles-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与精选礼包支持重复选购多次累加双币奖励说明">支持多购全累加</small>
-        <small class="commerce-bundles-chromospherog" data-bundles-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与精选礼包单卡一键直拉起收银台零繁琐购物车说明">单卡一键直拉起</small>
+        <small class="commerce-bundles-vip" data-bundles-vip-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听璇玑两百四十九颂">璇玑两百四十九颂</small>
+        <small class="commerce-bundles-flex" data-bundles-flex-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听天图两百五十五咏">天图两百五十五咏</small>
+        <small class="commerce-bundles-perm" data-bundles-perm-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光化两百六十九咏">光化两百六十九咏</small>
+        <small class="commerce-bundles-atomic" data-bundles-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪比两百七十四颂">闪比两百七十四颂</small>
+        <small class="commerce-bundles-pyrgeo" data-bundles-pyrgeo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听长波两百八十四章">长波两百八十四章</small>
+        <small class="commerce-bundles-nepho" data-bundles-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云镜两百九十四章">云镜两百九十四章</small>
+        <small class="commerce-bundles-anemo" data-bundles-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听风速两百九十八章">风速两百九十八章</small>
+        <small class="commerce-bundles-actino" data-bundles-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日射三百零二章">日射三百零二章</small>
+        <small class="commerce-bundles-ceilo" data-bundles-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云高三百零六章">云高三百零六章</small>
+        <small class="commerce-bundles-aerosol" data-bundles-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微粒三百一十章">微粒三百一十章</small>
+        <small class="commerce-bundles-electro" data-bundles-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电位三百十四章">电位三百十四章</small>
+        <small class="commerce-bundles-magnetom" data-bundles-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地磁三百十八章">地磁三百十八章</small>
+        <small class="commerce-bundles-refractom" data-bundles-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听折光三百二十二章">折光三百二十二章</small>
+        <small class="commerce-bundles-zodiacog" data-bundles-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听黄光三百二十六章">黄光三百二十六章</small>
+        <small class="commerce-bundles-cosmog" data-bundles-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听寰象三百三十章">寰象三百三十章</small>
+        <small class="commerce-bundles-chronomicrom" data-bundles-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听时微三百三十四章">时微三百三十四章</small>
+        <small class="commerce-bundles-chromospherog" data-bundles-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听色球三百三十八章">色球三百三十八章</small>
+        <small class="commerce-bundles-precessiog" data-bundles-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听岁差三百四十二章">岁差三百四十二章</small>
+        <small class="commerce-bundles-asteroseismog" data-bundles-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星震三百四十六章">星震三百四十六章</small>
+        <small class="commerce-bundles-astrotach" data-bundles-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星速三百五十章整五十里程碑">星速三百五十章整五十里程碑</small>
+        <small class="commerce-bundles-selenotach" data-bundles-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月速三百五十四章">月速三百五十四章</small>
         <span data-bundles-sec-meta="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星盘两百卅三颂与双端共享特权">双端通用 · 即刻入账</span>
       </div>
       <div class="commerce-grid">${bundles.map(renderProductCard).join('')}</div>
@@ -633,48 +659,56 @@ export function createCommerceStore({
       <div class="commerce-section-head">
         <h3 data-commerce-sec-head="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与骨片补给纪要">骨片直充补给（首充双倍）</h3>
         <small class="commerce-bones-note" data-bones-double-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听经仪两百卅八谣与骨片直充首购加赠">各档独立首充翻倍</small>
-        <small class="commerce-bones-instant" data-bones-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听窥衡两百四十八吟与骨片秒速入账说明">核销即入工坊</small>
-        <small class="commerce-bones-carry" data-bones-carry-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天图两百五十五咏与骨片余额跨局永存说明">结余跨局零清零</small>
-        <small class="commerce-bones-direct" data-bones-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天顶两百六十六歌与骨片直充零手续费原额入账说明">原额直充零折损</small>
-        <small class="commerce-bones-atomic" data-bones-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日像两百七十五章与骨片首充加赠同笔直达说明">首充加赠同笔直达</small>
-        <small class="commerce-bones-aethrio" data-bones-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听晴空两百八十五吟与骨片到账工坊按钮即时亮起说明">到账工坊即时可点</small>
-        <small class="commerce-bones-astromic" data-bones-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星距两百九十六章与骨片各档独立首充翻倍核验说明">各档首充互不占额</small>
-        <small class="commerce-bones-thermo" data-bones-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听温度三百章与骨片充值零门槛随时直选任一档位说明">零门槛随心选档</small>
-        <small class="commerce-bones-albedo" data-bones-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听反照三百零四章与骨片充值订单自动留档便于后续复核说明">单笔留档易复核</small>
-        <small class="commerce-bones-lux" data-bones-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照度三百零八章与骨片充值跨角色共享余额说明">全角色共享余额</small>
-        <small class="commerce-bones-evapori" data-bones-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与骨片余额永不过期长期有效说明">余额永久不过期</small>
-        <small class="commerce-bones-meteorospec" data-bones-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与骨片充值实付金额全额累入贵宾等级说明">实付直累贵宾值</small>
-        <small class="commerce-bones-coronam" data-bones-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与骨片各档明码实价零隐藏手续费说明">明码实价零手续</small>
-        <small class="commerce-bones-interferog" data-bones-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与骨片充值支持任意档位按需叠加无上限说明">按需叠加无上限</small>
-        <small class="commerce-bones-selenopolar" data-bones-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与充值骨片同实战掉落骨片百分百等价通用说明">同掉落等价通用</small>
-        <small class="commerce-bones-astropolar" data-bones-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与骨片各档充值均享原子事务锁防并发覆写说明">原子锁防覆写</small>
-        <small class="commerce-bones-dopplerog" data-bones-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与骨片到账后工坊可升阶按钮同帧即时亮起说明">到账即时亮升阶</small>
+        <small class="commerce-bones-instant" data-bones-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听窥衡两百四十八吟">窥衡两百四十八吟</small>
+        <small class="commerce-bones-carry" data-bones-carry-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听天图两百五十五咏">天图两百五十五咏</small>
+        <small class="commerce-bones-direct" data-bones-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天顶两百六十六歌">天顶两百六十六歌</small>
+        <small class="commerce-bones-atomic" data-bones-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日像两百七十五章">日像两百七十五章</small>
+        <small class="commerce-bones-aethrio" data-bones-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听晴空两百八十五吟">晴空两百八十五吟</small>
+        <small class="commerce-bones-astromic" data-bones-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星距两百九十六章">星距两百九十六章</small>
+        <small class="commerce-bones-thermo" data-bones-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听温度三百章">温度三百章</small>
+        <small class="commerce-bones-albedo" data-bones-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听反照三百零四章">反照三百零四章</small>
+        <small class="commerce-bones-lux" data-bones-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照度三百零八章">照度三百零八章</small>
+        <small class="commerce-bones-evapori" data-bones-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蒸发三百十二章">蒸发三百十二章</small>
+        <small class="commerce-bones-meteorospec" data-bones-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流谱三百十六章">流谱三百十六章</small>
+        <small class="commerce-bones-coronam" data-bones-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕度三百二十章">冕度三百二十章</small>
+        <small class="commerce-bones-interferog" data-bones-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉三百二十四章">干涉三百二十四章</small>
+        <small class="commerce-bones-selenopolar" data-bones-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月偏三百二十八章">月偏三百二十八章</small>
+        <small class="commerce-bones-astropolar" data-bones-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星偏三百三十二章">星偏三百三十二章</small>
+        <small class="commerce-bones-dopplerog" data-bones-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听频移三百三十六章">频移三百三十六章</small>
+        <small class="commerce-bones-nutatog" data-bones-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听章动三百四十章">章动三百四十章</small>
+        <small class="commerce-bones-granulog" data-bones-granulog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听米粒三百四十四章">米粒三百四十四章</small>
+        <small class="commerce-bones-spiculog" data-bones-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听针流三百四十八章">针流三百四十八章</small>
+        <small class="commerce-bones-photopolar" data-bones-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光偏三百五十二章">光偏三百五十二章</small>
         <span data-commerce-sec-meta="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与当前骨片储蓄">当前余额：<b>${num(survivorSave.bones)}</b> 骨片</span>
       </div>
       <div class="commerce-grid is-two">${bonePacks.map(renderProductCard).join('')}</div>
 
       <div class="commerce-section-head">
-        <h3 data-commerce-sec-head="1" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与骨骼工坊纪要">《再活一局》骨骼工坊 · 永久技能直升</h3>
+        <h3 data-commerce-sec-head="1" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与骨骼工坊纪要">《快乐biubiubiu》骨骼工坊 · 永久技能直升</h3>
         <span class="commerce-workshop-note" data-workshop-sync-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听赤道两百卅六辞与永久强化存档说明">存档永久生效 · 无局数衰减</span>
-        <small class="commerce-workshop-smart" data-workshop-smart-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听行星两百五十章与智能择优强化说明">智能优选最低耗</small>
-        <small class="commerce-workshop-instant" data-workshop-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听视差两百六十章与局中升级实时落盘说明">升级即刻写入存档</small>
-        <small class="commerce-workshop-nofee" data-workshop-nofee-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测日两百六十七颂与骨骼工坊强化百分百必成说明">百发百中零失败率</small>
-        <small class="commerce-workshop-atomic" data-workshop-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日像两百七十五章与永久技能扣费升阶同帧落盘说明">扣费升阶同帧落盘</small>
-        <small class="commerce-workshop-helio" data-workshop-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测微两百八十三咏与智能强化毫厘成本重算说明">实时重算最低阶耗</small>
-        <small class="commerce-workshop-nepho" data-workshop-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云镜两百九十四章与全部技能满阶智能按钮自动完结说明">全满阶自动完结</small>
-        <small class="commerce-workshop-anemo" data-workshop-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听风速两百九十八章与一键强化按钮自动锁定最低消耗技能说明">智能锁定最低耗项</small>
-        <small class="commerce-workshop-actino" data-workshop-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日射三百零二章与工坊永久技能随时可点击单卡自由加点说明">单卡亦可随时加点</small>
-        <small class="commerce-workshop-ceilo" data-workshop-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云高三百零六章与工坊技能等级实时显示当前上限进度说明">满级进度一眼明</small>
-        <small class="commerce-workshop-aerosol" data-workshop-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微粒三百一十章与工坊永久强化在所有出战角色间即刻同步生效说明">全角色即刻受益</small>
-        <small class="commerce-workshop-electro" data-workshop-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与工坊永久技能升级百分之百成功零失败说明">升级百发百中</small>
-        <small class="commerce-workshop-magnetom" data-workshop-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与工坊强化等级永久绑定存档绝不随战败损耗说明">战败零掉级损耗</small>
-        <small class="commerce-workshop-refractom" data-workshop-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与工坊一键智能强化优先挑选最低骨片消耗项说明">智能择优省骨片</small>
-        <small class="commerce-workshop-zodiacog" data-workshop-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与工坊强化全部满级后按钮自动置灰防误扣骨片说明">满级防误扣保护</small>
-        <small class="commerce-workshop-cosmog" data-workshop-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与工坊每级强化增益数值与消耗骨片在卡面透明预显说明">增益消耗双预显</small>
-        <small class="commerce-workshop-chronomicrom" data-workshop-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与工坊强化零冷却读条轻点瞬间升阶说明">零读条瞬间升阶</small>
-        <small class="commerce-workshop-chromospherog" data-workshop-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与工坊每项技能等级星格点阵直观展示当前与上限说明">当前满阶格点明</small>
+        <small class="commerce-workshop-smart" data-workshop-smart-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听行星两百五十章">行星两百五十章</small>
+        <small class="commerce-workshop-instant" data-workshop-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听视差两百六十章">视差两百六十章</small>
+        <small class="commerce-workshop-nofee" data-workshop-nofee-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测日两百六十七颂">测日两百六十七颂</small>
+        <small class="commerce-workshop-atomic" data-workshop-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日像两百七十五章">日像两百七十五章</small>
+        <small class="commerce-workshop-helio" data-workshop-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测微两百八十三咏">测微两百八十三咏</small>
+        <small class="commerce-workshop-nepho" data-workshop-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云镜两百九十四章">云镜两百九十四章</small>
+        <small class="commerce-workshop-anemo" data-workshop-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听风速两百九十八章">风速两百九十八章</small>
+        <small class="commerce-workshop-actino" data-workshop-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日射三百零二章">日射三百零二章</small>
+        <small class="commerce-workshop-ceilo" data-workshop-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云高三百零六章">云高三百零六章</small>
+        <small class="commerce-workshop-aerosol" data-workshop-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微粒三百一十章">微粒三百一十章</small>
+        <small class="commerce-workshop-electro" data-workshop-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电位三百十四章">电位三百十四章</small>
+        <small class="commerce-workshop-magnetom" data-workshop-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地磁三百十八章">地磁三百十八章</small>
+        <small class="commerce-workshop-refractom" data-workshop-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听折光三百二十二章">折光三百二十二章</small>
+        <small class="commerce-workshop-zodiacog" data-workshop-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听黄光三百二十六章">黄光三百二十六章</small>
+        <small class="commerce-workshop-cosmog" data-workshop-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听寰象三百三十章">寰象三百三十章</small>
+        <small class="commerce-workshop-chronomicrom" data-workshop-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听时微三百三十四章">时微三百三十四章</small>
+        <small class="commerce-workshop-chromospherog" data-workshop-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听色球三百三十八章">色球三百三十八章</small>
+        <small class="commerce-workshop-precessiog" data-workshop-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听岁差三百四十二章">岁差三百四十二章</small>
+        <small class="commerce-workshop-asteroseismog" data-workshop-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星震三百四十六章">星震三百四十六章</small>
+        <small class="commerce-workshop-astrotach" data-workshop-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星速三百五十章">星速三百五十章</small>
+        <small class="commerce-workshop-selenotach" data-workshop-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月速三百五十四章">月速三百五十四章</small>
         <button type="button" class="commerce-quick-btn" data-smart-upgrade ${allMaxed ? 'disabled' : ''}>
-          ${allMaxed ? '全部永久技能已满级 ✓' : `⚡ 一键智能强化（${cheapest.name} · ${num(quickCost)} 骨片）`}
+          ${allMaxed ? '全部永久技能已满级 ✓' : `一键智能强化（${cheapest.name} · ${num(quickCost)} 骨片）`}
         </button>
       </div>
       <div class="commerce-skill-grid">
@@ -686,18 +720,18 @@ export function createCommerceStore({
             <article class="commerce-skill-card">
               <div class="commerce-skill-top">
                 <b style="color:${esc(item.color)};cursor:pointer" data-skill-card-name="${esc(item.id)}" tabindex="0" role="button" title="轻触聆听乐舫两百十九吟与天赋强化详情">${esc(item.name)}</b>
-                <small class="commerce-skill-cap" data-skill-card-cap="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三尺两百四十六颂与永久叠加上限说明">永久叠加</small>
-                <small class="commerce-skill-nolvloss" data-skill-card-nolvloss="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听导星两百六十四颂与战败结算绝不掉级说明">战败零掉级零损耗</small>
-                <small class="commerce-skill-nocd" data-skill-card-nocd="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日冕两百七十章与连续升级零等待冷却说明">连升满阶零等待</small>
+                <small class="commerce-skill-cap" data-skill-card-cap="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听三尺两百四十六颂">三尺两百四十六颂</small>
+                <small class="commerce-skill-nolvloss" data-skill-card-nolvloss="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听导星两百六十四颂">导星两百六十四颂</small>
+                <small class="commerce-skill-nocd" data-skill-card-nocd="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日冕两百七十章">日冕两百七十章</small>
                 <span data-skill-card-level="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听乐舫两百十九吟与天赋等级进度">Lv.${lvl} / ${item.max}</span>
               </div>
               <p data-skill-card-desc="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听乐舫两百十九吟与双端成长寄语">${esc(item.description)}</p>
               <div class="commerce-skill-pips" data-skill-card-pips="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听浑仪两百卅二辞与天赋成长刻度">${Array.from({ length: item.max }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('')}</div>
-              <small class="commerce-skill-sync" data-skill-card-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听至日两百四十曲与永久天赋全模式加成">冒险与无尽双模式常驻生效</small>
-              <small class="commerce-skill-refund" data-skill-card-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听万象两百五十二谣与工坊强化离线保留说明">离线重开永不丢失</small>
-              <small class="commerce-skill-trial" data-skill-card-trial="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听倾角两百五十七颂与每日试炼同步加成说明">每日试炼同步生效</small>
-              <small class="commerce-skill-atomic" data-skill-card-atomic="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日照两百七十九辞与天赋升级阶数定格快照说明">满阶进度永久定格</small>
-              <small class="commerce-skill-pyrgeo" data-skill-card-pyrgeo="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听长波两百八十四章与技能满阶按钮自动锁定说明">满阶自动锁定免误触</small>
+              <small class="commerce-skill-sync" data-skill-card-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听至日两百四十曲">至日两百四十曲</small>
+              <small class="commerce-skill-refund" data-skill-card-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听万象两百五十二谣">万象两百五十二谣</small>
+              <small class="commerce-skill-trial" data-skill-card-trial="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听倾角两百五十七颂与每日试炼同步加成说明">每日试炼不生效</small>
+              <small class="commerce-skill-atomic" data-skill-card-atomic="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日照两百七十九辞">日照两百七十九辞</small>
+              <small class="commerce-skill-pyrgeo" data-skill-card-pyrgeo="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听长波两百八十四章">长波两百八十四章</small>
               <button type="button" class="commerce-action-btn" data-upgrade-meta="${esc(item.id)}" ${full ? 'disabled' : ''}>
                 ${full ? '已满级 ✓' : survivorSave.bones >= cost ? `升级至 Lv.${lvl + 1}（${num(cost)} 骨片）` : `骨片不足 · 需 ${num(cost)}`}
               </button>
@@ -709,21 +743,26 @@ export function createCommerceStore({
       <div class="commerce-section-head">
         <h3 data-commerce-sec-head="2" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与星际伙伴名录">星际伙伴快速唤醒</h3>
         <small class="commerce-hero-note" data-hero-roster-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听黄道两百卅七颂与伙伴专属武技说明">自带专属初始武技 · 解锁即永久参战</small>
-        <small class="commerce-hero-free" data-hero-roster-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听倾角两百五十七颂与伙伴切换零损耗说明">局前自由切换零消耗</small>
-        <small class="commerce-hero-perm" data-hero-perm-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听光化两百六十九咏与已唤醒伙伴终身入列说明">唤醒即终身在列</small>
-        <small class="commerce-hero-atomic" data-hero-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听散射两百七十六谣与伙伴唤醒扣费入列同帧完成说明">唤醒入列同帧生效</small>
-        <small class="commerce-hero-cyano" data-hero-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蔚蓝两百八十六颂与伙伴唤醒后冒险无尽试炼三模式即刻可选说明">三模式即刻可选</small>
-        <small class="commerce-hero-seleno" data-heroes-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月测两百九十五章与伙伴唤醒后初始武技与被动实时生效说明">唤醒即享专属武技</small>
-        <small class="commerce-hero-hygro" data-heroes-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听湿度两百九十九章与伙伴唤醒后全存档永久归队不退阶说明">唤醒永久归队不退</small>
-        <small class="commerce-hero-solari" data-heroes-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日曝三百零三章与伙伴唤醒后试炼排行榜同步解锁说明">唤醒即入试炼榜</small>
-        <small class="commerce-hero-transmisso" data-heroes-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透射三百零七章与伙伴唤醒后支持全剧情与无尽模式无缝切换说明">全模式随时切换</small>
-        <small class="commerce-hero-psychro" data-heroes-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干湿三百十一章与伙伴卡片直接标明专属初始兵刃与定位说明">专属兵刃直观可见</small>
-        <small class="commerce-hero-kerauno" data-heroes-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与伙伴唤醒后无需额外养成费直接满配出战说明">零养成费直出战</small>
-        <small class="commerce-hero-iono" data-heroes-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与伙伴唤醒状态跨浏览器标签页实时同步说明">跨页签实时同步</small>
-        <small class="commerce-hero-pyrheliog" data-heroes-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与伙伴唤醒支持骨片与星砂任选解锁说明">双币随心唤伙伴</small>
-        <small class="commerce-hero-tellurog" data-heroes-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与伙伴唤醒一次买断终身拥有零重复购入说明">一次唤醒终身享</small>
-        <small class="commerce-hero-echelleg" data-heroes-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与伙伴唤醒后共享工坊全部已升级永久属性说明">全享工坊强化值</small>
-        <small class="commerce-hero-heliometrog" data-heroes-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与伙伴唤醒进度计数在顶部实时精确展示说明">唤醒进度实时显</small>
+        <small class="commerce-hero-free" data-hero-roster-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听倾角两百五十七颂">倾角两百五十七颂</small>
+        <small class="commerce-hero-perm" data-hero-perm-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光化两百六十九咏">光化两百六十九咏</small>
+        <small class="commerce-hero-atomic" data-hero-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听散射两百七十六谣">散射两百七十六谣</small>
+        <small class="commerce-hero-cyano" data-hero-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蔚蓝两百八十六颂">蔚蓝两百八十六颂</small>
+        <small class="commerce-hero-seleno" data-heroes-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月测两百九十五章">月测两百九十五章</small>
+        <small class="commerce-hero-hygro" data-heroes-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听湿度两百九十九章">湿度两百九十九章</small>
+        <small class="commerce-hero-solari" data-heroes-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日曝三百零三章">日曝三百零三章</small>
+        <small class="commerce-hero-transmisso" data-heroes-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透射三百零七章">透射三百零七章</small>
+        <small class="commerce-hero-psychro" data-heroes-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干湿三百十一章">干湿三百十一章</small>
+        <small class="commerce-hero-kerauno" data-heroes-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听远雷三百十五章">远雷三百十五章</small>
+        <small class="commerce-hero-iono" data-heroes-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电离三百十九章">电离三百十九章</small>
+        <small class="commerce-hero-pyrheliog" data-heroes-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听银射三百二十三章">银射三百二十三章</small>
+        <small class="commerce-hero-tellurog" data-heroes-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地流三百二十七章">地流三百二十七章</small>
+        <small class="commerce-hero-echelleg" data-heroes-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听阶谱三百三十一章">阶谱三百三十一章</small>
+        <small class="commerce-hero-heliometrog" data-heroes-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日径三百三十五章">日径三百三十五章</small>
+        <small class="commerce-hero-aberratog" data-heroes-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听行差三百三十九章">行差三百三十九章</small>
+        <small class="commerce-hero-occultog" data-heroes-occultog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听掩星三百四十三章">掩星三百四十三章</small>
+        <small class="commerce-hero-astroluminog" data-heroes-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星度三百四十七章">星度三百四十七章</small>
+        <small class="commerce-hero-coronascop" data-heroes-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕巡三百五十一章">冕巡三百五十一章</small>
+        <small class="commerce-hero-astrogoniom" data-heroes-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星角三百五十五章">星角三百五十五章</small>
         <span data-commerce-sec-meta="2" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与伙伴唤醒进度">已唤醒 ${survivorSave.unlockedCharacters.length} / ${CHARACTERS.length}</span>
       </div>
       <div class="commerce-hero-row">
@@ -734,12 +773,12 @@ export function createCommerceStore({
               <div>
                 <strong data-hero-chip-title="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听灯港两百廿二谣与星际伙伴档案">${esc(hero.name)} · ${esc(hero.title)}</strong>
                 <small data-hero-chip-desc="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听灯港两百廿二谣与伙伴唤醒指引">${esc(hero.description)}</small>
-                <small class="commerce-hero-sync" data-hero-chip-sync="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听二分两百四十一颂与伙伴存档常驻说明">一次唤醒 · 全模式永久出战</small>
-                <small class="commerce-hero-weapon" data-hero-chip-weapon="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听窥衡两百四十八吟与伙伴专属武技天赋">自带专属觉醒武技</small>
-                <small class="commerce-hero-meta" data-hero-chip-meta="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听倾角两百五十七颂与工坊天赋全员共享说明">共享全套骨骼工坊加成</small>
-                <small class="commerce-hero-offline" data-hero-chip-offline="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日冕两百七十章与离线单机随时自由参战说明">离线单机随时出战</small>
-                <small class="commerce-hero-radio" data-hero-chip-radio="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听辐射两百八十一歌与伙伴唤醒防重复扣骨保障">已唤醒防重复扣骨</small>
-                <small class="commerce-hero-atmo" data-hero-chip-atmo="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸散两百八十九咏与伙伴初始武技进局零热身直发说明">专属武技开局满载</small>
+                <small class="commerce-hero-sync" data-hero-chip-sync="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听二分两百四十一颂">二分两百四十一颂</small>
+                <small class="commerce-hero-weapon" data-hero-chip-weapon="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听窥衡两百四十八吟">窥衡两百四十八吟</small>
+                <small class="commerce-hero-meta" data-hero-chip-meta="${esc(hero.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听倾角两百五十七颂">倾角两百五十七颂</small>
+                <small class="commerce-hero-offline" data-hero-chip-offline="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日冕两百七十章">日冕两百七十章</small>
+                <small class="commerce-hero-radio" data-hero-chip-radio="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听辐射两百八十一歌">辐射两百八十一歌</small>
+                <small class="commerce-hero-atmo" data-hero-chip-atmo="${esc(hero.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蒸散两百八十九咏">蒸散两百八十九咏</small>
               </div>
               <button type="button" class="commerce-action-btn compact" data-unlock-hero="${esc(hero.id)}" ${unlocked ? 'disabled' : ''}>
                 ${unlocked ? '已唤醒 ✓' : `${num(hero.unlockCost)} 骨片唤醒`}
@@ -758,50 +797,59 @@ export function createCommerceStore({
       <div class="commerce-section-head">
         <h3 data-commerce-sec-head="3" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与星砂补给纪要">星砂直充补给（首充双倍）</h3>
         <small class="commerce-stardust-note" data-stardust-double-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听经仪两百卅八谣与星砂直充双端通用">双端奇物战术通用</small>
-        <small class="commerce-stardust-instant" data-stardust-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听窥衡两百四十八吟与星砂秒速入账说明">核销即入邮包</small>
-        <small class="commerce-stardust-carry" data-stardust-carry-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望月两百五十六歌与星砂跨章永存说明">星砂跨章零过期</small>
-        <small class="commerce-stardust-direct" data-stardust-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听光化两百六十九咏与星砂直充双游同享零折损说明">双游同享原额到账</small>
-        <small class="commerce-stardust-atomic" data-stardust-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听散射两百七十六谣与星砂首充加赠同笔入袋说明">首充星砂同笔入袋</small>
-        <small class="commerce-stardust-aethrio" data-stardust-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听晴空两百八十五吟与星砂到账双端道具即时可兑说明">到账奇物即时可兑</small>
-        <small class="commerce-stardust-astromic" data-stardust-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星距两百九十六章与星砂各档独立首充双倍互通说明">各档首充互不占额</small>
-        <small class="commerce-stardust-thermo" data-stardust-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听温度三百章与星砂充值零门槛随时直选任一档位说明">零门槛随心选档</small>
-        <small class="commerce-stardust-albedo" data-stardust-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听反照三百零四章与星砂充值到账即可直接用于伙伴与奇物兑换说明">到账立即可兑换</small>
-        <small class="commerce-stardust-lux" data-stardust-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照度三百零八章与星砂充值跨角色共享余额说明">全角色共享余额</small>
-        <small class="commerce-stardust-evapori" data-stardust-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与星砂余额永不过期长期有效说明">余额永久不过期</small>
-        <small class="commerce-stardust-meteorospec" data-stardust-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与星砂充值实付金额全额累入贵宾等级说明">实付直累贵宾值</small>
-        <small class="commerce-stardust-coronam" data-stardust-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与星砂各档明码实价零隐藏手续费说明">明码实价零手续</small>
-        <small class="commerce-stardust-interferog" data-stardust-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与星砂充值到账后双游戏钱包同步刷新说明">双端钱包同步刷</small>
-        <small class="commerce-stardust-selenopolar" data-stardust-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与充值星砂同通关星砂百分百等价通用说明">同通关星砂通用</small>
-        <small class="commerce-stardust-astropolar" data-stardust-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与星砂各档充值同样受原子账本锁严密保护说明">星砂锁严护账</small>
-        <small class="commerce-stardust-dopplerog" data-stardust-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与星砂到账后奇物与伙伴星砂兑换按钮即时激活说明">到账即亮兑换项</small>
+        <small class="commerce-stardust-instant" data-stardust-instant-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听窥衡两百四十八吟">窥衡两百四十八吟</small>
+        <small class="commerce-stardust-carry" data-stardust-carry-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听望月两百五十六歌">望月两百五十六歌</small>
+        <small class="commerce-stardust-direct" data-stardust-direct-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光化两百六十九咏">光化两百六十九咏</small>
+        <small class="commerce-stardust-atomic" data-stardust-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听散射两百七十六谣">散射两百七十六谣</small>
+        <small class="commerce-stardust-aethrio" data-stardust-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听晴空两百八十五吟">晴空两百八十五吟</small>
+        <small class="commerce-stardust-astromic" data-stardust-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星距两百九十六章">星距两百九十六章</small>
+        <small class="commerce-stardust-thermo" data-stardust-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听温度三百章">温度三百章</small>
+        <small class="commerce-stardust-albedo" data-stardust-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听反照三百零四章">反照三百零四章</small>
+        <small class="commerce-stardust-lux" data-stardust-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照度三百零八章">照度三百零八章</small>
+        <small class="commerce-stardust-evapori" data-stardust-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蒸发三百十二章">蒸发三百十二章</small>
+        <small class="commerce-stardust-meteorospec" data-stardust-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流谱三百十六章">流谱三百十六章</small>
+        <small class="commerce-stardust-coronam" data-stardust-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕度三百二十章">冕度三百二十章</small>
+        <small class="commerce-stardust-interferog" data-stardust-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉三百二十四章">干涉三百二十四章</small>
+        <small class="commerce-stardust-selenopolar" data-stardust-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月偏三百二十八章">月偏三百二十八章</small>
+        <small class="commerce-stardust-astropolar" data-stardust-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星偏三百三十二章">星偏三百三十二章</small>
+        <small class="commerce-stardust-dopplerog" data-stardust-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听频移三百三十六章">频移三百三十六章</small>
+        <small class="commerce-stardust-nutatog" data-stardust-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听章动三百四十章">章动三百四十章</small>
+        <small class="commerce-stardust-granulog" data-stardust-granulog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听米粒三百四十四章">米粒三百四十四章</small>
+        <small class="commerce-stardust-spiculog" data-stardust-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听针流三百四十八章">针流三百四十八章</small>
+        <small class="commerce-stardust-photopolar" data-stardust-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光偏三百五十二章">光偏三百五十二章</small>
         <span data-commerce-sec-meta="3" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与星砂储蓄进度">当前余额：<b>${num(rewardSave.stardust)}</b> 星砂</span>
       </div>
       <div class="commerce-grid is-two">${stardustPacks.map(renderProductCard).join('')}</div>
 
       <div class="commerce-section-head">
-        <h3 data-commerce-sec-head="4" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与战术道具名录">《再活一局》星海战术道具（冒险 / 无尽模式可用）</h3>
-        <small class="commerce-tactical-note" data-tactical-sync-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听黄道两百卅七颂与战术道具随时施放说明">局内快捷键即按即发 · 跨局保留库存</small>
+        <h3 data-commerce-sec-head="4" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与战术道具名录">《快乐biubiubiu》星海战术道具（冒险 / 无尽模式可用）</h3>
+        <small class="commerce-tactical-note" data-tactical-sync-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听黄道两百卅七颂">黄道两百卅七颂</small>
         <small class="commerce-tactical-trial" data-tactical-trial-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三球两百五十一颂与每日试炼公平禁用说明">试炼禁用保公平</small>
-        <small class="commerce-tactical-dual" data-tactical-dual-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望月两百五十六歌与双币自由择一兑换说明">骨片星砂任选其一</small>
-        <small class="commerce-tactical-atomic" data-tactical-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日像两百七十五章与战术道具双币兑换秒入背包说明">兑换扣币秒入背包</small>
-        <small class="commerce-tactical-aethrio" data-tactical-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听晴空两百八十五吟与复活护符局中自动触发免手动说明">护符濒危自动触发</small>
-        <small class="commerce-tactical-seleno" data-tactical-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月测两百九十五章与战术道具库存跨场持久化不丢失说明">库存跨局稳定留存</small>
-        <small class="commerce-tactical-hygro" data-tactical-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听湿度两百九十九章与战术道具单笔兑换数量与扣费实时同步说明">随兑随发零延迟</small>
-        <small class="commerce-tactical-solari" data-tactical-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日曝三百零三章与战术道具消耗后可重复补购不限次说明">耗尽可无限续兑</small>
-        <small class="commerce-tactical-transmisso" data-tactical-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透射三百零七章与战术道具单价固定不因兑换次数涨价说明">固定单价不涨价</small>
-        <small class="commerce-tactical-psychro" data-tactical-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干湿三百十一章与战术道具卡片实时显示当前背包持有数量说明">持有数量实时可见</small>
-        <small class="commerce-tactical-kerauno" data-tactical-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与战术道具在局内支持快捷键一键瞬发说明">局内快捷键瞬发</small>
-        <small class="commerce-tactical-iono" data-tactical-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与战术道具兑换无每日限购上限随需随补说明">无每日限购上限</small>
-        <small class="commerce-tactical-pyrheliog" data-tactical-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与战术道具跨存档局永久保留未使用余量说明">未用余量跨局留</small>
-        <small class="commerce-tactical-tellurog" data-tactical-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与生存进行中可在商城直接点击立即施放道具说明">局中商城可直放</small>
-        <small class="commerce-tactical-echelleg" data-tactical-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与复活十字章在角色濒危瞬间自动触发免手动操作说明">复活章濒危自护</small>
-        <small class="commerce-tactical-heliometrog" data-tactical-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与战术道具每次兑换立即刷新卡片库存数字说明">兑换即刷库存数</small>
+        <small class="commerce-tactical-dual" data-tactical-dual-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听望月两百五十六歌">望月两百五十六歌</small>
+        <small class="commerce-tactical-atomic" data-tactical-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日像两百七十五章">日像两百七十五章</small>
+        <small class="commerce-tactical-aethrio" data-tactical-aethrio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听晴空两百八十五吟">晴空两百八十五吟</small>
+        <small class="commerce-tactical-seleno" data-tactical-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月测两百九十五章">月测两百九十五章</small>
+        <small class="commerce-tactical-hygro" data-tactical-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听湿度两百九十九章">湿度两百九十九章</small>
+        <small class="commerce-tactical-solari" data-tactical-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日曝三百零三章">日曝三百零三章</small>
+        <small class="commerce-tactical-transmisso" data-tactical-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透射三百零七章">透射三百零七章</small>
+        <small class="commerce-tactical-psychro" data-tactical-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干湿三百十一章">干湿三百十一章</small>
+        <small class="commerce-tactical-kerauno" data-tactical-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听远雷三百十五章">远雷三百十五章</small>
+        <small class="commerce-tactical-iono" data-tactical-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电离三百十九章">电离三百十九章</small>
+        <small class="commerce-tactical-pyrheliog" data-tactical-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听银射三百二十三章">银射三百二十三章</small>
+        <small class="commerce-tactical-tellurog" data-tactical-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地流三百二十七章">地流三百二十七章</small>
+        <small class="commerce-tactical-echelleg" data-tactical-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听阶谱三百三十一章">阶谱三百三十一章</small>
+        <small class="commerce-tactical-heliometrog" data-tactical-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日径三百三十五章">日径三百三十五章</small>
+        <small class="commerce-tactical-aberratog" data-tactical-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听行差三百三十九章">行差三百三十九章</small>
+        <small class="commerce-tactical-occultog" data-tactical-occultog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听掩星三百四十三章">掩星三百四十三章</small>
+        <small class="commerce-tactical-astroluminog" data-tactical-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星度三百四十七章">星度三百四十七章</small>
+        <small class="commerce-tactical-coronascop" data-tactical-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕巡三百五十一章">冕巡三百五十一章</small>
+        <small class="commerce-tactical-astrogoniom" data-tactical-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星角三百五十五章">星角三百五十五章</small>
         <span data-commerce-sec-meta="4" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与双币兑换说明">支持骨片或星砂双币兑换</span>
       </div>
       <div class="commerce-item-grid">
         ${SURVIVOR_TACTICAL_ITEMS.map(item => {
           const count = commerceSave.survivorItems[item.id] || 0;
-          const canUseNow = gameId === 'survivor' && item.id !== 'revive_ankh' && count > 0 && Boolean(onUseSurvivorItem);
+          const canUseNow = gameId === 'survivor' && item.id !== 'revive_ankh' && count > 0 && Boolean(onUseSurvivorItem) && canUseSurvivorItem?.();
           return `
             <article class="commerce-item-card">
               <div class="commerce-item-head">
@@ -809,21 +857,21 @@ export function createCommerceStore({
                 <div>
                   <h4 data-tactical-item-title="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听日晷两百二十颂与战术道具库存">${esc(item.name)} <b>×${count}</b></h4>
                   <small data-tactical-item-badge="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天时两百卅韵与战术道具快捷键">${esc(item.badge)} · 快捷键 [${esc(item.keyHint)}]</small>
-                  <small class="commerce-tactical-mode" data-tactical-item-mode="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三尺两百四十六颂与无冷却损耗提示">单局不限持有上限</small>
-                  <small class="commerce-tactical-nocd" data-tactical-item-nocd="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听定日两百六十五吟与兑换零冷却随时补仓说明">兑换零冷却随买随用</small>
+                  <small class="commerce-tactical-mode" data-tactical-item-mode="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听三尺两百四十六颂">三尺两百四十六颂</small>
+                  <small class="commerce-tactical-nocd" data-tactical-item-nocd="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听定日两百六十五吟">定日两百六十五吟</small>
                 </div>
               </div>
               <p data-tactical-item-desc="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听日晷两百二十颂与双币兑换指南">${esc(item.desc)}</p>
-              <small class="commerce-tactical-sync" data-tactical-item-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听至日两百四十曲与战术库存落盘说明">骨片星砂双币随心兑 · 库存常驻</small>
-              <small class="commerce-tactical-persist" data-tactical-item-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听万象两百五十二谣与未用库存跨局顺延说明">未消耗自动顺延下局</small>
-              <small class="commerce-tactical-key" data-tactical-item-hotkey="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听测角两百六十一歌与局内零读条瞬发说明">局内按键零读条瞬发</small>
-              <small class="commerce-tactical-offline" data-tactical-item-offline="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏振两百七十二吟与单机离线随时补仓施放说明">离线单机随时兑放</small>
-              <small class="commerce-tactical-radio" data-tactical-item-radio="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听辐射两百八十一歌与战术道具施放扣件同帧生效说明">施放扣件同帧生效</small>
-              <small class="commerce-tactical-koni" data-tactical-item-koni="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听霞彩两百九十一歌与战术道具双币任择零汇率溢价说明">双币明码零溢价</small>
+              <small class="commerce-tactical-sync" data-tactical-item-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听至日两百四十曲">至日两百四十曲</small>
+              <small class="commerce-tactical-persist" data-tactical-item-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听万象两百五十二谣">万象两百五十二谣</small>
+              <small class="commerce-tactical-key" data-tactical-item-hotkey="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听测角两百六十一歌">测角两百六十一歌</small>
+              <small class="commerce-tactical-offline" data-tactical-item-offline="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏振两百七十二吟">偏振两百七十二吟</small>
+              <small class="commerce-tactical-radio" data-tactical-item-radio="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听辐射两百八十一歌">辐射两百八十一歌</small>
+              <small class="commerce-tactical-koni" data-tactical-item-koni="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听霞彩两百九十一歌">霞彩两百九十一歌</small>
               <div class="commerce-item-btns">
                 <button type="button" data-buy-tactical="${esc(item.id)}" data-currency="bones">${item.bonePrice} 骨片兑换</button>
                 <button type="button" data-buy-tactical="${esc(item.id)}" data-currency="stardust">${item.stardustPrice} 星砂兑换</button>
-                ${canUseNow ? `<button type="button" class="is-use" data-use-tactical="${esc(item.id)}">局内施放</button>` : ''}
+                ${canUseNow ? `<button type="button" class="is-use" data-use-tactical="${esc(item.id)}">回到战场施放</button>` : ''}
               </div>
             </article>
           `;
@@ -832,23 +880,28 @@ export function createCommerceStore({
 
       <div class="commerce-section-head">
         <h3 data-commerce-sec-head="5" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与主线解谜奇物">《掀起你的头盖骨》主线解谜道具</h3>
-        <small class="commerce-dream-note" data-dream-pouch-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听黄道两百卅七颂与解谜奇物存档说明">剧情与十节互通 · 随时助力破关</small>
-        <small class="commerce-dream-safe" data-dream-safe-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三球两百五十一颂与无需消耗自动保留说明">无需时零损耗保留</small>
-        <small class="commerce-dream-festival" data-dream-festival-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望月两百五十六歌与十幕佳节互通说明">十幕佳节同步可用</small>
-        <small class="commerce-dream-nocd" data-dream-nocd-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天顶两百六十六歌与主线奇物跨章常驻零损耗说明">跨章携带零清零</small>
-        <small class="commerce-dream-atomic" data-dream-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听散射两百七十六谣与解谜奇物兑换扣砂入袋同帧完成说明">扣砂入袋同帧落盘</small>
-        <small class="commerce-dream-cyano" data-dream-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蔚蓝两百八十六颂与解谜奇物不影响通关星章评级说明">破关评级零扣减</small>
-        <small class="commerce-dream-seleno" data-dream-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月测两百九十五章与解谜奇物随时回溯章节反复取用说明">回溯重游随心取用</small>
-        <small class="commerce-dream-hygro" data-dream-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听湿度两百九十九章与解谜奇物随身邮包数量直观展示说明">邮包余量直观可见</small>
-        <small class="commerce-dream-solari" data-dream-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日曝三百零三章与解谜奇物按章节机制自动激活提示说明">入章即自动就绪</small>
-        <small class="commerce-dream-transmisso" data-dream-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透射三百零七章与解谜奇物支持骨片与星砂任意单币直接兑换说明">双币任选皆可兑</small>
-        <small class="commerce-dream-psychro" data-dream-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干湿三百十一章与解谜奇物在主线与十幕节日关卡均可通用说明">主线节日全关通用</small>
-        <small class="commerce-dream-kerauno" data-dream-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听远雷三百十五章与解谜奇物离线断网状态下同样正常生效说明">离线断网亦可用</small>
-        <small class="commerce-dream-iono" data-dream-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电离三百十九章与解谜奇物跨页签背包数量自动对齐说明">多页签余量对齐</small>
-        <small class="commerce-dream-pyrheliog" data-dream-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听银射三百二十三章与解谜奇物兑换后即刻同步顶部随身邮包说明">兑换直通随身包</small>
-        <small class="commerce-dream-tellurog" data-dream-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地流三百二十七章与解谜关卡进行中可在商城直接点亮使用奇物说明">解谜局中可直用</small>
-        <small class="commerce-dream-echelleg" data-dream-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听阶谱三百三十一章与解谜奇物储备数量不设上限可安心囤积备用说明">奇物囤积无上限</small>
-        <small class="commerce-dream-heliometrog" data-dream-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日径三百三十五章与解谜奇物在番外失物与剧场返场关卡同样通用说明">番外返场皆通用</small>
+        <small class="commerce-dream-note" data-dream-pouch-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听黄道两百卅七颂">黄道两百卅七颂</small>
+        <small class="commerce-dream-safe" data-dream-safe-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听三球两百五十一颂">三球两百五十一颂</small>
+        <small class="commerce-dream-festival" data-dream-festival-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听望月两百五十六歌">望月两百五十六歌</small>
+        <small class="commerce-dream-nocd" data-dream-nocd-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天顶两百六十六歌">天顶两百六十六歌</small>
+        <small class="commerce-dream-atomic" data-dream-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听散射两百七十六谣">散射两百七十六谣</small>
+        <small class="commerce-dream-cyano" data-dream-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蔚蓝两百八十六颂">蔚蓝两百八十六颂</small>
+        <small class="commerce-dream-seleno" data-dream-seleno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月测两百九十五章">月测两百九十五章</small>
+        <small class="commerce-dream-hygro" data-dream-hygro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听湿度两百九十九章">湿度两百九十九章</small>
+        <small class="commerce-dream-solari" data-dream-solari-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日曝三百零三章">日曝三百零三章</small>
+        <small class="commerce-dream-transmisso" data-dream-transmisso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透射三百零七章">透射三百零七章</small>
+        <small class="commerce-dream-psychro" data-dream-psychro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干湿三百十一章">干湿三百十一章</small>
+        <small class="commerce-dream-kerauno" data-dream-kerauno-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听远雷三百十五章">远雷三百十五章</small>
+        <small class="commerce-dream-iono" data-dream-iono-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电离三百十九章">电离三百十九章</small>
+        <small class="commerce-dream-pyrheliog" data-dream-pyrheliog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听银射三百二十三章">银射三百二十三章</small>
+        <small class="commerce-dream-tellurog" data-dream-tellurog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地流三百二十七章">地流三百二十七章</small>
+        <small class="commerce-dream-echelleg" data-dream-echelleg-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听阶谱三百三十一章">阶谱三百三十一章</small>
+        <small class="commerce-dream-heliometrog" data-dream-heliometrog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日径三百三十五章">日径三百三十五章</small>
+        <small class="commerce-dream-aberratog" data-dream-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听行差三百三十九章">行差三百三十九章</small>
+        <small class="commerce-dream-occultog" data-dream-occultog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听掩星三百四十三章">掩星三百四十三章</small>
+        <small class="commerce-dream-astroluminog" data-dream-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星度三百四十七章">星度三百四十七章</small>
+        <small class="commerce-dream-coronascop" data-dream-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕巡三百五十一章">冕巡三百五十一章</small>
+        <small class="commerce-dream-astrogoniom" data-dream-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星角三百五十五章">星角三百五十五章</small>
         <span data-commerce-sec-meta="5" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听折镜两百十七辞与随身邮包互通说明">与顶部「礼物」随身邮包实时互通</span>
       </div>
       <div class="commerce-item-grid is-three">
@@ -862,17 +915,17 @@ export function createCommerceStore({
                 <div>
                   <h4 data-dream-item-title="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天琴两百廿一章与解谜道具库存">${esc(item.name)} <b>×${count}</b></h4>
                   <small data-dream-item-price="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天琴两百廿一章与星砂兑换说明">${item.price} 星砂兑换</small>
-                  <small class="commerce-dream-mode" data-dream-item-mode="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三尺两百四十六颂与节日章节通用规则">主线与十节通用</small>
-                  <small class="commerce-dream-instant" data-dream-item-instant="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听定日两百六十五吟与局中兑换即刻入袋说明">局中兑换当场可投</small>
+                  <small class="commerce-dream-mode" data-dream-item-mode="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听三尺两百四十六颂">三尺两百四十六颂</small>
+                  <small class="commerce-dream-instant" data-dream-item-instant="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听定日两百六十五吟">定日两百六十五吟</small>
                 </div>
               </div>
               <p data-dream-item-desc="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天琴两百廿一章与随身邮包互通寄语">${esc(item.desc)}</p>
-              <small class="commerce-dream-sync" data-dream-item-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听至日两百四十曲与随身邮包实时同步">兑换即入随身邮包 · 全章节通用</small>
-              <small class="commerce-dream-persist" data-dream-item-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听万象两百五十二谣与奇物跨章随时取用说明">重玩章节亦可取用</small>
-              <small class="commerce-dream-pouch" data-dream-item-pouch="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听测角两百六十一歌与随身邮包零上限储备说明">邮包储备无数量上限</small>
-              <small class="commerce-dream-offline" data-dream-item-offline="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏振两百七十二吟与纯离线单机兑换破关说明">断网离线照常兑用</small>
-              <small class="commerce-dream-radio" data-dream-item-radio="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听辐射两百八十一歌与解谜奇物投用同步邮包说明">投用邮包同步更新</small>
-              <small class="commerce-dream-koni" data-dream-item-koni="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听霞彩两百九十一歌与解谜奇物存档重载不丢件说明">章节重开零丢件</small>
+              <small class="commerce-dream-sync" data-dream-item-sync="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听至日两百四十曲">至日两百四十曲</small>
+              <small class="commerce-dream-persist" data-dream-item-persist="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听万象两百五十二谣">万象两百五十二谣</small>
+              <small class="commerce-dream-pouch" data-dream-item-pouch="${esc(item.id)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听测角两百六十一歌">测角两百六十一歌</small>
+              <small class="commerce-dream-offline" data-dream-item-offline="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏振两百七十二吟">偏振两百七十二吟</small>
+              <small class="commerce-dream-radio" data-dream-item-radio="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听辐射两百八十一歌">辐射两百八十一歌</small>
+              <small class="commerce-dream-koni" data-dream-item-koni="${esc(item.id)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听霞彩两百九十一歌">霞彩两百九十一歌</small>
               <div class="commerce-item-btns">
                 <button type="button" data-buy-dream="${esc(item.id)}">${item.price} 星砂兑换</button>
                 ${canUseDream ? `<button type="button" class="is-use" data-use-dream="${esc(item.id)}">立即使用</button>` : ''}
@@ -890,24 +943,28 @@ export function createCommerceStore({
     return `
       <div class="commerce-section-head"><h3 data-orders-sec-head="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听风铃两百廿四吟与订单核销说明">微信支付订单</h3>
         <span class="commerce-orders-hint" data-orders-refresh-hint="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听子午两百卅四歌与本地存档核验提示">本地浏览存档实时校验</span>
-        <small class="commerce-orders-merchant" data-orders-merchant-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听八分两百四十三辞与九喵官方直连核销说明">九喵官方商户直连</small>
-        <small class="commerce-orders-recovery" data-orders-recovery-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听行星两百五十章与断线自动恢复核验说明">断线重开自动续查</small>
-        <small class="commerce-orders-local" data-orders-local-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听时计两百五十九辞与本地订单零云端泄露保障">订单凭证仅存本机</small>
-        <small class="commerce-orders-helio" data-orders-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听测微两百八十三咏与订单分毫实付核验说明">分毫实付精确对账</small>
-        <small class="commerce-orders-idemp" data-orders-idemp-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天顶两百六十六歌与多轮刷新防重发核验保障">反复查单零重发</small>
-        <small class="commerce-orders-atomic" data-orders-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪比两百七十四颂与回执前后双帧账本比对校验说明">回执账本双帧比对</small>
-        <small class="commerce-orders-nepho" data-orders-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云镜两百九十四章与空订单友好引导零报错说明">空单状态友好提示</small>
-        <small class="commerce-orders-anemo" data-orders-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听风速两百九十八章与历史订单按时间倒序清晰排列说明">订单按序清晰陈列</small>
-        <small class="commerce-orders-actino" data-orders-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日射三百零二章与订单列表直接展示订单号与实付金额说明">单号金额一望而知</small>
-        <small class="commerce-orders-ceilo" data-orders-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听云高三百零六章与订单列表支持随时刷新核验到账状态说明">随时刷新核验到账</small>
-        <small class="commerce-orders-aerosol" data-orders-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听微粒三百一十章与订单列表按时间倒序优先展示最新交易说明">最新交易置顶展示</small>
-        <small class="commerce-orders-electro" data-orders-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听电位三百十四章与订单补单校验幂等防重复发奖保护说明">补单幂等零重发</small>
-        <small class="commerce-orders-magnetom" data-orders-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听地磁三百十八章与订单记录明确标注支付渠道与到账状态说明">渠道状态全透明</small>
-        <small class="commerce-orders-refractom" data-orders-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听折光三百二十二章与历史订单凭据本地持久留存随时备查说明">订单凭据长留存</small>
-        <small class="commerce-orders-zodiacog" data-orders-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听黄光三百二十六章与待支付订单支持一键重新唤起二维码继续扫码说明">待付订单可续扫</small>
-        <small class="commerce-orders-cosmog" data-orders-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听寰象三百三十章与打开商城自动静默补单恢复未完成发放订单说明">开窗静默自补单</small>
-        <small class="commerce-orders-chronomicrom" data-orders-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听时微三百三十四章与每笔订单精确记录创建时间与实付金额说明">时间金额精记录</small>
-        <small class="commerce-orders-chromospherog" data-orders-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听色球三百三十八章与无历史订单时面板保持极简提示零冗余空表占位说明">无单清爽零占位</small>
+        <small class="commerce-orders-merchant" data-orders-merchant-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听八分两百四十三辞">八分两百四十三辞</small>
+        <small class="commerce-orders-recovery" data-orders-recovery-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听行星两百五十章">行星两百五十章</small>
+        <small class="commerce-orders-local" data-orders-local-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听时计两百五十九辞">时计两百五十九辞</small>
+        <small class="commerce-orders-helio" data-orders-helio-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听测微两百八十三咏">测微两百八十三咏</small>
+        <small class="commerce-orders-idemp" data-orders-idemp-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天顶两百六十六歌">天顶两百六十六歌</small>
+        <small class="commerce-orders-atomic" data-orders-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪比两百七十四颂">闪比两百七十四颂</small>
+        <small class="commerce-orders-nepho" data-orders-nepho-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云镜两百九十四章">云镜两百九十四章</small>
+        <small class="commerce-orders-anemo" data-orders-anemo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听风速两百九十八章">风速两百九十八章</small>
+        <small class="commerce-orders-actino" data-orders-actino-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日射三百零二章">日射三百零二章</small>
+        <small class="commerce-orders-ceilo" data-orders-ceilo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听云高三百零六章">云高三百零六章</small>
+        <small class="commerce-orders-aerosol" data-orders-aerosol-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听微粒三百一十章">微粒三百一十章</small>
+        <small class="commerce-orders-electro" data-orders-electro-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听电位三百十四章">电位三百十四章</small>
+        <small class="commerce-orders-magnetom" data-orders-magnetom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听地磁三百十八章">地磁三百十八章</small>
+        <small class="commerce-orders-refractom" data-orders-refractom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听折光三百二十二章">折光三百二十二章</small>
+        <small class="commerce-orders-zodiacog" data-orders-zodiacog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听黄光三百二十六章">黄光三百二十六章</small>
+        <small class="commerce-orders-cosmog" data-orders-cosmog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听寰象三百三十章">寰象三百三十章</small>
+        <small class="commerce-orders-chronomicrom" data-orders-chronomicrom-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听时微三百三十四章">时微三百三十四章</small>
+        <small class="commerce-orders-chromospherog" data-orders-chromospherog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听色球三百三十八章">色球三百三十八章</small>
+        <small class="commerce-orders-precessiog" data-orders-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听岁差三百四十二章">岁差三百四十二章</small>
+        <small class="commerce-orders-asteroseismog" data-orders-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星震三百四十六章">星震三百四十六章</small>
+        <small class="commerce-orders-astrotach" data-orders-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星速三百五十章">星速三百五十章</small>
+        <small class="commerce-orders-selenotach" data-orders-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月速三百五十四章">月速三百五十四章</small>
         ${apiBase ? '<button type="button" class="commerce-action-btn compact" data-check-orders>查询订单</button>' : ''}
       </div>
       ${paymentState.orders.length === 0 ? '<div class="commerce-empty" data-orders-empty-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听飞艇两百廿五颂与订单存档说明">此浏览器暂无可查看的微信支付订单。</div>' :
@@ -918,17 +975,17 @@ export function createCommerceStore({
           return `<article class="commerce-order-row">
             <div><strong data-order-row-title="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听飞艇两百廿五颂与订单商品摘要">${esc(order.productName)} · ${esc(formatYuan(order.amountFen))}</strong>
               <small data-order-row-orderno="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天时两百卅韵与微信订单编号">单号 ${esc(order.orderNo)}</small>
-              <small class="commerce-order-sync" data-order-row-sync="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听象限两百卅九吟与订单权益同步状态">双端存档已绑定</small>
-              <small class="commerce-order-vip" data-order-row-vip="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星等两百五十四吟与已核销订单累充计入说明">核销即计入累充</small>
-              <small class="commerce-order-snap" data-order-row-snap="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日照两百七十九辞与订单回执快照留痕可查说明">回执快照留痕可查</small>
-              <small class="commerce-order-scint" data-order-row-scint="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪烁两百九十二吟与订单列表时间倒序清晰排列说明">最新订单置顶易查</small>
+              <small class="commerce-order-sync" data-order-row-sync="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听象限两百卅九吟">象限两百卅九吟</small>
+              <small class="commerce-order-vip" data-order-row-vip="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听星等两百五十四吟">星等两百五十四吟</small>
+              <small class="commerce-order-snap" data-order-row-snap="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日照两百七十九辞">日照两百七十九辞</small>
+              <small class="commerce-order-scint" data-order-row-scint="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪烁两百九十二吟">闪烁两百九十二吟</small>
               ${Number.isInteger(order.payerAmountFen) && order.payerAmountFen !== order.amountFen
                 ? `<small data-order-row-payer="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听罗盘两百卅一吟与微信实付金额">微信实付 ${esc(formatYuan(order.payerAmountFen))}</small>` : ''}</div>
             <div class="commerce-order-side"><span class="order-badge" data-order-row-status="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听飞艇两百廿五颂与订单核销状态">${status}</span>
-              <small class="commerce-order-side-note" data-order-side-note="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听八分两百四十三辞与幂等防重发保障">幂等防重入账</small>
-              <small class="commerce-order-resume-note" data-order-side-keep="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听时计两百五十九辞与订单记录常驻备查说明">核销记录常驻备查</small>
-              <small class="commerce-order-nofee-note" data-order-side-nofee="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听偏振两百七十二吟与历史续查零手续费保障">续查补发零附加费</small>
-              <small class="commerce-order-diaphano" data-order-side-diaphano="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透光两百八十七辞与待付订单一键续扫原码说明">待付原单直续扫</small>
+              <small class="commerce-order-side-note" data-order-side-note="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听八分两百四十三辞">八分两百四十三辞</small>
+              <small class="commerce-order-resume-note" data-order-side-keep="${esc(order.orderNo)}" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听时计两百五十九辞">时计两百五十九辞</small>
+              <small class="commerce-order-nofee-note" data-order-side-nofee="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听偏振两百七十二吟">偏振两百七十二吟</small>
+              <small class="commerce-order-diaphano" data-order-side-diaphano="${esc(order.orderNo)}" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透光两百八十七辞">透光两百八十七辞</small>
               ${order.canScan ? `<button type="button" class="commerce-action-btn compact" data-resume-order="${esc(order.orderNo)}">继续支付</button>` : ''}
             </div>
           </article>`;
@@ -938,9 +995,9 @@ export function createCommerceStore({
           <div><strong data-orders-legacy-title="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听六分两百廿九歌与旧版订单项目摘要">${esc(order.productName)}${order.amountFen === null ? '' : ` · ${esc(formatYuan(order.amountFen))}`}</strong>
             <small data-orders-legacy-orderno="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听六分两百廿九歌与旧版订单编号说明">单号 ${esc(order.orderNo)}</small>
             <small class="commerce-legacy-note" data-orders-legacy-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听二分两百四十一颂与历史归档说明">历史本地归档记录</small>
-            <small class="commerce-legacy-safe" data-orders-legacy-safe="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听时计两百五十九辞与历史已得道具完整保留说明">已得资产完整保留</small>
-            <small class="commerce-legacy-snap" data-orders-legacy-snap="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日照两百七十九辞与旧版记录只读归档零干扰说明">旧档只读零干扰</small>
-            <small class="commerce-legacy-diaphano" data-orders-legacy-diaphano="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听透光两百八十七辞与新旧订单独立分区透明对照说明">新旧分区明晰可辨</small></div></article>`).join('')}</div>` : ''}
+            <small class="commerce-legacy-safe" data-orders-legacy-safe="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听时计两百五十九辞">时计两百五十九辞</small>
+            <small class="commerce-legacy-snap" data-orders-legacy-snap="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日照两百七十九辞">日照两百七十九辞</small>
+            <small class="commerce-legacy-diaphano" data-orders-legacy-diaphano="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听透光两百八十七辞">透光两百八十七辞</small></div></article>`).join('')}</div>` : ''}
     `;
   }
 
@@ -962,11 +1019,11 @@ export function createCommerceStore({
       <div class="checkout-sheet">
         <header class="checkout-head">
           <h3 id="checkout-modal-title" data-checkout-title="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听贝台两百廿六歌与订单权益摘要">${esc(productName)}</h3>
-          <small class="checkout-head-badge" data-checkout-head-badge="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听夜晷两百四十五韵与收银台加密连接说明">HTTPS 加密收银</small>
-          <small class="checkout-head-direct" data-checkout-head-direct="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听准直两百六十二吟与官方直连零中间抽成说明">官方直收零中转</small>
-          <small class="checkout-head-manual" data-checkout-head-manual="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听观日两百七十一歌与纯单次扫码零代扣保障">单次扫码零免密代扣</small>
-          <small class="checkout-head-astro" data-checkout-head-astro="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听天照两百八十颂与收银关闭原单随时续付说明">关窗原单随时可续</small>
-          <small class="checkout-head-erio" data-checkout-head-erio="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听衍射两百九十颂与收银核销背景商城锁定免误触说明">背景锁定免误触</small>
+          <small class="checkout-head-badge" data-checkout-head-badge="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听夜晷两百四十五韵">夜晷两百四十五韵</small>
+          <small class="checkout-head-direct" data-checkout-head-direct="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听准直两百六十二吟">准直两百六十二吟</small>
+          <small class="checkout-head-manual" data-checkout-head-manual="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听观日两百七十一歌">观日两百七十一歌</small>
+          <small class="checkout-head-astro" data-checkout-head-astro="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听天照两百八十颂">天照两百八十颂</small>
+          <small class="checkout-head-erio" data-checkout-head-erio="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听衍射两百九十颂">衍射两百九十颂</small>
           <button type="button" class="commerce-close is-sm" data-close-checkout aria-label="关闭收银台">×</button>
         </header>
         <div class="checkout-split-stage">
@@ -974,29 +1031,33 @@ export function createCommerceStore({
             <span data-checkout-qr-img="0" tabindex="0" role="button" style="cursor:pointer;display:inline-flex" title="轻触聆听浑仪两百卅二辞与微信扫码核销说明"><img src="${esc(apiBase)}/orders/${esc(orderNo)}/qr" alt="微信支付二维码" width="162" height="162" referrerpolicy="no-referrer"></span>
             <span data-checkout-scan-hint="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听沙漏两百廿七辞与扫码操作提示">用另一台设备打开微信扫一扫</span>
             <small class="checkout-qr-note" data-checkout-qr-refresh-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听量日两百四十二歌与自动轮询到账说明">扫码后自动轮询核销 · 无需手动刷新</small>
-            <small class="checkout-qr-expire" data-checkout-qr-safe-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星等两百五十四吟与未付关闭不扣款保障">未付关闭零扣款</small>
-            <small class="checkout-qr-magneto" data-checkout-qr-magneto="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听磁像两百八十二辞与单笔订单唯一码防重付说明">单号唯一码防重付</small>
-            <small class="checkout-qr-scint" data-checkout-qr-scint="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听闪烁两百九十二吟与二维码固定方阵零抖动排版说明">固定尺寸零布局跳动</small>
+            <small class="checkout-qr-expire" data-checkout-qr-safe-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听星等两百五十四吟">星等两百五十四吟</small>
+            <small class="checkout-qr-magneto" data-checkout-qr-magneto="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听磁像两百八十二辞">磁像两百八十二辞</small>
+            <small class="checkout-qr-scint" data-checkout-qr-scint="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听闪烁两百九十二吟">闪烁两百九十二吟</small>
           </div>` : `<div class="checkout-qr-pod" data-checkout-qr-fallback="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听罗盘两百卅一吟与核销提示">${status === 'paid' ? '已确认付款，等待存档发放' : '暂未取得可扫描的二维码'}</div>`}
           <div class="checkout-detail-col">
             <div class="checkout-price-hero"><div>
               <small data-checkout-price-label="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听沙漏两百廿七辞与应付金额明细">应付金额（人民币）</small>
               <div class="checkout-big-amount" data-checkout-big-amount="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听天象两百廿八吟与当前订单金额"><em>¥</em>${price.yuan}<span>.${price.cents}</span></div>
-              <small class="checkout-currency-note" data-checkout-currency-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听量日两百四十二歌与实付零手续费说明">官方标价直付 · 零额外手续费</small>
-              <small class="checkout-exact-note" data-checkout-exact-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听准直两百六十二吟与所见即所付金额校验说明">所见金额分毫不差</small>
-              <small class="checkout-instant-note" data-checkout-instant-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉两百七十三咏与扫码确认后即时发放说明">付款回执秒级入仓</small>
-              <small class="checkout-cyano-note" data-checkout-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蔚蓝两百八十六颂与收银核销成功自动收起弹层说明">到账自动收起收银</small>
-              <small class="checkout-astromic-note" data-checkout-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星距两百九十六章与收银台关闭后仍保留订单可续查说明">关窗不丢待查订单</small>
-              <small class="checkout-thermo-note" data-checkout-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听温度三百章与收银台支持随时取消并返回修改商品说明">随时取消改选商品</small>
-              <small class="checkout-albedo-note" data-checkout-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听反照三百零四章与收银台关闭后草稿订单安全释放不扣费说明">关闭安全释放单</small>
-              <small class="checkout-lux-note" data-checkout-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听照度三百零八章与收银台防重复点击锁定保护说明">防重复扣款锁定</small>
-              <small class="checkout-evapori-note" data-checkout-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸发三百十二章与收银台到账后自动关闭并刷新钱包余额说明">到账自动刷余额</small>
-              <small class="checkout-meteorospec-note" data-checkout-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听流谱三百十六章与收银台二维码过期支持一键换新继续支付说明">码过期一键换新</small>
-              <small class="checkout-coronam-note" data-checkout-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听冕度三百二十章与收银台实付金额与卡片标价分毫不差说明">标价即最终实付</small>
-              <small class="checkout-interferog-note" data-checkout-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听干涉三百二十四章与收银台关闭返回商城绝不扣款产生废单说明">关闭免扣零废单</small>
-              <small class="checkout-selenopolar-note" data-checkout-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听月偏三百二十八章与收银台支持随时点击我已支付主动触发即时核验说明">可主动即时核验</small>
-              <small class="checkout-astropolar-note" data-checkout-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听星偏三百三十二章与收银台支持键盘Esc键一键快捷安全关闭说明">Esc键快捷关闭</small>
-              <small class="checkout-dopplerog-note" data-checkout-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听频移三百三十六章与收银台关闭时后台轮询计时器立即干净释放说明">关窗即停零驻留</small>
+              <small class="checkout-currency-note" data-checkout-currency-note="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听量日两百四十二歌">量日两百四十二歌</small>
+              <small class="checkout-exact-note" data-checkout-exact-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听准直两百六十二吟">准直两百六十二吟</small>
+              <small class="checkout-instant-note" data-checkout-instant-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉两百七十三咏">干涉两百七十三咏</small>
+              <small class="checkout-cyano-note" data-checkout-cyano-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蔚蓝两百八十六颂">蔚蓝两百八十六颂</small>
+              <small class="checkout-astromic-note" data-checkout-astromic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星距两百九十六章">星距两百九十六章</small>
+              <small class="checkout-thermo-note" data-checkout-thermo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听温度三百章">温度三百章</small>
+              <small class="checkout-albedo-note" data-checkout-albedo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听反照三百零四章">反照三百零四章</small>
+              <small class="checkout-lux-note" data-checkout-lux-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听照度三百零八章">照度三百零八章</small>
+              <small class="checkout-evapori-note" data-checkout-evapori-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听蒸发三百十二章">蒸发三百十二章</small>
+              <small class="checkout-meteorospec-note" data-checkout-meteorospec-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听流谱三百十六章">流谱三百十六章</small>
+              <small class="checkout-coronam-note" data-checkout-coronam-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听冕度三百二十章">冕度三百二十章</small>
+              <small class="checkout-interferog-note" data-checkout-interferog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听干涉三百二十四章">干涉三百二十四章</small>
+              <small class="checkout-selenopolar-note" data-checkout-selenopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听月偏三百二十八章">月偏三百二十八章</small>
+              <small class="checkout-astropolar-note" data-checkout-astropolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听星偏三百三十二章">星偏三百三十二章</small>
+              <small class="checkout-dopplerog-note" data-checkout-dopplerog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听频移三百三十六章">频移三百三十六章</small>
+              <small class="checkout-nutatog-note" data-checkout-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听章动三百四十章">章动三百四十章</small>
+              <small class="checkout-granulog-note" data-checkout-granulog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听米粒三百四十四章">米粒三百四十四章</small>
+              <small class="checkout-spiculog-note" data-checkout-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听针流三百四十八章">针流三百四十八章</small>
+              <small class="checkout-photopolar-note" data-checkout-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听光偏三百五十二章">光偏三百五十二章</small>
             </div></div>
             <div class="checkout-meta-strip">
               <span data-checkout-merchant-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听沙漏两百廿七辞与商户核销保障">收款方 ${esc(JIUMIAO_MERCHANT.companyName)}</span>
@@ -1009,20 +1070,49 @@ export function createCommerceStore({
               <span class="checkout-atmo-pill" data-checkout-atmo-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听蒸散两百八十九咏与二维码免缓存纯净拉取说明">原图直拉零旧码缓存</span>
             </div>
             <p class="checkout-help" data-checkout-help-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听贝台两百廿六歌与双端存档说明">付款权益发放至当前浏览器，请保留网站数据。</p>
-            <small class="checkout-storage-pill" data-checkout-storage-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听赤道两百卅六辞与本地存档自动落盘保障">本地存档自动落盘</small>
-            <small class="checkout-idempotent-pill" data-checkout-idempotent-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星等两百五十四吟与重复点击查询防重发保障">多次查询不重扣不重发</small>
-            <small class="checkout-atomic-pill" data-checkout-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听分光两百七十八吟与收银核销跨页签回执自动同频说明">双页签回执自动同频</small>
-            <small class="checkout-droso-pill" data-checkout-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听夜露两百八十八谣与Esc键随时安全退回商城说明">Esc 安全退回商城</small>
+            <small class="checkout-storage-pill" data-checkout-storage-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听赤道两百卅六辞">赤道两百卅六辞</small>
+            <small class="checkout-idempotent-pill" data-checkout-idempotent-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听星等两百五十四吟">星等两百五十四吟</small>
+            <small class="checkout-atomic-pill" data-checkout-atomic-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听分光两百七十八吟">分光两百七十八吟</small>
+            <small class="checkout-droso-pill" data-checkout-droso-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听夜露两百八十八谣">夜露两百八十八谣</small>
             <div class="checkout-actions">
               <button type="button" class="checkout-confirm-btn" data-check-payment>查询支付状态</button>
               <button type="button" class="checkout-cancel-btn" data-close-checkout>返回商城</button>
             </div>
             <small class="checkout-actions-note" data-checkout-actions-note="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听夜晷两百四十五韵与订单保留恢复说明">关闭收银台后仍可在订单页继续支付或核验</small>
-            <small class="checkout-cross-tab-note" data-checkout-crosstab-pill="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听准直两百六十二吟与双端多开实时同步到账说明">核销即同步在开双游</small>
-            <small class="checkout-nofee-note" data-checkout-nofee-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" title="轻触聆听日冕两百七十章与扫码核销零附加费保障">原价直收零附加费</small>
+            <small class="checkout-cross-tab-note" data-checkout-crosstab-pill="0" tabindex="0" role="button" style="cursor:pointer" data-verse title="聆听准直两百六十二吟">准直两百六十二吟</small>
+            <small class="checkout-nofee-note" data-checkout-nofee-pill="0" tabindex="0" role="button" aria-pressed="false" style="cursor:pointer" data-verse title="聆听日冕两百七十章">日冕两百七十章</small>
           </div>
         </div>
       </div>`;
+    arrangeVerses(box, box.querySelector('.checkout-detail-col'));
+  }
+
+  // 可点听的收藏短章放在分类末尾；权益、价格、库存和支付状态仍在对应操作旁。
+  function arrangeVerses(root, destination, includeHeader = false) {
+    const verses = root.querySelectorAll('small[data-verse]');
+    if (!verses.length && !includeHeader) return;
+    const library = document.createElement('details');
+    library.className = 'commerce-verses';
+    const summary = document.createElement('summary');
+    summary.textContent = '星海乐章';
+    library.append(summary);
+    if (includeHeader) library.append(...headerVerses);
+    const groups = new Map();
+    for (const verse of verses) {
+      const source = verse.closest('article, .vip-tier-pill, .commerce-order-row, .commerce-hero-chip, .commerce-starpass-card');
+      const title = source?.querySelector('h3,h4,.welfare-badge,[data-hero-chip-title],[data-vip-tier-title],[data-order-row-title]')?.textContent.trim() || '星港';
+      let group = groups.get(title);
+      if (!group) {
+        group = document.createElement('div');
+        const heading = document.createElement('b');
+        heading.textContent = title;
+        group.append(heading);
+        groups.set(title, group);
+        library.append(group);
+      }
+      group.append(verse);
+    }
+    destination.append(library);
   }
 
   // 更新商城余额、支付状态与当前分类。
@@ -1041,7 +1131,7 @@ export function createCommerceStore({
     else if (selectedTab === 'upgrade') body.innerHTML = renderUpgradeView(survivorSave);
     else if (selectedTab === 'items') body.innerHTML = renderItemsView(survivorSave, rewardSave);
     else body.innerHTML = renderOrdersView();
-
+    arrangeVerses(body, body, true);
     renderCheckoutOverlay();
   }
 
@@ -1072,7 +1162,7 @@ export function createCommerceStore({
       }
       saveStates({ survivorSave, rewardSave });
       render();
-      flashStatus(`👑 星旅月卡今日津贴到账（剩余 ${res.daysLeft} 天）：${res.summary}`);
+      flashStatus(`♛ 星旅月卡今日津贴到账（剩余 ${res.daysLeft} 天）：${res.summary}`);
       return;
     }
     const vipBtn = button.closest('[data-claim-vip]');
@@ -1105,7 +1195,7 @@ export function createCommerceStore({
       }
       saveStates({ survivorSave, rewardSave });
       render();
-      flashStatus(`⚡ 已将「${target.name}」强化至 Lv.${res.level}！`);
+      flashStatus(`已将「${target.name}」强化至 Lv.${res.level}。`);
       return;
     }
     const metaBtn = button.closest('[data-upgrade-meta]');
@@ -1171,7 +1261,7 @@ export function createCommerceStore({
       if (onUseSurvivorItem?.(id)) {
         dialog.close();
       } else {
-        flashStatus('当前不在可施放战术道具的星海战局中（每日试炼禁用道具）。');
+        flashStatus('暂时无法施放，请检查库存、生命和护盾。');
       }
       return;
     }
@@ -1221,7 +1311,7 @@ export function createCommerceStore({
       const { survivorSave, rewardSave } = readStates();
       const isBone = walletPill.dataset.walletPill === 'bones';
       flashStatus(isBone
-        ? `✦ 当前骨片余额 ${num(survivorSave.bones)}：可在《再活一局》唤醒英雄、强化永久天赋或购置战术道具。`
+        ? `✦ 当前骨片余额 ${num(survivorSave.bones)}：可在《快乐biubiubiu》唤醒英雄、强化永久天赋或购置战术道具。`
         : `★ 当前星砂余额 ${num(rewardSave.stardust)}：可在《给明天的一封信》兑换蜜糖、星罗盘与轻羽护符，双端游玩互通累计。`);
       return;
     }
@@ -1261,7 +1351,7 @@ export function createCommerceStore({
       const step = Number(spEmblemEl.dataset.starpassEmblem || '0') % 2;
       spEmblemEl.dataset.starpassEmblem = String((step + 1) % 2);
       const canticle = getTripleAqueductHairpinCanticle(1);
-      const summary = `👑 ${STAR_PASS_SPEC.name}：双端互通 30 日每日津贴与皇冠九喵星宠伴飞礼遇。`;
+      const summary = `♛ ${STAR_PASS_SPEC.name}：双端互通 30 日每日津贴与皇冠九喵星宠伴飞礼遇。`;
       flashStatus(step === 1 ? summary : (canticle || summary));
       return;
     }
@@ -1535,7 +1625,7 @@ export function createCommerceStore({
       spImmEl.dataset.starpassImmLabel = String((step + 1) % 2);
       const pass = getStarPassStatus(commerceSave);
       const rhyme = getWindchimeRotundaBeltRhyme(1);
-      const summary = `👑 星旅月卡开通或续期立得：${summarizeGrants(pass.immediateGrants)}。`;
+      const summary = `♛ 星旅月卡开通或续期立得：${summarizeGrants(pass.immediateGrants)}。`;
       flashStatus(step === 1 ? summary : (rhyme || summary));
       return;
     }
@@ -1707,7 +1797,7 @@ export function createCommerceStore({
       const step = Number(tacBadgeEl.dataset.tacBadgeStep || '0') % 2;
       tacBadgeEl.dataset.tacBadgeStep = String((step + 1) % 2);
       const ode = getChronographPavilionEpauletteOde(0);
-      const summary = item ? `✦ 战术快捷键 [${item.keyHint}] 可在《再活一局》中快速施放「${item.name}」。` : '✦ 战术道具快捷键就绪。';
+      const summary = item ? `✦ 战术快捷键 [${item.keyHint}] 可在《快乐biubiubiu》中快速施放「${item.name}」。` : '✦ 战术道具快捷键就绪。';
       flashStatus(step === 1 ? summary : (ode || summary));
       return;
     }
@@ -1817,7 +1907,7 @@ export function createCommerceStore({
       const step = Number(bundlesMetaEl.dataset.bundlesSecMeta || '0') % 2;
       bundlesMetaEl.dataset.bundlesSecMeta = String((step + 1) % 2);
       const anthem = getPlanisphereBridgeClaspAnthem(4);
-      const summary = '✦ 购买完成后权益将实时同步至《再活一局》与《给明天的一封信》。';
+      const summary = '✦ 购买完成后权益将实时同步至《快乐biubiubiu》与《给明天的一封信》。';
       flashStatus(step === 1 ? summary : (anthem || summary));
       return;
     }
@@ -1934,7 +2024,7 @@ export function createCommerceStore({
       const step = Number(skillCardSyncEl.dataset.syncStep || '0') % 2;
       skillCardSyncEl.dataset.syncStep = String((step + 1) % 2);
       const cantata = getSolsticeDomeCombCantata(1);
-      const summary = '✦ 骨骼工坊天赋每升一级均永久叠加属性，在《再活一局》冒险与无尽模式全程生效。';
+      const summary = '✦ 骨骼工坊天赋每升一级均永久叠加属性，在《快乐biubiubiu》冒险与无尽模式全程生效。';
       flashStatus(step === 1 ? summary : (cantata || summary));
       return;
     }
@@ -1970,7 +2060,7 @@ export function createCommerceStore({
       const step = Number(starpassPetNoteEl.dataset.starpassPetNote || '0') % 2;
       starpassPetNoteEl.dataset.starpassPetNote = String((step + 1) % 2);
       const song = getHeliometerPavilionBroochSong(0);
-      const summary = '✦ 月卡生效期间皇冠九喵星宠将在《再活一局》与《给明天的一封信》双端全程伴飞助阵。';
+      const summary = '✦ 月卡生效期间皇冠九喵星宠将在《快乐biubiubiu》与《给明天的一封信》双端全程伴飞助阵。';
       flashStatus(step === 1 ? summary : (song || summary));
       return;
     }
@@ -1988,7 +2078,7 @@ export function createCommerceStore({
       const step = Number(walletHintEl.dataset.commerceWalletHint || '0') % 2;
       walletHintEl.dataset.commerceWalletHint = String((step + 1) % 2);
       const ode = getOctantRotundaStudOde(0);
-      const summary = '✦ 骨片与星砂余额在《再活一局》与《给明天的一封信》双端页面间实时共享同步。';
+      const summary = '✦ 骨片与星砂余额在《快乐biubiubiu》与《给明天的一封信》双端页面间实时共享同步。';
       flashStatus(step === 1 ? summary : (ode || summary));
       return;
     }
@@ -3361,7 +3451,7 @@ export function createCommerceStore({
       stardustInterferogPillEl.dataset.interferogStep = String((step + 1) % 2);
       stardustInterferogPillEl.setAttribute('aria-pressed', String(step === 0));
       const ode = getInterferographPavilionClaspOde(3);
-      const summary = '✦ 星砂到账后同时刷新《掀起你的头盖骨》与《再活一局》双端钱包余额。';
+      const summary = '✦ 星砂到账后同时刷新《掀起你的头盖骨》与《快乐biubiubiu》双端钱包余额。';
       flashStatus(step === 1 ? summary : (ode || summary));
       return;
     }
@@ -3451,7 +3541,7 @@ export function createCommerceStore({
       tacticalTellurogPillEl.dataset.tellurogStep = String((step + 1) % 2);
       tacticalTellurogPillEl.setAttribute('aria-pressed', String(step === 0));
       const sonnet = getTellurographRotundaClaspSonnet(2);
-      const summary = '✦ 在《再活一局》战局内打开商城时，可直接点击卡片上的立即施放按钮即时生效。';
+      const summary = '✦ 在《快乐biubiubiu》战局内打开商城时，可直接点击卡片上的立即施放按钮即时生效。';
       flashStatus(step === 1 ? summary : (sonnet || summary));
       return;
     }
@@ -3521,7 +3611,7 @@ export function createCommerceStore({
       starpassHeliopolarPillEl.dataset.heliopolarStep = String((step + 1) % 2);
       starpassHeliopolarPillEl.setAttribute('aria-pressed', String(step === 0));
       const sonnet = getHeliopolarigraphBelfryClaspSonnet(5);
-      const summary = '✦ 月卡每日津贴在《掀起你的头盖骨》与《再活一局》任意一端的商城打开均可一键领取。';
+      const summary = '✦ 月卡每日津贴在《掀起你的头盖骨》与《快乐biubiubiu》任意一端的商城打开均可一键领取。';
       flashStatus(step === 1 ? summary : (sonnet || summary));
       return;
     }
@@ -3795,13 +3885,523 @@ export function createCommerceStore({
       flashStatus(step === 1 ? summary : (canticle || summary));
       return;
     }
+    const heroesAberratogPillEl = event.target.closest('[data-heroes-aberratog-pill]');
+    if (heroesAberratogPillEl) {
+      const step = Number(heroesAberratogPillEl.dataset.aberratogStep || '0') % 2;
+      heroesAberratogPillEl.dataset.aberratogStep = String((step + 1) % 2);
+      heroesAberratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAberratographRotundaClaspSonnet(0);
+      const summary = '✦ 唤醒任意新伙伴后系统自动将其设为当前出战角色，开局即可直接体验专属武器无需二次切换。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalAberratogPillEl = event.target.closest('[data-tactical-aberratog-pill]');
+    if (tacticalAberratogPillEl) {
+      const step = Number(tacticalAberratogPillEl.dataset.aberratogStep || '0') % 2;
+      tacticalAberratogPillEl.dataset.aberratogStep = String((step + 1) % 2);
+      tacticalAberratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAberratographRotundaClaspSonnet(2);
+      const summary = '✦ 每件战术补给均同时提供骨片与星砂两条独立兑换通道，任选充裕币种即可一键补货。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamAberratogPillEl = event.target.closest('[data-dream-aberratog-pill]');
+    if (dreamAberratogPillEl) {
+      const step = Number(dreamAberratogPillEl.dataset.aberratogStep || '0') % 2;
+      dreamAberratogPillEl.dataset.aberratogStep = String((step + 1) % 2);
+      dreamAberratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAberratographRotundaClaspSonnet(5);
+      const summary = '✦ 即使在《快乐biubiubiu》入口开启商城，亦可提前兑换解谜奇物直接存入《掀起你的头盖骨》随身邮包。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesNutatogPillEl = event.target.closest('[data-bones-nutatog-pill]');
+    if (bonesNutatogPillEl) {
+      const step = Number(bonesNutatogPillEl.dataset.nutatogStep || '0') % 2;
+      bonesNutatogPillEl.dataset.nutatogStep = String((step + 1) % 2);
+      bonesNutatogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getNutatographPavilionClaspOde(0);
+      const summary = '✦ 骨片余额、首充赠额与强化消耗均采用标准中文千分位分隔展示，大额账目一眼读清。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustNutatogPillEl = event.target.closest('[data-stardust-nutatog-pill]');
+    if (stardustNutatogPillEl) {
+      const step = Number(stardustNutatogPillEl.dataset.nutatogStep || '0') % 2;
+      stardustNutatogPillEl.dataset.nutatogStep = String((step + 1) % 2);
+      stardustNutatogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getNutatographPavilionClaspOde(3);
+      const summary = '✦ 星砂当前储蓄与各档直充双倍额度同样采用中文千分位清晰排版，零位数误判风险。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutNutatogPillEl = event.target.closest('[data-checkout-nutatog-pill]');
+    if (checkoutNutatogPillEl) {
+      const step = Number(checkoutNutatogPillEl.dataset.nutatogStep || '0') % 2;
+      checkoutNutatogPillEl.dataset.nutatogStep = String((step + 1) % 2);
+      checkoutNutatogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getNutatographPavilionClaspOde(5);
+      const summary = '✦ 唤起微信扫码收银台时键盘焦点自动定位至返回控制项，全面契合无障碍焦点引导规范。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyLibratogPillEl = event.target.closest('[data-daily-libratog-pill]');
+    if (dailyLibratogPillEl) {
+      const step = Number(dailyLibratogPillEl.dataset.libratogStep || '0') % 2;
+      dailyLibratogPillEl.dataset.libratogStep = String((step + 1) % 2);
+      dailyLibratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getLibratographBelfryClaspSonnet(0);
+      const summary = '✦ 每日星礼顶栏实时展示当前累计签到总天数，每次签收后徽章计数同帧跃升。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipLibratogPillEl = event.target.closest('[data-vip-libratog-pill]');
+    if (vipLibratogPillEl) {
+      const step = Number(vipLibratogPillEl.dataset.libratogStep || '0') % 2;
+      vipLibratogPillEl.dataset.libratogStep = String((step + 1) % 2);
+      vipLibratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getLibratographBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾里程碑每档条目均同步展示并附带完整礼单汇总提示，未达标前亦可提前查阅全套回馈。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassLibratogPillEl = event.target.closest('[data-starpass-libratog-pill]');
+    if (starpassLibratogPillEl) {
+      const step = Number(starpassLibratogPillEl.dataset.libratogStep || '0') % 2;
+      starpassLibratogPillEl.dataset.libratogStep = String((step + 1) % 2);
+      starpassLibratogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getLibratographBelfryClaspSonnet(5);
+      const summary = '✦ 星旅月卡每日津贴单次签收即可同时入账生存骨片与解谜星砂，双端进度同步受益。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesPrecessiogPillEl = event.target.closest('[data-bundles-precessiog-pill]');
+    if (bundlesPrecessiogPillEl) {
+      const step = Number(bundlesPrecessiogPillEl.dataset.precessiogStep || '0') % 2;
+      bundlesPrecessiogPillEl.dataset.precessiogStep = String((step + 1) % 2);
+      bundlesPrecessiogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getPrecessiographBelvedereClaspCanticle(0);
+      const summary = '✦ 精选礼包首次核销后首充角标自动切换为标准实得明细，复购预期透明无误导。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopPrecessiogPillEl = event.target.closest('[data-workshop-precessiog-pill]');
+    if (workshopPrecessiogPillEl) {
+      const step = Number(workshopPrecessiogPillEl.dataset.precessiogStep || '0') % 2;
+      workshopPrecessiogPillEl.dataset.precessiogStep = String((step + 1) % 2);
+      workshopPrecessiogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getPrecessiographBelvedereClaspCanticle(2);
+      const summary = '✦ 一键智能强化会自动筛选当前未满阶技能中骨片消耗最低的一项并预显名称与价格。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersPrecessiogPillEl = event.target.closest('[data-orders-precessiog-pill]');
+    if (ordersPrecessiogPillEl) {
+      const step = Number(ordersPrecessiogPillEl.dataset.precessiogStep || '0') % 2;
+      ordersPrecessiogPillEl.dataset.precessiogStep = String((step + 1) % 2);
+      ordersPrecessiogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getPrecessiographBelvedereClaspCanticle(4);
+      const summary = '✦ 历史订单列表默认按创建时间最新倒序顶置呈现，刚完成的核销记录无需翻滚立即可见。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesOccultogPillEl = event.target.closest('[data-heroes-occultog-pill]');
+    if (heroesOccultogPillEl) {
+      const step = Number(heroesOccultogPillEl.dataset.occultogStep || '0') % 2;
+      heroesOccultogPillEl.dataset.occultogStep = String((step + 1) % 2);
+      heroesOccultogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getOccultographRotundaClaspSonnet(0);
+      const summary = '✦ 已唤醒伙伴卡面自动收起购买按钮并切换为已唤醒常驻徽记，彻底杜绝重复扣除货币。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalOccultogPillEl = event.target.closest('[data-tactical-occultog-pill]');
+    if (tacticalOccultogPillEl) {
+      const step = Number(tacticalOccultogPillEl.dataset.occultogStep || '0') % 2;
+      tacticalOccultogPillEl.dataset.occultogStep = String((step + 1) % 2);
+      tacticalOccultogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getOccultographRotundaClaspSonnet(2);
+      const summary = '✦ 战术道具双币按钮实时比对当前骨片与星砂余额，不足对应额度的通道自动置灰防误触。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamOccultogPillEl = event.target.closest('[data-dream-occultog-pill]');
+    if (dreamOccultogPillEl) {
+      const step = Number(dreamOccultogPillEl.dataset.occultogStep || '0') % 2;
+      dreamOccultogPillEl.dataset.occultogStep = String((step + 1) % 2);
+      dreamOccultogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getOccultographRotundaClaspSonnet(5);
+      const summary = '✦ 解谜奇物卡片实时校验当前星砂储蓄，余额未达单价时兑换按钮自动置灰保护现有星砂。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesGranulogPillEl = event.target.closest('[data-bones-granulog-pill]');
+    if (bonesGranulogPillEl) {
+      const step = Number(bonesGranulogPillEl.dataset.granulogStep || '0') % 2;
+      bonesGranulogPillEl.dataset.granulogStep = String((step + 1) % 2);
+      bonesGranulogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getGranulographPavilionClaspOde(0);
+      const summary = '✦ 骨片直充各档由轻量体验档至尊享档阶梯排布，基础额与赠送额逐档公开明列。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustGranulogPillEl = event.target.closest('[data-stardust-granulog-pill]');
+    if (stardustGranulogPillEl) {
+      const step = Number(stardustGranulogPillEl.dataset.granulogStep || '0') % 2;
+      stardustGranulogPillEl.dataset.granulogStep = String((step + 1) % 2);
+      stardustGranulogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getGranulographPavilionClaspOde(3);
+      const summary = '✦ 星砂直充各档阶梯清晰覆盖单件奇物补差与全套储备需求，每档独立首充互不影响。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutGranulogPillEl = event.target.closest('[data-checkout-granulog-pill]');
+    if (checkoutGranulogPillEl) {
+      const step = Number(checkoutGranulogPillEl.dataset.granulogStep || '0') % 2;
+      checkoutGranulogPillEl.dataset.granulogStep = String((step + 1) % 2);
+      checkoutGranulogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getGranulographPavilionClaspOde(5);
+      const summary = '✦ 收银台面板同屏清晰展示当前商品名称、人民币实付金额与唯一商户订单号，方便即时核对。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyFaculogPillEl = event.target.closest('[data-daily-faculog-pill]');
+    if (dailyFaculogPillEl) {
+      const step = Number(dailyFaculogPillEl.dataset.faculogStep || '0') % 2;
+      dailyFaculogPillEl.dataset.faculogStep = String((step + 1) % 2);
+      dailyFaculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getFaculographBelfryClaspSonnet(0);
+      const summary = '✦ 每日星礼四档轮次卡面逐格公开当日骨片与星砂入账数额，签收前后收益预期一目了然。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipFaculogPillEl = event.target.closest('[data-vip-faculog-pill]');
+    if (vipFaculogPillEl) {
+      const step = Number(vipFaculogPillEl.dataset.faculogStep || '0') % 2;
+      vipFaculogPillEl.dataset.faculogStep = String((step + 1) % 2);
+      vipFaculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getFaculographBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾里程碑一旦达到对应累充门槛立即点亮可领取高亮态并浮现一键领奖按钮，绝不遗漏。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassFaculogPillEl = event.target.closest('[data-starpass-faculog-pill]');
+    if (starpassFaculogPillEl) {
+      const step = Number(starpassFaculogPillEl.dataset.faculogStep || '0') % 2;
+      starpassFaculogPillEl.dataset.faculogStep = String((step + 1) % 2);
+      starpassFaculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getFaculographBelfryClaspSonnet(5);
+      const summary = '✦ 星旅月卡在开通前即完整公开立得奖励与连续 30 日每日津贴明细，先算清收益再安心选购。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesAsteroseismogPillEl = event.target.closest('[data-bundles-asteroseismog-pill]');
+    if (bundlesAsteroseismogPillEl) {
+      const step = Number(bundlesAsteroseismogPillEl.dataset.asteroseismogStep || '0') % 2;
+      bundlesAsteroseismogPillEl.dataset.asteroseismogStep = String((step + 1) % 2);
+      bundlesAsteroseismogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAsteroseismographBelvedereClaspCanticle(0);
+      const summary = '✦ 商城全部礼包与直充档位底层统一按整数人民币分精确记账并格式化为元制展示，杜绝浮点分差。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopAsteroseismogPillEl = event.target.closest('[data-workshop-asteroseismog-pill]');
+    if (workshopAsteroseismogPillEl) {
+      const step = Number(workshopAsteroseismogPillEl.dataset.asteroseismogStep || '0') % 2;
+      workshopAsteroseismogPillEl.dataset.asteroseismogStep = String((step + 1) % 2);
+      workshopAsteroseismogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAsteroseismographBelvedereClaspCanticle(2);
+      const summary = '✦ 骨骼工坊每张未满阶技能卡的操作按钮均精确标示升至下一等级所需的骨片数额，预算规划直观省心。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersAsteroseismogPillEl = event.target.closest('[data-orders-asteroseismog-pill]');
+    if (ordersAsteroseismogPillEl) {
+      const step = Number(ordersAsteroseismogPillEl.dataset.asteroseismogStep || '0') % 2;
+      ordersAsteroseismogPillEl.dataset.asteroseismogStep = String((step + 1) % 2);
+      ordersAsteroseismogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAsteroseismographBelvedereClaspCanticle(4);
+      const summary = '✦ 历史订单列表中每笔已核销记录均以独立徽记列明该单实际发放的骨片、星砂与月卡天数。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesAstroluminogPillEl = event.target.closest('[data-heroes-astroluminog-pill]');
+    if (heroesAstroluminogPillEl) {
+      const step = Number(heroesAstroluminogPillEl.dataset.astroluminogStep || '0') % 2;
+      heroesAstroluminogPillEl.dataset.astroluminogStep = String((step + 1) % 2);
+      heroesAstroluminogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstroluminographRotundaClaspSonnet(0);
+      const summary = '✦ 伙伴唤醒区每张角色卡均公开展示初始专属兵器名称与战斗特长，唤醒前即可清晰对比定位。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalAstroluminogPillEl = event.target.closest('[data-tactical-astroluminog-pill]');
+    if (tacticalAstroluminogPillEl) {
+      const step = Number(tacticalAstroluminogPillEl.dataset.astroluminogStep || '0') % 2;
+      tacticalAstroluminogPillEl.dataset.astroluminogStep = String((step + 1) % 2);
+      tacticalAstroluminogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstroluminographRotundaClaspSonnet(2);
+      const summary = '✦ 战术道具仅在《快乐biubiubiu》实战局内且库存大于零时才浮现立即施放按钮，大厅备货绝不空放浪费。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamAstroluminogPillEl = event.target.closest('[data-dream-astroluminog-pill]');
+    if (dreamAstroluminogPillEl) {
+      const step = Number(dreamAstroluminogPillEl.dataset.astroluminogStep || '0') % 2;
+      dreamAstroluminogPillEl.dataset.astroluminogStep = String((step + 1) % 2);
+      dreamAstroluminogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstroluminographRotundaClaspSonnet(5);
+      const summary = '✦ 解谜奇物仅在《掀起你的头盖骨》关卡进行中才呈现立即使用入口，非关卡状态下安心囤积零误耗。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesSpiculogPillEl = event.target.closest('[data-bones-spiculog-pill]');
+    if (bonesSpiculogPillEl) {
+      const step = Number(bonesSpiculogPillEl.dataset.spiculogStep || '0') % 2;
+      bonesSpiculogPillEl.dataset.spiculogStep = String((step + 1) % 2);
+      bonesSpiculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSpiculographPavilionClaspOde(0);
+      const summary = '✦ 骨片单档完成首次双倍核销后，该档卡面首充双倍角标立即自动收起并保留未首充档位提示。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustSpiculogPillEl = event.target.closest('[data-stardust-spiculog-pill]');
+    if (stardustSpiculogPillEl) {
+      const step = Number(stardustSpiculogPillEl.dataset.spiculogStep || '0') % 2;
+      stardustSpiculogPillEl.dataset.spiculogStep = String((step + 1) % 2);
+      stardustSpiculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSpiculographPavilionClaspOde(3);
+      const summary = '✦ 星砂各档独立记录首充权益状态，已领双倍档位自动切换为常驻赠额说明，清晰区分未购首充档。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutSpiculogPillEl = event.target.closest('[data-checkout-spiculog-pill]');
+    if (checkoutSpiculogPillEl) {
+      const step = Number(checkoutSpiculogPillEl.dataset.spiculogStep || '0') % 2;
+      checkoutSpiculogPillEl.dataset.spiculogStep = String((step + 1) % 2);
+      checkoutSpiculogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getSpiculographPavilionClaspOde(5);
+      const summary = '✦ 微信扫码支付核销成功的同一瞬间，二维码收银浮层自动关闭并在商城顶栏播报入账明细。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyHeliotachPillEl = event.target.closest('[data-daily-heliotach-pill]');
+    if (dailyHeliotachPillEl) {
+      const step = Number(dailyHeliotachPillEl.dataset.heliotachStep || '0') % 2;
+      dailyHeliotachPillEl.dataset.heliotachStep = String((step + 1) % 2);
+      dailyHeliotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliotachographBelfryClaspSonnet(0);
+      const summary = '✦ 每日星礼本轮已签收档位均显式标记完成对勾，与今日可领档、后续待领档形成三级视觉区分。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipHeliotachPillEl = event.target.closest('[data-vip-heliotach-pill]');
+    if (vipHeliotachPillEl) {
+      const step = Number(vipHeliotachPillEl.dataset.heliotachStep || '0') % 2;
+      vipHeliotachPillEl.dataset.heliotachStep = String((step + 1) % 2);
+      vipHeliotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliotachographBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾福利卡顶栏实时佩挂当前已解锁的最高尊享星阶徽章，每次跨档升级同帧点亮新阶位。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassHeliotachPillEl = event.target.closest('[data-starpass-heliotach-pill]');
+    if (starpassHeliotachPillEl) {
+      const step = Number(starpassHeliotachPillEl.dataset.heliotachStep || '0') % 2;
+      starpassHeliotachPillEl.dataset.heliotachStep = String((step + 1) % 2);
+      starpassHeliotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getHeliotachographBelfryClaspSonnet(5);
+      const summary = '✦ 星旅月卡今日津贴签收完成后按钮即时切换为已领锁定态，同时保留续期加购入口互不冲突。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesAstrotachPillEl = event.target.closest('[data-bundles-astrotach-pill]');
+    if (bundlesAstrotachPillEl) {
+      const step = Number(bundlesAstrotachPillEl.dataset.astrotachStep || '0') % 2;
+      bundlesAstrotachPillEl.dataset.astrotachStep = String((step + 1) % 2);
+      bundlesAstrotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAstrotachographBelvedereClaspCanticle(0);
+      const summary = '✦ 迈入 v350.0.0 整五十里程碑，精选礼包一次核销即刻同步注入《快乐biubiubiu》骨片与《掀起你的头盖骨》星砂。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopAstrotachPillEl = event.target.closest('[data-workshop-astrotach-pill]');
+    if (workshopAstrotachPillEl) {
+      const step = Number(workshopAstrotachPillEl.dataset.astrotachStep || '0') % 2;
+      workshopAstrotachPillEl.dataset.astrotachStep = String((step + 1) % 2);
+      workshopAstrotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAstrotachographBelvedereClaspCanticle(2);
+      const summary = '✦ 骨骼工坊单项技能升至顶格上限后，卡片按钮即时切换为已满级完成态，清晰指引转向其余技能。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersAstrotachPillEl = event.target.closest('[data-orders-astrotach-pill]');
+    if (ordersAstrotachPillEl) {
+      const step = Number(ordersAstrotachPillEl.dataset.astrotachStep || '0') % 2;
+      ordersAstrotachPillEl.dataset.astrotachStep = String((step + 1) % 2);
+      ordersAstrotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getAstrotachographBelvedereClaspCanticle(4);
+      const summary = '✦ 商城全程监听同源 storage 账本广播，即使在另一浏览器标签页完成核销，当前窗口亦实时同步刷新。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesCoronascopPillEl = event.target.closest('[data-heroes-coronascop-pill]');
+    if (heroesCoronascopPillEl) {
+      const step = Number(heroesCoronascopPillEl.dataset.coronascopStep || '0') % 2;
+      heroesCoronascopPillEl.dataset.coronascopStep = String((step + 1) % 2);
+      heroesCoronascopPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getCoronascopographRotundaClaspSonnet(0);
+      const summary = '✦ 伙伴唤醒列表中当前出战伙伴与其余已唤醒伙伴采用差异化徽标呈现，当前首发阵容一眼即辨。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalCoronascopPillEl = event.target.closest('[data-tactical-coronascop-pill]');
+    if (tacticalCoronascopPillEl) {
+      const step = Number(tacticalCoronascopPillEl.dataset.coronascopStep || '0') % 2;
+      tacticalCoronascopPillEl.dataset.coronascopStep = String((step + 1) % 2);
+      tacticalCoronascopPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getCoronascopographRotundaClaspSonnet(2);
+      const summary = '✦ 战术道具每张卡片右上角均常驻显示当前库存件数徽标，兑换或实战施放后同帧更新数字。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamCoronascopPillEl = event.target.closest('[data-dream-coronascop-pill]');
+    if (dreamCoronascopPillEl) {
+      const step = Number(dreamCoronascopPillEl.dataset.coronascopStep || '0') % 2;
+      dreamCoronascopPillEl.dataset.coronascopStep = String((step + 1) % 2);
+      dreamCoronascopPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getCoronascopographRotundaClaspSonnet(5);
+      const summary = '✦ 解谜奇物每张卡片顶栏实时映射随身邮包内对应奇物的当前余量，双入口数据零延迟对齐。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bonesPhotopolarPillEl = event.target.closest('[data-bones-photopolar-pill]');
+    if (bonesPhotopolarPillEl) {
+      const step = Number(bonesPhotopolarPillEl.dataset.photopolarStep || '0') % 2;
+      bonesPhotopolarPillEl.dataset.photopolarStep = String((step + 1) % 2);
+      bonesPhotopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getPhotopolarigraphPavilionClaspOde(0);
+      const summary = '✦ 骨片直充每张卡片同屏并列人民币实付单价与包含首充或常驻加赠在内的实得骨片总额，无需二次换算。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const stardustPhotopolarPillEl = event.target.closest('[data-stardust-photopolar-pill]');
+    if (stardustPhotopolarPillEl) {
+      const step = Number(stardustPhotopolarPillEl.dataset.photopolarStep || '0') % 2;
+      stardustPhotopolarPillEl.dataset.photopolarStep = String((step + 1) % 2);
+      stardustPhotopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getPhotopolarigraphPavilionClaspOde(3);
+      const summary = '✦ 星砂直充卡片正面同步标明人民币实付标价与当次可入账的星砂总数，选购解谜奇物预算一目了然。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const checkoutPhotopolarPillEl = event.target.closest('[data-checkout-photopolar-pill]');
+    if (checkoutPhotopolarPillEl) {
+      const step = Number(checkoutPhotopolarPillEl.dataset.photopolarStep || '0') % 2;
+      checkoutPhotopolarPillEl.dataset.photopolarStep = String((step + 1) % 2);
+      checkoutPhotopolarPillEl.setAttribute('aria-pressed', String(step === 0));
+      const ode = getPhotopolarigraphPavilionClaspOde(5);
+      const summary = '✦ 扫码途中点击返回或按 Esc 暂离收银浮层不会丢失原单记录，随时可在「订单」页查状态或继续核销。';
+      flashStatus(step === 1 ? summary : (ode || summary));
+      return;
+    }
+    const dailyPlageogPillEl = event.target.closest('[data-daily-plageog-pill]');
+    if (dailyPlageogPillEl) {
+      const step = Number(dailyPlageogPillEl.dataset.plageogStep || '0') % 2;
+      dailyPlageogPillEl.dataset.plageogStep = String((step + 1) % 2);
+      dailyPlageogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getPlageographBelfryClaspSonnet(0);
+      const summary = '✦ 每日星礼四日轮换轨道中今日当前可签收的档位自动点亮流金高亮边框，一眼定位当日免费福利。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const vipPlageogPillEl = event.target.closest('[data-vip-plageog-pill]');
+    if (vipPlageogPillEl) {
+      const step = Number(vipPlageogPillEl.dataset.plageogStep || '0') % 2;
+      vipPlageogPillEl.dataset.plageogStep = String((step + 1) % 2);
+      vipPlageogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getPlageographBelfryClaspSonnet(2);
+      const summary = '✦ 贵宾成长条旁同步展示当前累计额度与晋升下一星阶的精确差额，满阶后自动切换为尊享圆满标识。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const starpassPlageogPillEl = event.target.closest('[data-starpass-plageog-pill]');
+    if (starpassPlageogPillEl) {
+      const step = Number(starpassPlageogPillEl.dataset.plageogStep || '0') % 2;
+      starpassPlageogPillEl.dataset.plageogStep = String((step + 1) % 2);
+      starpassPlageogPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getPlageographBelfryClaspSonnet(5);
+      const summary = '✦ 星旅月卡激活期间在卡片顶栏状态徽章实时显示精确剩余有效天数，续期叠加后天数即刻同步顺延。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const bundlesSelenotachPillEl = event.target.closest('[data-bundles-selenotach-pill]');
+    if (bundlesSelenotachPillEl) {
+      const step = Number(bundlesSelenotachPillEl.dataset.selenotachStep || '0') % 2;
+      bundlesSelenotachPillEl.dataset.selenotachStep = String((step + 1) % 2);
+      bundlesSelenotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getSelenotachographBelvedereClaspCanticle(0);
+      const summary = '✦ 精选礼包每张卡面均将包含的骨片、星砂与补给内容拆分为独立可视化礼芯片逐项陈列，组合收益一目了然。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const workshopSelenotachPillEl = event.target.closest('[data-workshop-selenotach-pill]');
+    if (workshopSelenotachPillEl) {
+      const step = Number(workshopSelenotachPillEl.dataset.selenotachStep || '0') % 2;
+      workshopSelenotachPillEl.dataset.selenotachStep = String((step + 1) % 2);
+      workshopSelenotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getSelenotachographBelvedereClaspCanticle(2);
+      const summary = '✦ 骨骼工坊每项永久技能卡片均配有分段阶数格点条，每次升级同帧点亮最新格点并同步刷新上限对比。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const ordersSelenotachPillEl = event.target.closest('[data-orders-selenotach-pill]');
+    if (ordersSelenotachPillEl) {
+      const step = Number(ordersSelenotachPillEl.dataset.selenotachStep || '0') % 2;
+      ordersSelenotachPillEl.dataset.selenotachStep = String((step + 1) % 2);
+      ordersSelenotachPillEl.setAttribute('aria-pressed', String(step === 0));
+      const canticle = getSelenotachographBelvedereClaspCanticle(4);
+      const summary = '✦ 订单列表中未核销条目提供一键调出收银码与查单入口，已发放条目自动收起支付按钮防止同单重复付款。';
+      flashStatus(step === 1 ? summary : (canticle || summary));
+      return;
+    }
+    const heroesAstrogoniomPillEl = event.target.closest('[data-heroes-astrogoniom-pill]');
+    if (heroesAstrogoniomPillEl) {
+      const step = Number(heroesAstrogoniomPillEl.dataset.astrogoniomStep || '0') % 2;
+      heroesAstrogoniomPillEl.dataset.astrogoniomStep = String((step + 1) % 2);
+      heroesAstrogoniomPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstrogoniometerRotundaClaspSonnet(0);
+      const summary = '✦ 伙伴唤醒分区顶栏实时统计已唤醒人数与全员阵容总数之比，每次唤醒新伙伴同帧递增进度。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const tacticalAstrogoniomPillEl = event.target.closest('[data-tactical-astrogoniom-pill]');
+    if (tacticalAstrogoniomPillEl) {
+      const step = Number(tacticalAstrogoniomPillEl.dataset.astrogoniomStep || '0') % 2;
+      tacticalAstrogoniomPillEl.dataset.astrogoniomStep = String((step + 1) % 2);
+      tacticalAstrogoniomPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstrogoniometerRotundaClaspSonnet(2);
+      const summary = '✦ 战术道具每张卡片同时并列展示骨片兑换按钮与星砂兑换按钮，支持自由选用当前更充裕的货币补给。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
+    const dreamAstrogoniomPillEl = event.target.closest('[data-dream-astrogoniom-pill]');
+    if (dreamAstrogoniomPillEl) {
+      const step = Number(dreamAstrogoniomPillEl.dataset.astrogoniomStep || '0') % 2;
+      dreamAstrogoniomPillEl.dataset.astrogoniomStep = String((step + 1) % 2);
+      dreamAstrogoniomPillEl.setAttribute('aria-pressed', String(step === 0));
+      const sonnet = getAstrogoniometerRotundaClaspSonnet(5);
+      const summary = '✦ 解谜奇物每张卡片正面清晰列明在主线剧场与十大节日关卡中的具体辅助作用，无需展开二级弹窗。';
+      flashStatus(step === 1 ? summary : (sonnet || summary));
+      return;
+    }
     const commerceAstroPillEl = event.target.closest('[data-commerce-astro-pill]');
     if (commerceAstroPillEl) {
       const step = Number(commerceAstroPillEl.dataset.commerceAstroPill || '0') % 2;
       commerceAstroPillEl.dataset.commerceAstroPill = String((step + 1) % 2);
       commerceAstroPillEl.setAttribute('aria-pressed', String(step === 0));
       const anthem = getAstrographBelvedereHairpinAnthem(0);
-      const summary = '✦ 迈入 v280.0.0 里程碑版本，《掀起你的头盖骨》与《再活一局》共享同一本地星图账本与无障碍交互体系。';
+      const summary = '✦ 迈入 v280.0.0 里程碑版本，《掀起你的头盖骨》与《快乐biubiubiu》共享同一本地星图账本与无障碍交互体系。';
       flashStatus(step === 1 ? summary : (anthem || summary));
       return;
     }
@@ -4201,7 +4801,7 @@ export function createCommerceStore({
       starpassCrosstabPillEl.dataset.starpassCrosstabPill = String((step + 1) % 2);
       starpassCrosstabPillEl.setAttribute('aria-pressed', String(step === 0));
       const ode = getPyrheliometerRotundaClaspOde(2);
-      const summary = '✦ 同时打开《掀起你的头盖骨》与《再活一局》双页签时，月卡余期与今日津贴领取状态通过跨页签广播实时同步。';
+      const summary = '✦ 同时打开《掀起你的头盖骨》与《快乐biubiubiu》双页签时，月卡余期与今日津贴领取状态通过跨页签广播实时同步。';
       flashStatus(step === 1 ? summary : (ode || summary));
       return;
     }
@@ -4322,7 +4922,7 @@ export function createCommerceStore({
       const step = Number(vipSharedPillEl.dataset.vipSharedPill || '0') % 2;
       vipSharedPillEl.dataset.vipSharedPill = String((step + 1) % 2);
       const psalm = getCoelostatRotundaDropPsalm(4);
-      const summary = '✦ 在《再活一局》与《掀起你的头盖骨》任意一端发起并核销的订单金额自动合并计入同一贵宾进度。';
+      const summary = '✦ 在《快乐biubiubiu》与《掀起你的头盖骨》任意一端发起并核销的订单金额自动合并计入同一贵宾进度。';
       flashStatus(step === 1 ? summary : (psalm || summary));
       return;
     }
@@ -4754,7 +5354,7 @@ export function createCommerceStore({
       const step = Number(starpassSharedPillEl.dataset.starpassSharedPill || '0') % 2;
       starpassSharedPillEl.dataset.starpassSharedPill = String((step + 1) % 2);
       const verse = getTorquetumBridgeTasselVerse(5);
-      const summary = '✦ 九喵星旅月卡一次开通，《再活一局》与《掀起你的头盖骨》双游同时解锁伴飞与津贴。';
+      const summary = '✦ 九喵星旅月卡一次开通，《快乐biubiubiu》与《掀起你的头盖骨》双游同时解锁伴飞与津贴。';
       flashStatus(step === 1 ? summary : (verse || summary));
       return;
     }
@@ -4835,7 +5435,7 @@ export function createCommerceStore({
       const step = Number(stardustDoubleNoteEl.dataset.stardustDoubleNote || '0') % 2;
       stardustDoubleNoteEl.dataset.stardustDoubleNote = String((step + 1) % 2);
       const ballad = getAzimuthPavilionCuffBallad(4);
-      const summary = '✦ 星砂直充各档独立首充双倍，可自由兑换《再活一局》战术道具与《给明天的一封信》解谜奇物。';
+      const summary = '✦ 星砂直充各档独立首充双倍，可自由兑换《快乐biubiubiu》战术道具与《给明天的一封信》解谜奇物。';
       flashStatus(step === 1 ? summary : (ballad || summary));
       return;
     }
@@ -4921,7 +5521,7 @@ export function createCommerceStore({
     }
     if (event.key === 'Enter' || event.key === ' ') {
       if (event.isComposing || event.keyCode === 229) return;
-      const walletPill = event.target.closest?.('[data-wallet-pill],#commerce-title[data-commerce-heading],[data-daily-welfare-badge],[data-vip-welfare-badge],[data-starpass-emblem],[data-starpass-status],[data-starpass-heading],[data-starpass-subtitle],[data-commerce-sec-head],[data-commerce-sec-meta],[data-commerce-card-tag],[data-commerce-card-title],[data-commerce-card-sub],[data-skill-card-name],[data-skill-card-level],[data-skill-card-desc],[data-tactical-item-icon],[data-tactical-item-title],[data-tactical-item-desc],[data-dream-item-title],[data-dream-item-price],[data-dream-item-desc],[data-vip-progress-note],[data-hero-chip-title],[data-hero-chip-desc],[data-daily-entry-title],[data-vip-tier-title],[data-vip-tier-grants],[data-starpass-imm-label],[data-starpass-daily-label],[data-orders-sec-head],[data-orders-empty-note],[data-order-row-title],[data-order-row-status],[data-commerce-card-price],[data-checkout-title],[data-checkout-help-note],[data-checkout-scan-hint],[data-checkout-price-label],[data-checkout-merchant-note],[data-orders-legacy-head],[data-checkout-big-amount],[data-checkout-order-no],[data-orders-legacy-badge],[data-orders-legacy-title],[data-orders-legacy-orderno],[data-tactical-item-badge],[data-dream-item-icon],[data-order-row-orderno],[data-grant-chip-pill],[data-order-row-payer],[data-checkout-qr-fallback],[data-vip-bar-track],[data-skill-card-pips],[data-checkout-qr-img],[data-daily-step-day],[data-bundles-sec-head],[data-bundles-sec-meta],[data-commerce-brand-badge],[data-orders-refresh-hint],[data-checkout-security-pill],[data-daily-streak-pill],[data-starpass-cycle-note],[data-checkout-channel-pill],[data-vip-benefit-note],[data-workshop-sync-note],[data-checkout-storage-pill],[data-hero-roster-note],[data-tactical-sync-note],[data-dream-pouch-note],[data-bundles-double-note],[data-bones-double-note],[data-stardust-double-note],[data-commerce-card-sync],[data-daily-reset-note],[data-order-row-sync],[data-skill-card-sync],[data-tactical-item-sync],[data-dream-item-sync],[data-vip-tier-note],[data-hero-chip-sync],[data-orders-legacy-note],[data-starpass-pet-note],[data-checkout-qr-refresh-note],[data-checkout-currency-note],[data-commerce-wallet-hint],[data-orders-merchant-pill],[data-order-side-note],[data-starpass-imm-note],[data-starpass-daily-note],[data-starpass-buy-note],[data-commerce-card-merchant],[data-checkout-head-badge],[data-checkout-actions-note],[data-skill-card-cap],[data-tactical-item-mode],[data-dream-item-mode],[data-daily-free-pill],[data-vip-verify-pill],[data-starpass-shared-pill],[data-bones-instant-pill],[data-hero-chip-weapon],[data-stardust-instant-pill],[data-commerce-card-vip],[data-bundles-vip-pill],[data-checkout-vip-pill],[data-commerce-jubilee-pill],[data-workshop-smart-pill],[data-orders-recovery-pill],[data-commerce-wallet-lock],[data-tactical-trial-pill],[data-dream-safe-pill],[data-skill-card-persist],[data-tactical-item-persist],[data-dream-item-persist],[data-daily-cycle-pill],[data-vip-multi-pill],[data-starpass-extend-pill],[data-order-row-vip],[data-checkout-qr-safe-pill],[data-checkout-idempotent-pill],[data-commerce-card-perm],[data-bundles-flex-pill],[data-bones-carry-pill],[data-stardust-carry-pill],[data-tactical-dual-pill],[data-dream-festival-pill],[data-skill-card-trial],[data-hero-roster-pill],[data-hero-chip-meta],[data-daily-shared-pill],[data-vip-tier-perm],[data-starpass-vip-pill],[data-orders-local-pill],[data-order-side-keep],[data-orders-legacy-safe],[data-commerce-offline-pill],[data-commerce-wallet-persist],[data-workshop-instant-pill],[data-starpass-offline-pill],[data-tactical-item-hotkey],[data-dream-item-pouch],[data-checkout-head-direct],[data-checkout-exact-pill],[data-checkout-crosstab-pill],[data-commerce-card-nofee],[data-daily-keep-pill],[data-vip-shared-pill],[data-starpass-norenew-pill],[data-starpass-imm-perm],[data-skill-card-nolvloss],[data-tactical-item-nocd],[data-dream-item-instant],[data-checkout-perm-pill],[data-bones-direct-pill],[data-dream-nocd-pill],[data-orders-idemp-pill],[data-starpass-daily-perm],[data-starpass-crosstab-pill],[data-workshop-nofee-pill],[data-commerce-card-crosstab],[data-daily-offline-pill],[data-vip-nodecay-pill],[data-bundles-perm-pill],[data-hero-perm-pill],[data-stardust-direct-pill],[data-skill-card-nocd],[data-hero-chip-offline],[data-checkout-nofee-pill],[data-vip-instant-pill],[data-vip-tier-direct],[data-checkout-head-manual],[data-tactical-item-offline],[data-dream-item-offline],[data-order-side-nofee],[data-commerce-direct-pill],[data-commerce-wallet-nocap],[data-checkout-instant-pill],[data-starpass-atomic-pill],[data-bundles-atomic-pill],[data-orders-atomic-pill],[data-bones-atomic-pill],[data-workshop-atomic-pill],[data-tactical-atomic-pill],[data-hero-atomic-pill],[data-stardust-atomic-pill],[data-dream-atomic-pill],[data-commerce-card-atomic],[data-daily-atomic-pill],[data-vip-atomic-pill],[data-starpass-spec-pill],[data-checkout-spec-pill],[data-checkout-atomic-pill],[data-skill-card-atomic],[data-order-row-snap],[data-orders-legacy-snap],[data-commerce-astro-pill],[data-commerce-wallet-astro],[data-checkout-head-astro],[data-hero-chip-radio],[data-tactical-item-radio],[data-dream-item-radio],[data-vip-tier-magneto],[data-starpass-imm-magneto],[data-checkout-qr-magneto],[data-daily-helio-pill],[data-workshop-helio-pill],[data-orders-helio-pill],[data-vip-pyrgeo-pill],[data-bundles-pyrgeo-pill],[data-skill-card-pyrgeo],[data-bones-aethrio-pill],[data-stardust-aethrio-pill],[data-tactical-aethrio-pill],[data-hero-cyano-pill],[data-dream-cyano-pill],[data-checkout-cyano-pill],[data-commerce-card-diaphano],[data-order-side-diaphano],[data-orders-legacy-diaphano],[data-commerce-droso-pill],[data-starpass-droso-pill],[data-checkout-droso-pill],[data-commerce-wallet-atmo],[data-hero-chip-atmo],[data-checkout-atmo-pill],[data-commerce-erio-pill],[data-starpass-erio-pill],[data-checkout-head-erio],[data-starpass-daily-koni],[data-tactical-item-koni],[data-dream-item-koni],[data-vip-tier-scint],[data-order-row-scint],[data-checkout-qr-scint],[data-daily-chrono-pill],[data-vip-chrono-pill],[data-starpass-chrono-pill],[data-bundles-nepho-pill],[data-workshop-nepho-pill],[data-orders-nepho-pill],[data-heroes-seleno-pill],[data-tactical-seleno-pill],[data-dream-seleno-pill],[data-bones-astromic-pill],[data-stardust-astromic-pill],[data-checkout-astromic-pill],[data-daily-baro-pill],[data-vip-baro-pill],[data-starpass-baro-pill],[data-bundles-anemo-pill],[data-workshop-anemo-pill],[data-orders-anemo-pill],[data-heroes-hygro-pill],[data-tactical-hygro-pill],[data-dream-hygro-pill],[data-bones-thermo-pill],[data-stardust-thermo-pill],[data-checkout-thermo-pill],[data-daily-pluvio-pill],[data-vip-pluvio-pill],[data-starpass-pluvio-pill],[data-bundles-actino-pill],[data-workshop-actino-pill],[data-orders-actino-pill],[data-heroes-solari-pill],[data-tactical-solari-pill],[data-dream-solari-pill],[data-bones-albedo-pill],[data-stardust-albedo-pill],[data-checkout-albedo-pill],[data-daily-pyrano-pill],[data-vip-pyrano-pill],[data-starpass-pyrano-pill],[data-bundles-ceilo-pill],[data-workshop-ceilo-pill],[data-orders-ceilo-pill],[data-heroes-transmisso-pill],[data-tactical-transmisso-pill],[data-dream-transmisso-pill],[data-bones-lux-pill],[data-stardust-lux-pill],[data-checkout-lux-pill],[data-daily-ozono-pill],[data-vip-ozono-pill],[data-starpass-ozono-pill],[data-bundles-aerosol-pill],[data-workshop-aerosol-pill],[data-orders-aerosol-pill],[data-heroes-psychro-pill],[data-tactical-psychro-pill],[data-dream-psychro-pill],[data-bones-evapori-pill],[data-stardust-evapori-pill],[data-checkout-evapori-pill],[data-daily-barocyclo-pill],[data-vip-barocyclo-pill],[data-starpass-barocyclo-pill],[data-bundles-electro-pill],[data-workshop-electro-pill],[data-orders-electro-pill],[data-heroes-kerauno-pill],[data-tactical-kerauno-pill],[data-dream-kerauno-pill],[data-bones-meteorospec-pill],[data-stardust-meteorospec-pill],[data-checkout-meteorospec-pill],[data-daily-aurora-pill],[data-vip-aurora-pill],[data-starpass-aurora-pill],[data-bundles-magnetom-pill],[data-workshop-magnetom-pill],[data-orders-magnetom-pill],[data-heroes-iono-pill],[data-tactical-iono-pill],[data-dream-iono-pill],[data-bones-coronam-pill],[data-stardust-coronam-pill],[data-checkout-coronam-pill],[data-daily-spectropolar-pill],[data-vip-spectropolar-pill],[data-starpass-spectropolar-pill],[data-bundles-refractom-pill],[data-workshop-refractom-pill],[data-orders-refractom-pill],[data-heroes-pyrheliog-pill],[data-tactical-pyrheliog-pill],[data-dream-pyrheliog-pill],[data-bones-interferog-pill],[data-stardust-interferog-pill],[data-checkout-interferog-pill],[data-daily-bolideg-pill],[data-vip-bolideg-pill],[data-starpass-bolideg-pill],[data-bundles-zodiacog-pill],[data-workshop-zodiacog-pill],[data-orders-zodiacog-pill],[data-heroes-tellurog-pill],[data-tactical-tellurog-pill],[data-dream-tellurog-pill],[data-bones-selenopolar-pill],[data-stardust-selenopolar-pill],[data-checkout-selenopolar-pill],[data-daily-heliopolar-pill],[data-vip-heliopolar-pill],[data-starpass-heliopolar-pill],[data-bundles-cosmog-pill],[data-workshop-cosmog-pill],[data-orders-cosmog-pill],[data-heroes-echelleg-pill],[data-tactical-echelleg-pill],[data-dream-echelleg-pill],[data-bones-astropolar-pill],[data-stardust-astropolar-pill],[data-checkout-astropolar-pill],[data-daily-zeemanog-pill],[data-vip-zeemanog-pill],[data-starpass-zeemanog-pill],[data-bundles-chronomicrom-pill],[data-workshop-chronomicrom-pill],[data-orders-chronomicrom-pill],[data-heroes-heliometrog-pill],[data-tactical-heliometrog-pill],[data-dream-heliometrog-pill],[data-bones-dopplerog-pill],[data-stardust-dopplerog-pill],[data-checkout-dopplerog-pill],[data-daily-etalonog-pill],[data-vip-etalonog-pill],[data-starpass-etalonog-pill],[data-bundles-chromospherog-pill],[data-workshop-chromospherog-pill],[data-orders-chromospherog-pill]');
+      const walletPill = event.target.closest?.('[data-wallet-pill],#commerce-title[data-commerce-heading],[data-daily-welfare-badge],[data-vip-welfare-badge],[data-starpass-emblem],[data-starpass-status],[data-starpass-heading],[data-starpass-subtitle],[data-commerce-sec-head],[data-commerce-sec-meta],[data-commerce-card-tag],[data-commerce-card-title],[data-commerce-card-sub],[data-skill-card-name],[data-skill-card-level],[data-skill-card-desc],[data-tactical-item-icon],[data-tactical-item-title],[data-tactical-item-desc],[data-dream-item-title],[data-dream-item-price],[data-dream-item-desc],[data-vip-progress-note],[data-hero-chip-title],[data-hero-chip-desc],[data-daily-entry-title],[data-vip-tier-title],[data-vip-tier-grants],[data-starpass-imm-label],[data-starpass-daily-label],[data-orders-sec-head],[data-orders-empty-note],[data-order-row-title],[data-order-row-status],[data-commerce-card-price],[data-checkout-title],[data-checkout-help-note],[data-checkout-scan-hint],[data-checkout-price-label],[data-checkout-merchant-note],[data-orders-legacy-head],[data-checkout-big-amount],[data-checkout-order-no],[data-orders-legacy-badge],[data-orders-legacy-title],[data-orders-legacy-orderno],[data-tactical-item-badge],[data-dream-item-icon],[data-order-row-orderno],[data-grant-chip-pill],[data-order-row-payer],[data-checkout-qr-fallback],[data-vip-bar-track],[data-skill-card-pips],[data-checkout-qr-img],[data-daily-step-day],[data-bundles-sec-head],[data-bundles-sec-meta],[data-commerce-brand-badge],[data-orders-refresh-hint],[data-checkout-security-pill],[data-daily-streak-pill],[data-starpass-cycle-note],[data-checkout-channel-pill],[data-vip-benefit-note],[data-workshop-sync-note],[data-checkout-storage-pill],[data-hero-roster-note],[data-tactical-sync-note],[data-dream-pouch-note],[data-bundles-double-note],[data-bones-double-note],[data-stardust-double-note],[data-commerce-card-sync],[data-daily-reset-note],[data-order-row-sync],[data-skill-card-sync],[data-tactical-item-sync],[data-dream-item-sync],[data-vip-tier-note],[data-hero-chip-sync],[data-orders-legacy-note],[data-starpass-pet-note],[data-checkout-qr-refresh-note],[data-checkout-currency-note],[data-commerce-wallet-hint],[data-orders-merchant-pill],[data-order-side-note],[data-starpass-imm-note],[data-starpass-daily-note],[data-starpass-buy-note],[data-commerce-card-merchant],[data-checkout-head-badge],[data-checkout-actions-note],[data-skill-card-cap],[data-tactical-item-mode],[data-dream-item-mode],[data-daily-free-pill],[data-vip-verify-pill],[data-starpass-shared-pill],[data-bones-instant-pill],[data-hero-chip-weapon],[data-stardust-instant-pill],[data-commerce-card-vip],[data-bundles-vip-pill],[data-checkout-vip-pill],[data-commerce-jubilee-pill],[data-workshop-smart-pill],[data-orders-recovery-pill],[data-commerce-wallet-lock],[data-tactical-trial-pill],[data-dream-safe-pill],[data-skill-card-persist],[data-tactical-item-persist],[data-dream-item-persist],[data-daily-cycle-pill],[data-vip-multi-pill],[data-starpass-extend-pill],[data-order-row-vip],[data-checkout-qr-safe-pill],[data-checkout-idempotent-pill],[data-commerce-card-perm],[data-bundles-flex-pill],[data-bones-carry-pill],[data-stardust-carry-pill],[data-tactical-dual-pill],[data-dream-festival-pill],[data-skill-card-trial],[data-hero-roster-pill],[data-hero-chip-meta],[data-daily-shared-pill],[data-vip-tier-perm],[data-starpass-vip-pill],[data-orders-local-pill],[data-order-side-keep],[data-orders-legacy-safe],[data-commerce-offline-pill],[data-commerce-wallet-persist],[data-workshop-instant-pill],[data-starpass-offline-pill],[data-tactical-item-hotkey],[data-dream-item-pouch],[data-checkout-head-direct],[data-checkout-exact-pill],[data-checkout-crosstab-pill],[data-commerce-card-nofee],[data-daily-keep-pill],[data-vip-shared-pill],[data-starpass-norenew-pill],[data-starpass-imm-perm],[data-skill-card-nolvloss],[data-tactical-item-nocd],[data-dream-item-instant],[data-checkout-perm-pill],[data-bones-direct-pill],[data-dream-nocd-pill],[data-orders-idemp-pill],[data-starpass-daily-perm],[data-starpass-crosstab-pill],[data-workshop-nofee-pill],[data-commerce-card-crosstab],[data-daily-offline-pill],[data-vip-nodecay-pill],[data-bundles-perm-pill],[data-hero-perm-pill],[data-stardust-direct-pill],[data-skill-card-nocd],[data-hero-chip-offline],[data-checkout-nofee-pill],[data-vip-instant-pill],[data-vip-tier-direct],[data-checkout-head-manual],[data-tactical-item-offline],[data-dream-item-offline],[data-order-side-nofee],[data-commerce-direct-pill],[data-commerce-wallet-nocap],[data-checkout-instant-pill],[data-starpass-atomic-pill],[data-bundles-atomic-pill],[data-orders-atomic-pill],[data-bones-atomic-pill],[data-workshop-atomic-pill],[data-tactical-atomic-pill],[data-hero-atomic-pill],[data-stardust-atomic-pill],[data-dream-atomic-pill],[data-commerce-card-atomic],[data-daily-atomic-pill],[data-vip-atomic-pill],[data-starpass-spec-pill],[data-checkout-spec-pill],[data-checkout-atomic-pill],[data-skill-card-atomic],[data-order-row-snap],[data-orders-legacy-snap],[data-commerce-astro-pill],[data-commerce-wallet-astro],[data-checkout-head-astro],[data-hero-chip-radio],[data-tactical-item-radio],[data-dream-item-radio],[data-vip-tier-magneto],[data-starpass-imm-magneto],[data-checkout-qr-magneto],[data-daily-helio-pill],[data-workshop-helio-pill],[data-orders-helio-pill],[data-vip-pyrgeo-pill],[data-bundles-pyrgeo-pill],[data-skill-card-pyrgeo],[data-bones-aethrio-pill],[data-stardust-aethrio-pill],[data-tactical-aethrio-pill],[data-hero-cyano-pill],[data-dream-cyano-pill],[data-checkout-cyano-pill],[data-commerce-card-diaphano],[data-order-side-diaphano],[data-orders-legacy-diaphano],[data-commerce-droso-pill],[data-starpass-droso-pill],[data-checkout-droso-pill],[data-commerce-wallet-atmo],[data-hero-chip-atmo],[data-checkout-atmo-pill],[data-commerce-erio-pill],[data-starpass-erio-pill],[data-checkout-head-erio],[data-starpass-daily-koni],[data-tactical-item-koni],[data-dream-item-koni],[data-vip-tier-scint],[data-order-row-scint],[data-checkout-qr-scint],[data-daily-chrono-pill],[data-vip-chrono-pill],[data-starpass-chrono-pill],[data-bundles-nepho-pill],[data-workshop-nepho-pill],[data-orders-nepho-pill],[data-heroes-seleno-pill],[data-tactical-seleno-pill],[data-dream-seleno-pill],[data-bones-astromic-pill],[data-stardust-astromic-pill],[data-checkout-astromic-pill],[data-daily-baro-pill],[data-vip-baro-pill],[data-starpass-baro-pill],[data-bundles-anemo-pill],[data-workshop-anemo-pill],[data-orders-anemo-pill],[data-heroes-hygro-pill],[data-tactical-hygro-pill],[data-dream-hygro-pill],[data-bones-thermo-pill],[data-stardust-thermo-pill],[data-checkout-thermo-pill],[data-daily-pluvio-pill],[data-vip-pluvio-pill],[data-starpass-pluvio-pill],[data-bundles-actino-pill],[data-workshop-actino-pill],[data-orders-actino-pill],[data-heroes-solari-pill],[data-tactical-solari-pill],[data-dream-solari-pill],[data-bones-albedo-pill],[data-stardust-albedo-pill],[data-checkout-albedo-pill],[data-daily-pyrano-pill],[data-vip-pyrano-pill],[data-starpass-pyrano-pill],[data-bundles-ceilo-pill],[data-workshop-ceilo-pill],[data-orders-ceilo-pill],[data-heroes-transmisso-pill],[data-tactical-transmisso-pill],[data-dream-transmisso-pill],[data-bones-lux-pill],[data-stardust-lux-pill],[data-checkout-lux-pill],[data-daily-ozono-pill],[data-vip-ozono-pill],[data-starpass-ozono-pill],[data-bundles-aerosol-pill],[data-workshop-aerosol-pill],[data-orders-aerosol-pill],[data-heroes-psychro-pill],[data-tactical-psychro-pill],[data-dream-psychro-pill],[data-bones-evapori-pill],[data-stardust-evapori-pill],[data-checkout-evapori-pill],[data-daily-barocyclo-pill],[data-vip-barocyclo-pill],[data-starpass-barocyclo-pill],[data-bundles-electro-pill],[data-workshop-electro-pill],[data-orders-electro-pill],[data-heroes-kerauno-pill],[data-tactical-kerauno-pill],[data-dream-kerauno-pill],[data-bones-meteorospec-pill],[data-stardust-meteorospec-pill],[data-checkout-meteorospec-pill],[data-daily-aurora-pill],[data-vip-aurora-pill],[data-starpass-aurora-pill],[data-bundles-magnetom-pill],[data-workshop-magnetom-pill],[data-orders-magnetom-pill],[data-heroes-iono-pill],[data-tactical-iono-pill],[data-dream-iono-pill],[data-bones-coronam-pill],[data-stardust-coronam-pill],[data-checkout-coronam-pill],[data-daily-spectropolar-pill],[data-vip-spectropolar-pill],[data-starpass-spectropolar-pill],[data-bundles-refractom-pill],[data-workshop-refractom-pill],[data-orders-refractom-pill],[data-heroes-pyrheliog-pill],[data-tactical-pyrheliog-pill],[data-dream-pyrheliog-pill],[data-bones-interferog-pill],[data-stardust-interferog-pill],[data-checkout-interferog-pill],[data-daily-bolideg-pill],[data-vip-bolideg-pill],[data-starpass-bolideg-pill],[data-bundles-zodiacog-pill],[data-workshop-zodiacog-pill],[data-orders-zodiacog-pill],[data-heroes-tellurog-pill],[data-tactical-tellurog-pill],[data-dream-tellurog-pill],[data-bones-selenopolar-pill],[data-stardust-selenopolar-pill],[data-checkout-selenopolar-pill],[data-daily-heliopolar-pill],[data-vip-heliopolar-pill],[data-starpass-heliopolar-pill],[data-bundles-cosmog-pill],[data-workshop-cosmog-pill],[data-orders-cosmog-pill],[data-heroes-echelleg-pill],[data-tactical-echelleg-pill],[data-dream-echelleg-pill],[data-bones-astropolar-pill],[data-stardust-astropolar-pill],[data-checkout-astropolar-pill],[data-daily-zeemanog-pill],[data-vip-zeemanog-pill],[data-starpass-zeemanog-pill],[data-bundles-chronomicrom-pill],[data-workshop-chronomicrom-pill],[data-orders-chronomicrom-pill],[data-heroes-heliometrog-pill],[data-tactical-heliometrog-pill],[data-dream-heliometrog-pill],[data-bones-dopplerog-pill],[data-stardust-dopplerog-pill],[data-checkout-dopplerog-pill],[data-daily-etalonog-pill],[data-vip-etalonog-pill],[data-starpass-etalonog-pill],[data-bundles-chromospherog-pill],[data-workshop-chromospherog-pill],[data-orders-chromospherog-pill],[data-heroes-aberratog-pill],[data-tactical-aberratog-pill],[data-dream-aberratog-pill],[data-bones-nutatog-pill],[data-stardust-nutatog-pill],[data-checkout-nutatog-pill],[data-daily-libratog-pill],[data-vip-libratog-pill],[data-starpass-libratog-pill],[data-bundles-precessiog-pill],[data-workshop-precessiog-pill],[data-orders-precessiog-pill],[data-heroes-occultog-pill],[data-tactical-occultog-pill],[data-dream-occultog-pill],[data-bones-granulog-pill],[data-stardust-granulog-pill],[data-checkout-granulog-pill],[data-daily-faculog-pill],[data-vip-faculog-pill],[data-starpass-faculog-pill],[data-bundles-asteroseismog-pill],[data-workshop-asteroseismog-pill],[data-orders-asteroseismog-pill],[data-heroes-astroluminog-pill],[data-tactical-astroluminog-pill],[data-dream-astroluminog-pill],[data-bones-spiculog-pill],[data-stardust-spiculog-pill],[data-checkout-spiculog-pill],[data-daily-heliotach-pill],[data-vip-heliotach-pill],[data-starpass-heliotach-pill],[data-bundles-astrotach-pill],[data-workshop-astrotach-pill],[data-orders-astrotach-pill],[data-heroes-coronascop-pill],[data-tactical-coronascop-pill],[data-dream-coronascop-pill],[data-bones-photopolar-pill],[data-stardust-photopolar-pill],[data-checkout-photopolar-pill],[data-daily-plageog-pill],[data-vip-plageog-pill],[data-starpass-plageog-pill],[data-bundles-selenotach-pill],[data-workshop-selenotach-pill],[data-orders-selenotach-pill],[data-heroes-astrogoniom-pill],[data-tactical-astrogoniom-pill],[data-dream-astrogoniom-pill]');
       if (walletPill) {
         event.preventDefault();
         walletPill.click();

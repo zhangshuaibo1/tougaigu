@@ -1,259 +1,845 @@
-/* The arena fills the entire upper sky; navigation & HUD dock cleanly at bottom-left so forward 3D sightlines stay unobstructed. */
-body.survivor-play{height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 18%,#0e1638,#030510 78%)}
-.survivor-play #arena{inset:0 0 var(--shell-bottom) 0;border:0;border-radius:0;background:#050816;box-shadow:none}
+/* 极光星海圣域：零遮挡微胶囊折叠 HUD、无限星章剧情播报、角色武器圣物精雕美化与横竖屏全幅操控样式 */
+body.survivor-play{--bg:#071230;--panel:#101f4c;--panel2:#162a63;--line:rgba(134,198,255,.26);--ink:#f4f8ff;--muted:#9cbbe6;--orange:#ffc252;--orange2:#ffe492;--mint:#64f0c8;--purple:#7ed8ff;--red:#ff5c7c;height:100dvh;overflow:hidden;background:radial-gradient(circle at 52% 20%,#16357a 0%,#0b1944 46%,#04091b 88%);color:var(--ink)}
+body.survivor-play:before{display:none}
+.survivor-play #arena{inset:0 0 var(--shell-bottom) 0;border:0;border-radius:0;background:#071230;box-shadow:none}
 
-/* Dock shared navigation shell cleanly at bottom-left above corporate footer (zero top occlusion) */
-.survivor-play .game-shell{top:auto;left:14px;right:auto;bottom:calc(var(--shell-bottom) + 10px);transform:none;width:max-content;max-width:calc(100vw - 356px);height:40px;padding:4px 7px;gap:5px;border-radius:13px;background:linear-gradient(180deg,rgba(16,24,54,.88),rgba(10,15,35,.93));border:1px solid #88c4ff3b;box-shadow:0 10px 26px #02051499,inset 0 1px 0 #dceeff24;backdrop-filter:blur(14px)}
-.survivor-play .game-shell button{min-height:30px;border-radius:8px}
+/* 现代焦点可见性与模态滚动隔离 */
+.survivor-play :is(button,a,input,[tabindex]):focus-visible{outline:2px solid #84dcff;outline-offset:2px}
+.survivor-play dialog:modal{overscroll-behavior:contain}
+.survivor-play dialog::backdrop{background:rgba(4,9,26,.68);backdrop-filter:blur(10px);overflow:hidden;overscroll-behavior:contain}
+.survivor-play :is(h1,h2,h3){text-wrap:balance}
+
+/* 折叠态极简导航胶囊（全端右上角停靠，默认仅保留 [账号] [菜单图标] [暂停]，彻底清空左下角） */
+.survivor-play .game-shell{transform:none;width:max-content;max-width:calc(100vw - 28px);height:54px;padding:4px;gap:5px;border-radius:18px;background:rgba(9,18,46,.82);border:1px solid #8ed0ff36;box-shadow:0 6px 16px #02061866,inset 0 1px 0 #e4f3ff1f;backdrop-filter:blur(8px);transition:background .18s ease,border-color .18s ease}
+body.survivor-play .game-shell{top:max(6px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));left:auto;bottom:auto;z-index:65}
+.survivor-play .game-shell button{min-width:40px;min-height:40px;border-radius:13px}
+body.survivor-play:not(.shell-expanded) .game-shell :is(.shell-brand,.shell-game-tabs,.shell-divider,.shell-profile,.shell-fold-btn span){display:none!important}
+body.survivor-play:not(.shell-expanded) .game-shell .shell-actions>:not(.shell-pause):not(.shell-account-btn):not(.shell-fold-btn){display:none!important}
+body.survivor-play.shell-expanded .game-shell{height:auto;min-height:36px;padding:6px 8px;gap:6px;border-radius:14px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(14,27,66,.95),rgba(8,16,42,.98));border-color:#8ed0ff66;box-shadow:0 16px 38px #020618cc,inset 0 1px 0 #e4f3ff30}
+body.survivor-play.shell-expanded .game-shell button{border-radius:10px;min-height:40px}
+.survivor-play .shell-account-btn,.survivor-play .shell-fold-btn{padding:0 9px;font-size:13px;font-weight:650;color:#e8f3ff;white-space:nowrap;display:inline-flex;align-items:center;gap:3.5px}
+.survivor-play .shell-fold-btn{min-width:24px;justify-content:center;padding:0 6px}
+.survivor-play .shell-account-btn svg,.survivor-play .shell-fold-btn svg{width:18px;height:18px;color:#8ad8ff}
+.survivor-play .shell-account-btn.is-authed{color:#ffe59a;background:rgba(255,216,107,.13);border:1px solid #ffd86b47}
+.survivor-play .shell-account-btn.is-authed svg{color:#ffd86b}
+.survivor-play .shell-fold-btn.is-open{background:rgba(126,216,255,.16);color:#9ee8ff}
 .survivor-play .shell-game-tabs{padding:2px;gap:3px;border-radius:9px}
 .survivor-play .shell-game-tab{height:28px;padding:0 9px;font-size:11.5px;border-radius:7px}
 .survivor-play .shell-tab-mark{width:15px;height:15px}
 .survivor-play .shell-tab-mark svg{width:14px;height:14px}
 .survivor-play .shell-divider{height:18px}
-.survivor-play .game-shell .shell-profile{padding:2px 6px;gap:6px}
+.survivor-play .game-shell .shell-profile{flex:none;padding:2px 6px;gap:6px}
 .survivor-play .shell-avatar{width:24px;height:24px}
 .survivor-play .shell-avatar svg{width:18px;height:18px}
 .survivor-play .shell-identity{gap:1px}
 .survivor-play .shell-role{font-size:11px}
 .survivor-play .shell-progress{font-size:9px}
 .survivor-play .shell-profile-label{display:none}
-.survivor-play .shell-actions{margin-left:0;gap:2px}
+.survivor-play .shell-actions{margin-left:0;gap:3px;flex-wrap:wrap}
 .survivor-play .game-shell .shell-labeled-action{padding:0 7px;font-size:11px}
-.survivor-play .shell-labeled-action svg{width:14px;height:14px}
-.survivor-play .game-shell .shell-icon-action{width:30px}
-.survivor-play .game-shell .shell-icon-action svg{width:16px;height:16px}
+.survivor-play .game-shell .shell-labeled-action svg{width:16px;height:16px}
+body.survivor-play.shell-expanded .game-shell .shell-help-action{display:flex}
+body.survivor-play.shell-expanded .game-shell .shell-help-action svg{display:block}
+body.survivor-play.shell-expanded .game-shell .shell-actions{min-width:0;flex-shrink:1}
+body.survivor-play.shell-expanded .hud-corner-left{visibility:hidden}
+.survivor-play .game-shell .shell-icon-action{width:40px}
+.survivor-play .game-shell .shell-icon-action svg{width:19px;height:19px}
 
-/* Bottom-Left Unified Battle HUD Cluster (stacks upward only when contextual banners appear) */
-.survivor-play .hud-corner-left{position:absolute;z-index:6;top:auto;left:14px;bottom:58px;width:min(302px,calc(100vw - 356px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
-.survivor-play .hud-status-card{width:100%;padding:8px 11px 7px;border-radius:14px;background:linear-gradient(165deg,#101a3ede,#0a112be8);border:1px solid #8cc4ff3d;box-shadow:0 10px 26px #0206168c,inset 0 1px 0 #dceeff21;backdrop-filter:blur(10px);transition:border-color .25s ease,box-shadow .25s ease}
-.survivor-play .hud-status-card.is-low-hp{border-color:#ff597899;box-shadow:0 10px 26px #02061699,0 0 18px #ff4d6d40,inset 0 1px 0 #ffccd62e}
-.survivor-play .battle-hud{position:static;inset:auto;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;width:100%}
-.survivor-play .battle-hud #pause-button{display:none}
-.survivor-play .hud-center{grid-column:1;grid-row:1;display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;box-shadow:none;text-align:left;text-shadow:none}
-.survivor-play .hud-center strong{order:-1;font-size:17px;line-height:1.1;font-weight:700;letter-spacing:.5px;color:#f5f8ff;font-variant-numeric:tabular-nums}
-.survivor-play .hud-center>span,.survivor-play .hud-center small{display:inline;font-size:10px;letter-spacing:.25px;color:#9fc6f5}
-.survivor-play .hud-center small{color:#7da4d8}
-.survivor-play .hud-right{grid-column:2;grid-row:1;justify-self:end;display:inline-flex;flex-direction:row;align-items:baseline;gap:9px;background:none;border:0;padding:0;box-shadow:none;font-size:10px;color:#9eb6dc;white-space:nowrap;font-variant-numeric:tabular-nums}
-.survivor-play .hud-right b{font-size:13px;margin-left:3px;color:#ffe08a}
-.survivor-play .hud-left{grid-column:1/-1;grid-row:2;width:100%;gap:8px}
-.survivor-play .hud-left .health-block{width:100%;background:none;border:0;padding:0;box-shadow:none}
-.survivor-play .health-block>div:first-child{font-size:10.5px;font-variant-numeric:tabular-nums}
-.survivor-play .health-track{height:7px;margin-top:4px;border-radius:99px;background:linear-gradient(180deg,#141d3f,#222e5c);border-color:#88beff40;box-shadow:inset 0 1px 3px #050817b3}
-.survivor-play .health-track i{background:linear-gradient(180deg,#ff85a2,#ff4d6d);box-shadow:0 0 12px #ff6e8e80;transition:width .16s cubic-bezier(.22,1,.36,1)}
+/* 生命、经验共用一组刻度，下拉查看本局技能和星域。 */
+.survivor-play .hud-corner-left{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+body.survivor-play #hud-corner-left{top:max(6px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));right:auto;bottom:auto;max-width:calc(100vw - 190px)}
+.survivor-play #battle-tutorial{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);color:#f6f9ff;background:#081635c9;border-radius:22px;padding:6px 15px;font-size:13px;text-align:center;white-space:nowrap;border:1px solid #b6dfff33;pointer-events:none}
+.survivor-play .hud-status-card{width:max-content;max-width:100%;padding:5px 9px 5px 5px;border-radius:18px;background:linear-gradient(115deg,#0d2143ed,#081532b8);border:1px solid #96d3ff47;box-shadow:0 4px 14px #02071b59,inset 0 1px 0 #e6f4ff17;backdrop-filter:blur(10px);pointer-events:auto}
+.survivor-play .hud-corner-left.is-expanded .hud-status-card{background:#0a1434f5;border-color:#8fd0ff59}
+.survivor-play .hud-status-card.is-low-hp{border-color:#ff6080b8;box-shadow:0 4px 14px #02071b80,0 0 12px #ff4d6d47}
+.hud-micro-bar{display:grid;align-items:center;gap:4px 12px;grid-template-columns:44px 122px auto auto;grid-template-rows:repeat(2,20px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#roster-button{grid-row:1/3;position:relative;overflow:hidden;width:44px;height:44px;border-radius:14px;background:radial-gradient(circle at 50% 10%,#83c9ef,#203369);border:1px solid #ffe3a4a3;cursor:pointer;padding:0}
+#hero-avatar{width:50px;height:auto;position:absolute;top:0;left:-4px}
+#roster-button:hover{border-color:#fff}
+.survivor-play .battle-hud{display:contents}
+.survivor-play .battle-hud :is(#pause-button,#hero-name,#wave-label,#battle-mode,.hud-right),.survivor-play .xp-hud #xp-label{display:none}
+.survivor-play .hud-left,.survivor-play .xp-hud{position:static;grid-column:2;display:block;width:100%;margin:0;padding:0;pointer-events:none}
+.survivor-play .hud-left{grid-row:1}
+.survivor-play .hud-left .health-block,.survivor-play .xp-hud{display:grid;grid-template-columns:45px minmax(0,1fr);align-items:center;gap:5px;color:#ffdd83;font-size:12px;letter-spacing:0;font-weight:700;width:100%}
+.survivor-play .health-block .health-meta{display:flex;align-items:center;gap:4px;color:#fff;font-size:13px}
+.survivor-play .health-block svg{width:13px;height:13px;color:#ff6482}
+.survivor-play .health-block b{font-size:13px;letter-spacing:0}
+.survivor-play .health-track,.survivor-play .xp-hud>div{height:6px;margin:0;border-radius:6px;background:#324666;border:none;overflow:hidden;box-shadow:inset 0 1px 2px #0005}
+.survivor-play .health-track i,.survivor-play .xp-hud i{display:block;height:100%;transition:width .15s ease;border-radius:6px}
+.survivor-play .health-track i{background:linear-gradient(90deg,#ff5374,#ffad86)}
+.survivor-play .xp-hud{grid-row:2}
+.survivor-play .xp-hud i{background:linear-gradient(90deg,#faae34,#ffe478)}
+.survivor-play .hud-center{grid-column:3;grid-row:1;display:flex;justify-content:center;align-items:center;padding:0;background:none;border:0}
+.survivor-play .hud-center strong{font:700 14px/1.2 ui-monospace,monospace;color:#f4f9ff;letter-spacing:0}
+.chapter-pill{grid-column:3;grid-row:2;text-align:center;font-size:11px;font-weight:600;color:#9ee8ff}
+.chapter-pill.is-dawn{color:#ffe694}
+.hud-quick-toggles{display:flex;gap:4px;grid-column:4;grid-row:1/3;align-items:center}
+.hud-chip-btn{height:36px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:#cfdefa;background:#253b64;border:1px solid #8ac8ff33}
+.hud-chip-btn:hover{color:#fff;border-color:#9ed8ff80}
+.hud-chip-btn.is-on{color:#281908;background:linear-gradient(180deg,#ffe188,#f5ad4e);border-color:#ffe79ecc}
+.hud-chip-btn.is-icon{width:32px;padding:0;font-size:14px}
+.hud-corner-left.is-expanded #hud-fold-btn{transform:rotate(180deg);color:#ffe494;border-color:#ffd87566}
 
-.survivor-play .xp-hud{position:static;inset:auto;display:flex;align-items:center;gap:7px;margin-top:6px;padding:5px 0 0;border-top:1px solid #88beff1f;background:none;border-radius:0;font-size:9px;color:#b8cef0;font-variant-numeric:tabular-nums}
-.survivor-play .xp-hud>div{height:5px;background:#141d3f;border-radius:99px;box-shadow:inset 0 1px 2px #050817b3}
-.survivor-play .xp-hud i{background:linear-gradient(90deg,#ffbe3d,#ffe869);box-shadow:0 0 10px #ffe0558c;transition:width .16s cubic-bezier(.22,1,.36,1)}
+/* 折叠抽屉详情（默认隐藏，点击 ▾ 才展开） */
+.survivor-play .hud-fold-drawer{margin-top:5px;padding-top:5px;border-top:1px solid #8cc8ff26;display:flex;flex-direction:column;gap:5px;width:min(288px,calc(100vw - 36px))}
+.survivor-play .hud-drawer-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 7px;font-size:9.5px;color:#b8d2f4;font-variant-numeric:tabular-nums}
+.survivor-play .hud-chapter-tag{font-size:9.5px;font-weight:700;color:#ffe294}
+.survivor-play .hud-biome-tag{font-size:9.5px;font-weight:650;color:#8ef2c8}
+.survivor-play .hud-link-btn{font-size:10px;font-weight:700;color:#ffe28c;padding:1px 6px;border-radius:6px;background:rgba(255,216,117,.12);border:1px solid #ffd87542}
+.survivor-play .hud-link-btn:hover{background:rgba(255,216,117,.22)}
+.survivor-play .milestone-hud{display:flex;align-items:center;gap:7px;margin:0;font-size:9.5px;color:#8fc7ff;font-variant-numeric:tabular-nums}
+.survivor-play .milestone-hud>span{white-space:nowrap;font-weight:600}
+.survivor-play .milestone-track{flex:1;height:3.5px;border-radius:99px;background:#101c42;overflow:hidden}
+.survivor-play .milestone-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#52c8ff,#9ef0ff);transition:width .24s ease}
+.survivor-play .milestone-hud.is-boss{color:#ffd0da}
+.survivor-play .milestone-hud.is-boss .milestone-track i{background:linear-gradient(90deg,#ff4d6d,#ffb85c)}
 
-/* Active Upgrades, Shrine/Combo Pills, Boss Bar, Announcements & Tutorial stacked cleanly at bottom-left */
-.survivor-play .active-upgrades{position:static!important;inset:auto!important;display:flex;flex-wrap:wrap;gap:5px;max-width:100%;pointer-events:auto}
+.survivor-play .active-upgrades{position:static!important;inset:auto!important;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;pointer-events:auto}
+.survivor-play .shrine-detail-list{display:flex;flex-wrap:wrap;gap:4px;max-height:30dvh;overflow:auto;overscroll-behavior:contain}
+.survivor-play .shrine-detail-list[hidden]{display:none!important}
 .survivor-play .active-upgrades:empty{display:none}
-.survivor-play .active-upgrade{width:28px;height:28px;border-radius:8px;font-size:14px;background:#111b40d9;border-color:#8ac4ff45;box-shadow:0 4px 12px #05091d66;transition:transform .16s ease,border-color .2s ease}
-.survivor-play .active-upgrade:hover{transform:translateY(-1px);border-color:#9ed4ff99}
-.survivor-play .active-upgrade.is-evolved{background:linear-gradient(145deg,#332512e6,#1a2148eb);border-color:#ffd86bcc;color:#ffe688;box-shadow:0 0 14px #ffc84d45,inset 0 1px 0 #fff4c24d}
-.survivor-play .active-upgrade>small{font-size:7.5px;right:3px}
+.survivor-play .active-upgrade{width:25px;height:25px;border-radius:7px;font-size:12.5px;color:var(--up-col,var(--orange2));background:rgba(16,29,69,.86);border-color:#8ecaff47;box-shadow:inset 0 1px 0 #ffffff1a}
+.survivor-play .active-upgrade.is-evolved{background:linear-gradient(145deg,#382712eb,#1b2452f0);border-color:#ffd86bd9;color:#ffe88f;box-shadow:0 0 10px #ffd46838}
+.survivor-play .active-upgrade>small{font-size:7px;right:2px;font-variant-numeric:tabular-nums}
 
-.survivor-play .shrine-combo-hud{position:static;inset:auto;transform:none;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;width:100%;pointer-events:none}
+/* 超薄半透明事件胶囊、圣物增益与首领微缩血条（左上角左对齐，与右上角登录胶囊彻底分离） */
+.survivor-play .shrine-combo-hud{position:static;inset:auto;transform:none;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px;max-width:274px;pointer-events:none}
 .survivor-play .shrine-combo-hud[hidden]{display:none!important}
-.survivor-play .shrine-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.2px;background:#131d44e6;border:1px solid #8cc8ff55;color:#eef6ff;box-shadow:0 6px 16px #04081a88;backdrop-filter:blur(8px)}
-.survivor-play .shrine-pill.is-frenzy{background:linear-gradient(90deg,#4a2618eb,#2b1838eb);border-color:#ffb84daa;color:#ffe4a0;box-shadow:0 0 14px #ff9e3d55}
-.survivor-play .shrine-pill.is-combo{background:linear-gradient(90deg,#2a1f4eeb,#18244ceb);border-color:#ffd86b99;color:#ffe999}
-.survivor-play .shrine-pill.is-combo.is-epic{background:linear-gradient(90deg,#4f2a1aeb,#321d52eb);border-color:#ffe066dd;color:#fff3b0;box-shadow:0 0 16px #ffb84d59}
+.survivor-play .shrine-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(12,22,56,.77);border:1px solid #8ecaff42;color:#eef6ff;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.survivor-play .shrine-pill.is-frenzy{background:rgba(68,34,20,.64);border-color:#ffb84d99;color:#ffe6a6}
+.survivor-play .shrine-pill.is-combo{background:rgba(34,28,74,.6);border-color:#ffd86b88;color:#ffea9f}
 .survivor-play .shrine-pill.is-shrine{border-color:var(--shrine-col,#ffe27a);color:#fff6dc}
+.survivor-play .shrine-pill.is-relic-buff{background:linear-gradient(90deg,rgba(48,36,16,.74),rgba(18,34,74,.78));border-color:var(--shrine-col,#ffd468);color:#fff8dc;box-shadow:0 0 10px #ffd4682b}
 
-.survivor-play #boss-hud{position:static;inset:auto;transform:none;width:100%;text-align:left;background:#24142ee6;backdrop-filter:blur(10px);border:1px solid #ff6b8466;border-radius:12px;padding:6px 11px;box-shadow:0 8px 20px #0406168c}
-.survivor-play #boss-hud span{font-size:11px;letter-spacing:.8px;color:#ffd0da;font-weight:700}
-.survivor-play #boss-hud>div{height:6px;margin-top:5px;background:linear-gradient(180deg,#16132b,#251836);border:1px solid #ff6b8466;box-shadow:inset 0 1px 2px #00000099}
-.survivor-play #boss-fill{background:linear-gradient(90deg,#ff3b5c,#ff8c5a,#ffd66b);box-shadow:0 0 14px #ff4d6d99;transition:width .14s cubic-bezier(.22,1,.36,1)}
+.survivor-play #boss-hud{position:static;inset:auto;transform:none;width:min(224px,58vw);display:grid;gap:3px;text-align:left;background:rgba(34,14,44,.56);backdrop-filter:blur(6px);border:1px solid #ff6b8454;border-radius:11px;padding:4px 8px}
+.survivor-play #boss-hud span{font-size:9.5px;letter-spacing:.2px;color:#ffd8e0;font-weight:700;white-space:nowrap}
+.survivor-play #boss-hud>div:not(.boss-hud-head){width:100%;height:3.5px;margin:0;border-radius:99px;background:#19122b;border:0}
+.survivor-play #boss-fill{background:linear-gradient(90deg,#ff3b5c,#ff8c5a,#ffd66b);transition:width .14s ease}
 
-.survivor-play #battle-announcement{position:static;inset:auto;display:none;max-width:100%;padding:5px 11px;border-radius:11px;background:linear-gradient(90deg,#261e4aeb,#141d42e6);border:1px solid #ffd87573;font-size:12px;font-weight:700;color:#ffe69c;text-align:left;text-shadow:0 1px 6px #0009;box-shadow:0 6px 18px #0306168c;opacity:1}
-.survivor-play #battle-announcement.visible{display:block}
+.survivor-play #battle-announcement{position:static;inset:auto;display:none;max-width:min(248px,64vw);padding:2px 8px;border-radius:999px;background:rgba(16,28,68,.56);border:1px solid #ffd87559;font-size:10px;font-weight:700;color:#ffe9a8;text-align:left;text-shadow:0 1px 4px #000a;backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
+.survivor-play #battle-announcement.visible{display:inline-block}
 
-.survivor-play #battle-tutorial{position:static;inset:auto;transform:none;max-width:100%;white-space:normal;line-height:1.45;text-align:left;color:#eef5ff;font-size:10.5px;letter-spacing:.2px;background:#111b40db;backdrop-filter:blur(10px);border:1px solid #88c2ff42;border-radius:11px;padding:5px 10px;box-shadow:0 6px 18px #04071880;transition:opacity .4s}
+/* 非阻断无限星章剧情条带（仅使用合成层 transform / opacity 过渡并遵循 prefers-reduced-motion） */
+.survivor-play .stage-story-banner{display:grid;gap:1.5px;max-width:min(380px,80vw);padding:9px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(14,28,70,.72),rgba(28,22,60,.72));border:1px solid #ffd87566;box-shadow:0 8px 20px #02061873,inset 0 1px 0 #fff6dc26;backdrop-filter:blur(8px);pointer-events:none;opacity:1;transform:translateY(0)}
+.survivor-play .stage-story-banner[hidden]{display:none!important}
+.survivor-play .stage-story-title{font-size:13px;font-weight:800;letter-spacing:.2px;color:#ffe596}
+.survivor-play .stage-story-line{font-size:12px;line-height:1.38;color:#e4f0ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+ .survivor-play .stage-story-banner.is-visible{animation:story-banner-enter .26s cubic-bezier(.22,1,.36,1) both}
+ .survivor-play .skill-button.is-ready{animation:skill-halo-breathe 2.6s ease-in-out infinite}
+}
+@keyframes story-banner-enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes skill-halo-breathe{0%,100%{box-shadow:0 6px 18px #03061680,0 0 12px #ffd45240}50%{box-shadow:0 6px 20px #03061699,0 0 20px #ffe07878}}
 
-/* Bottom-Right Tactical Quickbar & Dash Control */
-.survivor-play .battle-bottom{left:auto;right:16px;bottom:12px;align-items:center;justify-content:flex-end;gap:8px}
-.survivor-play .dash-button{width:70px;height:70px;border-radius:22px;background:radial-gradient(circle at 36% 28%,#6cc6ff45,#121c44e6);border-color:#88d0ff99;box-shadow:0 5px 0 #0c1433ee,0 12px 28px #03061699,inset 0 1px 0 #d8f0ff59;transition:transform .12s ease,border-color .2s ease,box-shadow .2s ease}
-.survivor-play .dash-button.is-ready{border-color:#9ee8ffcc;box-shadow:0 5px 0 #0c1433ee,0 12px 28px #03061699,0 0 16px #7ed8ff40,inset 0 1px 0 #e6f7ff73}
-.survivor-play .dash-button:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #0c1433ee,0 6px 14px #03061699}
-.survivor-play .joystick{left:14px;bottom:56px;background:radial-gradient(circle at 38% 32%,#84c8ff26,#0e1638c7);border-color:#88c8ff59;box-shadow:0 10px 24px #04071773,inset 0 1px 0 #ffffff2e}
-.survivor-play .joystick span{background:radial-gradient(circle at 35% 30%,#eef7ffd9,#6caef099);box-shadow:0 4px 10px #05091b80,inset 0 1px 0 #ffffff80}
-.survivor-play .toast{left:14px;right:auto;bottom:calc(var(--shell-bottom) + 56px);transform:translateY(14px);text-align:left;max-width:min(380px,calc(100vw - 28px))}
+/* 右下角视角胶囊 + 战术道具 + 觉醒战技 + 冲刺集群 */
+.survivor-play .battle-bottom{left:auto;right:14px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:6px}
+.survivor-play .battle-action-row{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.survivor-play .camera-control-bar{display:inline-flex;align-items:center;gap:4px;pointer-events:auto}
+.survivor-play .cam-pill-btn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 12px;border-radius:999px;background:rgba(12,24,58,.54);border:1px solid #8fd2ff3d;color:#e6f3ff;font-size:12px;font-weight:650;backdrop-filter:blur(8px);transition:border-color .16s ease,background .16s ease}
+.survivor-play .cam-pill-btn:hover{border-color:#a8e2ff99;background:rgba(20,40,94,.8)}
+.survivor-play .cam-pill-btn svg{width:17px;height:17px;color:#7ee0ff}
+.survivor-play .cam-pill-btn kbd{margin:0 0 0 2px;padding:0 3.5px;border-radius:4px;font-size:8px;background:#0d1a42;border:1px solid #8ecaff3d;color:#b8d8ff}
+.survivor-play .cam-pill-btn.is-reset{border-color:#ffd87573;color:#ffe69e;background:rgba(42,32,20,.72)}
+
+.survivor-play .tactical-slot{border-radius:12px;background:linear-gradient(155deg,rgba(18,34,78,.78),rgba(10,19,46,.88));border:1px solid #8ccaff4d;box-shadow:0 5px 14px #02061873,inset 0 1px 0 #e6f4ff24;transition:transform .14s ease,border-color .18s ease}
+.survivor-play .tactical-slot:hover{border-color:#ffd875a6;transform:translateY(-1px)}
+.survivor-play .battle-tactical-bar[hidden]{display:none}
+@media(max-width:640px){
+ .survivor-play .battle-action-row{flex-wrap:wrap;max-width:min(225px,calc(100vw - 102px))}
+ .survivor-play .battle-tactical-bar{order:-1;justify-content:flex-end;width:100%;margin:0 0 4px;flex-wrap:wrap}
+ .survivor-play .tactical-slot{width:44px;min-width:44px;padding:4px}
+ .survivor-play .tactical-slot span{white-space:normal;line-height:1.2}
+}
+.survivor-play.reduced-motion :is(#arena,.prep-dialog,.game-shell) *{animation:none;transition:none}
+.survivor-play .skill-button{position:relative;overflow:hidden;width:68px;height:68px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(circle at 36% 26%,rgba(255,216,102,.34),rgba(38,24,62,.76));border:1.5px solid #ffd86b8c;color:#fff6dc;box-shadow:0 6px 16px #0306167a,inset 0 1px 0 #fff4c84d;backdrop-filter:blur(6px);pointer-events:auto;transition:transform .12s ease,border-color .2s ease}
+.survivor-play .skill-button svg{width:21px;height:21px;color:#ffe066;z-index:1}
+.survivor-play .skill-button>span{font-size:12px;font-weight:750;line-height:1.1;z-index:1;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.survivor-play .skill-button>small{font-size:10px;font-weight:700;color:#ffe49c;z-index:1;font-variant-numeric:tabular-nums}
+.survivor-play .skill-button i{position:absolute;inset:0;background:rgba(10,16,44,.76);transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+.survivor-play .skill-button.is-ready{border-color:#ffe484eb;box-shadow:0 6px 18px #03061680,0 0 14px #ffd4524d}
+.survivor-play .skill-button.is-awakened{background:radial-gradient(circle at 36% 24%,rgba(255,232,128,.5),rgba(78,24,72,.84));border-color:#fff2a8;color:#fffdf0}
+.survivor-play .skill-button.is-awakened svg{color:#fff6b8}
+.survivor-play .skill-button:focus-visible,.survivor-play .dash-button:focus-visible{outline:2px solid #ffe888;outline-offset:3px}
+.survivor-play .skill-button:active{transform:scale(.94)}
+.survivor-play .dash-button{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(102,206,255,.3),rgba(14,26,64,.72));border:1.5px solid #8ed4ff94;color:#f2f8ff;box-shadow:0 6px 18px #0306167a,inset 0 1px 0 #e0f4ff4d;backdrop-filter:blur(6px);transition:transform .12s ease,border-color .2s ease}
+.survivor-play .dash-button svg{width:19px;height:19px}
+.survivor-play .dash-button>span{font-size:13px}
+.survivor-play .dash-button>small{font-size:10px}
+.survivor-play .dash-button i{background:rgba(10,24,66,.72)}
+.survivor-play .dash-button.is-ready{border-color:#a6ecffd9;box-shadow:0 6px 18px #03061680,0 0 14px #7ed8ff40}
+.survivor-play .dash-button:active{transform:scale(.94)}
+
+/* 左半屏动态浮动触控摇杆（闲置极淡不挡左下视野，触控激活高亮）与右上角轻提示 */
+.survivor-play .joystick{left:18px;bottom:20px;width:72px;height:72px;background:radial-gradient(circle at 38% 32%,rgba(132,200,255,.10),rgba(10,20,48,.28));border:1px solid rgba(140,202,255,.24);box-shadow:none;opacity:.22;transition:opacity .16s ease}
+.survivor-play .joystick.is-active{opacity:.92;border-color:#9ee4ffab;box-shadow:0 0 16px #7ed8ff38}
+.survivor-play .joystick span{left:18px;top:18px;width:34px;height:34px;background:radial-gradient(circle at 35% 30%,#f0f8ffd9,#6db2f499);box-shadow:0 2px 6px #05091b66}
+.survivor-play .toast{top:max(40px,calc(env(safe-area-inset-top,0px) + 36px));left:max(10px,env(safe-area-inset-left,0px));right:auto;bottom:auto;transform:translateY(-8px);text-align:left;padding:6px 12px;font-size:11px;max-width:min(320px,calc(100vw - 24px));background:rgba(14,26,62,.92);border-color:#8cc8ff52;color:#eef6ff}
 .survivor-play .toast.show{transform:translateY(0)}
+.survivor-play .game-dialog>.toast{top:auto;bottom:calc(15dvh + env(safe-area-inset-bottom,0px));left:50%;width:max-content;max-width:min(390px,82vw);translate:-50% 0;pointer-events:none;text-align:center;font-size:13px}
 
-/* Dialogs, Lobby, Workshop & Journal */
-.survivor-play .game-dialog{border-radius:22px;background:linear-gradient(155deg,#1a2448,#111730 72%);border-color:#7cb4ff4d;box-shadow:0 34px 100px #02040fc7,inset 0 1px 0 #d8ecff24}
+/* 玻璃拟态星海弹窗基底 */
+.survivor-play .game-dialog{border-radius:20px;background:linear-gradient(158deg,#162552 0%,#0e1736 68%,#0a1128 100%);border:1px solid #84c2ff4d;box-shadow:0 28px 84px #020512d9,inset 0 1px 0 #e2f2ff29;color:#f2f7ff;overflow-x:hidden}
 .survivor-play .game-dialog>p:empty{display:none}
-.survivor-play .dialog-kicker{display:none}
-.survivor-play .game-dialog h2{font-size:25px}
+.survivor-play .dialog-kicker{font-size:10px;letter-spacing:2.2px;color:#8ad8ff;font-weight:700}
+.survivor-play .game-dialog h2{font-size:22px;color:#f7fbff}
 .survivor-play .compact-dialog>h2{margin-top:0}
-.prep-dialog{width:880px;padding:25px 28px 28px;text-align:left;max-height:calc(100dvh - 38px)}
+.survivor-play .primary-button{background:linear-gradient(180deg,#ffd478,#f4a64c);color:#26180d;box-shadow:0 3px 0 #9c5d27,0 10px 24px #f4a64c33;border-radius:12px}
+.survivor-play .primary-button:hover{background:linear-gradient(180deg,#ffe094,#f8b562);transform:translateY(-1px)}
+.survivor-play .secondary-button{background:rgba(22,36,80,.78);border-color:#84c0ff45;color:#d6e8ff;border-radius:11px}
+.survivor-play .secondary-button:hover{background:rgba(33,53,112,.88);border-color:#9ed2ff80;color:#ffffff}
+.survivor-play .compact-btn{min-height:34px;padding:6px 12px;font-size:11.5px;margin-left:auto}
+
+/* 备战弹窗（角色与模式 / 骨骼工坊 / 档案与排行） */
+.prep-dialog{scroll-padding-block:64px 94px;width:min(980px,calc(100vw - 24px));padding:18px 22px;text-align:left;max-height:calc(100dvh - 24px)}
 .prep-dialog #lobby{overflow:visible}
-.prep-heading{position:relative;display:flex;gap:18px;align-items:center;padding:0 42px 18px 0}
-.prep-heading h1{font-size:25px;letter-spacing:.5px;line-height:1.2;margin-top:4px}
-.prep-eyebrow{color:var(--muted);font-size:10px;letter-spacing:1px}
-.prep-heading .wallet{margin-left:auto}
-.prep-heading .dialog-close{right:-5px;top:0}
-.prep-nav{display:flex;gap:7px;padding:5px;background:#10162e;border-radius:12px;margin-bottom:22px}
-.prep-nav .nav-link{padding:9px 16px;font-size:12px;flex:1;border-radius:8px;text-align:center}
-.prep-nav .nav-link.active{background:#283669;color:#ffe299}
+.prep-heading{position:relative;display:flex;gap:10px;align-items:center;padding:0 40px 12px 0;flex-wrap:wrap}
+.prep-brand-head{display:flex;align-items:center;gap:11px}
+.prep-brand-logo{border-radius:12px;filter:drop-shadow(0 6px 14px #03071980)}
+.prep-heading h1{font-size:21px;letter-spacing:.3px;line-height:1.15;margin-top:2px}
+.prep-eyebrow{color:#8eb4e6;font-size:10px;letter-spacing:1.1px;font-weight:600}
+.prep-account-pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(24,42,96,.78);border:1px solid #88c8ff47;color:#dcecff;font-size:11.5px;font-weight:650}
+.prep-account-pill svg{width:14px;height:14px;color:#8ad8ff}
+.prep-account-pill.is-authed{background:linear-gradient(180deg,rgba(56,46,24,.78),rgba(24,38,84,.88));border-color:#ffd87573;color:#ffe59a}
+.prep-account-pill.is-authed svg{color:#ffd86b}
+.prep-heading .wallet{background:rgba(14,24,56,.86);border-color:#86c2ff42;padding:6px 10px 6px 12px}
+.prep-heading .wallet b{color:#ffe08a;font-variant-numeric:tabular-nums}
+.prep-heading .dialog-close{right:0;top:-2px;color:#9bbbe6}
+.prep-nav{display:flex;position:sticky;top:-18px;z-index:4;gap:6px;padding:4px;background:#0b132c;border:1px solid #7ebaff29;border-radius:12px;margin-bottom:14px}
+.prep-nav .nav-link{padding:7px 12px;font-size:12px;flex:1;border-radius:9px;text-align:center;color:#9eb9e2;font-weight:600}
+.prep-nav .nav-link:hover{color:#eef6ff;background:rgba(36,58,120,.38)}
+.prep-nav .nav-link.active{background:linear-gradient(180deg,#253c7d,#1b2c5e);color:#ffe49c;box-shadow:inset 0 1px 0 #ffffff24,0 4px 12px #04081c66}
 .prep-nav .nav-link.active:after{display:none}
 .prep-dialog .page-shell{padding:0;max-width:none}
-.prep-dialog .mode-tabs{width:100%;margin:0;gap:6px}
-.prep-dialog .mode-tab{flex:1;justify-content:center;padding:10px;font-size:12px}
-.prep-mode{padding:17px 1px 22px}
-.prep-dialog .prep-mode h2{margin:0 0 6px;font-size:19px}
-.prep-mode p{font-size:12px;color:#b8c8e8}
-.prep-mode small{display:block;margin-top:4px;color:#899ac0;font-size:10px}
-.prep-dialog .section-heading{margin-bottom:12px}
-.prep-dialog .section-heading h2{font-size:15px}
-.prep-dialog .character-card{grid-template-columns:55px 1fr;padding:12px;min-height:112px}
-.prep-dialog .character-card canvas{width:55px;height:70px;filter:drop-shadow(0 8px 12px #04081c80)}
-.prep-daily{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #3c4d8055}
-.prep-daily>div{display:flex;gap:12px;align-items:center}
-.prep-daily small{color:var(--muted);font-size:10px}
-.prep-daily b{font-weight:500;font-size:11px;color:#c5d2eb}
-.prep-goal{padding:17px 0 7px}
-.prep-start{display:flex;gap:15px;align-items:center;justify-content:space-between;padding-top:12px}
-.prep-start>p{font-size:10px;color:var(--muted);max-width:250px}
-.prep-start .play-button{height:48px;min-width:178px;width:auto;padding:10px 16px;align-items:center;border-radius:10px;box-shadow:none;grid-template-columns:1fr 22px}
-.prep-start .play-button>span{font-size:14px;letter-spacing:0}
-.prep-tools{display:flex;align-items:center;gap:17px;margin-top:21px;padding-top:13px;border-top:1px solid #38497866}
-.prep-tools>span{font-size:9px;margin-left:auto;color:#8e9ec2;display:flex;align-items:center;gap:5px}
-.prep-tools .icon-btn{width:28px;height:28px}
-.prep-section-title{margin:0 0 13px!important;font-size:19px!important}
-.prep-dialog .info-banner{font-size:11px;padding:12px 14px}
-.prep-dialog .workshop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.prep-dialog .workshop-card{padding:16px;border-radius:12px}
-.prep-dialog .workshop-icon{width:33px;height:33px;font-size:20px;margin-bottom:12px}
-.prep-dialog .workshop-card h2{font-size:16px;margin:0}
-.prep-dialog .workshop-card p{font-size:10px;margin-bottom:11px}
-.prep-dialog .purchase-button{font-size:10px;padding:9px}
-.prep-dialog .evolution-guide{padding:25px 0 0}
-.prep-dialog .recipe-grid{gap:10px}
-.prep-dialog .recipe-grid article{padding:16px;background:linear-gradient(155deg,#1d2850cc,#141b38e6);border-color:#84beff36;box-shadow:0 6px 16px #04071759,inset 0 1px 0 #e6f2ff1a}
-.prep-dialog .recipe-grid h3{font-size:14px}
-.prep-profile{display:flex;gap:14px;align-items:center;margin-bottom:20px}
-.prep-profile-symbol{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;color:#ffe08c;background:#263361;font-size:27px}
-.prep-dialog .prep-profile h2{font-size:21px;margin:0 0 5px}
-.prep-profile p{font-size:11px;color:var(--muted)}
-.prep-dialog .stat-card{padding:16px}
-.prep-dialog .stat-card>b{font-size:26px}
-.prep-dialog .achievement-grid{gap:10px}
-.prep-dialog .achievement-card{padding:14px}
-.prep-dialog .achievement-card p{min-height:40px}
-.prep-dialog .enemy-grid{padding-bottom:0;grid-template-columns:repeat(2,1fr)}
-.prep-dialog .journal-heading{margin-top:25px}
-.prep-dialog .character-card,.prep-dialog .workshop-card,.survivor-play .upgrade-option{box-shadow:0 8px 20px #04071766,inset 0 1px 0 #dceeff1c;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-.prep-dialog .character-card:hover{transform:translateY(-2px);border-color:#96ccff80;box-shadow:0 14px 28px #0407178c,0 0 18px #7ec8ff24,inset 0 1px 0 #dceeff30}
-.prep-dialog .character-card.selected{border-color:#ffd86bb8;box-shadow:0 12px 26px #070d2680,0 0 0 1px #ffd46b73,0 0 22px #ffc84d2b,inset 0 1px 0 #fff3d438}
-.prep-dialog .workshop-card:hover{transform:translateY(-2px);border-color:#96ccff73;box-shadow:0 14px 28px #04071788,inset 0 1px 0 #e6f2ff2e}
-.prep-dialog .enemy-card{align-items:center;transition:transform .18s ease,border-color .2s ease,box-shadow .2s ease}
-.prep-dialog .enemy-card:hover{transform:translateY(-2px);border-color:#ff7a9273;box-shadow:0 12px 24px #0406148c}
-.prep-dialog .enemy-avatar{position:relative;width:54px;height:54px;border-radius:14px;background:radial-gradient(circle at 38% 30%,#2c396e,#141b38);border:1px solid #7eb6ff4d;box-shadow:inset 0 1px 0 #ffffff24,0 6px 14px #04061480;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
-.prep-dialog .enemy-card:hover .enemy-avatar{border-color:#ff8ea299;box-shadow:inset 0 1px 0 #ffffff33,0 0 16px #ff4d6d33,0 6px 14px #04061499}
-.prep-dialog .enemy-avatar canvas{width:54px;height:54px;display:block;filter:drop-shadow(0 5px 8px #04061499)}
-.prep-dialog .enemy-avatar canvas[hidden],.prep-dialog .enemy-glyph[hidden]{display:none}
-.survivor-play .upgrade-option:hover{transform:translateY(-2px);border-color:#ffd87599;box-shadow:0 14px 30px #03061699,0 0 20px #ffd87524,inset 0 1px 0 #fff7e238}
 
-@media(max-width:960px){
- .survivor-play .shell-identity,.survivor-play .shell-help-action span,.survivor-play .shell-divider{display:none}
- .survivor-play .game-shell .shell-help-action{padding:0 6px}
-}
-@media(pointer:coarse) and (min-width:641px){
- .survivor-play .joystick{left:14px;bottom:58px;width:96px;height:96px}
- .survivor-play .joystick span{left:26px;top:26px}
- .survivor-play .hud-corner-left{left:14px;bottom:162px;width:min(276px,calc(100vw - 340px))}
-}
-@media(max-width:640px){
- .survivor-play #arena{inset:0 0 var(--shell-bottom) 0;border-radius:0}
- .survivor-play .game-shell{top:auto;left:8px;right:8px;bottom:calc(var(--shell-bottom) + 6px);transform:none;width:auto;max-width:none;height:38px;padding:3px 5px;gap:3px;border-radius:11px;justify-content:space-between}
- .survivor-play .shell-game-tab{height:26px;padding:0 6px;font-size:10px}
- .survivor-play .game-shell .shell-labeled-action{padding:0 5px;min-width:26px;font-size:10px}
- .survivor-play .game-shell .shell-icon-action{width:26px;min-height:28px}
- .survivor-play .joystick{left:10px;bottom:50px;width:88px;height:88px}
- .survivor-play .joystick span{left:22px;top:22px;width:42px;height:42px}
- .survivor-play .hud-corner-left{left:10px;bottom:146px;width:min(228px,calc(100vw - 20px));gap:4px}
- .survivor-play .hud-status-card{padding:6px 9px}
- .survivor-play .hud-center strong{font-size:14.5px}
- .survivor-play .hud-center>span,.survivor-play .hud-center small{font-size:8.5px}
- .survivor-play .hud-right{gap:6px;font-size:9px}
- .survivor-play .hud-right b{font-size:11.5px}
- .survivor-play .xp-hud>span:last-child{display:inline}
- .survivor-play .battle-bottom{left:auto;right:10px;bottom:50px;gap:6px}
- .survivor-play .dash-button{width:62px;height:62px;border-radius:50%}
- .survivor-play #battle-tutorial{font-size:9px;padding:4px 8px}
- .survivor-play .toast{left:10px;bottom:calc(var(--shell-bottom) + 50px);font-size:11px}
- .prep-dialog{padding:21px 18px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);width:100%}
- .prep-heading{gap:12px;padding-bottom:16px}
- .prep-heading h1{font-size:23px}
- .prep-heading .wallet{font-size:9px;padding:6px 9px}
- .prep-nav{margin-bottom:18px;gap:3px}
- .prep-nav .nav-link{padding:8px 5px;font-size:11px}
- .prep-dialog .mode-tab{padding:9px 3px;font-size:11px}
- .prep-mode{padding:15px 0 19px}
- .prep-dialog .prep-mode h2{font-size:17px}
- .prep-mode p{font-size:11px}
- .prep-dialog .character-cards{gap:7px}
- .prep-dialog .character-card{padding:10px 4px;min-height:155px;display:flex}
- .prep-dialog .character-card h3{font-size:12px}
- .prep-dialog .character-card canvas{width:46px;height:60px}
- .prep-dialog .character-card small{font-size:8px}
- .prep-dialog .character-card .character-bottom{white-space:normal;min-height:23px;justify-content:center}
- .prep-daily>div{display:block}
- .prep-daily small,.prep-daily b{display:block;font-size:10px}
- .prep-daily b{margin-top:3px}
- .prep-start{align-items:flex-start;gap:14px}
- .prep-start>p{font-size:9px;max-width:145px;line-height:1.8}
- .prep-start .play-button{min-width:157px;height:44px;padding:9px 12px}
- .prep-start .play-button>span{font-size:12px}
- .prep-tools{gap:12px;margin-top:18px;padding-top:10px}
- .prep-tools>span{font-size:8px}
- .prep-tools .text-link{font-size:9px}
- .prep-dialog .workshop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .prep-dialog .workshop-card{padding:13px 11px}
- .prep-dialog .purchase-button{font-size:9px;padding:8px 6px}
- .prep-dialog .recipe-grid{grid-template-columns:1fr}
- .prep-dialog .recipe-grid article{padding:13px}
- .prep-dialog .stats-grid{gap:9px}
- .prep-dialog .stat-card{padding:13px}
- .prep-dialog .achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .prep-dialog .enemy-grid{grid-template-columns:1fr}
- .prep-dialog .journal-heading>span{font-size:8px}
-}
-@media(max-height:500px) and (min-width:641px){
- .survivor-play #arena{inset:0 0 var(--shell-bottom) 0}
- .survivor-play .game-shell{height:34px;bottom:calc(var(--shell-bottom) + 6px);left:10px}
- .survivor-play .hud-corner-left{left:10px;bottom:46px;width:256px;gap:4px}
- .survivor-play .hud-status-card{padding:5px 9px}
- .survivor-play #battle-tutorial{font-size:9px;padding:3px 8px}
- .survivor-play .joystick{width:80px;height:80px;left:12px;bottom:46px}
- .survivor-play .joystick span{left:20px;top:20px;width:40px;height:40px}
- .survivor-play .battle-bottom{right:12px;bottom:8px}
- .survivor-play .dash-button{width:58px;height:58px}
+/* 角色选择只比较轮廓和名字；大图、技能和数值在同一处跟随当前角色。 */
+.prep-dialog .mode-tabs{display:flex;align-items:center;gap:10px;background:none;border:0;margin:0;padding:0;width:100%}
+.prep-dialog .mode-tab{flex:1;display:flex;justify-content:center;gap:7px;padding:8px 4px;font-size:13px;font-weight:700;color:#b7caec;border:1px solid #9bbddd42;border-radius:12px;background:#081636}
+.prep-dialog .mode-tab:before{content:"";width:9px;height:9px;border:2px solid currentColor;transform:rotate(45deg)}
+.prep-dialog .mode-tab.selected{background:linear-gradient(130deg,#493956,#282548);color:#ffdc96;border-color:#ffcf76b0}
+.prep-dialog .mode-tab.selected:before{background:currentColor;box-shadow:0 0 8px #ffa44499}
+.prep-mode{display:flex;align-items:baseline;gap:12px;margin:9px 0 14px;line-height:1.5}
+.prep-dialog .prep-mode h2{margin:0;font-size:13px;flex:none;color:#ffd893}
+.prep-mode p{margin:0;font-size:12px;color:#cedef9}
+.prep-dialog .section-heading{margin:0 0 8px;display:flex;gap:6px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.prep-dialog .section-heading h2{font-size:15px;color:#eff6ff}
+.prep-dialog .section-heading>span{color:#bcd1f4;font-size:12px;font-variant-numeric:tabular-nums}
+.roster{display:grid;grid-template-columns:37% 1fr;gap:14px;margin-bottom:12px;align-items:stretch}
+.prep-dialog .character-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.prep-dialog .character-card{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 2px;min-height:0;min-width:0;border:1px solid #a2b7ea36;border-radius:12px;color:#e7efff;background:#101e3e;background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--element) 20%,#101f43),#091732 80%);text-align:center}
+.prep-dialog .character-card:disabled{opacity:.52;cursor:default}
+.prep-dialog .character-card:hover:not(:disabled){border-color:var(--element)}
+.prep-dialog .character-card.selected{color:#ffe49d;border-color:#ffdb85;box-shadow:inset 0 0 0 1px #ffda86,0 0 12px #ffbd401c}
+.prep-dialog .character-card.selected:after{position:absolute;content:"✓";top:5px;right:6px;width:17px;line-height:17px;font-size:12px;border-radius:100%;background:#ffdc82;color:#2a1b0e;font-weight:900}
+.prep-dialog .character-card canvas{height:clamp(64px,10dvh,96px);width:auto;max-width:90%;object-fit:contain;opacity:1}
+.character-name{font-size:12px;font-weight:650;line-height:1.5}
+.character-tag{position:absolute;left:6px;top:5px;font-size:10px;color:var(--element);font-weight:600}
+.hero-story-whisper{min-width:0;border-radius:16px;border:1px solid #a1c7f544;padding:10px 16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(ellipse at 50% 30%,#395b99,transparent 55%),linear-gradient(150deg,#172f63,#101d41 46%,#0a1330);background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--element) 38%,transparent),transparent 58%),linear-gradient(150deg,#172f63,#101d41 46%,#0a1330)}
+.hero-story-whisper canvas{height:clamp(132px,20dvh,200px);max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 9px #020b2880)}
+.hero-overview{width:100%;text-align:center;min-width:0}
+.hero-overview .hero-element,.hero-overview p,.hero-overview summary{font-size:12px;line-height:1.55}
+.hero-element{color:#cbdcf8}
+.hero-overview h3{font-size:20px;color:#ffdfa0;line-height:1.35;margin:1px 0 7px}
+.hero-weapon{display:inline-flex;gap:5px;font-size:13px;align-items:center;color:#d0f6ff}
+.hero-weapon svg{width:16px;height:16px;color:var(--element)}
+.hero-overview p{margin:3px 0;color:#cfdef8}
+.hero-overview strong{color:#fff}
+.hero-overview summary{cursor:pointer;color:#ffdf9d;margin-top:6px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 7px;padding:6px 0;background:#030c243d;border-radius:9px}
+.hero-stats div+div{border-left:1px solid #9cc4ff30}
+.hero-stats dt,.hero-stats dd{display:inline-block;font-size:11px;color:#adc7f0;line-height:1.3}
+.hero-stats dd{font:700 15px/1.3 ui-monospace,monospace;color:#fff;margin:0 0 0 5px}
+@media(prefers-reduced-motion:no-preference){
+ .prep-dialog .character-card canvas{transition:transform .2s ease}
+ .prep-dialog .character-card:enabled:is(:hover,:focus-visible) canvas{transform:translateY(-2px) scale(1.06)}
+ .hero-story-whisper canvas{animation:hero-arrive .28s ease-out}
+ @keyframes hero-arrive{from{opacity:.35;transform:translateY(5px)}}
 }
 
-/* v66 Hero Pre-Run Story Whisper & Star Sea Chronicles Lore Cards */
-.prep-dialog .hero-story-whisper{margin:10px 0 14px;padding:11px 14px;border-radius:14px;background:linear-gradient(145deg,#1d2038e6,#15182bed);border:1px solid #86c5ff38;box-shadow:0 8px 20px #0405104d,inset 0 1px 0 #ffffff1a;display:grid;gap:4px}
-.prep-dialog .hero-story-whisper .whisper-role{font-size:11px;letter-spacing:.06em;color:#8ee8ff;font-weight:600}
-.prep-dialog .hero-story-whisper p{margin:0;font-size:12.5px;line-height:1.55;color:#efe6d5}
-.prep-dialog .hero-story-whisper .whisper-affinity{font-size:11px;line-height:1.45;color:#ffd98a;margin-top:2px}
-.prep-dialog .chronicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:18px}
-.prep-dialog .chronicle-card{padding:13px 15px;border-radius:14px;background:linear-gradient(150deg,#1c1f35e6,#141728f0);border:1px solid #ffffff1a;display:grid;gap:6px}
-.prep-dialog .chronicle-card.unlocked{border-color:#ffd8754d;box-shadow:0 8px 22px #05061252,inset 0 1px 0 #fff7df1f}
+.prep-bento-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.prep-daily,.prep-goal{padding:10px 13px;border-radius:12px;background:rgba(12,21,50,.76);border:1px solid #80bcff2e}
+.prep-daily{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prep-daily>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prep-daily small{color:#8fb2e2;font-size:10px}
+.prep-daily b{font-weight:700;font-size:12px;color:#eef6ff;font-variant-numeric:tabular-nums}
+.prep-dialog .daily-almanac{font-size:10px;color:#ffd98a;margin:0}
+.prep-daily .text-link{white-space:nowrap;padding:5px 9px;border-radius:8px;background:rgba(36,60,126,.55);border:1px solid #88c8ff3b;color:#bfe4ff;font-size:11px;font-weight:600}
+.prep-goal .goal-name{font-size:11.5px;color:#eef6ff;align-items:center}
+.prep-goal .goal-name b{font-weight:700}
+.prep-goal .goal-name span{color:#ffe08a;font-weight:700;font-variant-numeric:tabular-nums}
+.prep-goal .goal-desc{font-size:10.5px;color:#9ab6e0;margin-top:2px}
+.prep-goal .goal-progress{height:5px;margin:6px 0 0;background:#13214d}
+.prep-goal .goal-progress i{background:linear-gradient(90deg,#58c8ff,#9ef0d0)}
+
+/* 备战底栏操作与快捷工具合一 */
+.prep-footer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #7ab6ff29;flex-wrap:wrap}
+.prep-tools{display:flex;align-items:center;gap:11px;margin:0;padding:0;border:0;flex-wrap:wrap}
+.prep-tools .text-link{font-size:11px;color:#a8c6f0;font-weight:600}
+.prep-tools .text-link:hover{color:#ffffff}
+.prep-tools .text-link.is-accent{color:#ffe28e;padding:4px 9px;border-radius:999px;background:rgba(255,216,117,.13);border:1px solid #ffd87545}
+.prep-tools .icon-btn{width:30px;height:30px;background:rgba(20,34,76,.7);border:1px solid #80bcff2e}
+.prep-tools .save-badge{font-size:10px;color:#9ec2f0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(15,28,68,.65);border:1px solid #80bcff26}
+.prep-start{position:sticky;z-index:2;bottom:-18px;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 0;padding:10px 4px 14px;background:#0c1836;border-top:1px solid #aacfff2e}
+.prep-start #unlock-hero{width:auto;min-height:44px;font-size:13px;line-height:1.4;padding:8px 14px;margin:0}
+.prep-start #unlock-hero:disabled{color:#b6c5df;opacity:1;cursor:default;background:#121e39}
+.prep-start>p{font-size:13px;color:#c1dbff;margin:0 auto 0 0}
+.prep-start>p:empty{display:none}
+.prep-start .play-button{display:flex;justify-content:space-between;gap:12px;min-height:44px;height:auto;min-width:164px;width:auto;padding:9px 18px;align-items:center;border-radius:12px;background:linear-gradient(180deg,#ffd67a,#f4a64c);color:#26180d;box-shadow:0 3px 0 #9c5d27,0 10px 24px #f4a64c38;grid-template-columns:1fr 20px}
+.prep-start .play-button>span{font-size:14px;letter-spacing:.3px}
+
+/* 骨骼工坊、星界圣物与八大星域阶梯生态 */
+.workshop-topline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.prep-section-title{margin:0!important;font-size:18.5px!important}
+.prep-dialog .info-banner{font-size:11px;padding:6px 11px;background:rgba(16,29,68,.78);border-color:#82beff36;color:#b8d2f4;border-radius:10px}
+.prep-dialog .workshop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
+.prep-dialog .workshop-card{padding:13px;border-radius:14px;background:linear-gradient(155deg,rgba(21,36,80,.82),rgba(13,22,52,.92));border-color:#82beff36;display:flex;flex-direction:column}
+.prep-dialog .workshop-card-top{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.prep-dialog .workshop-icon{width:34px;height:34px;font-size:18px;margin:0;background:rgba(12,21,50,.85);border:1px solid #86c4ff33;border-radius:10px}
+.prep-dialog .workshop-card h2{font-size:14.5px;margin:0;color:#f5f9ff}
+.prep-dialog .workshop-card-top small{font-size:10px;color:#93b6e6;font-variant-numeric:tabular-nums}
+.prep-dialog .workshop-card p{font-size:10.5px;color:#b4caec;margin:0 0 9px;min-height:0;line-height:1.45}
+.prep-dialog .upgrade-pips{margin:auto 0 9px}
+.prep-dialog .upgrade-pips i{background:#152554}
+.prep-dialog .upgrade-pips i.filled{background:linear-gradient(90deg,#ffbe45,#ffe47a)}
+.prep-dialog .purchase-button{font-size:11px;padding:7px 10px;border-radius:9px;background:rgba(36,58,122,.62);border-color:#8ac6ff4d;color:#ffe39a;font-weight:650}
+.prep-dialog .evolution-guide{padding:10px 13px}
+.journal-fold>summary::after{content:"";width:7px;height:7px;margin:0 6px 3px 10px;border:solid #9dd8ff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.journal-fold[open]>summary::after{transform:rotate(225deg);margin-block:5px 0}
+.journal-fold>summary span{margin-inline-start:auto}
+.prep-dialog .recipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.prep-dialog .recipe-grid article{padding:12px;border-radius:12px;border-style:solid;background:linear-gradient(155deg,rgba(24,38,82,.8),rgba(15,24,54,.9));border-color:#84beff36}
+.prep-dialog .recipe-grid article>span{font-size:16px;letter-spacing:3px}
+.prep-dialog .recipe-grid h3{font-size:13px;margin:6px 0 3px;color:#f6faff}
+.prep-dialog .recipe-grid p{font-size:10px;color:#9ed8ff;line-height:1.4}
+.prep-dialog .recipe-grid small{font-size:10px;color:#b2c7e8;margin-top:4px;line-height:1.4;display:block}
+.prep-dialog .relic-showcase-card{border-color:color-mix(in oklab,var(--rel-col,#ffd468) 44%,#84beff33)}
+.prep-dialog .relic-card-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(10,18,44,.86);border:1px solid color-mix(in oklab,var(--rel-col,#ffd468) 45%,transparent);letter-spacing:0!important}
+.prep-dialog .relic-card-icon svg{width:17px;height:17px}
+.prep-dialog .biome-showcase-card{border-color:color-mix(in oklab,var(--bio-col,#7ed8ff) 38%,#84beff30)}
+.prep-dialog .biome-tier-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:9.5px!important;font-weight:750;letter-spacing:.2px!important;background:rgba(10,18,44,.82);border:1px solid color-mix(in oklab,var(--bio-col,#7ed8ff) 42%,transparent)}
+
+/* 档案与全站排行（次级长表折叠收纳，拒绝信息堆叠） */
+.prep-profile{display:flex;gap:12px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+.prep-profile-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#ffe08c;background:#1e326e;border:1px solid #8ac8ff42;font-size:22px}
+.prep-dialog .prep-profile h2{font-size:18px;margin:0 0 2px}
+.prep-profile p{font-size:11px;color:#9bbbe6}
+.prep-dialog .stats-grid{gap:9px}
+.prep-dialog .stat-card{padding:11px 14px;background:rgba(16,28,66,.8);border-color:#82beff33;border-radius:12px}
+.prep-dialog .stat-card>span{color:#96b6e2;font-size:10px}
+.prep-dialog .stat-card>b{font-size:22px;color:#ffe394;font-variant-numeric:tabular-nums}
+.prep-dialog .journal-heading{margin-top:16px}
+.lb-inline-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:9px;background:#0b132c;border:1px solid #7ebaff29}
+.lb-mode-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:650;color:#9cb8e2}
+.lb-mode-btn.active{background:linear-gradient(180deg,#28438a,#1b2e64);color:#ffe49c}
+.journal-fold{margin-top:13px;border-radius:13px;background:rgba(12,21,50,.66);border:1px solid #80bcff29;padding:10px 13px}
+.journal-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:#eaf4ff}
+.journal-fold>summary::-webkit-details-marker{display:none}
+.journal-fold>summary span{font-size:10.5px;font-weight:500;color:#95b8e6}
+.journal-fold[open]>summary{margin-bottom:11px;padding-bottom:8px;border-bottom:1px solid #80bcff21}
+.prep-dialog .achievement-grid{gap:8px}
+.prep-dialog .achievement-card{padding:11px 12px;background:rgba(15,25,58,.82);border-color:#7eb8ff2b}
+.prep-dialog .achievement-card.unlocked{background:linear-gradient(150deg,rgba(36,48,96,.88),rgba(20,30,66,.92));border-color:#ffd87566}
+.prep-dialog .achievement-card h3{font-size:12.5px;margin:6px 0 3px}
+.prep-dialog .achievement-card p{min-height:28px;font-size:10px;line-height:1.45;color:#a8c0e4}
+.prep-dialog .achievement-card small{margin-top:6px;color:#ffe08a}
+.prep-dialog .chronicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.prep-dialog .chronicle-card{padding:11px 13px;border-radius:12px;background:rgba(15,25,58,.84);border:1px solid #80bcff29;display:grid;gap:4px}
+.prep-dialog .chronicle-card.unlocked{border-color:#ffd87559}
 .prep-dialog .chronicle-card.locked{opacity:.68}
-.prep-dialog .chronicle-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#ffd97d}
-.prep-dialog .chronicle-head small{color:#9edfff;font-size:10.5px}
-.prep-dialog .chronicle-card h3{margin:0;font-size:14px;color:#fbf2df}
-.prep-dialog .chronicle-card p{margin:0;font-size:12px;line-height:1.6;color:#cfc9de}
-.prep-dialog .synergy-lore{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #ffffff1a;font-style:normal;font-size:11px;line-height:1.5;color:#ffd98a}
-.prep-dialog .enemy-lore-note{display:block;margin-top:6px;font-size:11px;line-height:1.55;color:#9ee4ff}
-.upgrade-option .upgrade-whisper{display:block;margin:4px 0 2px;font-style:normal;font-size:11px;line-height:1.45;color:#cbbfe2}
-.upgrade-option .upgrade-synergy-hint{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;color:#ffe28a;background:#ffe28a1a;border:1px solid #ffe28a40}
-.upgrade-option .upgrade-synergy-hint.is-ready{color:#fff7d6;background:linear-gradient(90deg,#ff9e5840,#ffd86b45);border-color:#ffe27a99;box-shadow:0 0 14px #ffd86b33}
-.upgrade-option.is-synergy-ready{border-color:#ffe27a8c;box-shadow:0 12px 28px #05041066,0 0 22px #ffd86b29}
-.prep-dialog .workshop-lore{display:block;margin:-2px 0 8px;font-size:11px;line-height:1.5;color:#9edfff}
-.prep-dialog .daily-almanac{display:block;margin-top:4px;font-size:11.5px;line-height:1.5;color:#ffd98a}
-.prep-dialog .achievement-epigraph{display:block;margin:4px 0;font-style:normal;font-size:11px;line-height:1.5;color:#ffd98a}
-.result-dialog .result-run-chronicle{margin:0 0 8px;padding:9px 12px;border-radius:11px;background:#1a1e38cc;border:1px solid #8ad8ff33;font-size:12px;line-height:1.55;color:#dce8ff;text-align:left}
-@media(max-width:640px){.prep-dialog .chronicle-grid{grid-template-columns:1fr}}
+.prep-dialog .chronicle-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#ffd97d}
+.prep-dialog .chronicle-head small{color:#9ad8ff;font-size:9.5px}
+.prep-dialog .chronicle-card h3{margin:0;font-size:13px;color:#f6faff}
+.prep-dialog .chronicle-card p{margin:0;font-size:10.5px;line-height:1.5;color:#b8cce8}
+.survivor-play .history-list{border-color:#80bcff30;background:rgba(11,19,46,.72);border-radius:12px}
+.survivor-play .history-table th{background:#12204a;color:#97b8e6;padding:9px 12px}
+.survivor-play .history-table td{padding:9px 12px;border-top-color:#7ab4ff24;font-variant-numeric:tabular-nums}
+.survivor-play .lb-rank-pill{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;font-weight:750;font-size:10.5px;background:rgba(28,46,98,.75);color:#bfe0ff}
+.survivor-play .lb-rank-pill.r1{background:linear-gradient(180deg,#ffe184,#eba03c);color:#261708}
+.survivor-play .lb-rank-pill.r2{background:linear-gradient(180deg,#e4eefc,#9eb4d4);color:#142038}
+.survivor-play .lb-rank-pill.r3{background:linear-gradient(180deg,#f5b98e,#b86f46);color:#261308}
+.prep-dialog .enemy-grid{padding-bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.prep-dialog .enemy-card{padding:11px 13px;align-items:start;align-self:start;background:rgba(16,27,62,.84);border-color:color-mix(in oklab,var(--enemy-col,#80bcff) 38%,#80bcff30);border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 96px}
+@supports not (content-visibility:auto){.prep-dialog .enemy-card{contain:layout style paint}}
+@media (prefers-reduced-motion:no-preference){.prep-dialog .enemy-card{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease}.prep-dialog .enemy-card:hover{transform:translateY(-2px)}}
+.prep-dialog .enemy-card h3{font-size:13px;color:#f5f9ff;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.prep-dialog .enemy-card h3 small{font-size:11px;color:#96b8e6;font-weight:500;flex-basis:100%}
+.prep-dialog .enemy-level-pill{padding:1px 6px;border-radius:999px;font-size:9px;font-weight:750;color:var(--enemy-col,#ffe28a);background:rgba(9,17,42,.82);border:1px solid color-mix(in oklab,var(--enemy-col,#88c8ff) 45%,transparent)}
+.prep-dialog .enemy-elem-pill{padding:1px 6px;border-radius:999px;font-size:9px;font-weight:750;color:var(--elem-col,#9ef6ff);background:rgba(10,20,50,.86);border:1px solid color-mix(in oklab,var(--elem-col,#88c8ff) 48%,transparent)}
+.prep-dialog .enemy-card summary{cursor:pointer;font-size:12px;color:#ffdf9f;margin-top:4px;padding:4px 0}
+.prep-dialog .enemy-card:has(details[open]){grid-column:1/-1;grid-template-columns:82px minmax(0,1fr);border-color:var(--enemy-col)}
+.prep-dialog .enemy-card:has(details[open]) .enemy-avatar{width:82px;height:82px}
+.prep-dialog .enemy-card:has(details[open]) .enemy-avatar canvas{width:80px;height:80px}
+.prep-dialog .enemy-card details p{margin-block:8px}
+.prep-dialog .enemy-card p{font-size:12px;line-height:1.45;color:#b6caec;margin-top:3px}
+.prep-dialog .enemy-avatar{position:relative;width:66px;height:66px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(ellipse at 50% 16%,rgba(255,255,255,.16),transparent 52%),radial-gradient(circle at 48% 58%,color-mix(in oklab,var(--enemy-col,#6ca8ff) 28%,#182b62),#050a1e 84%);border:1px solid color-mix(in oklab,var(--enemy-col,#84beff) 52%,#96ccff59);box-shadow:inset 0 1px 0 #ffffff24,inset 0 -8px 14px #02041099,0 6px 14px #02051380;overflow:hidden;flex-shrink:0}
+.prep-dialog .enemy-avatar canvas{position:relative;z-index:1;width:64px;height:64px;display:block;translate:0 0;scale:1}
+@media (prefers-reduced-motion:no-preference){.prep-dialog .enemy-avatar canvas{transition:translate .22s cubic-bezier(.22,1,.36,1),scale .22s cubic-bezier(.22,1,.36,1)}.prep-dialog .enemy-card:hover .enemy-avatar canvas{translate:0 -2px;scale:1.06}}
+.prep-dialog .enemy-avatar canvas[hidden],.prep-dialog .enemy-glyph[hidden]{display:none}
+
+/* 升级三选一模态框（内置一键切换自动静默升级入口与感知均匀光晕边框） */
+.survivor-play .upgrade-dialog{width:836px;padding:20px 24px}
+.survivor-play .upgrade-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.survivor-play .upgrade-head h2{margin:0;font-size:21px}
+.survivor-play .upgrade-level-badge{padding:2.5px 9px;border-radius:999px;background:rgba(255,216,117,.16);border:1px solid #ffd87566;color:#ffe494;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+.survivor-play .upgrade-auto-actions{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.survivor-play .upgrade-auto-pill{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;color:#281908;background:linear-gradient(180deg,#ffe088,#f3a74c);box-shadow:0 3px 10px #f4a64c38}
+.survivor-play .upgrade-auto-cfg{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:650;color:#cbe4ff;background:rgba(22,38,86,.82);border:1px solid #88c8ff47}
+.survivor-play .upgrade-options{gap:12px;margin:15px 0 13px}
+.survivor-play .upgrade-option{position:relative;min-height:194px;padding:14px 15px 13px;border-radius:15px;background:linear-gradient(160deg,rgba(23,39,88,.9),rgba(13,22,52,.95));border:1px solid color-mix(in oklab,var(--up-col,#84c0ff) 36%,#84c0ff45);box-shadow:0 10px 24px #03071880,inset 0 1px 0 #e4f3ff24;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;transition:transform .16s ease,border-color .16s ease}
+.survivor-play .upgrade-option:hover{transform:translateY(-2px);border-color:#ffd875b3;background:linear-gradient(160deg,rgba(32,53,115,.94),rgba(17,29,68,.97))}
+.survivor-play .upgrade-option.is-synergy-ready{border-color:#ffe078b3;box-shadow:0 12px 28px #0406188c,0 0 22px #ffd86b33}
+.survivor-play .upgrade-card-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.survivor-play .upgrade-cat{font-size:10px;font-weight:650;padding:2px 8px;border-radius:999px;background:color-mix(in oklab,var(--up-col,#84c4ff) 16%,rgba(14,24,56,.75));border:1px solid color-mix(in oklab,var(--up-col,#88c6ff) 42%,transparent);color:var(--up-col,#9fd8ff)}
+.survivor-play .upgrade-card-top kbd{position:static;margin:0;padding:1px 7px;border-radius:5px;font-size:10px;background:#0e1a40;border-color:#8ac6ff47;color:#ffe49c}
+.survivor-play .upgrade-title-row{display:flex;align-items:center;gap:10px;width:100%}
+.survivor-play .upgrade-option .upgrade-symbol{position:static;width:40px;height:40px;border-radius:11px;background:radial-gradient(circle at 35% 30%,color-mix(in oklab,var(--up-col,#7ed8ff) 22%,rgba(16,30,70,.9)),rgba(10,18,44,.92));border:1px solid color-mix(in oklab,var(--up-col,#88c8ff) 40%,transparent);display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.survivor-play .upgrade-option h3{font-size:16px;line-height:1.25;color:#f7fbff;margin:0}
+.survivor-play .upgrade-option .upgrade-tag{position:static;display:block;margin-top:2px;font-size:10px;color:#ffd98a;font-variant-numeric:tabular-nums}
+.survivor-play .upgrade-option p{font-size:11px;line-height:1.5;color:#bfd2f0;margin:0;max-width:none}
+.survivor-play .upgrade-synergy-hint{display:inline-flex;align-items:center;align-self:flex-start;padding:2.5px 8px;border-radius:999px;font-size:10px;font-weight:700;color:#ffe28a;background:rgba(255,226,138,.12);border:1px solid #ffe28a45}
+.survivor-play .upgrade-synergy-hint.is-ready{color:#fff9df;background:linear-gradient(90deg,rgba(255,158,88,.32),rgba(255,216,107,.34));border-color:#ffe27ab3}
+.survivor-play .upgrade-option .upgrade-pips{width:100%;margin:auto 0 0;gap:4px}
+.survivor-play .upgrade-option .upgrade-pips i{height:5px;background:#13224f}
+.survivor-play .upgrade-option .upgrade-pips i.filled{background:#ffd46b}
+.survivor-play .upgrade-option .upgrade-pips i.next{background:#7ee4ff;box-shadow:0 0 8px #7ee4ff99}
+
+/* 自动静默升级与 18 技能优先级排序弹窗 */
+.survivor-play .auto-upgrade-dialog{width:760px;padding:20px 22px;text-align:left}
+.survivor-play .auto-upgrade-dialog h2{margin:0 32px 10px 0;font-size:20px}
+.survivor-play .auto-switch-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.survivor-play .setting-row.is-compact{padding:10px 12px;border-radius:12px;background:rgba(12,22,52,.78);border:1px solid #82beff30}
+.survivor-play .auto-preset-row{display:flex;gap:6px;padding:4px;border-radius:11px;background:#0b132c;border:1px solid #7ebaff29;margin-bottom:11px}
+.survivor-play .auto-preset-btn{flex:1;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;color:#9eb9e2;text-align:center}
+.survivor-play .auto-preset-btn.active{background:linear-gradient(180deg,#2a468f,#1d3169);color:#ffe59e;box-shadow:inset 0 1px 0 #e6f4ff2e}
+.survivor-play .auto-priority-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:min(360px,46dvh);overflow-y:auto;padding-right:2px}
+.survivor-play .auto-prio-item{min-width:0;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;background:rgba(15,27,64,.82);border:1px solid #82beff2e}
+.survivor-play .auto-prio-item.is-excluded{opacity:.48;background:rgba(12,18,40,.6);border-style:dashed}
+.survivor-play .auto-prio-rank{min-width:24px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:#101d46;color:#9ed8ff;font-variant-numeric:tabular-nums}
+.survivor-play .auto-prio-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:rgba(10,18,44,.9);border:1px solid #86c4ff30;flex-shrink:0}
+.survivor-play .auto-prio-meta{flex:1;min-width:0}
+.survivor-play .auto-prio-meta b{display:block;font-size:12px;color:#f4f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.survivor-play .auto-prio-meta small{display:block;font-size:11px;color:#b7ceef;line-height:1.4;overflow-wrap:anywhere}
+.survivor-play .auto-prio-btns{display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
+.survivor-play .auto-prio-btns button{min-width:30px;height:32px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(25,43,96,.78);border:1px solid #86c4ff33;color:#cfe6ff}
+.survivor-play .auto-prio-btns button:hover:not(:disabled){background:rgba(40,68,144,.9);color:#fff}
+.survivor-play .auto-prio-btns button.is-ban.active{background:rgba(180,46,76,.42);border-color:#ff6b8680;color:#ffd0da}
+.survivor-play .auto-dialog-foot{margin-top:12px}
+@media(max-width:840px),(pointer:coarse){
+ .survivor-play .auto-prio-item{display:grid;grid-template-columns:28px 28px minmax(0,1fr);gap:6px}
+ .survivor-play .auto-prio-btns{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+ .survivor-play .auto-prio-btns button{height:44px;font-size:12px}
+ .survivor-play .auto-preset-btn{min-height:44px;padding:4px}
+ .survivor-play .auto-priority-list{grid-auto-rows:min-content}
+}
+
+/* 云端账号、登录注册与全站排行榜弹窗 */
+.survivor-play .account-dialog{width:540px;padding:20px 22px;text-align:left}
+.survivor-play .account-dialog h2{margin:0 32px 10px 0;font-size:20px}
+.survivor-play .account-auth-prompt{margin:0 0 11px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(255,204,92,.16),rgba(34,58,128,.46));border:1px solid #ffd87566;color:#ffe69e;font-size:11.5px;font-weight:650;line-height:1.45}
+.survivor-play .account-tabs,.survivor-play .auth-mode-switch{display:flex;gap:5px;padding:4px;border-radius:11px;background:#0b132c;border:1px solid #7ebaff29;margin-bottom:12px}
+.survivor-play .account-tab,.survivor-play .auth-mode-btn{flex:1;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;color:#9eb9e2;text-align:center}
+.survivor-play .account-tab.active,.survivor-play .auth-mode-btn.active{background:linear-gradient(180deg,#28438a,#1b2e64);color:#ffe49c}
+.survivor-play .auth-form{display:grid;gap:10px}
+.survivor-play .form-field{display:grid;gap:4px}
+.survivor-play .form-field label{font-size:11.5px;font-weight:650;color:#cfe4ff}
+.survivor-play .form-field input{width:100%;min-height:40px;padding:8px 12px;border-radius:10px;background:#0c1636;border:1px solid #84c0ff45;color:#f4f8ff;font-size:13.5px}
+.survivor-play .form-field input::placeholder{color:#6f8db8}
+.survivor-play .password-box{position:relative;display:flex;align-items:center}
+.survivor-play .password-box input{padding-right:58px}
+.survivor-play .pw-toggle-btn{position:absolute;right:6px;height:28px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:650;color:#a8cdf8;background:rgba(24,42,96,.75)}
+.survivor-play .auth-error-msg{min-height:1.1em;font-size:11.5px;color:#ff7e98;margin:0}
+.survivor-play .auth-error-msg:empty{display:none}
+.survivor-play .account-profile-card{padding:14px;border-radius:14px;background:rgba(13,24,58,.82);border:1px solid #84c0ff38;display:grid;gap:12px}
+.survivor-play .account-profile-head{display:flex;align-items:center;gap:11px}
+.survivor-play .account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#294898,#15265c);border:1px solid #ffd87573;color:#ffe494}
+.survivor-play .account-profile-head h3{font-size:16px;color:#f6faff}
+.survivor-play .account-profile-head small{font-size:11px;color:#8ee8c8}
+.survivor-play .account-cloud-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.survivor-play .account-cloud-metrics div{padding:9px 8px;border-radius:10px;background:rgba(9,17,42,.75);border:1px solid #7eb8ff26;text-align:center}
+.survivor-play .account-cloud-metrics small{display:block;font-size:9.5px;color:#92b4e2}
+.survivor-play .account-cloud-metrics b{display:block;margin-top:2px;font-size:15px;color:#ffe394;font-variant-numeric:tabular-nums}
+.survivor-play .account-profile-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:9px}
+.survivor-play .account-pane .lb-inline-tabs{margin-bottom:10px;width:100%}
+.survivor-play .account-pane .lb-mode-btn{flex:1}
+
+/* 零滚动四维结算弹窗 */
+.survivor-play .result-dialog{width:496px;padding:22px 24px}
+.survivor-play .result-emblem{width:54px;height:54px;border-radius:17px;margin:0 auto 10px;background:linear-gradient(145deg,#253c80,#162452);border:1px solid #8cc8ff4d}
+.survivor-play .result-emblem svg{width:34px;height:34px;color:#ffd878}
+.survivor-play .result-dialog h2{margin:5px 0 4px;font-size:22px}
+.survivor-play #result-subtitle{font-size:12px;color:#aec6ea;line-height:1.45}
+.survivor-play .result-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 11px}
+.survivor-play .result-stat{padding:9px 6px;border-radius:11px;background:rgba(12,22,52,.78);border:1px solid #82beff30}
+.survivor-play .result-stat small{color:#92b4e2;font-size:10px}
+.survivor-play .result-stat b{font-size:17px;color:#f6faff;font-variant-numeric:tabular-nums}
+.survivor-play .result-reward{padding:10px 14px;border-radius:11px;background:linear-gradient(90deg,rgba(46,36,24,.72),rgba(24,36,78,.82));border:1px solid #ffd87559;color:#e6effe}
+.survivor-play .result-reward b{font-size:20px;color:#ffe28a;font-variant-numeric:tabular-nums}
+.survivor-play .result-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.survivor-play .result-badges:empty{display:none}
+.survivor-play .result-badge{padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:650}
+.survivor-play .result-badge.is-evo{background:rgba(255,212,107,.16);border:1px solid #ffd86b66;color:#ffe596}
+.survivor-play .result-badge.is-ach{background:rgba(126,236,196,.15);border:1px solid #7eecc459;color:#a8f5d8}
+.survivor-play .result-badge.is-rank{background:rgba(126,216,255,.16);border:1px solid #7ed8ff66;color:#bfeaff}
+.survivor-play .result-badge.is-chapter{background:linear-gradient(90deg,rgba(78,56,22,.56),rgba(28,46,102,.62));border:1px solid #ffd87573;color:#ffe8a4}
+.survivor-play .result-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.survivor-play .result-actions>.primary-button{justify-content:center;gap:10px}
+.survivor-play .result-sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 设置与操作图例弹窗 */
+.survivor-play .setting-row{border-bottom-color:#7cb8ff26;padding:14px 0}
+.survivor-play .setting-row small{color:#9ab6e0}
+.survivor-play .setting-row input{background:#192c63;border:1px solid #84c0ff40}
+.survivor-play .setting-row input:checked{background:#2d76c4;border-color:#96dcff99}
+.survivor-play .help-dialog{width:540px;padding:22px 24px}
+.survivor-play .help-steps{margin:16px 0 18px;gap:12px}
+.survivor-play .help-steps article{padding:10px 12px;border-radius:12px;background:rgba(13,23,54,.76);border:1px solid #80bcff2b;gap:13px;align-items:flex-start}
+.survivor-play .help-steps article>b{color:#7ee0ff;font-size:16px}
+.survivor-play .help-steps h3{font-size:13.5px;margin-bottom:3px;color:#f5f9ff}
+.survivor-play .help-steps p{font-size:13px;color:#ccdef9;line-height:1.6}
+
+/* Oklab 感知均匀渐变与高对比无障碍模式 */
+@supports (background:linear-gradient(in oklab,#fff,#000)){
+ .survivor-play .health-track i{background:linear-gradient(90deg in oklab,#ff5c7c,#ffa06e)}
+ .survivor-play .xp-hud i{background:linear-gradient(90deg in oklab,#ffbe3d,#ffe978)}
+ .survivor-play .milestone-track i{background:linear-gradient(90deg in oklab,#4ec6ff,#9ef2e8)}
+ .survivor-play #boss-fill{background:linear-gradient(90deg in oklab,#ff3b5c,#ff8c5a,#ffd86b)}
+ .survivor-play .primary-button,.prep-start .play-button{background:linear-gradient(180deg in oklab,#ffd87e,#f4a64c)}
+ .survivor-play .game-dialog{background:linear-gradient(158deg in oklab,#162758 0%,#0e1838 68%,#0a1128 100%)}
+}
+
+@media (forced-colors:active){
+ .survivor-play :is(.hud-status-card,.game-shell,.game-dialog,.character-card,.upgrade-option,.workshop-card,.enemy-card,.cam-pill-btn,.dash-button,.primary-button,.secondary-button){border:1px solid CanvasText}
+ .survivor-play :is(.health-track i,.xp-hud i,.milestone-track i,#boss-fill){background:Highlight;forced-color-adjust:none}
+}
+
+@media(pointer:coarse){
+ .survivor-play .cam-pill-btn{min-height:44px;padding:3px 9px}
+ .survivor-play .cam-pill-btn kbd{display:none}
+ .survivor-play .joystick{display:block}
+ .survivor-play .game-shell button,.survivor-play .hud-chip-btn,.survivor-play .dialog-close,.prep-dialog .nav-link,.prep-dialog .mode-tab{min-height:44px;min-width:44px}
+ .survivor-play .dialog-close{right:1px;top:1px}
+}
+
+/* 移动端竖屏、平板与横屏（max-width: 960px 或 max-height: 540px）：全幅沉浸战场 + 左上血条提示 / 右上登录胶囊 + 左下零遮挡摇杆区 */
+@media(max-width:960px),(max-height:540px){
+ .survivor-play #arena{inset:0}
+ body.survivor-play:not(.has-dialog-open):not(.shell-expanded)>.corporate-footer{display:none}
+ body.survivor-play.shell-expanded .battle-bottom,body.survivor-play.shell-expanded .joystick{visibility:hidden}
+ body.survivor-play #hud-corner-left{top:max(6px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:auto;bottom:auto;max-width:calc(100vw - 144px);gap:3px}
+ body.survivor-play .game-shell{top:max(6px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));left:auto;bottom:auto;width:max-content;max-width:calc(100vw - 16px);height:54px;padding:4px;z-index:65}
+ body.survivor-play.shell-expanded .game-shell{left:max(10px,env(safe-area-inset-left,0px));width:auto;height:auto;justify-content:space-between}
+ .survivor-play .shell-identity,.survivor-play .shell-divider{display:none}
+ body.survivor-play.shell-expanded .shell-actions{justify-content:center;flex:1 1 100%}
+ body.survivor-play.shell-expanded .game-shell .shell-game-tabs{flex:0 1 auto;max-width:100%}
+ body.survivor-play.shell-expanded .game-shell .shell-labeled-action{padding:0 6px}
+ body.survivor-play.shell-expanded .game-shell .shell-game-tab{height:40px}
+ .survivor-play .joystick{display:block;left:max(16px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:68px;height:68px}
+ .survivor-play .joystick span{left:17px;top:17px;width:32px;height:32px}
+ .survivor-play .battle-bottom{left:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));gap:5px}
+ .survivor-play .cam-pill-btn kbd{display:none}
+ .survivor-play .skill-button{width:60px;height:60px}
+ .survivor-play .dash-button{width:66px;height:66px}
+ .survivor-play .toast{left:max(8px,env(safe-area-inset-left,0px));right:auto;top:max(38px,calc(env(safe-area-inset-top,0px) + 34px));bottom:auto;font-size:10.5px;padding:5px 11px}
+ .roster{grid-template-columns:35% minmax(0,1fr);gap:9px}
+ .hero-story-whisper{padding:10px}
+ .hero-stats dt,.hero-stats dd{display:block;margin:0}
+ .character-tag{position:static;order:1;font-size:10px;line-height:1.3}
+ .prep-dialog .character-card canvas{height:66px}
+ .prep-dialog .recipe-grid,.prep-dialog .enemy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 手机竖屏窄视口精细排版 */
+@media(max-width:640px){
+ body.survivor-play #hud-corner-left{max-width:calc(100vw - 16px)}
+ .survivor-play .hud-status-card{padding:4px}
+ .survivor-play .hud-micro-bar{grid-template-columns:44px clamp(51px,calc(100vw - 276px),116px) 39px 44px;gap:4px}
+ .survivor-play .hud-center strong{font-size:12px}
+ .survivor-play .health-block b{font-size:11px}
+ .survivor-play .hud-left .health-block,.survivor-play .xp-hud{grid-template-columns:36px auto;gap:2px;font-size:10px}
+ .survivor-play .health-block svg{width:11px;height:11px}
+ .survivor-play .hud-chip-btn span{display:none}
+ .survivor-play .hud-chip-btn.is-icon{width:44px}
+ .survivor-play .shell-account-btn span,.survivor-play .shell-fold-btn span{display:none}
+ body.survivor-play:not(.shell-expanded) .game-shell .shell-account-btn{display:none}
+ .survivor-play .shell-account-btn,.survivor-play .shell-fold-btn{padding:0 6px}
+ body.survivor-play.shell-expanded .game-shell .shell-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body.survivor-play.shell-expanded .game-shell .shell-actions button{width:100%;min-height:44px;background:#17284b;font-size:12px;gap:4px;margin:0}
+ body.survivor-play.shell-expanded .game-shell .shell-actions .shell-pause{color:#ffdb88}
+ body.survivor-play.shell-expanded .shell-fold-btn span{display:inline}
+ body.survivor-play.shell-expanded .shell-actions .shell-labeled-action svg{display:block}
+ body.survivor-play.shell-expanded .shell-brand{display:none}
+ body.survivor-play.shell-expanded .game-shell .shell-game-tabs{flex:1;display:grid;grid-template-columns:1fr 1fr}
+ body.survivor-play.shell-expanded .game-shell .shell-profile{width:44px}
+ body.survivor-play.shell-expanded .game-shell{max-height:calc(100dvh - var(--shell-bottom) - 16px);overflow:auto}
+ .survivor-play .prep-heading .dialog-close{top:0;right:0}
+ .prep-heading{display:grid;grid-template-columns:1fr auto}
+ .prep-heading .wallet{grid-column:1/-1;justify-self:start}
+ .prep-heading .prep-account-pill{min-height:40px;overflow-wrap:anywhere}
+ .survivor-play .hud-corner-left:not(.is-expanded) #hud-auto-btn{display:none}
+ .survivor-play .hud-corner-left.is-expanded .hud-micro-bar{max-width:calc(100vw - 128px)}
+ .survivor-play .hud-corner-left.is-expanded #hud-auto-btn{position:absolute;inset:59px auto auto 7px;width:44px}
+ .survivor-play .hud-corner-left.is-expanded .hud-status-card{width:min(320px,calc(100vw - 16px))}
+ .survivor-play .hud-fold-drawer{width:auto}
+ .survivor-play .hud-drawer-meta{padding-inline-start:52px;min-height:44px}
+ .survivor-play #battle-tutorial{bottom:22%;font-size:12px}
+ .survivor-play .stage-story-line{font-size:11px;-webkit-line-clamp:3}
+
+ .prep-dialog{padding:13px 11px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 16px);width:100%}
+ .prep-heading{gap:6px;padding:0 44px 10px 0}
+ .prep-heading .dialog-close{right:0;top:0}
+ .prep-dialog .page-shell{scroll-padding-block:60px 90px}
+ .prep-heading .prep-brand-head{gap:6px}
+ .prep-brand-head .prep-eyebrow{font-size:9px;letter-spacing:0}
+ .prep-brand-logo{width:36px;height:36px}
+ .prep-heading h1{font-size:18px}
+ .prep-account-pill{padding:5px 9px;font-size:10.5px}
+ .prep-heading .wallet{font-size:9.5px;padding:5px 8px}
+ .prep-nav{margin-bottom:10px;gap:3px;top:-13px}
+ .prep-dialog .journal-fold.evolution-guide summary{font-size:13px;min-height:44px}
+ .prep-dialog .character-cards{scroll-margin:58px}
+ .prep-nav .nav-link{min-width:0;padding:6px 3px;font-size:10.5px}
+ .roster{display:flex;flex-direction:column}
+ .prep-dialog .character-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .character-tag{display:none}
+ .character-name{font-size:11px}
+ .hero-story-whisper{flex-direction:row;gap:9px}
+ .hero-story-whisper canvas{width:32%;height:auto;max-height:155px}
+ .hero-overview{text-align:left}
+ .hero-overview h3{font-size:17px}
+ .hero-stats{text-align:center}
+ .prep-dialog .mode-tabs{gap:4px}
+ .prep-dialog .mode-tab{font-size:12px;min-height:44px}
+ .prep-mode{gap:6px;margin-bottom:10px}
+ .prep-dialog .prep-mode h2{display:none}
+ .prep-bento-row{grid-template-columns:1fr;gap:8px}
+ .prep-footer-bar{flex-direction:column-reverse;align-items:stretch;gap:9px}
+ .prep-start{bottom:-13px;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 0 12px}
+ .prep-start>p{grid-column:1/-1;font-size:12px}
+ .prep-start #unlock-hero{font-size:12px;padding:4px}
+ .prep-start .play-button{width:100%;min-width:0;justify-content:center;padding:8px;gap:4px}
+ .prep-start #unlock-hero[hidden]+.play-button{grid-column:1/-1}
+ .prep-tools{justify-content:space-between;gap:7px}
+ .prep-dialog .workshop-grid,.prep-dialog .recipe-grid,.prep-dialog .chronicle-grid,.prep-dialog .enemy-grid{grid-template-columns:1fr;gap:8px}
+ .prep-dialog .stats-grid,.prep-dialog .achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+ .survivor-play .upgrade-dialog,.survivor-play .auto-upgrade-dialog,.survivor-play .account-dialog,.survivor-play .result-dialog,.survivor-play .help-dialog{padding:15px 13px;width:100%;max-width:calc(100vw - 14px)}
+ .survivor-play .upgrade-options,.survivor-play .auto-switch-bar,.survivor-play .auto-priority-list{grid-template-columns:minmax(0,1fr);gap:8px}
+ .survivor-play .upgrade-option{min-height:0;padding:11px 12px;gap:6px}
+ .survivor-play .upgrade-card-top kbd{display:none}
+ .survivor-play .account-cloud-metrics,.survivor-play .result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .survivor-play .account-profile-actions{grid-template-columns:1fr}
+}
+
+/* 手机横屏专属紧凑布局（如 844×390、667×375、932×430）：右上角微缩血条、四列英雄横向铺开且单屏可点主按钮 */
+@media(max-height:540px){
+ .survivor-play .hud-status-card{padding:2px 6px}
+ .survivor-play #battle-tutorial{bottom:10%;font-size:11px}
+ .survivor-play .joystick{width:64px;height:64px;left:max(14px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
+ .survivor-play .joystick span{left:16px;top:16px;width:30px;height:30px}
+ .survivor-play .battle-bottom{right:max(10px,env(safe-area-inset-right,0px));bottom:max(9px,env(safe-area-inset-bottom,0px));gap:4px}
+ .survivor-play .skill-button{width:46px;height:46px}
+ .survivor-play .skill-button svg{width:13px;height:13px}
+ .survivor-play .skill-button>span{font-size:9.5px}
+ .survivor-play .skill-button>small{font-size:9px}
+ .survivor-play .dash-button{width:52px;height:52px}
+ .survivor-play .dash-button svg{width:16px;height:16px}
+ .survivor-play .dash-button>span{font-size:9.5px}
+ .survivor-play .dash-button>small{font-size:9px}
+ .survivor-play .hud-fold-drawer{max-height:calc(100dvh - 50px);overflow-y:auto}
+ .survivor-play .stage-story-banner{max-width:min(240px,54vw);padding:3px 8px}
+
+ .survivor-play .game-dialog{max-height:calc(100dvh - 12px);max-width:calc(100vw - 20px);padding:12px 15px;border-radius:15px;overflow-y:auto}
+ .survivor-play .game-dialog h2{font-size:17px}
+ .prep-heading{padding-bottom:8px;gap:8px}
+ .prep-brand-logo{width:32px;height:32px}
+ .prep-heading h1{font-size:17px}
+ .prep-nav{margin-bottom:8px;padding:3px;top:-12px}
+ .prep-nav .nav-link{padding:5px 8px;font-size:11px}
+ .prep-mode{padding:6px 2px 8px}
+ .prep-dialog .prep-mode h2{font-size:14.5px}
+ .prep-mode p{font-size:10.5px;margin-top:2px}
+ .prep-start{bottom:-12px}
+ .prep-bento-row{margin-bottom:8px;gap:8px}
+ .prep-daily,.prep-goal{padding:7px 10px}
+ .prep-footer-bar{padding-top:8px;flex-direction:row;align-items:center}
+ .prep-start .play-button{height:38px;min-width:142px;padding:6px 14px}
+ .survivor-play .auto-priority-list{max-height:38dvh}
+ .survivor-play .result-emblem{width:40px;height:40px;margin-bottom:6px}
+ .survivor-play .result-emblem svg{width:24px;height:24px}
+ .survivor-play .result-stats{margin:8px 0;gap:6px}
+ .survivor-play .result-stat{padding:6px 4px}
+ .survivor-play .result-stat b{font-size:14.5px}
+ .survivor-play .result-actions{margin-top:9px;flex-direction:row;align-items:center}
+ .survivor-play .result-actions>.primary-button{flex:1.1;min-height:40px;padding:8px 14px}
+ .survivor-play .result-sub-actions{flex:1}
+ .survivor-play .result-sub-actions .secondary-button{min-height:40px;padding:8px 10px}
+}
+
+@media(max-height:540px) and (min-width:560px){
+ .roster{display:grid;grid-template-columns:36% minmax(0,1fr)}
+ .prep-dialog .character-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .hero-story-whisper{flex-direction:column}
+ .hero-story-whisper canvas{width:auto;height:112px}
+ .character-name{font-size:11px}
+ .character-tag{display:none}
+ .survivor-play .upgrade-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+ .survivor-play .upgrade-option{min-height:0;padding:10px 11px;gap:5px}
+ .survivor-play .upgrade-option .upgrade-symbol{width:32px;height:32px;font-size:17px}
+ .survivor-play .upgrade-option h3{font-size:14px}
+ .survivor-play .upgrade-option p{font-size:10px;line-height:1.35}
+ .survivor-play .auto-switch-bar{grid-template-columns:1fr 1fr;gap:8px}
+ .survivor-play .auto-priority-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.celestial-showcase-card {
+  border-color: color-mix(in srgb, var(--cel-col, #7ee8ff) 44%, rgba(140, 190, 255, 0.2));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--cel-col, #7ee8ff) 14%, rgba(10, 20, 46, 0.9)), rgba(7, 14, 34, 0.94));
+}
+
+.shrine-pill.is-celestial {
+  border-color: color-mix(in srgb, var(--shrine-col, #7ee8ff) 74%, #ffffff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shrine-col, #7ee8ff) 32%, rgba(10, 20, 48, 0.92)), rgba(10, 20, 48, 0.92));
+  color: #fffaf0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shrine-pill.is-celestial {
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .boss-mechanic-tag {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+}
+
+.boss-showcase-card {
+  border-color: color-mix(in srgb, var(--boss-col, #ff9f43) 46%, rgba(150, 185, 255, 0.2));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--boss-col, #ff9f43) 14%, rgba(12, 18, 42, 0.92)), rgba(7, 13, 32, 0.95));
+}
+
+.boss-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.boss-mechanic-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #ffe8a8;
+  background: rgba(255, 148, 66, 0.22);
+  border: 1px solid rgba(255, 198, 108, 0.48);
+  white-space: nowrap;
+}
+
+.boss-mechanic-tag.is-vulnerable {
+  color: #102028;
+  background: linear-gradient(135deg, #ffe278, #64f0c8);
+  border-color: #ffffff;
+}
+
+.boss-mechanic-tag.is-enraged {
+  color: #fff8f0;
+  background: linear-gradient(135deg, rgba(235, 44, 82, 0.86), rgba(214, 118, 28, 0.86));
+  border-color: #ffe28a;
+}
+
+.resonance-tree-card {
+  container-type: inline-size;
+  border-color: color-mix(in srgb, var(--res-col, #ffd468) 48%, rgba(150, 185, 255, 0.22));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--res-col, #ffd468) 15%, rgba(12, 20, 46, 0.94)), rgba(7, 13, 32, 0.96));
+}
+
+.resonance-tree-card.is-pantheon {
+  border-color: color-mix(in srgb, #ffe278 72%, #ffffff);
+  background: linear-gradient(145deg, rgba(255, 214, 92, 0.2), rgba(24, 34, 78, 0.95));
+}
+
+.shrine-pill.is-resonance {
+  border-color: color-mix(in srgb, var(--shrine-col, #ffd468) 76%, #ffffff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shrine-col, #ffd468) 28%, rgba(12, 22, 52, 0.94)), rgba(9, 16, 40, 0.94));
+  color: #fffdf2;
+}
+
+.shrine-pill.is-resonance.is-tier2 {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--shrine-col, #ffd468) 46%, transparent);
+}
+
+.covenant-trial-card {
+  container-type: inline-size;
+  border-color: color-mix(in srgb, var(--cov-col, #ff5e78) 52%, rgba(150, 185, 255, 0.24));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--cov-col, #ff5e78) 16%, rgba(12, 18, 46, 0.94)), rgba(7, 13, 32, 0.96));
+}
+
+.shrine-pill.is-covenant-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: color-mix(in srgb, var(--shrine-col, #ff5e78) 82%, #ffffff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shrine-col, #ff5e78) 34%, rgba(12, 18, 48, 0.95)), rgba(10, 16, 40, 0.95));
+  color: #fffdf5;
+}
+
+.covenant-progress {
+  --progress-bar-radius: 999px;
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  inline-size: 38px;
+  block-size: 5px;
+  border-radius: var(--progress-bar-radius);
+  background: rgba(8, 14, 34, 0.72);
+}
+
+.covenant-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.covenant-progress::-webkit-progress-value {
+  background: var(--shrine-col, #ff5e78);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.22s ease;
+}
+
+.covenant-progress::-moz-progress-bar {
+  background: var(--shrine-col, #ff5e78);
+  border-radius: var(--progress-bar-radius);
+}
+
+.boss-ward-progress {
+  --progress-bar-radius: 999px;
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  inline-size: 100%;
+  block-size: 3.5px;
+  border-radius: var(--progress-bar-radius);
+  background: rgba(10, 18, 42, 0.78);
+}
+
+.boss-ward-progress[hidden] {
+  display: none !important;
+}
+
+.boss-ward-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.boss-ward-progress::-webkit-progress-value {
+  background: var(--ward-col, #7ee8ff);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.18s ease;
+}
+
+.boss-ward-progress::-moz-progress-bar {
+  background: var(--ward-col, #7ee8ff);
+  border-radius: var(--progress-bar-radius);
+}
+
+/* 备战卡片与战局控件使用清晰的双层焦点环，保持星海背景上的可见对比。 */
+.survivor-play :is(.character-card,.mode-tab,.nav-link,.upgrade-option,.workshop-card):focus-visible{
+  outline:2px solid #ffe39a;
+  outline-offset:3px;
+  box-shadow:0 0 0 4px #071431d9,0 0 18px #ffd86b40;
+}

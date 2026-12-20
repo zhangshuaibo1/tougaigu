@@ -1854,6 +1854,169 @@ const CHAPTER_BUILDERS = [
   drawPostOfficeArchitecture,
 ];
 
+// 利用场景自己的现有地标组织远景。每幕有一组固定剪影，镜头移动时不会整组替换。
+const CHAPTER_SKYLINE = {
+  'story-0': (r, view) => {
+    draw3DPanoramicSkywayCelestialSextantArchway(r, view);
+    draw3DPanoramicSkywayCelestialCompassRotunda(r, view);
+    draw3DPanoramicSkywayCelestialQuadrantArchway(r, view);
+    draw3DPanoramicSkywayCelestialClinometerBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialScaphePavilion(r, view);
+    draw3DPanoramicSkywayCelestialGoniometerArchway(r, view);
+    draw3DPanoramicSkywayCelestialBarographBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialDioptraPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialAerosolmeterBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialAberratographRotunda(r, view);
+  },
+  'story-1': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialHeliometerPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialSpectrophotometerDome(r, view);
+    draw3DPanoramicSkywayCelestialRadiometerRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialBolometerPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialPyrgeometerBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialThermographPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialEvaporimeterPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialEquatoriumDome(r, view);
+    draw3DPanoramicCloudSeaCelestialMeteorospectrographPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialNutatographPavilion(r, view);
+  },
+  'story-2': (r, view) => {
+    draw3DPanoramicSkywayCelestialEclipticBridge(r, view);
+    draw3DPanoramicSkywayCelestialNocturnalArch(r, view);
+    draw3DPanoramicCloudSeaCelestialSelenometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialSelenographRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialSelenopolarimeterPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialSelenotachographBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialOccultographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialUranometerRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialMagnetometerBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialLibratographBelfry(r, view);
+  },
+  'story-3': (r, view) => {
+    draw3DPanoramicSkywayCelestialPlanisphereBridge(r, view);
+    draw3DPanoramicCloudSeaCelestialMeridianObservatory(r, view);
+    draw3DPanoramicSkywayCelestialArmillaryGate(r, view);
+    draw3DPanoramicCloudSeaCelestialEquatorialRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialTriquetrumPavilion(r, view);
+    draw3DPanoramicSkywayCelestialTorquetumBridge(r, view);
+    draw3DPanoramicCloudSeaCelestialAstrometerPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialParallacticonDome(r, view);
+    draw3DPanoramicCloudSeaCelestialCoronameterPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialPrecessiographBelvedere(r, view);
+  },
+  'story-4': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialChronographPavilion(r, view);
+    draw3DPanoramicSkywayCelestialOctantRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialAlidadeBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialHorologiumRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialAnemographBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialPluviographBelfry(r, view);
+    draw3DPanoramicSkywayCelestialBarocyclonometerBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialCoronagraphDome(r, view);
+    draw3DPanoramicSkywayCelestialSpectropolarimeterBelfry(r, view);
+    draw3DPanoramicSkywayCelestialFaculographBelfry(r, view);
+  },
+  'story-5': (r, view) => {
+    draw3DPanoramicSkywayCelestialCoelostatRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialSiderostatPavilion(r, view);
+    draw3DPanoramicSkywayCelestialHeliostatBelfry(r, view);
+    draw3DPanoramicSkywayCelestialPyrheliometerRotunda(r, view);
+    draw3DPanoramicSkywayCelestialHelioscopeBelfry(r, view);
+    draw3DPanoramicSkywayCelestialSolarigraphRotunda(r, view);
+    draw3DPanoramicSkywayCelestialAuroragraphBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialBlinkComparatorPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialRefractometerBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialAsteroseismographBelvedere(r, view);
+  },
+  'festival-halloween': (r, view) => {
+    draw3DPanoramicSkywayCelestialKeraunographRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialElectrometerBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialIonographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialKoniscopeRotunda(r, view);
+    draw3DPanoramicSkywayCelestialSpectroheliographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialPyrheliographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialAstroluminographRotunda(r, view);
+  },
+  'festival-thanksgiving': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialDrosometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialAtmometerBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialEriometerDome(r, view);
+    draw3DPanoramicCloudSeaCelestialGranulographPavilion(r, view);
+    draw3DPanoramicSkywayCelestialMicrodensitometerBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialInterferographPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialSpiculographPavilion(r, view);
+  },
+  'festival-christmas': (r, view) => {
+    draw3DPanoramicSkywayCelestialVolvelleRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialOrreryPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialSolsticeDome(r, view);
+    draw3DPanoramicCloudSeaCelestialScintillometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialPhotoheliographArchway(r, view);
+    draw3DPanoramicSkywayCelestialBolidegraphBelfry(r, view);
+    draw3DPanoramicSkywayCelestialHeliotachographBelfry(r, view);
+  },
+  'festival-newyear': (r, view) => {
+    draw3DPanoramicSkywayCelestialAnalemmaArchway(r, view);
+    draw3DPanoramicCloudSeaCelestialZenithSectorTower(r, view);
+    draw3DPanoramicSkywayCelestialPhotochronographBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialChronomicrometerBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialAstrographBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialHeliopolarigraphBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialAstrotachographBelvedere(r, view);
+  },
+  'festival-spring': (r, view) => {
+    draw3DPanoramicSkywayCelestialEquinoxBelfry(r, view);
+    draw3DPanoramicSkywayCelestialActinometerArchway(r, view);
+    draw3DPanoramicCloudSeaCelestialActinographBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialAlbedometerPavilion(r, view);
+    draw3DPanoramicCloudSeaCelestialMagnetographPavilion(r, view);
+    draw3DPanoramicSkywayCelestialEchellegraphRotunda(r, view);
+    draw3DPanoramicSkywayCelestialCoronascopographRotunda(r, view);
+  },
+  'festival-lantern': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialCollimatorBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialCyanometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialDiaphanometerArchway(r, view);
+    draw3DPanoramicCloudSeaCelestialLuxmeterPavilion(r, view);
+    draw3DPanoramicSkywayCelestialHeliomicrometerBelfry(r, view);
+    draw3DPanoramicSkywayCelestialZeemanographBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialPhotopolarigraphPavilion(r, view);
+  },
+  'festival-valentine': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialPolarimeterBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialAstropolarimeterPavilion(r, view);
+    draw3DPanoramicSkywayCelestialInterferometerBridge(r, view);
+    draw3DPanoramicCloudSeaCelestialNephelometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialAethrioscopeRotunda(r, view);
+    draw3DPanoramicSkywayCelestialHeliometrographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialPlageographBelfry(r, view);
+  },
+  'festival-dragonboat': (r, view) => {
+    draw3DPanoramicSkywayCelestialHygrographRotunda(r, view);
+    draw3DPanoramicSkywayCelestialPsychrometerRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialNephoscopeBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialCeilometerBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialPyranometerBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialDopplerographPavilion(r, view);
+  },
+  'festival-qixi': (r, view) => {
+    draw3DPanoramicSkywayCelestialTellurionArch(r, view);
+    draw3DPanoramicCloudSeaCelestialCosmolabeBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialAstromicrometerPavilion(r, view);
+    draw3DPanoramicSkywayCelestialAstrogoniometerRotunda(r, view);
+    draw3DPanoramicSkywayCelestialTransmissometerRotunda(r, view);
+    draw3DPanoramicSkywayCelestialEtalonographBelfry(r, view);
+  },
+  'festival-midautumn': (r, view) => {
+    draw3DPanoramicCloudSeaCelestialCosmographBelvedere(r, view);
+    draw3DPanoramicCloudSeaCelestialZodiacographBelvedere(r, view);
+    draw3DPanoramicSkywayCelestialTellurographRotunda(r, view);
+    draw3DPanoramicCloudSeaCelestialAzimuthPavilion(r, view);
+    draw3DPanoramicSkywayCelestialOzonographBelfry(r, view);
+    draw3DPanoramicCloudSeaCelestialChromospherographBelvedere(r, view);
+  },
+};
+
 /** 根据当前主线章节或节庆主题调度绘制对应的非重复 3D 全景长卷背景建筑群。 */
 export function draw3DChapterArchitecture(r, game, time = 0, cameraState = {}) {
   if (!r || !game || !game.level) return;
@@ -1918,116 +2081,8 @@ export function draw3DChapterArchitecture(r, game, time = 0, cameraState = {}) {
   draw3DPanoramicCloudSeaStarlightAmphitheaterShell(r, view);
   draw3DPanoramicSkywayCelestialHourglassBelfry(r, view);
   draw3DPanoramicCloudSeaCelestialPlanetariumDome(r, view);
-  draw3DPanoramicSkywayCelestialSextantArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialChronographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialCompassRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialOrreryPavilion(r, view);
-  draw3DPanoramicSkywayCelestialPlanisphereBridge(r, view);
-  draw3DPanoramicCloudSeaCelestialMeridianObservatory(r, view);
-  draw3DPanoramicSkywayCelestialArmillaryGate(r, view);
-  draw3DPanoramicCloudSeaCelestialEquatorialRotunda(r, view);
-  draw3DPanoramicSkywayCelestialEclipticBridge(r, view);
-  draw3DPanoramicCloudSeaCelestialAzimuthPavilion(r, view);
-  draw3DPanoramicSkywayCelestialQuadrantArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialSolsticeDome(r, view);
-  draw3DPanoramicSkywayCelestialEquinoxBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialHeliometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialOctantRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialAlidadeBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialNocturnalArch(r, view);
-  draw3DPanoramicCloudSeaCelestialTriquetrumPavilion(r, view);
-  draw3DPanoramicSkywayCelestialTorquetumBridge(r, view);
-  draw3DPanoramicCloudSeaCelestialDioptraPavilion(r, view);
-  draw3DPanoramicSkywayCelestialVolvelleRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialEquatoriumDome(r, view);
-  draw3DPanoramicSkywayCelestialTellurionArch(r, view);
-  draw3DPanoramicCloudSeaCelestialCosmolabeBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialAnalemmaArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialAstrometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialUranometerRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialSelenometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialClinometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialScaphePavilion(r, view);
-  draw3DPanoramicSkywayCelestialHorologiumRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialParallacticonDome(r, view);
-  draw3DPanoramicSkywayCelestialGoniometerArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialCollimatorBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialCoelostatRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialSiderostatPavilion(r, view);
-  draw3DPanoramicSkywayCelestialHeliostatBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialZenithSectorTower(r, view);
-  draw3DPanoramicSkywayCelestialPyrheliometerRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialBolometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialActinometerArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialCoronagraphDome(r, view);
-  draw3DPanoramicSkywayCelestialHelioscopeBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialPolarimeterBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialInterferometerBridge(r, view);
-  draw3DPanoramicCloudSeaCelestialBlinkComparatorPavilion(r, view);
-  draw3DPanoramicSkywayCelestialSpectroheliographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialNephelometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialMicrodensitometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialSpectrophotometerDome(r, view);
-  draw3DPanoramicSkywayCelestialPhotoheliographArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialAstrographBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialRadiometerRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialMagnetographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialHeliomicrometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialPyrgeometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialAethrioscopeRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialCyanometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialDiaphanometerArchway(r, view);
-  draw3DPanoramicCloudSeaCelestialDrosometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialAtmometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialEriometerDome(r, view);
-  draw3DPanoramicSkywayCelestialKoniscopeRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialScintillometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialPhotochronographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialNephoscopeBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialSelenographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialAstromicrometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialBarographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialAnemographBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialHygrographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialThermographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialPluviographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialActinographBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialSolarigraphRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialAlbedometerPavilion(r, view);
-  draw3DPanoramicSkywayCelestialPyranometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialCeilometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialTransmissometerRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialLuxmeterPavilion(r, view);
-  draw3DPanoramicSkywayCelestialOzonographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialAerosolmeterBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialPsychrometerRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialEvaporimeterPavilion(r, view);
-  draw3DPanoramicSkywayCelestialBarocyclonometerBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialElectrometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialKeraunographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialMeteorospectrographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialAuroragraphBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialMagnetometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialIonographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialCoronameterPavilion(r, view);
-  draw3DPanoramicSkywayCelestialSpectropolarimeterBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialRefractometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialPyrheliographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialInterferographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialBolidegraphBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialZodiacographBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialTellurographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialSelenopolarimeterPavilion(r, view);
-  draw3DPanoramicSkywayCelestialHeliopolarigraphBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialCosmographBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialEchellegraphRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialAstropolarimeterPavilion(r, view);
-  draw3DPanoramicSkywayCelestialZeemanographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialChronomicrometerBelvedere(r, view);
-  draw3DPanoramicSkywayCelestialHeliometrographRotunda(r, view);
-  draw3DPanoramicCloudSeaCelestialDopplerographPavilion(r, view);
-  draw3DPanoramicSkywayCelestialEtalonographBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialChromospherographBelvedere(r, view);
+  const skylineId = view.mode === 'festival' ? 'festival-' + view.festivalId : 'story-' + view.chapterIndex;
+  CHAPTER_SKYLINE[skylineId]?.(r, view);
   draw3DPanoramicStarlakeShimmerBand(r, view);
   draw3DPanoramicHorizonMigrationFlock(r, view);
   draw3DPanoramicCelestialSkybridgeArc(r, view);
@@ -9932,6 +9987,856 @@ export function draw3DPanoramicCloudSeaCelestialChromospherographBelvedere(r, vi
 
   // 3. 观云阁顶冠北斗金星
   s.push().translate(0, 21.92, 0.4).scale(2.56);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途恒星光行差自记星仪穹阁（Skyway Celestial Aberratograph Rotunda），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialAberratographRotunda(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 822;
+  const wy = 77 + Math.sin(t * 0.42 + 20.7) * 1.25;
+  const wz = -440;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙穹阁基台、皇家蓝布拉德雷天顶天龙座伽马周年椭圆环与双皇家蓝立柱
+  s.push().scale(16.86, 2.0, 15.86);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.40, 0).rotateX(Math.PI * 0.5).scale(13.98, 13.98, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.32, 8.14, 0).scale(1.06, 6.90, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜光速公转矢量合成穹核、流金二十点五角秒光行差常数刻度环、天顶铅垂基准测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.78, 0).scale(9.70, 8.08, 9.70);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 10.96, 0.3).rotateX(0.32).scale(11.08, 11.08, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.32, 0.5).rotateZ(0.28).scale(0.86, 7.60, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.38, 9.98, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.16, 2.40, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 穹阁顶冠北斗金星
+  s.push().translate(0, 21.98, 0.4).scale(2.57);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海天轴章动自记星仪华亭（CloudSea Celestial Nutatograph Pavilion），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialNutatographPavilion(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 830;
+  const wy = 78 + Math.sin(t * 0.42 + 20.9) * 1.25;
+  const wz = -442;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙华亭基台、皇家蓝十八点六年白道升交点退行椭圆环与双皇家蓝立柱
+  s.push().scale(16.92, 2.0, 15.92);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.42, 0).rotateX(Math.PI * 0.5).scale(14.04, 14.04, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.36, 8.16, 0).scale(1.06, 6.92, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜北天极真赤道点头摆动穹核、流金九点二一角秒章动常数刻度环、地轴进动叠加测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.80, 0).scale(9.74, 8.10, 9.74);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.00, 0.3).rotateX(0.32).scale(11.12, 11.12, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.38, 0.5).rotateZ(0.28).scale(0.86, 7.64, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.44, 10.02, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.19, 2.41, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 华亭顶冠北斗金星
+  s.push().translate(0, 22.04, 0.4).scale(2.58);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途月球天平动自记星仪钟阁（Skyway Celestial Libratograph Belfry），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialLibratographBelfry(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 838;
+  const wy = 79 + Math.sin(t * 0.42 + 21.1) * 1.25;
+  const wz = -444;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙钟阁基台、皇家蓝经纬与周日视差天平动双轴倾摆环与双皇家蓝立柱
+  s.push().scale(16.98, 2.0, 15.98);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.44, 0).rotateX(Math.PI * 0.5).scale(14.10, 14.10, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.40, 8.18, 0).scale(1.06, 6.94, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜月盘百分之五十九可见面经纬网格穹核、流金莫斯汀A基准环形山游标环、卡西尼三定律极轴测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.82, 0).scale(9.78, 8.12, 9.78);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.04, 0.3).rotateX(0.32).scale(11.16, 11.16, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.44, 0.5).rotateZ(0.28).scale(0.86, 7.68, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.50, 10.06, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.22, 2.42, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 钟阁顶冠北斗金星
+  s.push().translate(0, 22.10, 0.4).scale(2.59);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海岁差春分点自记星仪观云阁（CloudSea Celestial Precessiograph Belvedere），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialPrecessiographBelvedere(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 846;
+  const wy = 80 + Math.sin(t * 0.42 + 21.3) * 1.25;
+  const wz = -446;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙观云阁基台、皇家蓝二万五千八百年北黄极岁差大圆环与双皇家蓝立柱
+  s.push().scale(17.04, 2.0, 16.04);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.46, 0).rotateX(Math.PI * 0.5).scale(14.16, 14.16, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.44, 8.20, 0).scale(1.06, 6.96, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜春分点每年五十点三角秒西退穹核、流金喜帕恰斯黄赤交点历元刻度环、极星更替指向测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.84, 0).scale(9.82, 8.14, 9.82);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.08, 0.3).rotateX(0.32).scale(11.20, 11.20, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.50, 0.5).rotateZ(0.28).scale(0.86, 7.72, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.56, 10.10, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.25, 2.43, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 观云阁顶冠北斗金星
+  s.push().translate(0, 22.16, 0.4).scale(2.60);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途掩星菲涅耳衍射自记星仪穹阁（Skyway Celestial Occultograph Rotunda），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialOccultographRotunda(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 854;
+  const wy = 81 + Math.sin(t * 0.42 + 21.5) * 1.25;
+  const wz = -448;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙穹阁基台、皇家蓝月掩恒星刀口菲涅耳直边衍射环与双皇家蓝立柱
+  s.push().scale(17.10, 2.0, 16.10);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.48, 0).rotateX(Math.PI * 0.5).scale(14.22, 14.22, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.48, 8.22, 0).scale(1.06, 6.98, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜毫秒高速光度条纹穹核、流金恒星毫角秒角直径反演刻度环、掩入掩出双相测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.86, 0).scale(9.86, 8.16, 9.86);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.12, 0.3).rotateX(0.32).scale(11.24, 11.24, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.56, 0.5).rotateZ(0.28).scale(0.86, 7.76, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.62, 10.14, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.28, 2.44, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 穹阁顶冠北斗金星
+  s.push().translate(0, 22.22, 0.4).scale(2.61);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海日面米粒组织对流自记星仪华亭（CloudSea Celestial Granulograph Pavilion），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialGranulographPavilion(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 862;
+  const wy = 82 + Math.sin(t * 0.42 + 21.7) * 1.25;
+  const wz = -450;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙华亭基台、皇家蓝光球层蜂窝多边对流元视场环与双皇家蓝立柱
+  s.push().scale(17.16, 2.0, 16.16);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.50, 0).rotateX(Math.PI * 0.5).scale(14.28, 14.28, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.52, 8.24, 0).scale(1.06, 7.00, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜千公里级上升热胞与暗巷网络穹核、流金八分钟米粒演化周期刻度环、连续谱高衬比测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.88, 0).scale(9.90, 8.18, 9.90);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.16, 0.3).rotateX(0.32).scale(11.28, 11.28, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.62, 0.5).rotateZ(0.28).scale(0.86, 7.80, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.68, 10.18, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.31, 2.45, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 华亭顶冠北斗金星
+  s.push().translate(0, 22.28, 0.4).scale(2.62);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途日面光斑自记星仪钟阁（Skyway Celestial Faculograph Belfry），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialFaculographBelfry(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 870;
+  const wy = 83 + Math.sin(t * 0.42 + 21.9) * 1.25;
+  const wz = -452;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙钟阁基台、皇家蓝日轮临边昏暗光球热壁光斑环与双皇家蓝立柱
+  s.push().scale(17.22, 2.0, 16.22);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.52, 0).rotateX(Math.PI * 0.5).scale(14.34, 14.34, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.56, 8.26, 0).scale(1.06, 7.02, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜磁流管热壁边缘增亮穹核、流金总太阳辐照度正补偿刻度环、极区光斑计数测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.90, 0).scale(9.94, 8.20, 9.94);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.20, 0.3).rotateX(0.32).scale(11.32, 11.32, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.68, 0.5).rotateZ(0.28).scale(0.86, 7.84, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.74, 10.22, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.34, 2.46, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 钟阁顶冠北斗金星
+  s.push().translate(0, 22.34, 0.4).scale(2.63);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海星震声模本征频自记星仪观云阁（CloudSea Celestial Asteroseismograph Belvedere），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialAsteroseismographBelvedere(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 878;
+  const wy = 84 + Math.sin(t * 0.42 + 22.1) * 1.25;
+  const wz = -454;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙观云阁基台、皇家蓝恒星声模大频率间隔阶梯折迭环与双皇家蓝立柱
+  s.push().scale(17.28, 2.0, 16.28);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.54, 0).rotateX(Math.PI * 0.5).scale(14.40, 14.40, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.60, 8.28, 0).scale(1.06, 7.04, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜球谐声波与重力混合模星核穹体、流金最大功率频标定平均密度刻度环、星核氦燃烧龄期测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.92, 0).scale(9.98, 8.22, 9.98);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.24, 0.3).rotateX(0.32).scale(11.36, 11.36, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.74, 0.5).rotateZ(0.28).scale(0.86, 7.88, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.80, 10.26, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.37, 2.47, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 观云阁顶冠北斗金星
+  s.push().translate(0, 22.40, 0.4).scale(2.64);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途星光微光度自记星仪穹阁（Skyway Celestial Astroluminograph Rotunda），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialAstroluminographRotunda(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 886;
+  const wy = 85 + Math.sin(t * 0.42 + 22.3) * 1.25;
+  const wz = -456;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙穹阁基台、皇家蓝波格森对数星等零点校准环与双皇家蓝立柱
+  s.push().scale(17.34, 2.0, 16.34);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.56, 0).rotateX(Math.PI * 0.5).scale(14.46, 14.46, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.64, 8.30, 0).scale(1.06, 7.06, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜微星等单光子计数穹核、流金织女标准星五波段光度刻度环、差分比较星测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.94, 0).scale(10.02, 8.24, 10.02);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.28, 0.3).rotateX(0.32).scale(11.40, 11.40, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.80, 0.5).rotateZ(0.28).scale(0.86, 7.92, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.86, 10.30, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.40, 2.48, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 穹阁顶冠北斗金星
+  s.push().translate(0, 22.46, 0.4).scale(2.65);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海色球针状体喷流自记星仪华亭（CloudSea Celestial Spiculograph Pavilion），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialSpiculographPavilion(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 894;
+  const wy = 86 + Math.sin(t * 0.42 + 22.5) * 1.25;
+  const wz = -458;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙华亭基台、皇家蓝超米粒网络边界磁簇喷流环与双皇家蓝立柱
+  s.push().scale(17.40, 2.0, 16.40);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.58, 0).rotateX(Math.PI * 0.5).scale(14.52, 14.52, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.68, 8.32, 0).scale(1.06, 7.08, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜II型高速色球针状体阿尔芬波穹核、流金过渡区热传输刻度环、日缘纤细针丛测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.96, 0).scale(10.06, 8.26, 10.06);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.32, 0.3).rotateX(0.32).scale(11.44, 11.44, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.86, 0.5).rotateZ(0.28).scale(0.86, 7.96, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.92, 10.34, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.43, 2.49, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 华亭顶冠北斗金星
+  s.push().translate(0, 22.52, 0.4).scale(2.66);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途日面较差自转测速自记星仪钟阁（Skyway Celestial Heliotachograph Belfry），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialHeliotachographBelfry(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 902;
+  const wy = 87 + Math.sin(t * 0.42 + 22.7) * 1.25;
+  const wz = -460;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙钟阁基台、皇家蓝卡林顿日赤道至极区纬度较差角速度环与双皇家蓝立柱
+  s.push().scale(17.46, 2.0, 16.46);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.60, 0).rotateX(Math.PI * 0.5).scale(14.58, 14.58, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.72, 8.34, 0).scale(1.06, 7.10, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜差旋层剪切流场穹核、流金二十五至三十五日纬度周期刻度环、东西日缘多普勒差速测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 9.98, 0).scale(10.10, 8.28, 10.10);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.36, 0.3).rotateX(0.32).scale(11.48, 11.48, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.92, 0.5).rotateZ(0.28).scale(0.86, 8.00, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 17.98, 10.38, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.46, 2.50, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 钟阁顶冠北斗金星
+  s.push().translate(0, 22.58, 0.4).scale(2.67);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海恒星视向速度交相关自记星仪观云阁（CloudSea Celestial Astrotachograph Belvedere），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialAstrotachographBelvedere(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 910;
+  const wy = 88 + Math.sin(t * 0.42 + 22.9) * 1.25;
+  const wz = -462;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙观云阁基台、皇家蓝光谱掩模交相关日心质心校正环与双皇家蓝立柱
+  s.push().scale(17.52, 2.0, 16.52);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.62, 0).rotateX(Math.PI * 0.5).scale(14.64, 14.64, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.76, 8.36, 0).scale(1.06, 7.12, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜厘米每秒级系外行星引力摆动穹核、流金激光频率梳波长定标环、双光纤同步基准测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.00, 0).scale(10.14, 8.30, 10.14);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.40, 0.3).rotateX(0.32).scale(11.52, 11.52, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 14.98, 0.5).rotateZ(0.28).scale(0.86, 8.04, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.04, 10.42, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.49, 2.51, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 观云阁顶冠北斗金星
+  s.push().translate(0, 22.64, 0.4).scale(2.68);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途日冕白光散射巡测自记星仪穹阁（Skyway Celestial Coronascopograph Rotunda），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialCoronascopographRotunda(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 918;
+  const wy = 89 + Math.sin(t * 0.42 + 23.1) * 1.25;
+  const wz = -464;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙穹阁基台、皇家蓝三级外遮光锯齿消衍射挡盘环与双皇家蓝立柱
+  s.push().scale(17.58, 2.0, 16.58);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.64, 0).rotateX(Math.PI * 0.5).scale(14.70, 14.70, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.80, 8.38, 0).scale(1.06, 7.14, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜K冕汤姆孙电子散射盔状流光穹核、流金二至三十太阳半径广角视场刻度环、极羽冕流方位测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.02, 0).scale(10.18, 8.32, 10.18);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.44, 0.3).rotateX(0.32).scale(11.56, 11.56, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 15.04, 0.5).rotateZ(0.28).scale(0.86, 8.08, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.10, 10.46, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.52, 2.52, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 穹阁顶冠北斗金星
+  s.push().translate(0, 22.70, 0.4).scale(2.69);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海光电偏振自记星仪华亭（CloudSea Celestial Photopolarigraph Pavilion），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialPhotopolarigraphPavilion(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 926;
+  const wy = 90 + Math.sin(t * 0.42 + 23.3) * 1.25;
+  const wz = -466;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙华亭基台、皇家蓝光弹调制沃拉斯顿双光束偏振分束环与双皇家蓝立柱
+  s.push().scale(17.64, 2.0, 16.64);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.66, 0).rotateX(Math.PI * 0.5).scale(14.76, 14.76, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.84, 8.40, 0).scale(1.06, 7.16, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜斯托克斯微偏振穹核、流金双通道光电同步检波刻度环、半波片快轴方位测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.04, 0).scale(10.22, 8.34, 10.22);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.48, 0.3).rotateX(0.32).scale(11.60, 11.60, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 15.10, 0.5).rotateZ(0.28).scale(0.86, 8.12, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.16, 10.50, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.55, 2.53, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 华亭顶冠北斗金星
+  s.push().translate(0, 22.76, 0.4).scale(2.70);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途色球谱斑自记星仪钟楼（Skyway Celestial Plageograph Belfry），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialPlageographBelfry(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 934;
+  const wy = 91 + Math.sin(t * 0.42 + 23.5) * 1.25;
+  const wz = -468;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙钟楼基台、皇家蓝电离钙K线窄带双狭缝扫描环与双皇家蓝立柱
+  s.push().scale(17.70, 2.0, 16.70);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.68, 0).rotateX(Math.PI * 0.5).scale(14.82, 14.82, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.88, 8.42, 0).scale(1.06, 7.18, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜色球高增亮磁流管谱斑穹核、流金超米粒钙K面积指数刻度环、色球温度层方位测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.06, 0).scale(10.26, 8.36, 10.26);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.52, 0.3).rotateX(0.32).scale(11.64, 11.64, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 15.16, 0.5).rotateZ(0.28).scale(0.86, 8.16, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.22, 10.54, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.58, 2.54, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 钟楼顶冠北斗金星
+  s.push().translate(0, 22.82, 0.4).scale(2.71);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景云海月轨视动测速自记星仪观云阁（CloudSea Celestial Selenotachograph Belvedere），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicCloudSeaCelestialSelenotachographBelvedere(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.28 - 942;
+  const wy = 92 + Math.sin(t * 0.42 + 23.7) * 1.25;
+  const wz = -470;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙观云阁基台、皇家蓝白道黄白交角与周日视差校正环与双皇家蓝立柱
+  s.push().scale(17.76, 2.0, 16.76);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.70, 0).rotateX(Math.PI * 0.5).scale(14.88, 14.88, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.92, 8.44, 0).scale(1.06, 7.20, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜近地点至远地点月轨视动角速度穹核、流金恒星月赤经步进刻度环、月缘游丝定时测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.08, 0).scale(10.30, 8.38, 10.30);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.56, 0.3).rotateX(0.32).scale(11.68, 11.68, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 15.22, 0.5).rotateZ(0.28).scale(0.86, 8.20, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.28, 10.58, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.61, 2.55, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 观云阁顶冠北斗金星
+  s.push().translate(0, 22.88, 0.4).scale(2.72);
+  r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
+  s.pop();
+  s.pop();
+}
+
+/**
+ * 绘制单座非重复远景天途恒星测角自记星仪穹阁（Skyway Celestial Astrogoniometer Rotunda），采用独立远景视差坐标单点锚定。
+ */
+export function draw3DPanoramicSkywayCelestialAstrogoniometerRotunda(r, view) {
+  const { cam = 0, t = 0, seals = 0 } = view || {};
+  const fullDawn = seals >= 2;
+  const wx = cam * 0.29 + 950;
+  const wy = 93 + Math.sin(t * 0.42 + 23.9) * 1.25;
+  const wz = -472;
+  const coreCol = fullDawn ? '#ffd86b' : '#9ecfff';
+  const s = r.stack;
+
+  s.push().translate(wx, wy, wz);
+
+  // 1. 雪象牙穹阁基台、皇家蓝双读数显微对径分度消偏心环与双皇家蓝立柱
+  s.push().scale(17.82, 2.0, 16.82);
+  r.draw('cylinder', '#fffbf2', { alpha: 0.92, emissive: 0.80, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 3.72, 0).rotateX(Math.PI * 0.5).scale(14.94, 14.94, 1.0);
+  r.draw('torus', '#182c68', { alpha: 0.92, emissive: 0.48, depthWrite: false });
+  s.pop();
+  for (const pSide of [-1, 1]) {
+    s.push().translate(pSide * 11.96, 8.46, 0).scale(1.06, 7.22, 1.06);
+    r.draw('cylinder', '#182c68', { alpha: 0.92, emissive: 0.46, depthWrite: false });
+    s.pop();
+  }
+
+  // 2. 星澜毫角秒级双星位置角与大圆角距穹核、流金全周位置角刻度环、十字丝测角方位测杆与双雪羽晴空平仪翼
+  s.push().translate(0, 10.10, 0).scale(10.34, 8.40, 10.34);
+  r.draw('bellDome', coreCol, { alpha: 0.92, emissive: 0.88, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 11.60, 0.3).rotateX(0.32).scale(11.72, 11.72, 0.85);
+  r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.90, depthWrite: false });
+  s.pop();
+  s.push().translate(0, 15.28, 0.5).rotateZ(0.28).scale(0.86, 8.24, 0.86);
+  r.draw('taperCyl', '#ffd86b', { alpha: 0.92, emissive: 0.90, depthWrite: false });
+  s.pop();
+  for (const wSide of [-1, 1]) {
+    s.push().translate(wSide * 18.34, 10.62, 0.6).rotateZ(wSide * -0.22).scale(wSide * 6.64, 2.56, 0.94);
+    r.draw('wing', '#fffbf2', { alpha: 0.88, emissive: 0.88, depthWrite: false });
+    s.pop();
+  }
+
+  // 3. 穹阁顶冠北斗金星
+  s.push().translate(0, 22.94, 0.4).scale(2.73);
   r.draw('star3d', fullDawn ? '#fffbf2' : '#ffd86b', { alpha: 0.96, emissive: 0.96, depthWrite: false });
   s.pop();
   s.pop();

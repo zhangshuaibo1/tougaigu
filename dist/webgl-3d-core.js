@@ -1041,6 +1041,42 @@ function buildTwistedRibbonMesh(rows = 18, cols = 6) {
   return computeSmoothNormals(new Float32Array(positions), new Uint16Array(indices), 0);
 }
 
+/** 生成束腰微蓬、带十道自然柔波褶皱的立体礼裙与战袍下摆三维网格。 */
+function buildSkirtDomeMesh(segs = 30) {
+  const profile = [
+    [0.01, 0.52],
+    [0.54, 0.50],
+    [0.60, 0.32],
+    [0.74, 0.08],
+    [0.92, -0.18],
+    [1.08, -0.44],
+    [1.02, -0.50],
+    [0.01, -0.48],
+  ];
+  return buildLatheMesh(profile, segs, (x, y, z, u, v, theta) => {
+    const flare = clamp((-y + 0.12) * 1.45, 0, 1);
+    const pleat = 1 + flare * Math.cos(theta * 10) * 0.058 + flare * Math.sin(theta * 5) * 0.024;
+    const swayZ = flare * 0.04;
+    return [x * pleat, y, z * 0.90 * pleat - swayZ];
+  });
+}
+
+/** 生成带圆润鞋头、足背弓弧与厚实鞋底倒角的立体冒险战靴三维网格。 */
+function buildBootMesh(segs = 22) {
+  const rings = 14;
+  const profile = [];
+  for (let i = 0; i <= rings; i++) {
+    const phi = (i / rings) * Math.PI;
+    profile.push([Math.sin(phi), Math.cos(phi)]);
+  }
+  return buildLatheMesh(profile, segs, (x, y, z) => {
+    const soleFlat = y < -0.58 ? (-0.58 + (y + 0.58) * 0.28) : y;
+    const toePull = z > 0 ? (1 + (1 - Math.abs(y)) * 0.36) : 0.88;
+    const anklePinch = y > 0.25 ? (1 - (y - 0.25) * 0.28) : 1.04;
+    return [x * 0.88 * anklePinch, soleFlat * 0.82, z * 1.18 * toePull];
+  });
+}
+
 const VERT_SHADER = `
 attribute vec3 aPos;
 attribute vec3 aNorm;
@@ -1062,7 +1098,11 @@ void main() {
 `;
 
 const FRAG_SHADER = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying vec3 vLocalNorm;
@@ -1074,17 +1114,31 @@ uniform vec4 uMaterial; // x: roughness, y: subsurface, z: rimStrength, w: emiss
 uniform float uAniso;   // >0 enables Kajiya-Kay hair/silk anisotropic sheen band
 uniform vec3 uRimColor;
 uniform vec3 uKeyDir;
+uniform vec3 uUpDir;
 uniform vec3 uKeyColor;
 uniform vec3 uSkyAmb;
 uniform vec3 uGroundAmb;
 uniform vec3 uFogColor;
 uniform vec3 uFogParams; // x: zStart (e.g. -45), y: invSpan (1/460), z: maxFog (0..0.85)
-uniform float uShadowMode; // 0: lit 3D mesh, 1: ground AO shadow, 2: volumetric light halo
+uniform float uShadowMode; // 0: lit mesh, 1: shadow, 2: halo, 3: arena surface
 
 uniform vec4 uLightPosRadius[6];
 uniform vec3 uLightColor[6];
 
 void main() {
+  // 世界坐标上的矿脉随走位产生视差，边缘透明度保持视野开放。
+  if (uShadowMode > 2.5) {
+    vec2 p = vWorldPos.xy * 0.004;
+    float field = sin(p.x * 1.26 + p.y * 0.78) * sin(p.y * 1.14 - p.x * 0.64);
+    float folds = sin(p.y * 6.2 - p.x * 3.1 + sin(p.x * 2.2 + p.y * 2.9) * 1.6 + field * 2.7);
+    float veins = pow(1.0 - abs(folds), 13.0) * smoothstep(-0.4, 0.73, field);
+    float facets = sin(p.y * 12.7 + p.x * 8.2) * sin(p.x * 11.6 - p.y * 9.1);
+    vec3 mist = mix(vec3(0.026, 0.040, 0.083), uColor.rgb * 0.24, 0.29 + field * 0.20);
+    mist += uColor.rgb * (veins * 0.15 + smoothstep(0.58, 1.0, facets) * 0.016);
+    float alpha = uColor.a * (0.77 + field * 0.18) * (1.0 - smoothstep(0.2, 1.0, length(vLocalPos.xy)));
+    gl_FragColor = vec4(mist * alpha, alpha);
+    return;
+  }
   if (uShadowMode > 1.5) {
     float edge = clamp(vLocalNorm.y, 0.0, 1.0);
     float core = pow(smoothstep(0.32, 1.0, edge), 2.8);
@@ -1105,43 +1159,46 @@ void main() {
 
   vec3 N = normalize(vNormal);
   vec3 V = normalize(uEyePos - vWorldPos);
+  vec3 U = normalize(uUpDir);
   vec3 base = uColor.rgb;
 
-  // Subtle sculptural gradient along local Y so forms read rich & hand-painted
-  base *= (0.95 + 0.09 * clamp(vLocalPos.y, -0.7, 0.7));
+  // Sculptural cavity & vertical micro-gradient so rounded 3D forms read crisp and tangible
+  base *= mix(0.86, 1.05, smoothstep(-0.78, 0.78, vLocalPos.y));
 
-  // Hemisphere sky/ground ambient + subtle top-down cavity bounce
-  float hemi = N.y * 0.5 + 0.5;
-  vec3 ambient = mix(uGroundAmb, uSkyAmb, hemi) * base;
+  // Scene-up-aligned hemisphere sky/space ambient (works for both +Y and +Z up 3D stages)
+  float hemi = dot(N, U) * 0.5 + 0.5;
+  vec3 ambient = mix(uGroundAmb, uSkyAmb, smoothstep(0.06, 0.94, hemi)) * base;
 
-  // Soft wrap diffuse for warm clay / subsurface skin feel
+  // Soft wrap diffuse with dark-core shadow contrast + warm subsurface scatter
   vec3 L = normalize(uKeyDir);
-  float wrap = uMaterial.y * 0.54;
-  float ndl = max(0.0, (dot(N, L) + wrap) / (1.0 + wrap));
-  float scatter = uMaterial.y * smoothstep(0.0, 0.48, dot(N, L) + 0.36) * (1.0 - smoothstep(0.22, 0.86, dot(N, L)));
-  vec3 scatterTint = vec3(1.0, 0.56, 0.42) * scatter * 0.28;
+  float rawNdl = dot(N, L);
+  float wrap = uMaterial.y * 0.44;
+  float ndl = max(0.0, (rawNdl + wrap) / (1.0 + wrap));
+  float coreDepth = mix(0.84, 1.0, smoothstep(-0.38, 0.34, rawNdl));
+  float scatter = uMaterial.y * smoothstep(-0.10, 0.44, rawNdl + 0.28) * (1.0 - smoothstep(0.24, 0.88, rawNdl));
+  vec3 scatterTint = vec3(1.0, 0.54, 0.40) * scatter * 0.30;
 
-  // Blinn-Phong + optional Kajiya-Kay-inspired anisotropic hair/silk highlight band
+  // Crisp microfacet specular + optional Kajiya-Kay hair/silk anisotropic sheen band
   vec3 H = normalize(L + V);
   float rough = clamp(uMaterial.x, 0.06, 1.0);
-  float shininess = mix(104.0, 6.0, rough * rough);
-  float specStrength = mix(0.66, 0.04, rough);
-  float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength * step(0.0, dot(N, L) + 0.1);
+  float shininess = mix(128.0, 8.0, rough * rough);
+  float specStrength = mix(0.82, 0.05, rough);
+  float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength * smoothstep(-0.12, 0.16, rawNdl);
 
   vec3 anisoSpec = vec3(0.0);
   if (uAniso > 0.01) {
     vec3 T = normalize(cross(N, vec3(1.0, 0.15, 0.25)));
     float tdoth = dot(T, H);
     float sinTH = sqrt(max(0.0, 1.0 - tdoth * tdoth));
-    float strand = pow(sinTH, 26.0) * smoothstep(-0.2, 0.6, dot(N, L)) * uAniso;
-    anisoSpec = mix(base, vec3(1.0, 0.88, 0.72), 0.55) * strand * 0.48;
+    float strand = pow(sinTH, 26.0) * smoothstep(-0.2, 0.6, rawNdl) * uAniso;
+    anisoSpec = mix(base, vec3(1.0, 0.90, 0.76), 0.55) * strand * 0.54;
   }
 
-  vec3 lit = ambient + base * uKeyColor * ndl + scatterTint * base + uKeyColor * spec + anisoSpec;
+  vec3 lit = (ambient * coreDepth) + base * uKeyColor * ndl + scatterTint * base + uKeyColor * spec + anisoSpec;
 
-  // Fill backlight from opposite diagonal so dark sides retain 3D sculptural readability
-  vec3 B = normalize(vec3(-L.x * 0.8, 0.30, 0.65));
-  float backDiff = max(0.0, dot(N, B)) * 0.23;
+  // Scene-up-aligned cool cosmic backlight fill so shadow flanks retain sculptural 3D depth
+  vec3 B = normalize(-L * 0.72 + U * 0.54);
+  float backDiff = max(0.0, dot(N, B)) * 0.26;
   lit += base * uSkyAmb * backDiff;
 
   // Up to 6 dynamic 3D world point lights
@@ -1156,21 +1213,21 @@ void main() {
         vec3 pL = toLight / max(dist, 0.001);
         float pNdl = max(0.0, (dot(N, pL) + 0.35) / 1.35);
         vec3 pH = normalize(pL + V);
-        float pSpec = pow(max(dot(N, pH), 0.0), shininess * 0.7) * specStrength * 0.68;
+        float pSpec = pow(max(dot(N, pH), 0.0), shininess * 0.7) * specStrength * 0.72;
         lit += (base * pNdl + vec3(pSpec)) * uLightColor[i] * att;
       }
     }
   }
 
-  // Fresnel 3D silhouette rim light + optional pearlescent thin-film spectral iridescence (uAniso > 0.65)
+  // Luminous Fresnel 3D silhouette rim light + optional pearlescent spectral iridescence (uAniso > 0.65)
   float ndv = clamp(dot(N, V), 0.0, 1.0);
-  float fresnel = pow(1.0 - ndv, 2.5);
+  float fresnel = pow(1.0 - ndv, 2.25);
   vec3 rimTint = uRimColor;
   if (uAniso > 0.65) {
     vec3 film = 0.5 + 0.5 * cos(6.28318 * (ndv * 1.35 + vec3(0.0, 0.33, 0.67)));
     rimTint = mix(uRimColor, film, clamp((uAniso - 0.65) * 0.85, 0.0, 0.55));
   }
-  lit += rimTint * fresnel * uMaterial.z * (0.45 + 0.55 * hemi);
+  lit += rimTint * fresnel * uMaterial.z * (0.38 + 0.62 * hemi);
 
   // Self-illumination
   lit = mix(lit, base * (1.0 + uMaterial.w * 0.40), clamp(uMaterial.w, 0.0, 1.0));
@@ -1275,6 +1332,7 @@ export function createDioramaRenderer(existingCanvas = null) {
     uAniso: gl.getUniformLocation(program, 'uAniso'),
     uRimColor: gl.getUniformLocation(program, 'uRimColor'),
     uKeyDir: gl.getUniformLocation(program, 'uKeyDir'),
+    uUpDir: gl.getUniformLocation(program, 'uUpDir'),
     uKeyColor: gl.getUniformLocation(program, 'uKeyColor'),
     uSkyAmb: gl.getUniformLocation(program, 'uSkyAmb'),
     uGroundAmb: gl.getUniformLocation(program, 'uGroundAmb'),
@@ -1310,6 +1368,8 @@ export function createDioramaRenderer(existingCanvas = null) {
     thickLimb: uploadMesh(buildLimbCapsuleMesh(1.0, 0.92)),
     hairLock: uploadMesh(buildHairLockMesh()),
     coat: uploadMesh(buildCoatTorsoMesh()),
+    skirtDome: uploadMesh(buildSkirtDomeMesh(30)),
+    bootMesh: uploadMesh(buildBootMesh(22)),
     wing: uploadMesh(buildWingMesh()),
     boatHull: uploadMesh(buildBoatHullMesh()),
     heart3d: uploadMesh(buildHeart3DMesh()),
@@ -1335,6 +1395,11 @@ export function createDioramaRenderer(existingCanvas = null) {
     gem: uploadMesh(buildOctahedronMesh()),
     shadow: uploadMesh(buildShadowDiscMesh(24)),
     halo: uploadMesh(buildHaloDiscMesh(24)),
+    arenaSurface: uploadMesh({
+      positions: new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    }),
   };
 
   const instExt = typeof gl.drawElementsInstanced === 'function'
@@ -1556,6 +1621,7 @@ void main() {
     },
     beginFrame({
       keyDir = [-0.36, 0.68, 0.64],
+      upDir = [0, 1, 0],
       keyColor = [0.98, 0.91, 0.80],
       skyAmb = [0.40, 0.46, 0.56],
       groundAmb = [0.22, 0.20, 0.26],
@@ -1586,6 +1652,7 @@ void main() {
       gl.uniformMatrix4fv(loc.uViewProj, false, viewProj);
       gl.uniform3fv(loc.uEyePos, eyePos);
       gl.uniform3fv(loc.uKeyDir, keyDir);
+      gl.uniform3fv(loc.uUpDir, upDir);
       gl.uniform3fv(loc.uKeyColor, keyColor);
       gl.uniform3fv(loc.uSkyAmb, skyAmb);
       gl.uniform3fv(loc.uGroundAmb, groundAmb);
@@ -1625,7 +1692,7 @@ void main() {
       gl.uniform1f(loc.uAniso, aniso);
       const rc = rimColor ? (Array.isArray(rimColor) ? rimColor : parseHexColor(rimColor)) : defaultRimColor;
       gl.uniform3f(loc.uRimColor, rc[0], rc[1], rc[2]);
-      gl.uniform1f(loc.uShadowMode, 0);
+      gl.uniform1f(loc.uShadowMode, mesh === meshes.arenaSurface ? 3 : 0);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
       if (!depthWrite) gl.depthMask(true);
       if (doubleSided) gl.enable(gl.CULL_FACE);

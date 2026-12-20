@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import qrcode from 'qrcode-generator';
 import { openLedger, ORDER_NO, REQUEST_ID, ownerHash, PaymentError } from './ledger.mjs';
 import { createWechatPay, loadWechatOptions, readRawBody, WechatError } from './wechat.mjs';
+import { ACCOUNT_API_PATH, createAccountService, createPostgresRedisDrivers } from './account-store.mjs';
 
 export const API_PATH = '/api/payments/tougaigu';
 const COOKIE_NAME = '__Host-tougaigu-pay';
@@ -44,8 +45,8 @@ export function renderQrSvg(codeUrl) {
   return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
 }
 
-// 提供支付侧车接口。写入校验站点来源，查单和图片额外校验浏览器订单归属。
-export function createPaymentHandler({ ledger, browserOrigin, openForSales = false }) {
+// 提供支付侧车与用户云存档/战绩接口。写入校验站点来源，查单和图片额外校验浏览器订单归属。
+export function createPaymentHandler({ ledger, browserOrigin, openForSales = false, accountService = null }) {
   return async function handle(req, res) {
     const requestId = randomUUID();
     const origin = req.headers.origin;
@@ -58,8 +59,13 @@ export function createPaymentHandler({ ledger, browserOrigin, openForSales = fal
       res.setHeader('Access-Control-Allow-Origin', browserOrigin);
       res.setHeader('Access-Control-Allow-Credentials', 'true');
     }
+    const reqPath = (req.url || '').split('?')[0];
+    if (accountService && (reqPath === ACCOUNT_API_PATH || reqPath.startsWith(`${ACCOUNT_API_PATH}/`))) {
+      await accountService.handle(req, res, { requestId });
+      return;
+    }
     try {
-      const path = (req.url || '').split('?')[0];
+      const path = reqPath;
       if (!path.startsWith(`${API_PATH}/`)) throw new PaymentError(404, 'NOT_FOUND');
       if (req.method === 'POST' && path === `${API_PATH}/wechat-notify`) {
         ledger.notify(new Headers(req.headers), await readRawBody(req));
@@ -91,6 +97,10 @@ export function createPaymentHandler({ ledger, browserOrigin, openForSales = fal
       }
       if (req.method === 'POST' && path === `${API_PATH}/orders`) {
         if (!openForSales) throw new PaymentError(503, 'CHECKOUT_UNAVAILABLE');
+        if (accountService) {
+          const authedUserId = await accountService.getAuthenticatedUserId(req);
+          if (!authedUserId) throw new PaymentError(401, 'ACCOUNT_AUTH_REQUIRED');
+        }
         sendJson(res, 200, await ledger.create(owner, await readJson(req)));
         return;
       }
@@ -160,7 +170,7 @@ function privateDatabase(path) {
 }
 
 // 加载受保护的正式配置并绑定本机反向代理端口。启动不会调用微信或开单。
-function main() {
+async function main() {
   process.umask(0o077);
   const env = process.env;
   const { browserOrigin, apiOrigin } = productionOrigins(env);
@@ -173,17 +183,31 @@ function main() {
   const port = Number(env.TOUGAIGU_PAY_PORT || 8129);
   if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('支付服务端口无效');
   const ledger = openLedger(dbFile, { ...options, gateway: createWechatPay(options) });
+  let accountService = null;
+  if (env.TOUGAIGU_POSTGRES_URL) {
+    const drivers = await createPostgresRedisDrivers({
+      postgresUrl: env.TOUGAIGU_POSTGRES_URL,
+      redisUrl: env.TOUGAIGU_REDIS_URL || '',
+      redisPrefix: env.TOUGAIGU_REDIS_PREFIX || 'tg42:',
+    });
+    accountService = createAccountService({ ...drivers, browserOrigin });
+  }
   const openForSales = env.TOUGAIGU_PAY_OPEN === '1' && !process.argv.includes('--local-closed');
-  const handler = createPaymentHandler({ ledger, browserOrigin, openForSales });
+  const handler = createPaymentHandler({ ledger, browserOrigin, openForSales, accountService });
   const server = createServer({ requestTimeout: 10000, headersTimeout: 8000, maxHeaderSize: 8192 }, handler);
   server.listen(port, '127.0.0.1');
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.once(sig, () => {
+      server.close(() => {
+        accountService?.close().finally(() => process.exit(0));
+      });
+    });
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch {
-    console.error('tougaigu.pay.start: 无法加载私有支付配置或账本，通过受控环境检查字段和文件权限');
+  main().catch(() => {
+    console.error('tougaigu.pay.start: 无法加载私有支付配置、数据库或账本，通过受控环境检查字段和文件权限');
     process.exitCode = 1;
-  }
+  });
 }

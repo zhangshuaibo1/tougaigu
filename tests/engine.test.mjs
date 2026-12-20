@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ArenaGame, ASTRAL_SHRINES, createRng, getPlayerStats, makeUpgradeChoices, UPGRADE_CAPS } from '../dist/engine.js';
+import { ArenaGame, ASTRAL_SHRINES, createRng, getPlayerOrbitState, getPlayerStats, makeUpgradeChoices, UPGRADE_CAPS } from '../dist/engine.js';
 
 // A canvas sink tests the actual simulation without adding controls to the shipped game.
 const noop = () => {};
@@ -24,6 +24,109 @@ function simulate(game, seconds) {
   }
   return { time: game.time, kills: game.kills, xp: game.xp, level: game.level, hp: game.player.hp, upgrades: game.upgrades, enemies: game.enemies.map(e => [e.kind, e.x, e.y, e.hp]) };
 }
+
+test('本局永久生命跨升级累加，重复圣印不重发，重开清零', () => {
+  let hud;
+  const g = makeGame({ characterId: 'bone' }, { onHud: value => { hud = value; } });
+  const choose = (id) => {
+    g.state = 'upgrade';
+    g.pendingChoices = [id];
+    assert.equal(g.chooseUpgrade(id), true);
+    assert.equal(g.stats.maxHp, hud.maxHp);
+    assert.ok(hud.hp <= hud.maxHp);
+  };
+  for (let i = 0; i < 2; i++) {
+    g.activateShrine(g.spawnShrine('radiance'));
+    g.grantChampionTrophySigil('glacial_sovereign');
+    assert.equal(g.stats.maxHp, 152);
+  }
+  for (let i = 1; i <= 4; i++) {
+    g.activeCovenant = { id: 'eclipse_aegis', color: '#ffe990' };
+    assert.equal(g.completeActiveCovenant(), true);
+    choose('vampirism');
+    assert.equal(g.stats.maxHp, 152 + 26 * i);
+    assert.equal(g.player.hp, g.stats.maxHp);
+  }
+  g.player.hp -= 7;
+  choose('vitality');
+  assert.equal(g.stats.maxHp, 278);
+  assert.equal(g.player.hp, 271);
+  g.start({ mode: 'daily', characterId: 'bone', sound: false, seed: 'reset' });
+  assert.equal(g.stats.maxHp, 110);
+  assert.equal(g.runHealthBonus, 0);
+  g.destroy();
+});
+
+test('无尽星潮只加快普通怪潮，首领降临与标准模式共用时刻', () => {
+  for (const [mode, rate] of [['standard', 1], ['daily', 1], ['endless', 1.2]]) {
+    const g = makeGame({ mode });
+    g.spawnTimer = 1;
+    g.time = 89.98;
+    g.update(.04);
+    assert.ok(Math.abs(g.spawnTimer - (1 - .04 * rate)) < 1e-8);
+    assert.equal(g.bossesSpawned, 1);
+    g.destroy();
+  }
+});
+
+test('库存写入失败、状态已满或每日试炼均不施放或重复消费', () => {
+  const g = makeGame();
+  let writes = 0;
+  const commit = () => { writes++; return true; };
+  const initial = g.xpBoostTimer;
+  assert.equal(g.useTacticalItem('star_magnet', () => false), false);
+  assert.equal(g.xpBoostTimer, initial);
+  g.aegisCharges = 5;
+  assert.equal(g.useTacticalItem('aegis_tonic', commit), false);
+  assert.equal(g.useTacticalItem('revive_ankh', commit), false);
+  assert.equal(writes, 0);
+  g.hyperDuets.add('celestial_bastion');
+  assert.equal(g.useTacticalItem('aegis_tonic', commit), true);
+  assert.equal(g.aegisCharges, 6);
+  g.mode = 'daily';
+  assert.equal(g.useTacticalItem('star_magnet', commit), false);
+  assert.equal(writes, 1);
+  g.destroy();
+});
+
+test('同位置战技与合击提示在四行内替换，减动时不漂移', () => {
+  const g = makeGame({ reducedMotion: true });
+  g.labels.length = 0;
+  for (let i = 0; i < 5; i++) g.float(0, -42, String(i), '#fff', true);
+  assert.deepEqual(g.labels.map(q => q.text), ['1','2','3','4']);
+  assert.equal(new Set(g.labels.map(q => q.row)).size, 4);
+  g.update(.02);
+  assert.equal(g.labels[0].y, -42);
+  g.destroy();
+});
+
+test('自动升级恢复持续输入，手动升级仍保持停步，轨道几何统一合璧转速', () => {
+  let automatic;
+  automatic = makeGame({}, {
+    onUpgrade(ids) {
+      automatic.chooseUpgrade(ids[0]);
+      return true;
+    },
+  });
+  automatic.setInput({ x: 1, y: 0 });
+  automatic.levelUp();
+  assert.equal(automatic.state, 'playing');
+  assert.equal(automatic.input.x, 1);
+  automatic.destroy();
+
+  const manual = makeGame({}, { onUpgrade() {} });
+  manual.setInput({ x: 0, y: -1 });
+  manual.levelUp();
+  assert.equal(manual.state, 'upgrade');
+  assert.deepEqual(manual.input, { x: 0, y: 0 });
+  manual.destroy();
+
+  const orbit = getPlayerOrbitState(2, 3, true, true);
+  assert.equal(orbit.count, 3);
+  assert.equal(orbit.radius, 96);
+  assert.equal(orbit.speed, 3.1 * 1.45);
+  assert.ok(Math.abs(orbit.angle - 2 * 3.1 * 1.45) < 1e-9);
+});
 
 test('seeded runs reproduce; different seeds produce different sequences', () => {
   const a = createRng('today'), b = createRng('today'), c = createRng('tomorrow');
@@ -86,10 +189,19 @@ test('damage invulnerability prevents a crowd applying damage in the same frame'
   g.destroy();
 });
 
-test('third boss completion reports victory once; endless mode stays playable', () => {
+test('third boss completion unlocks Dawn milestone while keeping all modes infinitely playable until death or settlement', () => {
   const results = []; const g = makeGame({}, { onEnd: result => results.push(result) });
   for (let n = 0; n < 3; n++) { g.spawnBoss(); g.hit(g.enemies.find(e => e.boss && !e.dead), 10000); }
-  assert.equal(g.state, 'ended'); assert.equal(results.length, 1); assert.equal(results[0].won, true); assert.equal(results[0].bosses, 3);
+  assert.equal(g.state, 'playing', 'Standard mode must NEVER auto-end after 3rd boss while player.hp > 0');
+  assert.equal(g.dawnCleared, true, 'Defeating 3rd boss marks Dawn milestone cleared');
+  assert.ok(g.chapter >= 4, 'Defeating 3rd boss advances into Chapter 4+ infinite stages');
+  assert.equal(results.length, 0);
+  const boss4 = g.spawnBoss();
+  assert.equal(boss4.stage, 4);
+  g.hit(boss4, 20000);
+  assert.equal(g.state, 'playing');
+  g.finish(false);
+  assert.equal(g.state, 'ended'); assert.equal(results.length, 1); assert.equal(results[0].won, true); assert.equal(results[0].bosses, 4);
   g.finish(false); assert.equal(results.length, 1);
   const endless = makeGame({ mode: 'endless' });
   for (let n = 0; n < 3; n++) { endless.spawnBoss(); endless.hit(endless.enemies.find(e => e.boss && !e.dead), 10000); }

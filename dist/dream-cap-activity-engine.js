@@ -214,7 +214,8 @@ export class DreamCapActivity {
   }
   getSnapshot(){
     if(this.destroyed)return null;
-    return {id:this.config.id,phase:this.phase,completedSteps:this.delivered.size,totalSteps:3,targetLabel:this.targetLabel,nearbySwitchId:this.nearbySwitchId,variant:this.variant,nearRing:this.nearRing(),hint:this.getHint()};
+    const canReplay=this.phase==='complete'&&this.context?.form==='body'&&this.bodyInRange(this.context.body);
+    return {id:this.config.id,phase:this.phase,completedSteps:this.delivered.size,totalSteps:3,targetLabel:this.targetLabel,nearbySwitchId:this.nearbySwitchId,variant:this.variant,nearRing:this.nearRing(),canReplay,hint:this.getHint()};
   }
   getView(){
     if(this.destroyed)return null;

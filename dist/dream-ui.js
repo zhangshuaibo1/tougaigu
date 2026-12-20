@@ -34,11 +34,12 @@ export function getStageActions(snapshot = {}) {
     glyph: soul ? '✧' : '↑',
     interact: '互动', interactDescription: '互动',
   };
-  // These priorities match the engine: a poem lamp or a friend must not be
-  // relabelled as a nearby optional moon scene.
+  // 引擎先处理诗灯、危险与交谈，再处理附近的借月、借景和失物机关。
   if (soul && snapshot.target?.kind === 'lamp') {
     actions.action = actions.interact = '解谜';
     actions.actionDescription = actions.interactDescription = '解谜：与诗灯共鸣，打开谜题';
+  } else if (soul && snapshot.target?.kind === 'hazard') {
+    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '定住危险';
   } else if (!soul && snapshot.target?.kind === 'npc') {
     actions.interact = '交谈';
     actions.interactDescription = '与' + snapshot.target.name + '交谈';
@@ -46,6 +47,17 @@ export function getStageActions(snapshot = {}) {
     actions.interact = snapshot.moonPlay.canTurn ? '转月镜' : '换一幕';
     actions.interactDescription = actions.interact;
     if (snapshot.moonPlay.canTurn) actions.action = actions.actionDescription = '转月镜';
+  } else if (soul && snapshot.capActivity?.nearbySwitchId) {
+    actions.action = actions.interact = '转导向铃';
+    actions.actionDescription = actions.interactDescription = '转动导向铃 ' + snapshot.capActivity.nearbySwitchId.toUpperCase();
+  } else if (!soul && snapshot.capActivity?.canReplay) {
+    actions.interact = actions.interactDescription = '再借一景';
+  } else if (soul && snapshot.lostCase?.selectedTarget === 'object') {
+    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '翻看物证';
+  } else if (soul && snapshot.lostCase?.selectedTarget === 'claimant' && snapshot.lostCase.seenClues >= snapshot.lostCase.totalClues) {
+    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '交还失物';
+  } else if (!soul && snapshot.lostCase?.canOpen) {
+    actions.interact = actions.interactDescription = snapshot.lostCase.replay ? '再认领' : snapshot.lostCase.nextCase ? '下一件失物' : '打开失物匣';
   }
   return actions;
 }

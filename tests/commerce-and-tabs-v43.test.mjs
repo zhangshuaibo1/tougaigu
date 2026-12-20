@@ -46,7 +46,7 @@ test('top navigation shell uses direct game tabs with survivor as default index.
   const dreamHtml = readFileSync(new URL('../dist/dream.html', import.meta.url), 'utf8');
   const appJs = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
 
-  assert.equal(indexHtml, survivorHtml, 'index.html must default to 头盖骨 · 再活一局 (matching survivor.html)');
+  assert.equal(indexHtml, survivorHtml, 'index.html must default to 快乐biubiubiu (matching survivor.html)');
   assert.match(indexHtml, /<body class="survivor-play">/);
   assert.match(dreamHtml, /<body class="dream-play">/);
   assert.match(shellJs, /class="shell-game-tabs"/);

@@ -6,7 +6,7 @@
 import { createDioramaRenderer, buildWorldAlignedViewProj, projectWorldToViewport, parseHexColor, mixRgb, drawParticleBatch } from './webgl-3d-core.js';
 import { draw3DAshi, draw3DShiguang, draw3DCompanionCat, draw3DStoryNPC, draw3DFestivalNPC } from './dream-3d-characters.js';
 import { draw3DChapterArchitecture } from './dream-3d-architecture.js';
-import { getTravelerMotion } from './dream-traveler-art.js';
+import { getTravelerMotion, getTravelerOpacity } from './dream-traveler-art.js';
 import { getTravelerFaceView, hasSoulJoy } from './dream-traveler-face.js';
 import { isCompanionScene, getCompanionView } from './dream-companion-art.js';
 import { getGroundShadowView } from './dream-ground-shadow.js';
@@ -1667,6 +1667,57 @@ export function draw3DHazard(r, h, time, reduced, game = null) {
   s.pop();
   s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 76.2), 11.0);
   draw3DHazardSpireSummitChromospherographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 77.8), 11.2);
+  draw3DHazardSpirePeakAberratographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 79.4), 11.4);
+  draw3DHazardHaloCrestNutatographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 81.0), 11.6);
+  draw3DHazardSpirePeakLibratographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 82.6), 11.8);
+  draw3DHazardSpireSummitPrecessiographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 84.2), 12.0);
+  draw3DHazardSpirePeakOccultographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 85.8), 12.2);
+  draw3DHazardHaloCrestGranulographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 87.4), 12.4);
+  draw3DHazardSpirePeakFaculographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 89.0), 12.6);
+  draw3DHazardSpireSummitAsteroseismographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 90.6), 12.8);
+  draw3DHazardSpirePeakAstroluminographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 92.2), 13.0);
+  draw3DHazardHaloCrestSpiculographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 93.8), 13.2);
+  draw3DHazardSpirePeakHeliotachographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 95.4), 13.4);
+  draw3DHazardSpireSummitAstrotachographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 97.0), 13.6);
+  draw3DHazardSpirePeakCoronascopographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 98.6), 13.8);
+  draw3DHazardHaloCrestPhotopolarigraphPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 100.2), 14.0);
+  draw3DHazardSpirePeakPlageographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 101.8), 14.2);
+  draw3DHazardSpireSummitSelenotachographPylons(r, h, game, frozen, t, reduced);
+  s.pop();
+  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 103.4), 14.4);
+  draw3DHazardSpirePeakAstrogoniometerPylons(r, h, game, frozen, t, reduced);
   s.pop();
 
   if (h.kind === 'pendulum') {
@@ -3520,7 +3571,7 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
       if (pt) drawStorybookPill(c, pt[0], pt[1], '✦ 去程票', '#fae3b4', '#0c1840eb', '#ffd86b80');
     } else if (game.isGreenhouseSeed?.(i)) {
       const pt = proj(m.x, m.y + 34, 8);
-      if (pt) drawStorybookPill(c, pt[0], pt[1], '🌱 最后一粒种子', '#fff0c8', '#0c1840eb', '#ffd86b80');
+      if (pt) drawStorybookPill(c, pt[0], pt[1], '♧ 最后一粒种子', '#fff0c8', '#0c1840eb', '#ffd86b80');
     }
   }
 
@@ -3544,12 +3595,12 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
     if (h.frozen > 0) {
       const pt = proj(h.px, h.py + h.r + 24, 4);
       if (pt) {
-        drawStorybookPill(c, pt[0], pt[1], `❄ 静止 ${h.frozen.toFixed(1)}s`, '#bff8ff', '#0e2054eb', '#8ceeff88', `bold 11px ${FONT}`);
+        drawStorybookPill(c, pt[0], pt[1], `❖ 静止 ${h.frozen.toFixed(1)}s`, '#bff8ff', '#0e2054eb', '#8ceeff88', `bold 11px ${FONT}`);
       }
     } else if (dangerActor && Math.hypot(h.px - dangerActor.x, h.py - dangerActor.y) < 300) {
       const pt = proj(h.px, h.py - h.r - 18, 6);
       if (pt) {
-        const label = h.kind === 'pendulum' ? '☠ 危险骷髅锤' : '💣 小心炸弹';
+        const label = h.kind === 'pendulum' ? '▲ 危险骷髅锤' : '▲ 小心炸弹';
         const w = h.kind === 'pendulum' ? 78 : 72;
         c.beginPath();
         c.roundRect(pt[0] - w * 0.5, pt[1] - 11, w, 17, 8);
@@ -3714,9 +3765,11 @@ export function attachDream3DStage(game, options = {}) {
 
   let enabled = options.enabled !== false;
   const initialFace = game.body?.face === -1 ? -1 : 1;
-  let smoothYaw = initialFace * 1.36;
+  // 静止时向镜头露出双眼，行走时偏向前方，运动方向仍由角色输入决定。
+  const restingYaw = 0.52;
+  let smoothYaw = initialFace * restingYaw;
   let lastSoulFace = initialFace;
-  let smoothSoulYaw = initialFace * 1.34;
+  let smoothSoulYaw = initialFace * 0.80;
   let smoothSoulPitch = 0.04;
   let targetAzimuth = clamp(finite(options.azimuth, 0), -1, 1);
   let smoothAzimuth = targetAzimuth;
@@ -3748,7 +3801,7 @@ export function attachDream3DStage(game, options = {}) {
 
   // Mouse wheel UP/DOWN -> 3D Vertical Tumble / Roll-Over of characters & scene
   const onWheel = event => {
-    if (!canInteractCamera()) return;
+    if (!canInteractCamera() || event.ctrlKey || event.metaKey) return;
     const dy = finite(event.deltaY, 0);
     if (Math.abs(dy) < 0.2) return;
     event.preventDefault?.();
@@ -3826,7 +3879,7 @@ export function attachDream3DStage(game, options = {}) {
     const stepDt = Math.max(0, Number(dt) || 0);
     const faceSign = this.body.face === -1 ? -1 : 1;
     const moving = Math.abs(finite(this.body.vx, 0)) > 8 || !this.body.grounded;
-    const targetYaw = faceSign * (moving ? 1.48 : 1.36);
+    const targetYaw = faceSign * (moving ? 1.10 : restingYaw);
 
     const svx = finite(this.soul?.vx, 0);
     const svy = finite(this.soul?.vy, 0);
@@ -3835,7 +3888,7 @@ export function attachDream3DStage(game, options = {}) {
     } else if (this.capOpen < 0.05) {
       lastSoulFace = faceSign;
     }
-    const targetSoulYaw = lastSoulFace * (Math.abs(svx) > 10 ? 1.48 : 1.34);
+    const targetSoulYaw = lastSoulFace * (Math.abs(svx) > 10 ? 1.12 : 0.80);
     const targetSoulPitch = clamp(svy / 300, -1, 1) * 0.34 + clamp(Math.hypot(svx, svy) / 340, 0, 1) * 0.14 + 0.04;
 
     if (this.options?.reducedMotion) {
@@ -3887,11 +3940,8 @@ export function attachDream3DStage(game, options = {}) {
   game.drawForeground = function draw3DAndForeground(c, w, h, t) {
     if (isActive() && this.level && this.body) {
       try {
-        const curYaw = this.options?.reducedMotion
-          ? ((this.body.face === -1 ? -1 : 1) * (Math.abs(finite(this.body.vx, 0)) > 8 ? 1.48 : 1.36))
-          : smoothYaw;
         renderDream3DPass(this, r, c, t, {
-          yaw: curYaw,
+          yaw: smoothYaw,
           soulYaw: smoothSoulYaw,
           soulPitch: smoothSoulPitch,
           azimuth: smoothAzimuth,
@@ -3921,10 +3971,11 @@ export function attachDream3DStage(game, options = {}) {
   };
 
   const controller = {
+    isActive,
     isEnabled: () => enabled,
     setEnabled(value) {
       enabled = Boolean(value);
-      if (game.body) smoothYaw = (game.body.face === -1 ? -1 : 1) * 1.36;
+      if (game.body) smoothYaw = (game.body.face === -1 ? -1 : 1) * restingYaw;
       if (!game.destroyed) game.render();
       return enabled;
     },
@@ -3960,7 +4011,7 @@ export function attachDream3DStage(game, options = {}) {
 
 /** renderDream3DPass：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderDream3DPass(game, r, c2d, t, {
-  yaw = 1.36,
+  yaw = 0.82,
   soulYaw = null,
   soulPitch = null,
   azimuth = 0,
@@ -3998,7 +4049,8 @@ function renderDream3DPass(game, r, c2d, t, {
   const preset = CHAPTER_LIGHTING[clamp(game.chapterIndex | 0, 0, 5)] || CHAPTER_LIGHTING[0];
   const theme = game.level?.theme || {};
   const rimColor = mixRgb([1.0, 0.95, 0.80], parseHexColor(theme.light, [1.0, 0.88, 0.64]), 0.35);
-  const fogColor = parseHexColor(theme.sky?.[0] || '#09112b', [0.04, 0.07, 0.17]);
+  // 远景保留本幕天空的冷暖关系，收住发光装饰亮度，给可登踏面和谜灯留出层次。
+  const fogColor = mixRgb(parseHexColor(theme.sky?.[0] || '#09112b'), parseHexColor(theme.sky?.[1] || '#182b54'), 0.32);
 
   const character = game.getCharacterPresentation(t);
   const presentedSoul = game.getSoulPresentation(character);
@@ -4011,11 +4063,10 @@ function renderDream3DPass(game, r, c2d, t, {
       26,
       210,
       theme.spirit || '#98ceff',
-      0.88 * clamp(presentedSoul.alpha, 0, 1)
+      0.65 * clamp(presentedSoul.alpha, 0, 1)
     );
   }
-  // v127.0.0: Permanent Warm Traveler Key-Spotlight so Ashi & Companion Cat stand out crisply against every night chapter sky!
-  r.addPointLight(game.body.x, -(game.body.y - 38), 46, 260, '#fffaf0', 1.05);
+  r.addPointLight(game.body.x - 16, -(game.body.y - 59), 54, 166, '#ffe1b9', 0.66);
   if (game.capOpen > 0.05) {
     r.addPointLight(game.body.x, -(game.body.y - 62), 24, 165, theme.light || '#ffe09e', 0.78 * game.capOpen);
   }
@@ -4041,8 +4092,8 @@ function renderDream3DPass(game, r, c2d, t, {
     rimColor,
     fogColor,
     fogStart: -72,
-    fogSpan: 310,
-    fogMax: 0.78,
+    fogSpan: 196,
+    fogMax: 0.88,
   })) return;
 
   // 0. 3D Per-Chapter Far / Mid / Near Architectural Parallax World
@@ -4185,7 +4236,7 @@ function renderDream3DPass(game, r, c2d, t, {
     light: theme.light || '#efd198',
   };
   faceView.light = theme.light || '#efd198';
-  const opacity = game.body.invulnerable > 0 && !reduced && Math.floor(t * 13) % 2 === 0 ? 0.52 : 1;
+  const opacity = getTravelerOpacity(game.body.invulnerable, reduced);
 
   const lostStageView = game.lostCase?.getView?.();
   const nearMystery = (game.memories || []).some(m => !m.collected && Math.hypot(m.x - game.body.x, m.y - (game.body.y - 36)) < 135)
@@ -24319,6 +24370,1672 @@ export function draw3DHazardSpireSummitChromospherographPylons(r, h, game, froze
       s.pop();
     } else {
       s.push().rotateZ(-0.24 * flank).scale(1.00, 1.00, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶恒星光行差自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakAberratographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 2.90 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.58) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.2, 1.06, 1.06).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝周年光行差椭圆环座与流金天顶铅垂基准测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.82, 1.82, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.14, 0).scale(0.42, 2.56, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.44, 0.12).scale(0.60);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.34, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.96, 0.96, 0.96);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.79, 1.25, 0.79);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(0.99, 0.99, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.17, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(0.99, 0.99, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.02);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.00, 0.92, 1.00);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.94, 1.10, 0.94);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.95, 1.20, 0.95);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.01);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(0.99, 0.99, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.95, 1.07, 0.95);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.97);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.20, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.11, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.01, 1.01, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍光晕冠天轴章动自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardHaloCrestNutatographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 2.92 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.60) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.3, 1.08, 1.08).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝白道升交点章动椭圆环座与流金北天极测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.83, 1.83, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.16, 0).scale(0.42, 2.58, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.46, 0.12).scale(0.61);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.36, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.96, 0.96, 0.96);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.79, 1.26, 0.79);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(0.99, 0.99, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.17, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(0.99, 0.99, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.02);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.00, 0.92, 1.00);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.94, 1.10, 0.94);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.95, 1.20, 0.95);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.01);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(0.99, 0.99, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.95, 1.07, 0.95);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.97);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.20, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.11, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.01, 1.01, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶月球天平动自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakLibratographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 2.94 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.62) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.4, 1.10, 1.10).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝经纬天平动双轴倾摆环座与流金卡西尼极轴测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.84, 1.84, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.18, 0).scale(0.42, 2.60, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.48, 0.12).scale(0.61);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.38, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.97, 0.97, 0.97);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.80, 1.26, 0.80);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.00, 1.00, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.18, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.00, 1.00, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.03);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.01, 0.93, 1.01);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.95, 1.11, 0.95);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.96, 1.21, 0.96);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.02);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.00, 1.00, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.96, 1.08, 0.96);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.98);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.21, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.12, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.02, 1.02, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰冠岁差春分点自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpireSummitPrecessiographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 2.96 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.64) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.5, 1.12, 1.12).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝北黄极岁差大圆环座与流金春分点历元测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.85, 1.85, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.20, 0).scale(0.42, 2.62, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.50, 0.12).scale(0.61);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.40, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.97, 0.97, 0.97);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.80, 1.27, 0.80);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.00, 1.00, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.18, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.00, 1.00, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.03);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.01, 0.93, 1.01);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.95, 1.11, 0.95);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.96, 1.21, 0.96);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.02);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.00, 1.00, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.96, 1.08, 0.96);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.98);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.21, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.12, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.02, 1.02, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶掩星菲涅耳衍射自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakOccultographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 2.98 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.66) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.6, 1.14, 1.14).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝菲涅耳直边衍射环座与流金毫秒掩星光度测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.86, 1.86, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.22, 0).scale(0.42, 2.64, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.52, 0.12).scale(0.62);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.42, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.98, 0.98, 0.98);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.81, 1.27, 0.81);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.01, 1.01, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.19, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.01, 1.01, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.04);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.02, 0.94, 1.02);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.96, 1.12, 0.96);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.97, 1.22, 0.97);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.03);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.01, 1.01, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.97, 1.09, 0.97);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.99);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.22, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.13, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.03, 1.03, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍光晕冠日面米粒组织对流自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardHaloCrestGranulographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.00 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.68) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.7, 1.16, 1.16).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝光球蜂窝对流元视场环座与流金高衬比连续谱测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.87, 1.87, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.24, 0).scale(0.42, 2.66, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.54, 0.12).scale(0.62);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.44, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.98, 0.98, 0.98);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.81, 1.28, 0.81);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.01, 1.01, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.19, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.01, 1.01, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.04);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.02, 0.94, 1.02);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.96, 1.12, 0.96);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.97, 1.22, 0.97);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.03);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.01, 1.01, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.97, 1.09, 0.97);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(0.99);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.22, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.13, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.03, 1.03, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶日面光斑自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakFaculographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.02 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.70) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.8, 1.18, 1.18).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝临边热壁光斑视场环座与流金极区光斑计数测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.88, 1.88, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.26, 0).scale(0.42, 2.68, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.56, 0.12).scale(0.62);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.46, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.99, 0.99, 0.99);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.82, 1.28, 0.82);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.02, 1.02, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.20, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.02, 1.02, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.05);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.03, 0.95, 1.03);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.97, 1.13, 0.97);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.98, 1.23, 0.98);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.04);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.02, 1.02, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.98, 1.10, 0.98);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.00);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.23, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.14, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.04, 1.04, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰冠星震声模本征频自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpireSummitAsteroseismographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.04 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.72) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 9.9, 1.20, 1.20).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝声模大频率间隔环座与流金球谐本征频测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.89, 1.89, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.28, 0).scale(0.42, 2.70, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.58, 0.12).scale(0.63);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.48, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(0.99, 0.99, 0.99);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.82, 1.29, 0.82);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.02, 1.02, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.20, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.02, 1.02, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.05);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.03, 0.95, 1.03);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.97, 1.13, 0.97);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.98, 1.23, 0.98);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.04);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.02, 1.02, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.98, 1.10, 0.98);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.00);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.23, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.14, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.04, 1.04, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶星光微光度自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakAstroluminographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.06 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.74) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.0, 1.22, 1.22).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝波格森对数星等零点环座与流金微星等差分比较测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.90, 1.90, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.30, 0).scale(0.42, 2.72, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.60, 0.12).scale(0.63);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.50, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.00, 1.00, 1.00);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.83, 1.29, 0.83);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.03, 1.03, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.21, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.03, 1.03, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.06);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.04, 0.96, 1.04);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.98, 1.14, 0.98);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.99, 1.24, 0.99);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.05);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.03, 1.03, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.99, 1.11, 0.99);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.01);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.24, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.15, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.05, 1.05, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍光晕冠色球针状体喷流自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardHaloCrestSpiculographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.08 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.76) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.1, 1.24, 1.24).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝超米粒磁簇喷流环座与流金阿尔芬波色球针丛测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.91, 1.91, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.32, 0).scale(0.42, 2.74, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.62, 0.12).scale(0.64);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.52, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.00, 1.00, 1.00);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.83, 1.30, 0.83);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.03, 1.03, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.21, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.03, 1.03, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.06);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.04, 0.96, 1.04);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.98, 1.14, 0.98);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(0.99, 1.24, 0.99);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.05);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.03, 1.03, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(0.99, 1.11, 0.99);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.01);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.24, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.15, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.05, 1.05, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶日面较差自转测速自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakHeliotachographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.10 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.78) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.2, 1.26, 1.26).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝纬度较差自转角速度环座与流金差旋层剪切测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.92, 1.92, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.34, 0).scale(0.42, 2.76, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.64, 0.12).scale(0.64);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.54, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.01, 1.01, 1.01);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.84, 1.30, 0.84);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.04, 1.04, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.22, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.04, 1.04, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.07);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.05, 0.97, 1.05);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.99, 1.15, 0.99);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.00, 1.25, 1.00);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.06);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.04, 1.04, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.00, 1.12, 1.00);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.02);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.25, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.16, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.06, 1.06, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰冠恒星视向速度交相关自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpireSummitAstrotachographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.12 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.80) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.3, 1.28, 1.28).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝光谱掩模交相关环座与流金激光频率梳定标测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.93, 1.93, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.36, 0).scale(0.42, 2.78, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.66, 0.12).scale(0.65);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.56, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.01, 1.01, 1.01);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.84, 1.31, 0.84);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.04, 1.04, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.22, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.04, 1.04, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.07);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.05, 0.97, 1.05);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(0.99, 1.15, 0.99);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.00, 1.25, 1.00);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.06);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.04, 1.04, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.00, 1.12, 1.00);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.02);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.25, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.16, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.06, 1.06, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶日冕白光散射巡测自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakCoronascopographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.14 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.82) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.4, 1.30, 1.30).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝三级外遮光消衍射环座与流金盔状冕流方位测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.94, 1.94, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.38, 0).scale(0.42, 2.80, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.68, 0.12).scale(0.65);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.58, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.02, 1.02, 1.02);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.85, 1.31, 0.85);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.05, 1.05, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.23, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.05, 1.05, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.08);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.06, 0.98, 1.06);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(1.00, 1.16, 1.00);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.01, 1.26, 1.01);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.07);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.05, 1.05, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.01, 1.13, 1.01);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.03);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.26, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.17, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.07, 1.07, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍光晕冠光电偏振自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardHaloCrestPhotopolarigraphPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.16 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.84) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.5, 1.32, 1.32).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝沃拉斯顿双光束偏振环座与流金半波片快轴方位测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.96, 1.96, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.40, 0).scale(0.42, 2.82, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.70, 0.12).scale(0.66);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.60, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.03, 1.03, 1.03);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.86, 1.32, 0.86);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.06, 1.06, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.24, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.06, 1.06, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.09);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.07, 0.99, 1.07);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(1.01, 1.17, 1.01);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.02, 1.27, 1.02);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.08);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.06, 1.06, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.02, 1.14, 1.02);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.04);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.27, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.18, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.08, 1.08, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶色球谱斑自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakPlageographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.18 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.86) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.6, 1.34, 1.34).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝电离钙K线双狭缝环座与流金色球谱斑面积测杆
+    s.push().rotateX(Math.PI * 0.5).scale(1.98, 1.98, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.42, 0).scale(0.42, 2.84, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.72, 0.12).scale(0.67);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.62, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.04, 1.04, 1.04);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.87, 1.33, 0.87);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.07, 1.07, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.25, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.07, 1.07, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.10);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.08, 1.00, 1.08);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(1.02, 1.18, 1.02);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.03, 1.28, 1.03);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.09);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.07, 1.07, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.03, 1.15, 1.03);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.05);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.28, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.19, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.09, 1.09, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰冠月轨视动测速自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpireSummitSelenotachographPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.20 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.88) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.7, 1.36, 1.36).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝白道周日视差校正环座与流金月缘游丝测速测杆
+    s.push().rotateX(Math.PI * 0.5).scale(2.00, 2.00, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.44, 0).scale(0.42, 2.86, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.74, 0.12).scale(0.68);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.64, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.05, 1.05, 1.05);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.88, 1.34, 0.88);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.08, 1.08, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.26, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.08, 1.08, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.11);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.09, 1.01, 1.09);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(1.03, 1.19, 1.03);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.04, 1.29, 1.04);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.10);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.08, 1.08, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.04, 1.16, 1.04);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.06);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.29, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.20, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.10, 1.10, 0.26);
+      r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
+      s.pop();
+    }
+    s.pop();
+    s.pop();
+  }
+}
+
+/**
+ * 绘制近景关卡障碍尖峰顶恒星测角自记星仪双柱（16 种主线与节日差异化造型），平衡堆栈且绝不使用 head 或 gem 图元。
+ */
+export function draw3DHazardSpirePeakAstrogoniometerPylons(r, h, game, frozen, t, reduced) {
+  const stageKey = game?.mode === 'festival'
+    ? String(game?.festivalId || 'christmas')
+    : ('story-' + clamp(Number(game?.chapterIndex) || 0, 0, 5));
+  const sway = reduced ? 0 : Math.sin(t * 3.22 + (h?.px || 0) * 0.04) * 0.08;
+  const pulse = reduced ? 0.88 : 0.80 + Math.sin(t * 3.90) * 0.14;
+  const em = frozen ? 0.56 : pulse;
+  const s = r.stack;
+
+  for (const flank of [-1, 1]) {
+    s.push().translate(flank * 10.8, 1.38, 1.38).rotateZ(flank * (0.14 + sway));
+
+    // 1. 皇家蓝对径分度游标环座与流金十字丝位置角测杆
+    s.push().rotateX(Math.PI * 0.5).scale(2.02, 2.02, 0.42);
+    r.draw('torus', '#182c68', { roughness: 0.18, emissive: 0.44 });
+    s.pop();
+    s.push().translate(0, 2.46, 0).scale(0.42, 2.88, 0.42);
+    r.draw('taperCyl', '#ffd86b', { roughness: 0.18, emissive: em });
+    s.pop();
+    s.push().translate(0, 3.76, 0.12).scale(0.69);
+    r.draw('star3d', frozen ? '#9ecfff' : '#fffbf2', { roughness: 0.16, emissive: 0.90 });
+    s.pop();
+
+    // 2. 按主线章节或节日切换顶冠徽记
+    s.push().translate(0, 4.66, 0.14);
+    if (stageKey === 'story-0') {
+      s.push().scale(1.06, 1.06, 1.06);
+      r.draw('sphere', '#9ecfff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-1') {
+      s.push().scale(0.89, 1.35, 0.89);
+      r.draw('crystalSpire', '#8ec8ff', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-2') {
+      s.push().rotateZ(0.24 * flank).scale(1.09, 1.09, 0.26);
+      r.draw('crescent3d', '#ffd86b', { roughness: 0.16, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-3') {
+      s.push().scale(1.27, 0.38, 0.40);
+      r.draw('boatHull', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-4') {
+      s.push().scale(1.09, 1.09, 0.28);
+      r.draw('gear3d', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'story-5') {
+      s.push().scale(1.12);
+      r.draw('star3d', '#ffd86b', { roughness: 0.16, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'halloween') {
+      s.push().scale(1.10, 1.02, 1.10);
+      r.draw('sphere', '#ff9944', { roughness: 0.22, emissive: 0.86 });
+      s.pop();
+    } else if (stageKey === 'thanksgiving') {
+      s.push().scale(1.04, 1.20, 1.04);
+      r.draw('taperCyl', '#f2a25c', { roughness: 0.20, emissive: em });
+      s.pop();
+    } else if (stageKey === 'christmas') {
+      s.push().scale(1.05, 1.30, 1.05);
+      r.draw('cone', '#ffd86b', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'newyear') {
+      s.push().scale(1.11);
+      r.draw('star3d', '#ff3860', { roughness: 0.18, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'spring') {
+      s.push().scale(1.09, 1.09, 0.28);
+      r.draw('flower3d', '#ff88a8', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'lantern') {
+      s.push().scale(1.05, 1.17, 1.05);
+      r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: 0.90 });
+      s.pop();
+    } else if (stageKey === 'valentine') {
+      s.push().scale(1.07);
+      r.draw('heart3d', '#ff2e55', { roughness: 0.18, emissive: 0.92 });
+      s.pop();
+    } else if (stageKey === 'dragonboat') {
+      s.push().scale(1.30, 0.40, 0.42);
+      r.draw('boatHull', '#ffaa5c', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else if (stageKey === 'qixi') {
+      s.push().scale(1.21, 0.52, 0.34);
+      r.draw('arch', '#8ec8ff', { roughness: 0.18, emissive: em });
+      s.pop();
+    } else {
+      s.push().rotateZ(-0.24 * flank).scale(1.11, 1.11, 0.26);
       r.draw('crescent3d', '#fffbf2', { roughness: 0.16, emissive: em });
       s.pop();
     }

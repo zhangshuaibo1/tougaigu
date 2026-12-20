@@ -3,7 +3,7 @@
 import { DREAM_PHYSICS } from './dream-engine-base.js';
 import { drawCapInterior } from './dream-cap-art.js';
 import { getOutfitPalette, drawOutfitBack } from './dream-festival-art.js';
-import { getTravelerMotion, drawTravelerBack, drawTravelerLegs, drawTravelerCoat } from './dream-traveler-art.js';
+import { getTravelerMotion, getTravelerOpacity, drawTravelerBack, drawTravelerLegs, drawTravelerCoat } from './dream-traveler-art.js';
 import { drawGroundShadow } from './dream-ground-shadow.js';
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -193,7 +193,7 @@ export function drawStationSignal(c,game,p){
 export function drawStationCharacter(game,c,b,t,shown,p,paint={}){
   const {rig,walking}=p,outfit=game.getOutfitId(),dress=getOutfitPalette(outfit);
   const motion=getTravelerMotion(b,{time:t,hop:p.hop,reducedMotion:game.options.reducedMotion,performance:p.performance});
-  const opacity=b.invulnerable>0&&!game.options.reducedMotion&&Math.floor(t*13)%2===0?.48:1;
+  const opacity=getTravelerOpacity(b.invulnerable,game.options.reducedMotion);
   if(paint.shadow===undefined){c.save();oval(c,b.x,b.y+2,b.grounded?24:18,4,'#08184470');c.restore();}
   else drawGroundShadow(c,paint.shadow);
   c.save();c.transform(...rig.bodyMatrix);c.globalAlpha*=opacity;

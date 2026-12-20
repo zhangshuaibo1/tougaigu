@@ -19,15 +19,17 @@
 
 | 游戏 | 公网入口 | 静态根 | 服务 unit | 端口 | 回调 |
 |---|---|---|---|---|---|
-| 头盖骨 · 再活一局 | `https://biu.tougaigu.cn/` | `/opt/olmi42/tougaigu` | `olmi42-tougaigu-pay.service` | `8129` | `https://biu.tougaigu.cn/api/payments/tougaigu/wechat-notify` |
+| 快乐biubiubiu | `https://biu.tougaigu.cn/` | `/opt/olmi42/tougaigu` | `olmi42-tougaigu-pay.service` | `8129` | `https://biu.tougaigu.cn/api/payments/tougaigu/wechat-notify` |
 | 星火传说：爆破旷野 | `https://boom.tougaigu.cn/` | `/opt/olmi42/bomberman/public` | `olmi42-bomberman.service` | `3080` | `https://boom.tougaigu.cn/api/pay/wechat/notify` |
 | 万物生灵 | `https://zoo.tougaigu.cn/` | `/opt/olmi42/zoo/public` | `olmi42-zoo.service` | `3090` | `https://zoo.tougaigu.cn/api/payments/wechat/notify` |
 
 三个 Node 服务只监听 `127.0.0.1`；服务端 bundle 后不再托管静态资源，静态文件全部由 nginx 直接服务，`/api/` 与 `/ws` 反代。
 
+122 保留旧版路径兼容入口。`tougaigu.cn/bomberman/`、`/open-zoo/`、`/tougaigu/` 通过 308 跳转到 `boom`、`zoo`、`biu` 三个 42 独立域名根路径，并保留查询串。旧路径不恢复 122 上的游戏服务、数据库或支付进程。
+
 本项目（tougaigu）要点：
-- `payment-config.json` 的 `apiOrigin` 为 `https://biu.tougaigu.cn`，与 `TOUGAIGU_PAY_WEB_ORIGIN` / `TOUGAIGU_PAY_PUBLIC_ORIGIN` 同源；nginx 在同一 origin 下反代 `/api/payments/tougaigu/` 到 `8129`，因此无需跨域白名单。
-- 支付侧车源码在本仓库 `payments/`；生产发布物是 `dist/` 的静态产物 + 单个 bundled `sidecar/index.mjs`。
+- `payment-config.json` 的 `apiOrigin` 为 `https://biu.tougaigu.cn`，与 `TOUGAIGU_PAY_WEB_ORIGIN` / `TOUGAIGU_PAY_PUBLIC_ORIGIN` 同源；nginx 在同一 origin 下将 `/api/payments/tougaigu/` 与 `/api/tougaigu/` 反代到 `8129`，因此无需跨域白名单。
+- 支付与用户数据侧车源码在本仓库 `payments/`（含微信支付账本与 PostgreSQL 18 + Redis 8 用户账号、云存档、战绩记录与全站排行榜接口 `/api/tougaigu/*`）；生产发布物是 `dist/` 的静态产物 + 单个内联依赖 bundled `sidecar/index.mjs`。
 - 前端 `commerce-ui.js` 与 `game-shell.css` 由 nginx 标为 `no-cache`，保证支付入口修复即时生效。
 
 ## 2. nginx 配置（只新增，不覆盖现有门户 vhost）
@@ -65,20 +67,20 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
 
 | 组件 | 配置 |
 |---|---|
-| PostgreSQL 18 | `bomberman42`（12 表 / `olmi42_bomber`）、`open_zoo42`（220 表 / `olmi42_zoo`），均 `REVOKE CONNECT ... FROM PUBLIC` |
-| Redis 8 | `portal-redis@olmi42.service`，`127.0.0.1:16392`，`appendonly yes`、`noeviction`、`databases 2`；库 `0`=bomberman，`1`=zoo |
-| 本项目侧车 | SQLite `/var/lib/olmi42/tougaigu-pay/orders.sqlite` |
+| PostgreSQL 18 | `tougaigu42`（5 表：`tg_users`/`tg_profiles`/`tg_runs`/`tg_sessions`/`tg_audit_events` / `olmi42_tougaigu`）、`bomberman42`（12 表 / `olmi42_bomber`）、`open_zoo42`（220 表 / `olmi42_zoo`），均 `REVOKE CONNECT ... FROM PUBLIC` |
+| Redis 8 | `portal-redis@olmi42.service`，`127.0.0.1:16392`，`appendonly yes`、`noeviction`、`databases 4`；库 `0`=bomberman，`1`=zoo，`2`=tougaigu（前缀 `tg42:`，用于会话缓存、鉴权频控与排行榜缓存） |
+| 本项目侧车 | 支付账本 SQLite `/var/lib/olmi42/tougaigu-pay/orders.sqlite`；用户账号、云存档与战绩接入 PostgreSQL `tougaigu42` + Redis DB `2` |
 
 迁移方式：`pg_dump -Fc` → `pg_restore --no-owner --no-privileges`；SQLite 账本直接复制。bomberman 设 `AUTO_MIGRATE=false`（见其项目手册）。
 
 ## 5. 零明文生产构建与发布
 
-迁移期构建/上传脚本位于工作副本 `/tmp/olmi42_build.py` 与 `/tmp/olmi42_upload.py`；关键参数与门禁如下，复现部署时以此为准（后续应固化到 `scripts/`）。
+运行 `npm run build:prod42` 调用 [构建脚本](../scripts/build-prod42.mjs)。`PROD42_OUT_DIR` 指向本次专用空目录，未设置时脚本创建私有临时目录。只交付输出中的 `artifacts/tougaigu/` 与 `artifacts/sidecar/`。构建不执行上传。按 [逐文件校验脚本](../scripts/verify-manifest.py) 核对两个目录和各自的 SHA-256 清单。
 
-1. **静态前端**：逐模块 esbuild `--minify --format=esm --target=es2022 --platform=browser`；HTML 去注释压缩；CSS 压缩。
+1. **静态前端**使用 esbuild 的 `--bundle --splitting --tree-shaking=true --minify --format=esm --target=es2022 --platform=browser`。以两款游戏和商城为入口，共享分块使用内容哈希。按每个 HTML 的实际依赖重建预加载，商城保持按需加载。`dist/` 是可读源码，不能直接发布。HTML 去注释压缩，CSS 批量压缩。
 2. **Node 服务端**：`--bundle --minify --format=esm --target=node22 --platform=node --legal-comments=none`；ESM bundle 需注入
    `--banner:js=import{createRequire as __olmiRequire}from"node:module";const require=__olmiRequire(import.meta.url);`
-   以兼容第三方 CommonJS 内部动态 `require`。bomberman 的 `dist/server/index.js` 必须二次 bundle 内联 `pg` / `ioredis`。
+   以兼容第三方 CommonJS 内部动态 `require`。脚本将实际内联依赖逐项与锁文件核对，随包交付 `licenses/inventory.json` 和每个组件的许可正文，缺失或未识别时构建失败。bomberman 的 `dist/server/index.js` 必须二次 bundle 内联 `pg` / `ioredis`。
 3. **域名改写**：`payment-config.json` 的 `apiOrigin`、zoo 首页 OG 图片绝对地址在**构建阶段**改写，不动本地源码与既有测试。
 4. **产物门禁**：零 `.map`、零 `._*` / `_*` 元数据、零空文件、零 `/**` 与 `<!--` 明文注释；字符串内的 `//` 仅作 warning。
 5. **打包上传**：`COPYFILE_DISABLE=1` + `tar --no-xattrs --no-mac-metadata`；对本地目录、tar 包、远端解压目录做三方逐文件 SHA256 比对；完成后 `chown -R root:root /opt/olmi42; chmod -R a-w /opt/olmi42`。

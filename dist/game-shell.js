@@ -18,17 +18,17 @@ export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = 
   header.className = 'game-shell';
   header.setAttribute('aria-label', '游戏菜单');
   header.innerHTML = `
-    <a href="./index.html" class="shell-brand" aria-label="头盖骨 TOUGAIGU 首页" title="头盖骨 TOUGAIGU · 星海双游戏宇宙">
+    <a href="./index.html" class="shell-brand" aria-label="快乐biubiubiu 首页" title="快乐biubiubiu">
       <img class="shell-brand-logo" src="./assets/tougaigu-logo.svg" alt="" width="34" height="34">
-      <span class="shell-brand-text"><b>头盖骨</b><small>TOUGAIGU</small></span>
+      <span class="shell-brand-text"><b>快乐biubiubiu</b><small>BIUBIUBIU</small></span>
     </a>
     <nav class="shell-game-tabs" aria-label="切换游戏">
-      <a href="./index.html" class="shell-game-tab ${dream ? '' : 'is-active'}" data-game-tab="survivor" ${dream ? '' : 'aria-current="page"'} title="头盖骨 · 再活一局 · 星海生存">
+      <a href="./index.html" class="shell-game-tab ${dream ? '' : 'is-active'}" data-game-tab="survivor" aria-label="快乐biubiubiu" ${dream ? '' : 'aria-current="page"'} title="快乐biubiubiu · 星海生存">
         <span class="shell-tab-mark is-star">${icon('star')}</span>
-        <span class="shell-tab-full">再活一局</span>
-        <span class="shell-tab-short">再活一局</span>
+        <span class="shell-tab-full">快乐biubiubiu</span>
+        <span class="shell-tab-short">快乐biubiubiu</span>
       </a>
-      <a href="./dream.html" class="shell-game-tab ${dream ? 'is-active' : ''}" data-game-tab="dream" ${dream ? 'aria-current="page"' : ''} title="掀起你的头盖骨 · 故事解谜">
+      <a href="./dream.html" class="shell-game-tab ${dream ? 'is-active' : ''}" data-game-tab="dream" aria-label="掀起你的头盖骨" ${dream ? 'aria-current="page"' : ''} title="掀起你的头盖骨 · 故事解谜">
         <span class="shell-tab-mark">${icon('cap')}</span>
         <span class="shell-tab-full">掀起你的头盖骨</span>
         <span class="shell-tab-short">掀头盖骨</span>
@@ -41,10 +41,10 @@ export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = 
       <span class="shell-profile-label">档案</span>
     </button>
     <nav class="shell-actions" aria-label="游戏工具">
-      <button type="button" class="shell-labeled-action shell-shop-action" data-shell-action="shop" title="星海补给商城 · 充值骨片星砂、升级技能与购买道具">${icon('shop')}<span>商城</span><i hidden aria-hidden="true">惠</i></button>
+      <button type="button" class="shell-labeled-action shell-shop-action" data-shell-action="shop" aria-label="商城" title="星海补给商城 · 充值骨片星砂、升级技能与购买道具">${icon('shop')}<span>商城</span><i hidden aria-hidden="true">惠</i></button>
       <button type="button" class="shell-labeled-action shell-event-action" data-shell-action="events" title="节日故事、时光礼物与衣橱">${icon('gift')}<span>礼物</span><i hidden aria-hidden="true"></i></button>
-      <button type="button" class="shell-labeled-action" data-shell-action="map" title="${dream ? '章节地图' : '角色、模式与工坊'}">${icon('map')}<span>${dream ? '章节' : '备战'}</span></button>
-      <button type="button" class="shell-labeled-action shell-help-action" data-shell-action="help" title="操作帮助">${icon('help')}<span>帮助</span></button>
+      <button type="button" class="shell-labeled-action" data-shell-action="map" aria-label="${dream ? '章节' : '备战'}" title="${dream ? '章节地图' : '角色、模式与工坊'}">${icon('map')}<span>${dream ? '章节' : '备战'}</span></button>
+      <button type="button" class="shell-labeled-action shell-help-action" data-shell-action="help" aria-label="帮助" title="操作帮助">${icon('help')}<span>帮助</span></button>
       <button type="button" class="shell-icon-action" data-shell-action="settings" aria-label="设置与存档" title="设置与存档">${icon('settings')}</button>
       <button type="button" class="shell-icon-action shell-pause" data-shell-action="pause" aria-label="暂停游戏" title="暂停游戏 · Esc">${icon('pause')}</button>
     </nav>`;
@@ -53,6 +53,11 @@ export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = 
 
   header.addEventListener('click', event => {
     const activeTab = event.target.closest('a.shell-game-tab[aria-current="page"]');
+    if (!dream && event.target.closest('.shell-brand')) {
+      event.preventDefault();
+      onAction('map');
+      return;
+    }
     if (activeTab) {
       event.preventDefault();
       return;

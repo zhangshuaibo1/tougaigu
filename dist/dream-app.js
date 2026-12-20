@@ -48,7 +48,8 @@ let settled = false;
 let storageWarningShown = false;
 let toastTimer, announcementTimer;
 const heldKeys = new Set();
-let controlSource = 'buttons';
+let controlSource = matchMedia('(pointer: coarse)').matches ? 'buttons' : 'keyboard';
+$('#dream-stage').dataset.input = controlSource;
 const directionInput = createDirectionInput({
   available: gameplayAvailable,
   onChange: syncInput,
@@ -103,6 +104,7 @@ function controlHint(text, snapshot = currentHud) { return formatControlHint(tex
 function setControlSource(source) {
   if (controlSource === source) return;
   controlSource = source;
+  $('#dream-stage').dataset.input = source;
   if (game) { lastHudAt = -Infinity; onHud(game.getSnapshot()); }
 }
 
@@ -494,6 +496,7 @@ function renderSettings() {
   document.body.classList.toggle('reduced-motion', save.settings.reducedMotion);
   document.body.classList.toggle('stereo-3d-on', stereo3DEnabled);
   game?.stage3D?.setEnabled(stereo3DEnabled);
+  $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(game?.stage3D?.isActive()));
   game?.setSound(save.settings.sound);
   game?.setReducedMotion(save.settings.reducedMotion);
   capBook?.setReducedMotion(save.settings.reducedMotion);
@@ -1088,7 +1091,8 @@ function launchScene(index, festival) {
   const capScene = getCapScene({ chapterIndex: index, festivalId: festival?.id });
   const lost = getLostCase(capScene.id);
   game = new DreamGame($('#dream-canvas'), { onHud, onComplete: finishChapter, onPause: showPause, onEvent: announce, onPuzzle: showPuzzle, onTalk: showEncounter, onCapEvent, onCapActivity, onLostCase });
-  attachDream3DStage(game, { enabled: stereo3DEnabled });
+  const stage3D = attachDream3DStage(game, { enabled: stereo3DEnabled });
+  $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(stage3D?.isActive()));
   game.start({ chapterIndex: index, festival, capScene, letterChoice: save.choices.letter, clockChoice: save.choices.clock, firstTicketCollected: capBook?.getRecord('story-0')?.memories.includes(0) === true, greenhouseRecord: capBook?.getRecord('story-1'), capActivityRecord: getCapActivityRecord(capActivitySave, capScene.id), capActivityRevision: capActivityRevision(capActivitySave), lostCaseRecord: lost ? getLostRecord(lostSave, lost.id) : null, lostCaseRevision: lostRevision(lostSave), season: hub?.getSeason(), outfit: hub?.getOutfit() || 'auto', sound: save.settings.sound, reducedMotion: save.settings.reducedMotion });
   updateSeasonLabel();
   $('#dream-canvas').focus({ preventScroll: true });
@@ -1224,10 +1228,11 @@ function onHud(snapshot) {
   $('#stage-action-label').textContent = actions.action;
   $('#stage-action-glyph').textContent = actions.glyph;
   $('#stage-interact-label').textContent = actions.interact;
-  $('#stage-toggle').setAttribute('aria-label', actions.toggle + (controlSource === 'keyboard' ? ' E' : ''));
-  $('#stage-jump').setAttribute('aria-label', actions.actionDescription + (controlSource === 'keyboard' ? ' 空格' : ''));
-  $('#stage-interact').setAttribute('aria-label', actions.interactDescription + (controlSource === 'keyboard' ? ' Q' : ''));
-  if (previousForm && previousForm !== snapshot.form) resetInput();
+  $('#stage-toggle').setAttribute('aria-label', actions.toggle);
+  $('#stage-jump').setAttribute('aria-label', actions.actionDescription);
+  const interactButton = $('#stage-interact');
+  interactButton.setAttribute('aria-label', actions.interactDescription);
+  interactButton.setAttribute('data-ready', String(actions.interact !== '互动'));
 }
 
 /** announce：封装当前模块的子流程逻辑并维护边界安全。 */
@@ -1236,9 +1241,11 @@ function announce(event) {
   if (event.type === 'growth') hideCapBubble();
   if (['memory', 'seal'].includes(event.type) && $('#cap-bubble').classList.contains('show')) return;
   clearTimeout(announcementTimer);
-  $('#stage-announcement').textContent = controlHint(event.text);
-  $('#stage-announcement').classList.add('show');
-  announcementTimer = setTimeout(() => $('#stage-announcement').classList.remove('show'), event.type === 'tutorial' ? 4600 : 3000);
+  const announcement = $('#stage-announcement');
+  announcement.dataset.kind = event.type || '';
+  announcement.textContent = controlHint(event.text);
+  announcement.classList.add('show');
+  announcementTimer = setTimeout(() => announcement.classList.remove('show'), event.type === 'tutorial' ? 4600 : 3000);
 }
 
 /** showPause：管理界面弹窗或游戏会话生命周期状态切换。 */
@@ -1603,7 +1610,7 @@ function showPuzzle(payload) {
   puzzleQuestionEl.setAttribute('role', 'button');
   puzzleQuestionEl.style.cursor = 'pointer';
   puzzleQuestionEl.title = '轻触聆听星瀑两百一吟与守灯诗人勋阶';
-  $('#puzzle-options').innerHTML = activePuzzle.order.map((answer, displayIndex) => '<button class="puzzle-option" data-answer="' + answer + '"><span>' + String.fromCharCode(65 + displayIndex) + '</span><span>' + escapeHtml(puzzle.options[answer]) + '</span></button>').join('');
+  $('#puzzle-options').innerHTML = activePuzzle.order.map((answer, displayIndex) => '<button class="puzzle-option" data-answer="' + answer + '"><span aria-hidden="true">' + String.fromCharCode(65 + displayIndex) + '</span><span>' + escapeHtml(puzzle.options[answer]) + '</span><span class="puzzle-mark" aria-hidden="true"></span></button>').join('');
   $('#puzzle-feedback').textContent = '';
   $('#puzzle-hints').innerHTML = '';
   const resetExpEl = $('#puzzle-explanation');
@@ -1616,6 +1623,7 @@ function showPuzzle(payload) {
   $('#puzzle-return').hidden = false;
   $('#puzzle-continue').hidden = true;
   openDialog('#puzzle-dialog');
+  $('#puzzle-options button')?.focus({ preventScroll: true });
 }
 
 /** answerPuzzle：封装当前模块的子流程逻辑并维护边界安全。 */
@@ -1639,7 +1647,7 @@ function answerPuzzle(answer, assisted = false) {
   $('#puzzle-feedback').textContent = assisted ? '已查看答案。' : '答对了！';
   const lanternEcho = !activePuzzle.festivalId ? getPuzzleLanternEcho(puzzle.id) : '';
   const expEl = $('#puzzle-explanation');
-  expEl.textContent = puzzle.explanation + (lanternEcho ? ' · 🏮 ' + lanternEcho : '');
+  expEl.textContent = puzzle.explanation + (lanternEcho ? ' · ' + lanternEcho : '');
   expEl.dataset.puzzleExplanation = activePuzzle.festivalId || String(currentChapter || 0);
   expEl.dataset.pexpStep = '0';
   expEl.tabIndex = 0;
@@ -1662,7 +1670,7 @@ function revealHint() {
   const hint = activePuzzle.puzzle.hints[activePuzzle.hints];
   activePuzzle.hints++;
   const paragraph = document.createElement('p');
-  paragraph.textContent = '拾光的提示 ' + activePuzzle.hints + ' · ' + hint;
+  paragraph.textContent = hint;
   paragraph.dataset.puzzleHintLine = activePuzzle.festivalId || String(currentChapter || 0);
   paragraph.dataset.phintStep = '0';
   paragraph.tabIndex = 0;
@@ -1670,6 +1678,7 @@ function revealHint() {
   paragraph.style.cursor = 'pointer';
   paragraph.title = '轻触聆听璇玑两百十颂与守灯诗人勋阶';
   $('#puzzle-hints').append(paragraph);
+  $('#puzzle-feedback').textContent = '';
   $('#puzzle-hint').textContent = activePuzzle.hints === 1 ? '下一条提示 ✧' : '看看答案，再继续 →';
 }
 
@@ -1702,7 +1711,12 @@ function resetInput() {
 }
 
 /** gameplayAvailable：封装当前模块的子流程逻辑并维护边界安全。 */
-function gameplayAvailable() { return game && !settled && game.state === 'playing' && !document.querySelector('dialog[open]'); }
+function gameplayAvailable() { return game && !settled && !shellOverlayOpen && game.state === 'playing' && !document.querySelector('dialog[open]'); }
+
+// 主动切换形态会清掉引擎里的方向。同步仍按住的按键和手指，松手与暂停仍会释放输入。
+function toggleStageForm() {
+  if (game.toggleSoul()) syncInput();
+}
 
 document.addEventListener('click', event => {
   const quickBtn = event.target.closest('[data-dream-quick-item]');
@@ -2049,7 +2063,7 @@ document.addEventListener('click', event => {
   if (guideKickerEl) {
     const step = Number(guideKickerEl.dataset.guideKicker || '0') % 2;
     guideKickerEl.dataset.guideKicker = String((step + 1) % 2);
-    const key = activeFestival?.id || currentChapter;
+    const key = currentFestival?.id || currentChapter;
     const chime = getPressurePlateFootstepChime(key);
     const rObj = getTravelerPostmanRank(save);
     const primary = rObj?.motto ? ('✦ ' + rObj.rank + ' · ' + rObj.motto) : '';
@@ -2428,7 +2442,7 @@ document.addEventListener('click', event => {
   if (endingLastBtn) {
     const step = Number(endingLastBtn.dataset.endingLast || '0') % 2;
     endingLastBtn.dataset.endingLast = String((step + 1) % 2);
-    const rObj = getCentennialDawnSovereignRank(save, { capStats: getCapStats(capSave), festivalStats: hub.getStats(), lostStats: getLostStats(lostSave) });
+    const rObj = getCentennialDawnSovereignRank(save);
     const ode = getPanoramicScrollVistaOde(5);
     const primary = rObj?.motto ? ('✦ ' + rObj.rank + ' · ' + rObj.motto) : '';
     const line = step === 1 ? (primary || ode) : (ode || primary);
@@ -2977,14 +2991,16 @@ document.addEventListener('click', event => {
   event.stopImmediatePropagation();
 }, true);
 
-$('#stage-toggle').addEventListener('click', () => { if (gameplayAvailable()) { resetInput(); game.toggleSoul(); $('#dream-canvas').focus({ preventScroll: true }); } });
+$('#stage-toggle').addEventListener('click', () => { if (gameplayAvailable()) { toggleStageForm(); $('#dream-canvas').focus({ preventScroll: true }); } });
 $('#stage-jump').addEventListener('click', () => { if (gameplayAvailable()) { game.jump(); $('#dream-canvas').focus({ preventScroll: true }); } });
 $('#stage-interact').addEventListener('click', () => { if (gameplayAvailable()) { game.interact(); if (!activePuzzle && !pendingTalk) $('#dream-canvas').focus({ preventScroll: true }); } });
-$('#dream-stage').addEventListener('pointerdown', () => setControlSource('buttons'));
+$('#dream-stage').addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' || event.target.closest('.stage-actions, .stage-touch-move')) setControlSource('buttons');
+});
 
 $$('[data-direction]').forEach(button => {
   button.addEventListener('pointerdown', event => {
-    if (!gameplayAvailable()) return;
+    if (!gameplayAvailable() || event.button !== 0) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     directionInput.pressPointer(event.pointerId, button.dataset.direction);
@@ -3016,7 +3032,7 @@ document.addEventListener('keydown', event => {
     syncInput();
   }
   if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) game.jump(); }
-  if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) { resetInput(); game.toggleSoul(); } }
+  if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) toggleStageForm(); }
   if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) game.interact(); }
   if (!event.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
     const targetItem = REWARD_ITEMS[Number(event.code.slice(-1)) - 1];

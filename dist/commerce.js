@@ -82,7 +82,7 @@ export const COMMERCE_PRODUCTS = Object.freeze([
     id: 'dual_pass_18',
     category: 'bundle',
     name: '双界星旅通行礼盒',
-    subtitle: '掀头盖骨解谜 + 再活一局双端补给',
+    subtitle: '快乐biubiubiu + 掀头盖骨双端补给',
     amountFen: 1800,
     priceLabel: '¥18',
     tag: '双端热销',
@@ -837,7 +837,7 @@ export function listGrantChips(grants) {
   for (const [id, count] of Object.entries(grants.survivorItems || {})) {
     if (count > 0) {
       const spec = TACTICAL_BY_ID.get(id);
-      chips.push({ icon: spec?.icon || '⚡', label: `${spec?.name || id} ×${count}`, tone: 'tactical' });
+      chips.push({ icon: spec?.icon || 'ϟ', label: `${spec?.name || id} ×${count}`, tone: 'tactical' });
     }
   }
   for (const [id, count] of Object.entries(grants.dreamItems || {})) {

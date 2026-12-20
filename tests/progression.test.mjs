@@ -39,15 +39,22 @@ test('purchases preserve wallet invariants and enforce maximum levels', () => {
 });
 
 test('heroes unlock once, with an achievement for the complete collection', () => {
-  const save = createDefaultSave(); save.bones = 500;
+  const save = createDefaultSave(); save.bones = 45_000;
   assert.equal(unlockCharacter(save, 'witch').ok, true);
-  assert.equal(save.bones, 320);
-  const result = unlockCharacter(save, 'rogue');
+  assert.equal(save.bones, 45_000 - 180);
+  for (const id of ['rogue', 'paladin', 'corsair', 'archon', 'seraph', 'sovereign', 'xiyin', 'linxue', 'miaoxing']) {
+    const step = unlockCharacter(save, id);
+    assert.equal(step.ok, true);
+    assert.deepEqual(step.unlockedAchievements, []);
+  }
+  const beforeFinal = save.bones;
+  const result = unlockCharacter(save, 'yaohua');
   assert.equal(result.ok, true);
   assert.deepEqual(result.unlockedAchievements, ['allheroes']);
-  assert.equal(save.bones, 80);
-  assert.equal(unlockCharacter(save, 'rogue').ok, false);
-  assert.equal(save.bones, 80);
+  assert.equal(save.bones, beforeFinal - 8880 + 80);
+  const finalWallet = save.bones;
+  assert.equal(unlockCharacter(save, 'yaohua').ok, false);
+  assert.equal(save.bones, finalWallet);
   assert.equal(save.selectedCharacter, 'bone');
 });
 
@@ -142,7 +149,7 @@ test('untrusted imports are whitelisted, clamped, fresh, and pollution-safe', ()
 });
 
 test('content IDs are complete and unique', () => {
-  assert.equal(CHARACTERS.length, 3);
+  assert.equal(CHARACTERS.length, 12);
   assert.equal(UPGRADES.length, 18);
   assert.equal(META_UPGRADES.length, 5);
   assert.equal(ACHIEVEMENTS.length, 8);

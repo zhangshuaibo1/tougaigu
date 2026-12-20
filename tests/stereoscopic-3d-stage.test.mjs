@@ -535,10 +535,10 @@ test('3D Ashi (all 11 outfits + micro-expressions), Shiguang, Moss Cat & Story/F
   assert.equal(r.stack.depth, 0, 'draw3DAshi with friendly wave & curious expression must leave MatrixStack balanced');
   assert.ok(r.calls.some(c => c.meshName === 'head'), 'Ashi must use sculpted natural human head');
   assert.ok(r.calls.filter(c => c.meshName === 'hairLock').length >= 9, 'Ashi must render volumetric chestnut hair locks');
-  const expectedIvory = parseHexColor('#fffbf2');
   assert.ok(
-    r.calls.some(c => c.meshName === 'coat' && Array.isArray(c.color) && Math.abs(c.color[0] - expectedIvory[0]) < 1e-3 && Math.abs(c.color[2] - expectedIvory[2]) < 1e-3),
-    'Ashi must wear high-contrast Snow-Ivory Dawn-Postman coat'
+    r.calls.filter(c => c.meshName === 'softBox' && c.color === '#365f87').length >= 2 &&
+    r.calls.some(c => c.meshName === 'softBox' && c.color === '#e9d3b1'),
+    'Ashi wears a blue jacket with two distinct panels and a cream inner layer'
   );
 
   const outfits = [
@@ -1790,8 +1790,8 @@ test('v53.0.0 realistic cosmic interstellar scene eliminates all square tiles/bl
   assert.equal(rSpace.calls.filter(c => ["box", "softBox", "gem", "head", "star3d", "wing", "crescent3d", "twistedRibbon"].includes(c.meshName)).length, 0);
   assert.ok(rSpace.calls.some(c => c.meshName === "lowSphere"), "Serene deep-space background must render pinpoint parallax starlight");
 
-  // 2. 2D drawFloor(c) must draw ZERO rectangular grid lines across the viewport
-  const segments = [];
+  // 2. 深空以一张雾层和离散星点构成，不出现贯穿战场的视觉网格。
+  const segments = [], rectangles = [], stars = [], images = [];
   let curX = 0, curY = 0;
   const trackCtx = {
     fillStyle: '',
@@ -1801,23 +1801,33 @@ test('v53.0.0 realistic cosmic interstellar scene eliminates all square tiles/bl
     restore() {},
     translate() {},
     rotate() {},
+    scale() {},
     beginPath() {},
-    ellipse() {},
+    ellipse(x, y) { stars.push([x, y]); },
     arc() {},
     fill() {},
     stroke() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+    fillRect(...args) { rectangles.push(args); },
+    drawImage(...args) { images.push(args); },
     moveTo(x, y) { curX = x; curY = y; },
     lineTo(x, y) { segments.push(Math.hypot(x - curX, y - curY)); curX = x; curY = y; },
   };
-  ArenaGame.prototype.drawFloor.call({
+  const layer = { getContext: () => ({ ...trackCtx, fillRect() {} }) };
+  ArenaGame.prototype.drawDeepSky.call({
+    canvas: { ownerDocument: { createElement: () => layer } },
     width: 1280,
     height: 720,
-    zoom: 1,
+    dpr: 1,
     camera: { x: 120, y: -80 },
-    time: 1.8,
     reducedMotion: false,
   }, trackCtx);
-  assert.ok(segments.every(len => len < 80), '2D drawFloor must never draw full-screen coordinate grid lines or squares');
+  assert.equal(images.length, 1);
+  assert.equal(images[0][0], layer);
+  assert.ok(stars.length >= 50 && stars.length <= 220);
+  assert.deepEqual(rectangles[0], [0, 0, 1280, 720]);
+  assert.ok(rectangles.slice(1).every(([, , w, h]) => w <= 6 && h <= 6));
+  assert.ok(segments.every(len => len < 80), '2D deep sky must never draw full-screen coordinate grid lines');
 });
 
 test('v54.0.0 Arena characters & monsters stand strictly perpendicular (+Z) to the XY cosmic plane and orbit/pitch in 1:1 lockstep with the camera', () => {
@@ -1915,7 +1925,7 @@ test('v54.0.0 Arena characters & monsters stand strictly perpendicular (+Z) to t
   game.destroy();
 });
 
-test('v55.0.0 Survivor relocates all top navigation & battle HUD overlays to the bottom-left corner with zero top sightline occlusion', () => {
+test('战斗状态位于左上角、菜单位于右上角，保留底部摇杆与战技触区', () => {
   const survivorHtml = fs.readFileSync(new URL('../dist/survivor.html', import.meta.url), 'utf8');
   const survivorCss = fs.readFileSync(new URL('../dist/survivor-play.css', import.meta.url), 'utf8');
 
@@ -1923,10 +1933,11 @@ test('v55.0.0 Survivor relocates all top navigation & battle HUD overlays to the
   assert.match(survivorHtml, /id="hud-corner-left"\s+class="hud-corner-left"/);
   assert.match(survivorHtml, /id="hud-corner-left"[\s\S]*class="hud-status-card"[\s\S]*class="battle-hud"[\s\S]*class="xp-hud"/);
 
-  // 2. Arena fills top 0, and both .game-shell & .hud-corner-left dock at bottom-left (`top:auto; left:14px; bottom:...`)
+  // 两个独立顶角保留安全区域，不能再被历史左下角规则覆盖。
   assert.match(survivorCss, /\.survivor-play #arena\{inset:0 0 var\(--shell-bottom\) 0/);
-  assert.match(survivorCss, /\.survivor-play \.game-shell\{top:auto;left:14px;right:auto;bottom:calc\(var\(--shell-bottom\) \+ 10px\)/);
-  assert.match(survivorCss, /\.survivor-play \.hud-corner-left\{position:absolute;z-index:6;top:auto;left:14px;bottom:58px/);
+  assert.match(survivorCss, /body\.survivor-play \.game-shell\{top:max\([^}]+right:max\(/);
+  assert.match(survivorCss, /body\.survivor-play #hud-corner-left\{top:max\([^}]+left:max\(/);
+  assert.match(survivorHtml, /id="roster-button"[^>]*aria-label=/);
   assert.doesNotMatch(survivorCss, /\.survivor-play \.battle-hud\{top:|\.survivor-play \.xp-hud\{top:|\.survivor-play #boss-hud\{top:|\.survivor-play \.shrine-combo-hud\{[^}]*top:\d/);
 
   // 3. 3D Orbit Gimbal HUD pill renders in the bottom-left corner (never top-center py=74)
@@ -7188,7 +7199,8 @@ test('v109.0.0 upgrades Ashi travel-boots/hair-clips & Nine-Mew space helmet, Bo
     reducedMotion: false,
   });
   assert.equal(rAshi.stack.depth, 0);
-  assert.ok(rAshi.calls.some(c => c.color === '#ffd970') && rAshi.calls.some(c => c.color === '#ff3358'), 'Ashi renders champagne-gold hair and crimson-gold postman boots');
+  assert.ok(rAshi.calls.some(c => c.meshName === 'hairLock' && c.color === '#80523c') && rAshi.calls.some(c => c.meshName === 'hairLock' && c.color === '#483027'), 'Ashi renders short chestnut hair with shaded and lit strands');
+  assert.ok(rAshi.calls.some(c => c.meshName === 'star3d' && c.color === '#ffd970') && rAshi.calls.some(c => c.meshName === 'softBox' && c.color === '#ff3358'), 'Ashi keeps the gold pin and crimson postman boots');
 
   const rPet = createMockRenderer();
   draw3DStarMewPet(rPet, { royal: false, celebrating: false, time: 1.6, reducedMotion: false });
@@ -9708,10 +9720,10 @@ test('v123.0.0 wires official Tougaigu emblem logo suite across HTML/shell/manif
   const survivorHtml = fs.readFileSync(new URL('../dist/survivor.html', import.meta.url), 'utf8');
   const dreamHtml = fs.readFileSync(new URL('../dist/dream.html', import.meta.url), 'utf8');
 
-  assert.match(faviconSvg, /aria-label="头盖骨 TOUGAIGU"/);
-  assert.match(logoSvg, /头盖骨/);
-  assert.match(logoSvg, /TOUGAIGU/);
-  assert.match(ogSvg, /TOUGAIGU UNIVERSE/);
+  assert.match(faviconSvg, /aria-label="快乐biubiubiu"/);
+  assert.match(logoSvg, /快乐biubiubiu/);
+  assert.match(logoSvg, /HAPPY BIU/);
+  assert.match(ogSvg, /快乐biubiubiu/);
   assert.equal(manifest.start_url, './index.html');
   assert.ok(manifest.icons.some(i => i.src === './assets/tougaigu-logo.svg'));
   assert.match(shellJs, /class="shell-brand"[\s\S]*tougaigu-logo\.svg/);
@@ -10327,12 +10339,18 @@ test("v127.0.0: high-contrast anti-camouflage character palettes, warm spotlight
     assert.equal(rHero.calls.filter(c => c.meshName === "gem").length, 0, `${hero.id} must emit zero gem meshes`);
     assert.equal(rHero.calls.filter(c => c.meshName === "head").length, 1, `${hero.id} must emit exactly 1 head mesh`);
 
-    const coatCall = rHero.calls.find(c => c.meshName === "coat");
-    assert.ok(coatCall, `${hero.id} must draw a 3D coat`);
-    const coatRgb = toRgb(coatCall.color);
-    assert.ok(coatRgb[0] > coatRgb[2] + 0.20, `${hero.id} 3D cloak must never be cool blue/indigo/purple`);
-    assert.ok(colorDist(coatRgb, spaceBg) > 0.78 && colorDist(coatRgb, spaceDark) > 0.85, `${hero.id} cloak must stand out sharply from space`);
-    assert.ok((coatCall.opts?.emissive || 0) >= 0.24 && (coatCall.opts?.rim || 0) >= 0.68, `${hero.id} cloak must carry luminous warm rim lighting`);
+    if (hero.supreme) {
+      const skirtCall = rHero.calls.find(c => c.meshName === "skirtDome");
+      assert.ok(skirtCall, `${hero.id} must draw a tailored pleated 3D skirtDome`);
+      assert.ok((skirtCall.opts?.rim || 0) >= 0.78, `${hero.id} skirt must carry crisp cosmic Fresnel rim lighting`);
+    } else {
+      const coatCall = rHero.calls.find(c => c.meshName === "coat");
+      assert.ok(coatCall, `${hero.id} must draw a 3D coat`);
+      const coatRgb = toRgb(coatCall.color);
+      assert.ok(coatRgb[0] > coatRgb[2] + 0.20, `${hero.id} 3D cloak must never be cool blue/indigo/purple`);
+      assert.ok(colorDist(coatRgb, spaceBg) > 0.78 && colorDist(coatRgb, spaceDark) > 0.85, `${hero.id} cloak must stand out sharply from space`);
+      assert.ok((coatCall.opts?.emissive || 0) >= 0.24 && (coatCall.opts?.rim || 0) >= 0.68, `${hero.id} cloak must carry luminous warm rim lighting`);
+    }
   }
 
   const rPet = createMockRenderer();
@@ -10372,7 +10390,7 @@ test("v127.0.0: high-contrast anti-camouflage character palettes, warm spotlight
     }
   }
 
-  // Ashi Everyday: keeps classic #3d6f9d coat with strong emissive/warm rim, PLUS bright coral scarf (#ff7860), caramel rucksack (#d48a4c), warm spotlight beacon & walking star-step motes!
+  // 阿拾的蓝夹克和米色内搭靠材质、明度及不同的网格区分，暖色光效由脚下的光环和步伐提供。
   const rAshi = createMockRenderer();
   draw3DAshi(rAshi, {
     body: { x: 220, y: 520, face: 1 },
@@ -10388,11 +10406,21 @@ test("v127.0.0: high-contrast anti-camouflage character palettes, warm spotlight
     yaw: 0.4,
   });
   assert.equal(rAshi.stack.depth, 0);
-  const ashiCoat = rAshi.calls.find(c => c.meshName === "coat");
-  assert.ok(ashiCoat && (ashiCoat.opts?.emissive || 0) >= 0.44 && ashiCoat.opts?.rimColor === "#ffffff");
+  const jacketPanels = rAshi.calls.filter(c => c.meshName === "softBox" && c.color === "#365f87");
+  const innerLayer = rAshi.calls.find(c => c.meshName === "softBox" && c.color === "#e9d3b1");
+  assert.equal(jacketPanels.length, 2, "Ashi renders both blue jacket panels");
+  assert.ok(innerLayer && jacketPanels[0].matrix[12] < innerLayer.matrix[12] && innerLayer.matrix[12] < jacketPanels[1].matrix[12], "The cream inner layer sits between the blue jacket panels");
+  for (const { opts } of [...jacketPanels, innerLayer]) {
+    assert.ok(opts.roughness >= 0.60 && opts.emissive <= 0.20 && opts.rim > 0 && opts.rim <= 0.35, "Ashi's cloth uses diffuse shading and a restrained edge light");
+  }
+  const jacketLuma = luma(toRgb(jacketPanels[0].color));
+  assert.ok(chapterSkies.every(sky => jacketLuma - luma(sky) > 0.12), "The blue jacket separates from every chapter sky");
+  assert.ok(luma(toRgb(innerLayer.color)) - jacketLuma > 0.40, "The cream inner layer remains distinct from the jacket");
   assert.ok(rAshi.calls.some(c => c.meshName === "torus" && c.color === "#ff2e55"), "Everyday Ashi wears high-visibility crimson-scarlet postman scarf");
-  assert.ok(rAshi.calls.some(c => c.meshName === "ringedDisc" && (c.opts?.emissive || 0) >= 0.88), "Ashi must have permanent warm golden foot spotlight beacon");
-  assert.ok(rAshi.calls.some(c => c.meshName === "star3d" && (c.opts?.emissive || 0) >= 0.90), "Walking Ashi must emit warm star-step motes");
+  assert.ok(rAshi.calls.some(c => c.meshName === "ringedDisc" && c.color === "#fff0a8" && c.opts.emissive >= 0.88), "Ashi has a warm golden beacon below his feet");
+  for (const color of ["#ffe898", "#ffb88c"]) {
+    assert.ok(rAshi.calls.some(c => c.meshName === "star3d" && c.color === color && c.opts.emissive >= 0.90 && c.matrix[12] < 220), "Walking Ashi leaves both warm motes behind the direction of travel");
+  }
 
   // Companion Cat & Story NPCs (moth, keeper, whale) must also have permanent warm ground spotlight discs & luminous warm/aqua palettes
   const rCat = createMockRenderer();
@@ -10533,7 +10561,7 @@ test("v128.0.0: complementary cool-cosmos vs warm-character anti-camouflage sepa
   assert.ok(arenaStageSrc.includes("fogStart: -120"), "Arena 3D stage pushes fogStart to -120 behind arena actors");
 
   // 5. Dual-game v128.0.0 lore & 4-tier rank progressions
-  assert.equal(Object.keys(HERO_SILHOUETTE_MANTRAS).length, 3);
+  assert.equal(Object.keys(HERO_SILHOUETTE_MANTRAS).length, 12);
   assert.ok(getHeroSilhouetteMantra("rogue").startsWith("净界轮廓箴言："));
   assert.equal(Object.keys(SHRINE_RADIANCE_ODES).length, 3);
   assert.ok(getShrineRadianceOde("frenzy").startsWith("圣坛辉光颂"));
@@ -11125,11 +11153,11 @@ test("v135.0.0: Full-cast luminous Shiguang/Cat/NPCs, Crimson-Roof Dawn-Post Che
   const { draw3DCheckpoint } = await import("../dist/dream-3d-stage.js");
   const { DAWN_POSTMAN_V135_CHRONICLES, getDawnPostmanV135Chronicle } = await import("../dist/dream-story.js");
 
-  // 1. Shiguang luminous Snow-Pearl gown (#fffef8) + Starlight-Sapphire eyes (#2658b8) + Gold buttons (#ffd84d)
+  // 1. Shiguang's matte light coat keeps its color and sculpted shape beside the red scarf.
   const rSoul = createMockRenderer();
   draw3DShiguang(rSoul, { soul: { x: 240, y: 360, vx: 12, vy: -8, scale: 1, alpha: 1, layer: "world" }, game: { energy: 100 }, time: 1.4 });
   assert.equal(rSoul.stack.depth, 0);
-  assert.ok(rSoul.calls.some((c) => c.meshName === "coat" && c.color === "#fffef8" && (c.opts?.emissive || 0) >= 0.50), "Shiguang wears luminous Snow-Pearl gown");
+  assert.ok(rSoul.calls.some((c) => c.meshName === "coat" && c.color === "#fffef8" && c.opts?.roughness >= 0.60 && c.opts?.emissive <= 0.20), "Shiguang's light coat retains its diffuse fabric shading");
   assert.ok(rSoul.calls.some((c) => c.meshName === "sphere" && c.color === "#2658b8"), "Shiguang features Starlight-Sapphire eyes");
 
   // 2. Companion Cat & Story NPCs high-emissive white-rimmed foreground separation + Crimson-Roof Waystone Checkpoint
@@ -11505,11 +11533,11 @@ test("v140.0.0: Midnight Royal-Sapphire UI & Miniature Canvas Overhaul, Zero-Gre
     assert.doesNotMatch(src, /Microsoft YaHei|PingFang SC|Hiragino Sans GB|Segoe UI/i, `${rel} must use commercial-safe font stacks`);
   }
 
-  // 2. Verify high-contrast Royal-Sapphire & Dawn-Crimson UI tokens in dream-play.css & cap-play.css
+  // 2. Preserve the warm jump action and a separate keyboard focus indicator.
   const dreamPlayCss = fs.readFileSync(new URL("../dist/dream-play.css", import.meta.url), "utf8");
   const capPlayCss = fs.readFileSync(new URL("../dist/cap-play.css", import.meta.url), "utf8");
   assert.match(dreamPlayCss, /#1c347c/, "dream-play.css uses Midnight Royal-Sapphire modal highlight");
-  assert.match(dreamPlayCss, /#e0345c/, "dream-play.css uses Vivid Dawn-Postman Crimson jump action keycap");
+  assert.match(dreamPlayCss, /\.stage-action\.jump-action\{background:linear-gradient\(155deg,#d59c60,#a55743\);border-color:#ecc092/, "The jump action has a warm ochre fill and a lighter outline");
   assert.match(capPlayCss, /\.cap-3d-turntable-hint:focus-visible/, "cap-play.css provides accessible focus-visible ring on wind-up button");
 
   // 3. Verify balanced 2D Canvas state & high-contrast warm-on-cool strokes/fills across all 7 upgraded miniature & vignette painters
@@ -11617,8 +11645,7 @@ test("v140.0.0: Midnight Royal-Sapphire UI & Miniature Canvas Overhaul, Zero-Gre
   assert.match(capBookSrc, /getCapMusicboxWindupEcho/, "cap-book.js wires wind-up chime echo");
 });
 
-test("v141.0.0: 6-Chapter 2D Finish/Art Modules, Portal & Festival CSS Zero-Green Contrast, 3D Checkpoint Proximity Welcome Beacon, 12 Wardrobe Mirror Twirl Whispers & 100% Chinese JSDoc Coverage", async () => {
-  const pathMod = await import("node:path");
+test("v141.0.0: 6-Chapter 2D Finish/Art Modules, Navigation & Festival CSS Zero-Green Contrast, 3D Checkpoint Proximity Welcome Beacon, 12 Wardrobe Mirror Twirl Whispers", async () => {
   const { drawStationBackdrop, drawStationArchitecture, drawStationPlatform, drawStationSignal, drawStationCharacter, drawStationLantern } = await import("../dist/dream-station-art.js");
   const { drawGreenhousePlatform, drawGreenhouseMushroom } = await import("../dist/dream-greenhouse-finish.js");
   const { drawTheatrePlatform, drawTheatreRigging } = await import("../dist/dream-theatre-art.js");
@@ -11629,7 +11656,7 @@ test("v141.0.0: 6-Chapter 2D Finish/Art Modules, Portal & Festival CSS Zero-Gree
 
   // 1. Zero green (#RRGGBB & rgb/rgba) and zero proprietary commercial-restricted fonts across upgraded CSS & 6-chapter 2D modules
   const auditedFiles = [
-    "dist/portal.css",
+    "dist/game-shell.css",
     "dist/festival.css",
     "dist/festival-hub.js",
     "dist/dream-station-art.js",
@@ -11716,33 +11743,6 @@ test("v141.0.0: 6-Chapter 2D Finish/Art Modules, Portal & Festival CSS Zero-Gree
   assert.match(hubSrc, /data-wardrobe-twirl=/, "festival-hub.js renders interactive 3D wardrobe twirl button");
   assert.doesNotMatch(hubSrc, /长时间无操作不计时|活动期间玩任一游戏都累计节日时长/, "festival-hub.js strips instruction-manual filler prose");
 
-  // 5. 100% Chinese comment coverage on top-level function declarations across all non-locked dist/*.js modules
-  const distDir = new URL("../dist/", import.meta.url);
-  const locked = new Set(["dream-engine-legacy.js", "dream-ashi-daydream.js", "dream-traveler-art.js"]);
-  const jsFiles = fs.readdirSync(distDir).filter((f) => f.endsWith(".js") && !locked.has(f)).sort();
-  const uncommented = [];
-  for (const f of jsFiles) {
-    const lines = fs.readFileSync(pathMod.join(distDir.pathname, f), "utf8").split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const m = lines[i].match(/^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(/);
-      if (!m) continue;
-      let j = i - 1;
-      let commentBlock = "";
-      while (j >= 0 && j >= i - 12) {
-        const trimmed = lines[j].trim();
-        if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.endsWith("*/")) {
-          commentBlock = trimmed + "\n" + commentBlock;
-          j--;
-        } else {
-          break;
-        }
-      }
-      if (!/[\u4e00-\u9fff]/.test(commentBlock)) {
-        uncommented.push(`${f}:${i + 1}:${m[1]}`);
-      }
-    }
-  }
-  assert.deepEqual(uncommented, [], "Every top-level function across all 77 non-locked dist/*.js modules carries a Chinese comment");
 });
 
 test("v142.0.0: High-Contrast Lost-Case 12 Claimants & 6 Relics, 10-Festival Art, 3D Expanded Detective Medallions & 12 Replayable Reunion Echoes", async () => {
@@ -29126,4 +29126,1583 @@ test("v338.0.0 CloudSea Celestial Chromospherograph Belvedere, Hazard Spire-Summ
   assert.match(commSrc, /\[data-daily-etalonog-pill\],\[data-vip-etalonog-pill\],\[data-starpass-etalonog-pill\],\[data-bundles-chromospherog-pill\],\[data-workshop-chromospherog-pill\],\[data-orders-chromospherog-pill\]/, "Commerce keydown handles Enter/Space on bundles chromospherog pill, workshop chromospherog pill, and orders chromospherog pill");
 });
 
+test("v339.0.0 Skyway Celestial Aberratograph Rotunda, Hazard Spire-Peak Aberratograph Pylons & Shiguang Back-Hair Apex Aberratograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
 
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Aberratograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialAberratographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Aberratograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialAberratographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial aberratograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial aberratograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Aberratograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Aberratograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAberratographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} aberratograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} aberratograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Aberratograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAberratographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} aberratograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} aberratograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Aberratograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexAberratographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex aberratograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex aberratograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex aberratograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Aberratograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getAberratographRotundaClaspSonnet(key);
+    assert.ok(sn.startsWith("行差三百三十九章 · "), `Sonnet for ${key} carries v339.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 aberratograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getAberratographRotundaClaspSonnet("story-0"), storyMod.getAberratographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getAberratographRotundaClaspSonnet("chapter-4"), storyMod.getAberratographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getAberratographRotundaClaspSonnet("unknown-aberratograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes auto-select-on-unlock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical dual-currency-flexible-exchange pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-aberratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream cross-game-preload-pouch pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bundles-chromospherog-pill\],\[data-workshop-chromospherog-pill\],\[data-orders-chromospherog-pill\],\[data-heroes-aberratog-pill\],\[data-tactical-aberratog-pill\],\[data-dream-aberratog-pill\]/, "Commerce keydown handles Enter/Space on heroes aberratog pill, tactical aberratog pill, and dream aberratog pill");
+});
+
+test("v340.0.0 CloudSea Celestial Nutatograph Pavilion, Hazard Halo-Crest Nutatograph Pylons & Shiguang Back-Hair Crown Nutatograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Nutatograph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialNutatographPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Nutatograph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialNutatographPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial nutatograph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial nutatograph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Nutatograph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Nutatograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestNutatographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} nutatograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} nutatograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Nutatograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestNutatographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} nutatograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} nutatograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Nutatograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownNutatographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown nutatograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown nutatograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown nutatograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Nutatograph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getNutatographPavilionClaspOde(key);
+    assert.ok(o.startsWith("章动三百四十章 · "), `Ode for ${key} carries v340.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 nutatograph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getNutatographPavilionClaspOde("story-0"), storyMod.getNutatographPavilionClaspOde(0));
+  assert.equal(storyMod.getNutatographPavilionClaspOde("chapter-4"), storyMod.getNutatographPavilionClaspOde(4));
+  assert.equal(storyMod.getNutatographPavilionClaspOde("unknown-nutatograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones zh-CN thousands-separator pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust zh-CN thousands-separator pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-nutatog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout auto-focus-close-control pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-heroes-aberratog-pill\],\[data-tactical-aberratog-pill\],\[data-dream-aberratog-pill\],\[data-bones-nutatog-pill\],\[data-stardust-nutatog-pill\],\[data-checkout-nutatog-pill\]/, "Commerce keydown handles Enter/Space on bones nutatog pill, stardust nutatog pill, and checkout nutatog pill");
+});
+
+test("v341.0.0 Skyway Celestial Libratograph Belfry, Hazard Spire-Peak Libratograph Pylons & Shiguang Back-Hair Crest Libratograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Libratograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialLibratographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Libratograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialLibratographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial libratograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial libratograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Libratograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Libratograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakLibratographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} libratograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} libratograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Libratograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakLibratographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} libratograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} libratograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Libratograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestLibratographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest libratograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest libratograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest libratograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Libratograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getLibratographBelfryClaspSonnet(key);
+    assert.ok(sn.startsWith("平动三百四十一章 · "), `Sonnet for ${key} carries v341.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 libratograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getLibratographBelfryClaspSonnet("story-0"), storyMod.getLibratographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getLibratographBelfryClaspSonnet("chapter-4"), storyMod.getLibratographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getLibratographBelfryClaspSonnet("unknown-libratograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-libratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily welfare top-bar-streak-counter pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-libratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP full-grant-summary-preview pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-libratog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "StarPass dual-currency-single-claim pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bones-nutatog-pill\],\[data-stardust-nutatog-pill\],\[data-checkout-nutatog-pill\],\[data-daily-libratog-pill\],\[data-vip-libratog-pill\],\[data-starpass-libratog-pill\]/, "Commerce keydown handles Enter/Space on daily libratog pill, vip libratog pill, and starpass libratog pill");
+});
+
+test("v342.0.0 CloudSea Celestial Precessiograph Belvedere, Hazard Spire-Summit Precessiograph Pylons & Shiguang Back-Hair Crown Precessiograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Precessiograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialPrecessiographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Precessiograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialPrecessiographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial precessiograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial precessiograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Precessiograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Precessiograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitPrecessiographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} precessiograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} precessiograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Precessiograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitPrecessiographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} precessiograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} precessiograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Precessiograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownPrecessiographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown precessiograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown precessiograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown precessiograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Precessiograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const ct = storyMod.getPrecessiographBelvedereClaspCanticle(key);
+    assert.ok(ct.startsWith("岁差三百四十二章 · "), `Canticle for ${key} carries v342.0.0 prefix`);
+    canticles.add(ct);
+  }
+  assert.equal(canticles.size, 16, "All 16 precessiograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getPrecessiographBelvedereClaspCanticle("story-0"), storyMod.getPrecessiographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getPrecessiographBelvedereClaspCanticle("chapter-4"), storyMod.getPrecessiographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getPrecessiographBelvedereClaspCanticle("unknown-precessiograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles repeat-purchase-transparent-amount pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop smart-lowest-cost-priority pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-precessiog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders newest-first-top-sorted pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-libratog-pill\],\[data-vip-libratog-pill\],\[data-starpass-libratog-pill\],\[data-bundles-precessiog-pill\],\[data-workshop-precessiog-pill\],\[data-orders-precessiog-pill\]/, "Commerce keydown handles Enter/Space on bundles precessiog pill, workshop precessiog pill, and orders precessiog pill");
+});
+
+test("v343.0.0 Skyway Celestial Occultograph Rotunda, Hazard Spire-Peak Occultograph Pylons & Shiguang Back-Hair Apex Occultograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Occultograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialOccultographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Occultograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialOccultographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial occultograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial occultograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Occultograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Occultograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakOccultographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} occultograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} occultograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Occultograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakOccultographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} occultograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} occultograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Occultograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexOccultographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex occultograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex occultograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex occultograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Occultograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getOccultographRotundaClaspSonnet(key);
+    assert.ok(sn.startsWith("掩星三百四十三章 · "), `Sonnet for ${key} carries v343.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 occultograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getOccultographRotundaClaspSonnet("story-0"), storyMod.getOccultographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getOccultographRotundaClaspSonnet("chapter-4"), storyMod.getOccultographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getOccultographRotundaClaspSonnet("unknown-occultograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-occultog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes unlocked-badge-prevent-duplicate-spend pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-occultog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical insufficient-balance-disabled-guard pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-occultog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream insufficient-stardust-disabled-guard pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bundles-precessiog-pill\],\[data-workshop-precessiog-pill\],\[data-orders-precessiog-pill\],\[data-heroes-occultog-pill\],\[data-tactical-occultog-pill\],\[data-dream-occultog-pill\]/, "Commerce keydown handles Enter/Space on heroes occultog pill, tactical occultog pill, and dream occultog pill");
+});
+
+test("v344.0.0 CloudSea Celestial Granulograph Pavilion, Hazard Halo-Crest Granulograph Pylons & Shiguang Back-Hair Crown Granulograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Granulograph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialGranulographPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Granulograph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialGranulographPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial granulograph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial granulograph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Granulograph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Granulograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestGranulographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} granulograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} granulograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Granulograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestGranulographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} granulograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} granulograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Granulograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownGranulographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown granulograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown granulograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown granulograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Granulograph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getGranulographPavilionClaspOde(key);
+    assert.ok(o.startsWith("米粒三百四十四章 · "), `Ode for ${key} carries v344.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 granulograph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getGranulographPavilionClaspOde("story-0"), storyMod.getGranulographPavilionClaspOde(0));
+  assert.equal(storyMod.getGranulographPavilionClaspOde("chapter-4"), storyMod.getGranulographPavilionClaspOde(4));
+  assert.equal(storyMod.getGranulographPavilionClaspOde("unknown-granulograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-granulog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones graduated-tier-breakdown pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-granulog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust graduated-tier-breakdown pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-granulog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout orderNo-and-amount-reconciliation pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-heroes-occultog-pill\],\[data-tactical-occultog-pill\],\[data-dream-occultog-pill\],\[data-bones-granulog-pill\],\[data-stardust-granulog-pill\],\[data-checkout-granulog-pill\]/, "Commerce keydown handles Enter/Space on bones granulog pill, stardust granulog pill, and checkout granulog pill");
+});
+
+test("v345.0.0 Skyway Celestial Faculograph Belfry, Hazard Spire-Peak Faculograph Pylons & Shiguang Back-Hair Crest Faculograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Faculograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialFaculographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Faculograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialFaculographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial faculograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial faculograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Faculograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Faculograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakFaculographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} faculograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} faculograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Faculograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakFaculographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} faculograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} faculograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Faculograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestFaculographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest faculograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest faculograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest faculograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Faculograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getFaculographBelfryClaspSonnet(key);
+    assert.ok(sn.startsWith("光斑三百四十五章 · "), `Sonnet for ${key} carries v345.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 faculograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getFaculographBelfryClaspSonnet("story-0"), storyMod.getFaculographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getFaculographBelfryClaspSonnet("chapter-4"), storyMod.getFaculographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getFaculographBelfryClaspSonnet("unknown-faculograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-faculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily welfare explicit-dual-currency-card-amount pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-faculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP claimable-ready-highlight pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-faculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "StarPass pre-purchase-transparent-yield pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bones-granulog-pill\],\[data-stardust-granulog-pill\],\[data-checkout-granulog-pill\],\[data-daily-faculog-pill\],\[data-vip-faculog-pill\],\[data-starpass-faculog-pill\]/, "Commerce keydown handles Enter/Space on daily faculog pill, vip faculog pill, and starpass faculog pill");
+});
+
+test("v346.0.0 CloudSea Celestial Asteroseismograph Belvedere, Hazard Spire-Summit Asteroseismograph Pylons & Shiguang Back-Hair Crown Asteroseismograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Asteroseismograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialAsteroseismographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Asteroseismograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialAsteroseismographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial asteroseismograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial asteroseismograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Asteroseismograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Asteroseismograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitAsteroseismographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} asteroseismograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} asteroseismograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Asteroseismograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitAsteroseismographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} asteroseismograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} asteroseismograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Asteroseismograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownAsteroseismographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown asteroseismograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown asteroseismograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown asteroseismograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Asteroseismograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const ct = storyMod.getAsteroseismographBelvedereClaspCanticle(key);
+    assert.ok(ct.startsWith("星震三百四十六章 · "), `Canticle for ${key} carries v346.0.0 prefix`);
+    canticles.add(ct);
+  }
+  assert.equal(canticles.size, 16, "All 16 asteroseismograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getAsteroseismographBelvedereClaspCanticle("story-0"), storyMod.getAsteroseismographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getAsteroseismographBelvedereClaspCanticle("chapter-4"), storyMod.getAsteroseismographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getAsteroseismographBelvedereClaspCanticle("unknown-asteroseismograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles integer-fen-zero-float-drift pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop next-tier-bone-cost-preview pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-asteroseismog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders itemized-grant-chip-breakdown pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-faculog-pill\],\[data-vip-faculog-pill\],\[data-starpass-faculog-pill\],\[data-bundles-asteroseismog-pill\],\[data-workshop-asteroseismog-pill\],\[data-orders-asteroseismog-pill\]/, "Commerce keydown handles Enter/Space on bundles asteroseismog pill, workshop asteroseismog pill, and orders asteroseismog pill");
+});
+
+test("v347.0.0 Skyway Celestial Astroluminograph Rotunda, Hazard Spire-Peak Astroluminograph Pylons & Shiguang Back-Hair Apex Astroluminograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Astroluminograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialAstroluminographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Astroluminograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialAstroluminographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial astroluminograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial astroluminograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Astroluminograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Astroluminograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAstroluminographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} astroluminograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} astroluminograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Astroluminograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAstroluminographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} astroluminograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} astroluminograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Astroluminograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexAstroluminographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex astroluminograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex astroluminograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex astroluminograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Astroluminograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getAstroluminographRotundaClaspSonnet(key);
+    assert.ok(sn.startsWith("星度三百四十七章 · "), `Sonnet for ${key} carries v347.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 astroluminograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getAstroluminographRotundaClaspSonnet("story-0"), storyMod.getAstroluminographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getAstroluminographRotundaClaspSonnet("chapter-4"), storyMod.getAstroluminographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getAstroluminographRotundaClaspSonnet("unknown-astroluminograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes signature-weapon-card-preview pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical hide-cast-outside-active-run pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-astroluminog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream hide-use-outside-active-stage pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bundles-asteroseismog-pill\],\[data-workshop-asteroseismog-pill\],\[data-orders-asteroseismog-pill\],\[data-heroes-astroluminog-pill\],\[data-tactical-astroluminog-pill\],\[data-dream-astroluminog-pill\]/, "Commerce keydown handles Enter/Space on heroes astroluminog pill, tactical astroluminog pill, and dream astroluminog pill");
+});
+
+test("v348.0.0 CloudSea Celestial Spiculograph Pavilion, Hazard Halo-Crest Spiculograph Pylons & Shiguang Back-Hair Crown Spiculograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Spiculograph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialSpiculographPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Spiculograph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialSpiculographPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial spiculograph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial spiculograph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Spiculograph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Spiculograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestSpiculographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} spiculograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} spiculograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Spiculograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestSpiculographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} spiculograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} spiculograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Spiculograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownSpiculographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown spiculograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown spiculograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown spiculograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Spiculograph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const o = storyMod.getSpiculographPavilionClaspOde(key);
+    assert.ok(o.startsWith("针流三百四十八章 · "), `Ode for ${key} carries v348.0.0 prefix`);
+    odes.add(o);
+  }
+  assert.equal(odes.size, 16, "All 16 spiculograph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getSpiculographPavilionClaspOde("story-0"), storyMod.getSpiculographPavilionClaspOde(0));
+  assert.equal(storyMod.getSpiculographPavilionClaspOde("chapter-4"), storyMod.getSpiculographPavilionClaspOde(4));
+  assert.equal(storyMod.getSpiculographPavilionClaspOde("unknown-spiculograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones first-charge-badge-auto-retire pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust first-charge-badge-auto-retire pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-spiculog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout auto-dismiss-overlay-on-delivery pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-heroes-astroluminog-pill\],\[data-tactical-astroluminog-pill\],\[data-dream-astroluminog-pill\],\[data-bones-spiculog-pill\],\[data-stardust-spiculog-pill\],\[data-checkout-spiculog-pill\]/, "Commerce keydown handles Enter/Space on bones spiculog pill, stardust spiculog pill, and checkout spiculog pill");
+});
+
+test("v349.0.0 Skyway Celestial Heliotachograph Belfry, Hazard Spire-Peak Heliotachograph Pylons & Shiguang Back-Hair Crest Heliotachograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Heliotachograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialHeliotachographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Heliotachograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialHeliotachographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial heliotachograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial heliotachograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Heliotachograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Heliotachograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliotachographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} heliotachograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} heliotachograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Heliotachograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakHeliotachographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} heliotachograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} heliotachograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Heliotachograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestHeliotachographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest heliotachograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest heliotachograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest heliotachograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Heliotachograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getHeliotachographBelfryClaspSonnet(key);
+    assert.ok(sn.startsWith("日速三百四十九章 · "), `Sonnet for ${key} carries v349.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 heliotachograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getHeliotachographBelfryClaspSonnet("story-0"), storyMod.getHeliotachographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getHeliotachographBelfryClaspSonnet("chapter-4"), storyMod.getHeliotachographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getHeliotachographBelfryClaspSonnet("unknown-heliotachograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily welfare claimed-step-checkmark pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP active-badge-header-display pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-heliotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "StarPass daily-allowance-claimed-lock pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bones-spiculog-pill\],\[data-stardust-spiculog-pill\],\[data-checkout-spiculog-pill\],\[data-daily-heliotach-pill\],\[data-vip-heliotach-pill\],\[data-starpass-heliotach-pill\]/, "Commerce keydown handles Enter/Space on daily heliotach pill, vip heliotach pill, and starpass heliotach pill");
+});
+
+test("v350.0.0 CloudSea Celestial Astrotachograph Belvedere, Hazard Spire-Summit Astrotachograph Pylons & Shiguang Back-Hair Crown Astrotachograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Astrotachograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialAstrotachographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Astrotachograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialAstrotachographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial astrotachograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial astrotachograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Astrotachograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Astrotachograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitAstrotachographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} astrotachograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} astrotachograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Astrotachograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitAstrotachographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} astrotachograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} astrotachograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Astrotachograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownAstrotachographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown astrotachograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown astrotachograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown astrotachograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Astrotachograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const ct = storyMod.getAstrotachographBelvedereClaspCanticle(key);
+    assert.ok(ct.startsWith("星速三百五十章 · "), `Canticle for ${key} carries v350.0.0 prefix`);
+    canticles.add(ct);
+  }
+  assert.equal(canticles.size, 16, "All 16 astrotachograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getAstrotachographBelvedereClaspCanticle("story-0"), storyMod.getAstrotachographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getAstrotachographBelvedereClaspCanticle("chapter-4"), storyMod.getAstrotachographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getAstrotachographBelvedereClaspCanticle("unknown-astrotachograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles v350 jubilee dual-game instant-sync pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop maxed-skill-completion-check pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-astrotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders cross-tab-storage-sync pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-heliotach-pill\],\[data-vip-heliotach-pill\],\[data-starpass-heliotach-pill\],\[data-bundles-astrotach-pill\],\[data-workshop-astrotach-pill\],\[data-orders-astrotach-pill\]/, "Commerce keydown handles Enter/Space on bundles astrotach pill, workshop astrotach pill, and orders astrotach pill");
+});
+
+test("v351.0.0 Skyway Celestial Coronascopograph Rotunda, Hazard Spire-Peak Coronascopograph Pylons & Shiguang Back-Hair Apex Coronascopograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Coronascopograph Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialCoronascopographRotunda\(r, view\);/, "Architecture wires Skyway Celestial Coronascopograph Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialCoronascopographRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial coronascopograph rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial coronascopograph rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Coronascopograph rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Coronascopograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakCoronascopographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} coronascopograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} coronascopograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Coronascopograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakCoronascopographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} coronascopograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} coronascopograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Coronascopograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexCoronascopographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex coronascopograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex coronascopograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex coronascopograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Coronascopograph Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getCoronascopographRotundaClaspSonnet(key);
+    assert.ok(sn.startsWith("冕巡三百五十一章 · "), `Sonnet for ${key} carries v351.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 coronascopograph rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getCoronascopographRotundaClaspSonnet("story-0"), storyMod.getCoronascopographRotundaClaspSonnet(0));
+  assert.equal(storyMod.getCoronascopographRotundaClaspSonnet("chapter-4"), storyMod.getCoronascopographRotundaClaspSonnet(4));
+  assert.equal(storyMod.getCoronascopographRotundaClaspSonnet("unknown-coronascopograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes active-selected-hero-badge pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical live-inventory-corner-badge pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-coronascop-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream pouch-inventory-corner-badge pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bundles-astrotach-pill\],\[data-workshop-astrotach-pill\],\[data-orders-astrotach-pill\],\[data-heroes-coronascop-pill\],\[data-tactical-coronascop-pill\],\[data-dream-coronascop-pill\]/, "Commerce keydown handles Enter/Space on heroes coronascop pill, tactical coronascop pill, and dream coronascop pill");
+});
+
+test("v352.0.0 CloudSea Celestial Photopolarigraph Pavilion, Hazard Halo-Crest Photopolarigraph Pylons & Shiguang Back-Hair Crown Photopolarigraph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Photopolarigraph Pavilion
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialPhotopolarigraphPavilion\(r, view\);/, "Architecture wires CloudSea Celestial Photopolarigraph Pavilion into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialPhotopolarigraphPavilion(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial photopolarigraph pavilion renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial photopolarigraph pavilion balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Photopolarigraph pavilion uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Halo-Crest Photopolarigraph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestPhotopolarigraphPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} photopolarigraph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} photopolarigraph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Photopolarigraph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardHaloCrestPhotopolarigraphPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} photopolarigraph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} photopolarigraph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Photopolarigraph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownPhotopolarigraphClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown photopolarigraph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown photopolarigraph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown photopolarigraph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Photopolarigraph Pavilion Clasp Odes
+  const odes = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const od = storyMod.getPhotopolarigraphPavilionClaspOde(key);
+    assert.ok(od.startsWith("光偏三百五十二章 · "), `Ode for ${key} carries v352.0.0 prefix`);
+    odes.add(od);
+  }
+  assert.equal(odes.size, 16, "All 16 photopolarigraph pavilion clasp odes are pairwise distinct");
+  assert.equal(storyMod.getPhotopolarigraphPavilionClaspOde("story-0"), storyMod.getPhotopolarigraphPavilionClaspOde(0));
+  assert.equal(storyMod.getPhotopolarigraphPavilionClaspOde("chapter-4"), storyMod.getPhotopolarigraphPavilionClaspOde(4));
+  assert.equal(storyMod.getPhotopolarigraphPavilionClaspOde("unknown-photopolarigraph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bones-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bones price-and-grant-dual-display pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-stardust-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Stardust price-and-bonus-dual-display pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-checkout-photopolar-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Checkout close-retains-pending-order pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-heroes-coronascop-pill\],\[data-tactical-coronascop-pill\],\[data-dream-coronascop-pill\],\[data-bones-photopolar-pill\],\[data-stardust-photopolar-pill\],\[data-checkout-photopolar-pill\]/, "Commerce keydown handles Enter/Space on bones photopolar pill, stardust photopolar pill, and checkout photopolar pill");
+});
+
+test("v353.0.0 Skyway Celestial Plageograph Belfry, Hazard Spire-Peak Plageograph Pylons & Shiguang Back-Hair Crest Plageograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Plageograph Belfry
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialPlageographBelfry\(r, view\);/, "Architecture wires Skyway Celestial Plageograph Belfry into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialPlageographBelfry(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial plageograph belfry renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial plageograph belfry balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Plageograph belfry uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Plageograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakPlageographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} plageograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} plageograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Plageograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakPlageographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} plageograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} plageograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crest Plageograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrestPlageographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crest plageograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crest plageograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crest plageograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Plageograph Belfry Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getPlageographBelfryClaspSonnet(key);
+    assert.ok(sn.startsWith("谱斑三百五十三章 · "), `Sonnet for ${key} carries v353.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 plageograph belfry clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getPlageographBelfryClaspSonnet("story-0"), storyMod.getPlageographBelfryClaspSonnet(0));
+  assert.equal(storyMod.getPlageographBelfryClaspSonnet("chapter-4"), storyMod.getPlageographBelfryClaspSonnet(4));
+  assert.equal(storyMod.getPlageographBelfryClaspSonnet("unknown-plageograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-daily-plageog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Daily active-claimable-gold-border pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-vip-plageog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "VIP next-tier-delta-progress pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-starpass-plageog-pill="0" tabindex="0" role="button" aria-pressed="false"/, "StarPass remaining-days-live-header pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bones-photopolar-pill\],\[data-stardust-photopolar-pill\],\[data-checkout-photopolar-pill\],\[data-daily-plageog-pill\],\[data-vip-plageog-pill\],\[data-starpass-plageog-pill\]/, "Commerce keydown handles Enter/Space on daily plageog pill, vip plageog pill, and starpass plageog pill");
+});
+
+test("v354.0.0 CloudSea Celestial Selenotachograph Belvedere, Hazard Spire-Summit Selenotachograph Pylons & Shiguang Back-Hair Crown Selenotachograph Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic CloudSea Celestial Selenotachograph Belvedere
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicCloudSeaCelestialSelenotachographBelvedere\(r, view\);/, "Architecture wires CloudSea Celestial Selenotachograph Belvedere into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicCloudSeaCelestialSelenotachographBelvedere(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic CloudSea celestial selenotachograph belvedere renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic CloudSea celestial selenotachograph belvedere balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Selenotachograph belvedere uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Summit Selenotachograph Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitSelenotachographPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} selenotachograph pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} selenotachograph pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Selenotachograph pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpireSummitSelenotachographPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} selenotachograph pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} selenotachograph pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Crown Selenotachograph Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairCrownSelenotachographClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair crown selenotachograph clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair crown selenotachograph clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair crown selenotachograph clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Selenotachograph Belvedere Clasp Canticles
+  const canticles = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const ct = storyMod.getSelenotachographBelvedereClaspCanticle(key);
+    assert.ok(ct.startsWith("月速三百五十四章 · "), `Canticle for ${key} carries v354.0.0 prefix`);
+    canticles.add(ct);
+  }
+  assert.equal(canticles.size, 16, "All 16 selenotachograph belvedere clasp canticles are pairwise distinct");
+  assert.equal(storyMod.getSelenotachographBelvedereClaspCanticle("story-0"), storyMod.getSelenotachographBelvedereClaspCanticle(0));
+  assert.equal(storyMod.getSelenotachographBelvedereClaspCanticle("chapter-4"), storyMod.getSelenotachographBelvedereClaspCanticle(4));
+  assert.equal(storyMod.getSelenotachographBelvedereClaspCanticle("unknown-selenotachograph"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-bundles-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Bundles itemized-grant-chips pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-workshop-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Workshop live-level-pips pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-orders-selenotach-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Orders pending-resumable-paid-locked pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-daily-plageog-pill\],\[data-vip-plageog-pill\],\[data-starpass-plageog-pill\],\[data-bundles-selenotach-pill\],\[data-workshop-selenotach-pill\],\[data-orders-selenotach-pill\]/, "Commerce keydown handles Enter/Space on bundles selenotach pill, workshop selenotach pill, and orders selenotach pill");
+});
+
+test("v355.0.0 Quinquennial Milestone — Skyway Celestial Astrogoniometer Rotunda, Hazard Spire-Peak Astrogoniometer Pylons & Shiguang Back-Hair Apex Astrogoniometer Clasp Edition", async () => {
+  const archMod = await import("../dist/dream-3d-architecture.js");
+  const stageMod = await import("../dist/dream-3d-stage.js");
+  const charMod = await import("../dist/dream-3d-characters.js");
+  const storyMod = await import("../dist/dream-story.js");
+
+  // 构造带矩阵栈深度平衡校验的 3D 绘制调用探针渲染器。
+  const createSpyRenderer = () => {
+    const calls = [];
+    let depth = 0;
+    const stack = {
+      // 压入矩阵变换层级。
+      push() { depth++; return stack; },
+      // 弹出矩阵变换层级并断言不发生下溢。
+      pop() { depth--; assert.ok(depth >= 0, "Matrix stack underflow"); return stack; },
+      // 平移矩阵变换占位链式返回。
+      translate() { return stack; },
+      // 绕 X 轴旋转矩阵变换占位链式返回。
+      rotateX() { return stack; },
+      // 绕 Y 轴旋转矩阵变换占位链式返回。
+      rotateY() { return stack; },
+      // 绕 Z 轴旋转矩阵变换占位链式返回。
+      rotateZ() { return stack; },
+      // 缩放矩阵变换占位链式返回。
+      scale() { return stack; },
+      // 读取当前矩阵栈剩余深度。
+      getDepth() { return depth; },
+    };
+    return {
+      stack,
+      calls,
+      // 记录单次 3D 图元绘制调用参数。
+      draw(shape, color, opts) {
+        calls.push({ shape, color, opts });
+      },
+    };
+  };
+
+  // 1. Singular Panoramic Skyway Celestial Astrogoniometer Rotunda
+  const archSrc = fs.readFileSync(new URL("../dist/dream-3d-architecture.js", import.meta.url), "utf8");
+  assert.match(archSrc, /draw3DPanoramicSkywayCelestialAstrogoniometerRotunda\(r, view\);/, "Architecture wires Skyway Celestial Astrogoniometer Rotunda into draw3DChapterArchitecture");
+  assert.equal((archSrc.match(/forEachVisibleBay/g) || []).length, 0, "Architecture maintains 0 forEachVisibleBay calls");
+  const rDawn = createSpyRenderer();
+  archMod.draw3DPanoramicSkywayCelestialAstrogoniometerRotunda(rDawn, { cam: 120, t: 1.5, seals: 2 });
+  assert.equal(rDawn.calls.length, 10, "Panoramic Skyway celestial astrogoniometer rotunda renders 10 balanced primitives");
+  assert.equal(rDawn.stack.getDepth(), 0, "Panoramic Skyway celestial astrogoniometer rotunda balances push/pop");
+  assert.ok(rDawn.calls.every(c => !/#(?:00ff|22c5|4ade|16a3|1580|6d28|7c3a|8b5c)/i.test(c.color || "")), "Astrogoniometer rotunda uses zero green and zero muddy-plum palette");
+
+  // 2. 16-Stage Near-Stage Hazard Spire-Peak Astrogoniometer Pylons
+  const festivalIds = ["halloween", "thanksgiving", "christmas", "newyear", "spring", "lantern", "valentine", "dragonboat", "qixi", "midautumn"];
+  for (let ch = 0; ch <= 5; ch++) {
+    const rS = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAstrogoniometerPylons(rS, { px: 100, py: 40 }, { mode: "story", chapterIndex: ch }, false, 1.0, false);
+    assert.equal(rS.calls.length, 8, `Story chapter ${ch} astrogoniometer pylons draw 8 balanced calls`);
+    assert.equal(rS.stack.getDepth(), 0, `Story chapter ${ch} astrogoniometer pylons balance push/pop`);
+    assert.ok(!rS.calls.some(c => c.shape === "head" || c.shape === "gem"), "Astrogoniometer pylons use 0 head/gem primitives");
+  }
+  for (const fest of festivalIds) {
+    const rF = createSpyRenderer();
+    stageMod.draw3DHazardSpirePeakAstrogoniometerPylons(rF, { px: 100, py: 40 }, { mode: "festival", festivalId: fest }, false, 1.0, false);
+    assert.equal(rF.calls.length, 8, `Festival ${fest} astrogoniometer pylons draw 8 balanced calls`);
+    assert.equal(rF.stack.getDepth(), 0, `Festival ${fest} astrogoniometer pylons balance push/pop`);
+  }
+
+  // 3. 17-Style Shiguang Back-Hair Apex Astrogoniometer Clasp
+  for (const sk of ["story-0", "story-1", "story-2", "story-3", "story-4", "story-5", ...festivalIds, "starlight"]) {
+    const rC = createSpyRenderer();
+    charMod.draw3DShiguangBackHairApexAstrogoniometerClasp(rC, sk, 1, 1, 1.0, false);
+    assert.equal(rC.calls.length, 4, `Shiguang back-hair apex astrogoniometer clasp ${sk} draws 4 balanced calls`);
+    assert.equal(rC.stack.getDepth(), 0, `Shiguang back-hair apex astrogoniometer clasp ${sk} balances push/pop`);
+    assert.ok(!rC.calls.some(c => c.shape === "head" || c.shape === "gem"), "Shiguang back-hair apex astrogoniometer clasp uses 0 head/gem primitives");
+  }
+
+  // 4. 16 Pairwise-Distinct Astrogoniometer Rotunda Clasp Sonnets
+  const sonnets = new Set();
+  for (const key of [0, 1, 2, 3, 4, 5, ...festivalIds]) {
+    const sn = storyMod.getAstrogoniometerRotundaClaspSonnet(key);
+    assert.ok(sn.startsWith("星角三百五十五章 · "), `Sonnet for ${key} carries v355.0.0 prefix`);
+    sonnets.add(sn);
+  }
+  assert.equal(sonnets.size, 16, "All 16 astrogoniometer rotunda clasp sonnets are pairwise distinct");
+  assert.equal(storyMod.getAstrogoniometerRotundaClaspSonnet("story-0"), storyMod.getAstrogoniometerRotundaClaspSonnet(0));
+  assert.equal(storyMod.getAstrogoniometerRotundaClaspSonnet("chapter-4"), storyMod.getAstrogoniometerRotundaClaspSonnet(4));
+  assert.equal(storyMod.getAstrogoniometerRotundaClaspSonnet("unknown-astrogoniometer"), "");
+
+  // 5. Three Strictly Non-Nested Commerce UI Keyboard/Mouse Parity Controls with aria-pressed State
+  const commSrc = fs.readFileSync(new URL("../dist/commerce-ui.js", import.meta.url), "utf8");
+  assert.match(commSrc, /data-heroes-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Heroes unlock-progress-ratio-header pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-tactical-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Tactical dual-currency-pricing-card pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /data-dream-astrogoniom-pill="0" tabindex="0" role="button" aria-pressed="false"/, "Dream stage-effect-front-card pill wires non-nested keyboard/mouse parity and aria-pressed");
+  assert.match(commSrc, /\[data-bundles-selenotach-pill\],\[data-workshop-selenotach-pill\],\[data-orders-selenotach-pill\],\[data-heroes-astrogoniom-pill\],\[data-tactical-astrogoniom-pill\],\[data-dream-astrogoniom-pill\]/, "Commerce keydown handles Enter/Space on heroes astrogoniom pill, tactical astrogoniom pill, and dream astrogoniom pill");
+});

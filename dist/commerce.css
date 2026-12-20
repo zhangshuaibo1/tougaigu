@@ -3,11 +3,17 @@
 .commerce-dialog{position:fixed;inset:0;margin:auto;width:min(940px,calc(100vw - 24px));max-height:min(780px,calc(100dvh - 24px));padding:0;border:1px solid #9cc8ff4d;border-radius:24px;background:radial-gradient(circle at 18% 0%,#21387c 0%,#101d48 52%,#09112e 100%);color:#fff9ee;box-shadow:0 38px 120px #020514eb,inset 0 1px 0 #ffffff2b;overflow:hidden;text-align:left;font:13px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans SC","Source Han Sans SC",sans-serif}
 .commerce-dialog[open]{display:flex;flex-direction:column}
 .commerce-dialog::backdrop{background:#04081ac9;backdrop-filter:blur(9px)}
-.commerce-dialog button{font:inherit;color:inherit}
-.commerce-dialog button{cursor:pointer;border:0;background:none;transition:transform .15s,background .16s,border-color .16s,box-shadow .16s}
+.commerce-dialog :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none;transition:transform .15s,background .16s,border-color .16s,box-shadow .16s}
 .commerce-dialog button:active:not(:disabled){transform:translateY(1px)}
 .commerce-dialog button:disabled{opacity:.45;cursor:not-allowed}
 
+.commerce-verses{margin-top:18px;border-top:1px solid #91b5f044;padding:8px 0}
+.commerce-verses summary{cursor:pointer;color:#c7dcff;font-size:13px;padding:10px 0}
+.commerce-verses b{display:block;color:#ffdc9c;margin:10px 0 4px}
+.commerce-verses small[data-verse]{display:inline-flex;align-items:center;font:inherit;font-size:12px;padding:7px 10px;color:#cedfff;background:#182c51;border:1px solid #92c2fd42;margin:3px;border-radius:8px}
+.commerce-verses small:is(:hover,[aria-pressed=true]){background:#2a4677}
+.commerce-dialog :focus-visible{outline:2px solid #ffe8a9;outline-offset:2px}
+@media(pointer:coarse){.commerce-dialog :is(button,summary,small[data-verse]){min-height:44px}}
 /* Fixed Store Top Header & Category Bar */
 .commerce-head{display:flex;align-items:center;gap:14px;padding:18px 22px 13px;background:linear-gradient(180deg,#ffffff0c,#ffffff00);border-bottom:1px solid #ffffff17;flex:none}
 .commerce-head h2{margin:2px 0 0;font-size:21px;letter-spacing:.3px;color:#fffaf0}
@@ -35,7 +41,7 @@
 
 /* Daily Free Starlight Supply Check-In & Cumulative VIP Milestones Strip */
 .commerce-welfare-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:13px}
-.welfare-card{display:flex;flex-direction:column;gap:8px;padding:13px 15px;border-radius:16px;background:linear-gradient(155deg,#182b62de,#0f1b42f2);border:1px solid #8ec8ff40;box-shadow:0 8px 22px #03061666,inset 0 1px 0 #ffffff21}
+.welfare-card{min-width:0;display:flex;flex-direction:column;gap:8px;padding:13px 15px;border-radius:16px;background:linear-gradient(155deg,#182b62de,#0f1b42f2);border:1px solid #8ec8ff40;box-shadow:0 8px 22px #03061666,inset 0 1px 0 #ffffff21}
 .welfare-card.is-daily:not(.is-done){border-color:#8ec8ff73;background:radial-gradient(circle at 92% 10%,#8ec8ff21,transparent 55%),linear-gradient(155deg,#1b3272de,#101d46f2)}
 .welfare-card.is-vip{border-color:#ffd86b59;background:radial-gradient(circle at 92% 10%,#ffd86b21,transparent 55%),linear-gradient(155deg,#222b66de,#111a40f2)}
 .welfare-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -53,13 +59,13 @@
 .welfare-claim-btn:hover:not(:disabled){background:linear-gradient(180deg,#5278cc,#3656a2)}
 .vip-bar-track{height:6px;border-radius:99px;background:#09112b;border:1px solid #ffffff17;overflow:hidden}
 .vip-bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f5b958,#ffe588);box-shadow:0 0 10px #ffd87580}
-.vip-tier-list{display:grid;gap:5px}
+.vip-tier-list{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:5px}
 .vip-tier-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:9px;background:#0b1432c4;border:1px solid #ffffff17}
 .vip-tier-pill.is-ready{border-color:#ffd8758c;background:#2e261cc4}
 .vip-tier-pill.is-claimed{opacity:.72}
 .vip-tier-pill div{min-width:0}
 .vip-tier-pill b{display:block;font-size:11px;color:#fff4d2}
-.vip-tier-pill small{display:block;font-size:9.5px;color:#aec2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip-tier-pill small{display:block;font-size:11px;color:#c9d9f8;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 .vip-tier-pill button{padding:4px 10px;border-radius:7px;background:linear-gradient(180deg,#ffd478,#ee9946);color:#2b190d;font-size:10.5px;font-weight:800;white-space:nowrap;flex:none}
 .vip-tier-pill:not(.is-ready) button{background:#ffffff14;color:#a8b8d8;font-weight:600}
 @media(max-width:680px){.commerce-welfare-strip{grid-template-columns:1fr}}
@@ -195,7 +201,6 @@
 .battle-tactical-bar{display:flex;gap:7px;align-items:center;pointer-events:auto;margin-left:auto;margin-right:8px}
 .tactical-slot{position:relative;min-width:52px;height:52px;padding:4px 7px;border-radius:14px;background:#0f1940e6;border:1px solid #8ec8ff52;box-shadow:0 6px 18px #0408198c,inset 0 1px 0 #ffffff24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#eef6ff}
 .tactical-slot.is-passive{border-style:dashed;border-color:#ffd86b78;cursor:default}
-.tactical-slot.is-empty{opacity:.48}
 .tactical-slot b{font-size:15px;line-height:1}
 .tactical-slot span{font-size:9px;color:#c0d4f6;white-space:nowrap}
 .tactical-slot em{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#243872;border:1px solid #9cc8ff6e;font-style:normal;font-family:ui-monospace,monospace;font-size:9.5px;font-weight:700;line-height:15px;color:#ffe49c;text-align:center}
@@ -203,9 +208,16 @@
 
 @media(max-width:680px){
   .commerce-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 16px);border-radius:20px}
-  .commerce-head{flex-wrap:wrap;padding:13px 14px 10px;gap:8px}
+  .commerce-head{flex-wrap:wrap;padding:9px 12px;gap:4px}
+  .commerce-head .commerce-close{margin-left:auto;min-width:44px}
+  .commerce-head h2{font-size:18px}
   .commerce-wallets{margin-left:0;width:100%;order:3}
-  .commerce-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 14px}
+  .commerce-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:7px 10px;padding:3px}
+  .commerce-tabs button{white-space:normal;padding:4px 2px;line-height:1.25;font-size:12px}
+  .commerce-dialog .commerce-section-head{flex-wrap:wrap;gap:5px}
+  .commerce-dialog .commerce-workshop-note{white-space:normal}
+  .commerce-order-row{flex-wrap:wrap}
+  .commerce-body .commerce-grid.is-two{grid-template-columns:1fr}
   .commerce-body{padding:2px 14px 14px}
   .commerce-status{margin-inline:14px}
   .commerce-grid,.commerce-skill-grid,.commerce-hero-row,.commerce-item-grid,.commerce-item-grid.is-three{grid-template-columns:1fr}
@@ -224,6 +236,19 @@
   .tactical-slot kbd{display:none}
   .tactical-slot span{font-size:8px}
 }
+@media(max-height:500px){
+  .commerce-dialog .commerce-head{padding:4px 12px;gap:6px}
+  .commerce-dialog .commerce-wallets{width:auto;order:0;margin-left:auto}
+  .commerce-dialog .commerce-tabs{margin-block:4px}
+  .commerce-dialog .commerce-status{margin-bottom:4px;padding:3px 8px}
+}
 @media(prefers-reduced-motion:reduce){
   .checkout-sheet{animation:none!important}
+}
+
+/* 焦点环脱离商品卡片的渐变背景，键盘浏览时仍能辨认当前操作。 */
+.commerce-dialog :is(button,summary,small[data-verse]):focus-visible{
+  outline:2px solid #ffe7a8;
+  outline-offset:3px;
+  box-shadow:0 0 0 4px #091735d9,0 0 16px #8ec8ff45;
 }

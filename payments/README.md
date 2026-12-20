@@ -1,4 +1,4 @@
-# 《掀起你的头盖骨》微信支付 Native 候选
+# 《快乐biubiubiu》微信支付 Native 与云端账号服务
 
 游戏页面继续从 `dist` 交付。`dist/payment-config.json` 中 `apiOrigin` 默认是 `null`，此时商城显示扫码支付暂不可用，免费补给、道具兑换和游戏进度仍可使用。支付侧车只提供微信 Native。原网页虚拟支付、自行确认和银行汇款入口已移除。旧订单留在原浏览器的商城存档，订单页标记付款未经核验，旧订单金额不计入新版核销回馈。
 
@@ -29,10 +29,24 @@ npm run start:local
 | `TOUGAIGU_WXPAY_PUBLIC_KEY_ID`、`TOUGAIGU_WXPAY_PUBLIC_KEY_FILE` | 微信支付公钥 ID 和公钥文件绝对路径。用于响应和通知验签。 |
 | `TOUGAIGU_WXPAY_API_V3_FILE` | 含 32 字节 APIv3 密钥的私有文件绝对路径。用于解密支付通知。 |
 | `TOUGAIGU_WXPAY_PLATFORM_CERT_FILE` | 可选且已核验的微信平台证书文件，用于公钥灰度期的匹配序列号验签。 |
+| `TOUGAIGU_POSTGRES_URL` | 用户账号、云端存档与战绩记录使用的 PostgreSQL 18 独立最小权限连接串（生产库 `tougaigu42`，角色 `olmi42_tougaigu`）。 |
+| `TOUGAIGU_REDIS_URL`、`TOUGAIGU_REDIS_PREFIX` | 会话令牌缓存、登录/注册频控与排行榜缓存使用的 Redis 8 连接串（生产 `127.0.0.1:16392/2`，前缀 `tg42:`）。 |
+
+## 用户账号、云端存档与战绩排行接口（`/api/tougaigu/*`）
+
+在保留原有 `/api/payments/tougaigu/*` 微信 Native 支付与 SQLite 账本完全不变的前提下，侧车通过同源 `/api/tougaigu/` 提供用户系统与数据持久化（会话采用 `__Host-tougaigu-sid`、`HttpOnly`、`Secure`、`SameSite=Strict`、30 天有效期，密码采用 `scrypt` 哈希，审计表不记录口令或会话明文）：
+
+- `GET /api/tougaigu/health`：返回 PostgreSQL 与 Redis 实时连通状态。
+- `GET /api/tougaigu/auth/me`：读取当前登录用户、云端存档与最近 20 条战绩。
+- `POST /api/tougaigu/auth/register`、`POST /api/tougaigu/auth/login`、`POST /api/tougaigu/auth/logout`：注册、登录（无损高水位合并游客本地存档与云端进度）及登出。
+- `POST /api/tougaigu/sync`：同步角色唤醒、骨骼工坊强化、成就与静默自动升级优先级至 `tg_profiles`；服务端通过 `reconcileServerGrantedSave` 对齐 `serverGrantedBones` 权威充值水位，防止未刷新的旧标签页覆盖服务端发放骨片并禁止客户端伪造发放水位。
+- `POST /api/tougaigu/runs`、`GET /api/tougaigu/runs`：按 `(user_id, client_run_id)` 幂等记录完赛战绩至 `tg_runs`（同步执行 `serverGrantedBones` 权威水位对账并返回最新 `save`），并返回当前模式全站名次。
+- `GET /api/tougaigu/leaderboard?mode=standard|endless|daily`：查询各模式全站前 20 名排行榜（Redis 短时缓存，新战绩提交后即时失效刷新）。
+- 游客模式与充值门禁：游戏默认免登录以游客本地存档畅玩（含战斗、静默自动升级、工坊、档案、查看排行榜与免费签到）；仅当用户主动点击「登录 / 注册」或发起真实微信支付充值（`POST /api/payments/tougaigu/orders`，后端在启用 `accountService` 时校验登录态，未登录返回 `401 ACCOUNT_AUTH_REQUIRED`）时才要求登录星海账号。
 
 ## 站点接入
 
-游戏站部署在自有服务器 `https://olmi.cn/tougaigu/`（nginx 静态目录），同站反代 `/api/payments/tougaigu/` 到仅绑定 `127.0.0.1:8129` 的侧车。不再使用 GitHub Pages 部署。反代必须保留真实请求方法、Origin、微信签名头及原始回调请求体，对支付路径关闭缓存，按入口施加速率保护。支付成功通知地址为 `https://olmi.cn/api/payments/tougaigu/wechat-notify`。稳定私有磁盘上的 SQLite 账本和 WAL 属于支付记录，备份使用 SQLite 一致快照。该候选以单节点负责账本。
+游戏站部署在自有服务器 `https://biu.tougaigu.cn/`（nginx 静态目录 `/opt/olmi42/tougaigu`），同站反代 `/api/payments/tougaigu/` 与 `/api/tougaigu/` 到仅绑定 `127.0.0.1:8129` 的侧车 `olmi42-tougaigu-pay.service`。不再使用 GitHub Pages 部署。反代必须保留真实请求方法、Origin、微信签名头及原始回调请求体，对支付与账号路径关闭缓存，按入口施加速率保护。支付成功通知地址为 `https://biu.tougaigu.cn/api/payments/tougaigu/wechat-notify`。稳定私有磁盘上的 SQLite 账本和 WAL 属于支付记录，备份使用 SQLite 一致快照；用户系统与战绩排行写入同机隔离的 PostgreSQL 18（`tougaigu42`）与 Redis 8（DB `2`）。
 
 核对站点资格、可用的 Native 产品、商户与 AppID 及回调的实际 HTTPS 路径后，才能将地址写入公开的 `dist/payment-config.json`。文件中只有 `apiOrigin`，不放证书、私钥、凭据、对公收款资料或私有接口。页面与侧车均验证目标站点。服务端通过 `Secure`、`HttpOnly`、`SameSite=Strict` 的 host-only Cookie 隔离浏览器订单，二维码和订单状态只发给所属会话。
 

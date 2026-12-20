@@ -7,6 +7,13 @@ const ease=n=>n*n*(3-2*n);
 const mod=(n,d)=>(n%d+d)%d;
 const mix=(a,b,t)=>a+(b-a)*t;
 
+// 保护期内轻轻淡入淡出。两套渲染共享状态曲线，暂停时不会继续变化。
+export function getTravelerOpacity(invulnerable, reducedMotion = false) {
+  if (reducedMotion || !(invulnerable > 0)) return 1;
+  const protection = clamp(invulnerable / 2.1, 0, 1);
+  return 1 - Math.sin(Math.PI * protection) ** 2 * 0.19;
+}
+
 function tint(value,target,amount){
   const color=/^#[0-9a-f]{6}$/i.test(value||'')?value:'#79689b';
   return '#'+[1,3,5].map(i=>Math.round(mix(parseInt(color.slice(i,i+2),16),parseInt(target.slice(i,i+2),16),amount)).toString(16).padStart(2,'0')).join('');

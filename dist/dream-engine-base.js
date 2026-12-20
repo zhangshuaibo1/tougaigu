@@ -1,6 +1,7 @@
 import { DREAM_LEVELS, getDreamLevel } from './dream-levels.js';
 import { getFestivalLevel } from './dream-festival-levels.js';
 import { FESTIVAL_VISUAL_IDS, getFestivalTheme, getOutfitPalette, drawFestivalArchitecture, drawFestivalProps, drawFestivalWeather, drawFestivalGift, drawFestivalNPC, drawFestivalPlatform, drawOutfitBack, drawOutfitHat, drawCompass } from './dream-festival-art.js';
+import { getTravelerOpacity } from './dream-traveler-art.js';
 import { resolveCapScene, drawCapInterior, drawCapFrontRim, drawCapTheatre, drawSoulVision, createCapRig, transformCapPoint, solveCapArm } from './dream-cap-art.js';
 import { getCapActivity } from './dream-cap-activities.js';
 import { DreamCapActivity } from './dream-cap-activity-engine.js';
@@ -71,7 +72,9 @@ export class DreamGame {
   }
   resize(){
     const rect=this.canvas.getBoundingClientRect?.()||{width:1280,height:640};
-    this.cssWidth=Math.max(300,rect.width||1280);this.cssHeight=Math.max(240,rect.height||640);
+    this.cssWidth=Math.max(300,rect.width||1280);
+    // 横屏触控区独立占位。渲染缓冲区使用实际可见高度，保持画面像素比例与投影一致。
+    this.cssHeight=rect.height>0?rect.height:640;
     this.dpr=Math.min(2,typeof window!=='undefined'?(window.devicePixelRatio||1):1);
     this.canvas.width=Math.round(this.cssWidth*this.dpr);this.canvas.height=Math.round(this.cssHeight*this.dpr);
     this.baseScale=this.cssHeight/640;this.viewHeight=640;this.updateViewport();
@@ -418,7 +421,7 @@ export class DreamGame {
     if(this.pulseCooldown>0)return false;
     this.pulseCooldown=.45;this.pulses.push({x:this.soul.x,y:this.soul.y,age:0,r:0,max:210});this.sound('pulse');
     let froze=false;
-    for(const h of this.hazards){if(Math.hypot(h.px-this.soul.x,h.py-this.soul.y)<240){h.frozen=4.5;froze=true;this.burst(h.px,h.py,12,'#c8ecff',80);}}
+    for(const h of this.hazards){if(this.isPulseHazard(h)){h.frozen=4.5;froze=true;this.burst(h.px,h.py,12,'#c8ecff',80);}}
     if(froze)this.event('嘘——时间睡着了。现在回到身体，通过钟摆。','freeze',true);
     const index=this.lanterns.findIndex(l=>!l.lit&&dist(l,this.soul)<=DREAM_PHYSICS.pulseRadius);
     if(index>=0){
@@ -657,6 +660,7 @@ export class DreamGame {
     this.completed=true;this.state='complete';this.input={x:0,y:0};this.resetCapPresentation(true);this.capActivity?.recover(this.capActivityContext());this.lostCase?.recover(this.lostCaseContext());this.moonPlay?.refresh(this.capActivityContext());
     const result={chapterIndex:this.chapterIndex,time:Math.round(this.time*10)/10,memories:this.memories.filter(m=>m.collected).length,deaths:this.deaths,mode:this.mode,festivalId:this.festivalId};result.gifts=result.memories;result.stars=getDreamStars(result,this.level.parTime);this.sound('complete');this.emitHud(true);this.callbacks.onComplete?.(result);return true;
   }
+  isPulseHazard(h){return Math.hypot(h.px-this.soul.x,h.py-this.soul.y)<240;}
   getNearHint(){
     if(!this.level)return '';
     if(this.pendingSeal!==null)return '诗灯在等你的答案。';
@@ -665,7 +669,7 @@ export class DreamGame {
     if(this.form==='soul'){
       const nearby=this.lanterns.find(l=>!l.lit&&dist(l,actor)<=DREAM_PHYSICS.pulseRadius);if(nearby)return '空格 / Q：与诗灯共鸣';
       if(this.lanterns.some(l=>!l.lit&&dist(l,actor)<125))return '再靠近诗灯一点，就能与它共鸣';
-      if(this.hazards.some(h=>h.frozen===0&&Math.hypot(h.px-actor.x,h.py-actor.y)<240))return '空格：共鸣让影子与钟摆暂停';
+      if(this.hazards.some(h=>this.isPulseHazard(h)))return '空格 / Q：定住附近的危险';
       if(this.energy<25&&!this.hasLostReadingLight())return '灵光快用完了 · E 回到身体恢复';
       const moonHint=this.moonPlay?.getHint(this.capActivityContext());if(moonHint)return moonHint;
       const activityHint=this.capActivity?.getHint(this.capActivityContext());if(activityHint)return activityHint;
@@ -692,7 +696,7 @@ export class DreamGame {
     const memories=this.memories?.filter(m=>m.collected).length||0,seals=this.lanterns?.filter(l=>l.lit).length||0;
     const npc=this.getNearbyNPC();
     const lampIndex=this.form==='soul'?this.lanterns?.findIndex(l=>!l.lit&&dist(l,this.soul)<=DREAM_PHYSICS.pulseRadius):-1;
-    const target=npc?{kind:'npc',id:this.festival?.npc?.id||npc.id,name:this.getNPCName(npc),action:'talk'}:lampIndex>=0?{kind:'lamp',id:this.lanterns[lampIndex].id,name:'诗灯',action:'puzzle',index:lampIndex}:null;
+    const target=npc?{kind:'npc',id:this.festival?.npc?.id||npc.id,name:this.getNPCName(npc),action:'talk'}:lampIndex>=0?{kind:'lamp',id:this.lanterns[lampIndex].id,name:'诗灯',action:'puzzle',index:lampIndex}:this.form==='soul'&&this.hazards?.some(h=>this.isPulseHazard(h))?{kind:'hazard',action:'freeze'}:null;
     const greenhousePlant=this.greenhousePlant?{...this.greenhousePlant,knownSeals:[...this.greenhousePlant.knownSeals]}:null;
     return {chapterIndex:this.chapterIndex||0,mode:this.mode||'story',festivalId:this.festivalId||null,time:this.time||0,bodyX:this.body?.x||0,memories,gifts:memories,totalMemories:3,seals,totalSeals:2,energy:this.energy||0,maxEnergy:DREAM_PHYSICS.maxEnergy,form:this.form,deaths:this.deaths||0,objective:this.mode==='festival'?(seals===2&&memories===3?'礼物齐了，回到身体寄出节日包裹':`谜灯 ${seals} / 2 · 礼物 ${memories} / 3`):(seals===2?'回到身体，走向发光的出口':`点亮诗灯 ${seals} / 2 · 找回记忆 ${memories} / 3（可选）`),nearHint:this.getNearHint(),target,state:this.state,buffs:{compass:Math.ceil(this.compassTime||0),feather:this.featherCharges||0},cap:{phase:this.cap?.phase||'closed',progress:this.cap?.progress??1,opens:this.cap?.opens||0},capActivity:this.capActivity?.getSnapshot()||null,lostCase:this.lostCase?.getSnapshot()||null,moonPlay:this.moonPlay?.getSnapshot()||null,firstTicket:this.mode==='story'&&this.chapterIndex===0?{...this.firstTicket}:null,greenhousePlant,journey:this.mode==='story'?this.getJourneyContext():null};
   }
@@ -961,7 +965,7 @@ export class DreamGame {
   }
   drawCharacter(c,b,t,shown=null,character=null){
     const p=character||this.getCharacterPresentation(t),{rig,step,walking}=p,th=this.level.theme,outfit=this.getOutfitId(),dress=getOutfitPalette(outfit),happy=this.emoteTime>0;
-    const opacity=b.invulnerable>0&&!this.options.reducedMotion&&Math.floor(t*13)%2===0?.48:1;
+    const opacity=getTravelerOpacity(b.invulnerable,this.options.reducedMotion);
     c.save();c.translate(b.x,b.y);ellipse(c,0,2,30-(b.grounded?0:6),8,'#ffe89c68');ellipse(c,0,1.5,21-(b.grounded?0:5),4.8,'#090e1c99');ellipse(c,0,-30,24,28,'#ffe8a224');c.restore();
     c.save();c.transform(...rig.bodyMatrix);c.globalAlpha*=opacity;
     drawOutfitBack(c,outfit,t,walking);

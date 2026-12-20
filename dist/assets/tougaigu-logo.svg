@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="tg-logo-title tg-logo-desc">
-  <title id="tg-logo-title">头盖骨 TOUGAIGU 官方标志</title>
-  <desc id="tg-logo-desc">午夜群青星盘徽章中央，象牙白Q版小骨微掀头顶金冠，薄荷极光精灵拾光携金星新月与风铃腾空跃出，下方丝带铭刻头盖骨 TOUGAIGU。</desc>
+  <title id="tg-logo-title">快乐biubiubiu 官方标志</title>
+  <desc id="tg-logo-desc">午夜群青星盘徽章中央，象牙白Q版小骨微掀头顶金冠，薄荷极光精灵拾光携金星新月与风铃腾空跃出，下方丝带铭刻快乐biubiubiu。</desc>
   <defs>
     <radialGradient id="tg-cosmos" cx="50%" cy="40%" r="58%">
       <stop offset="0%" stop-color="#2d2668"/>
@@ -128,7 +128,7 @@
   <g>
     <path d="M126 376h42v58h-42l14-29Zm260 0h-42v58h42l-14-29Z" fill="#18193d" stroke="url(#tg-gold-rim)" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M154 358q102-18 204 0v72q-102 18-204 0Z" fill="url(#tg-ribbon)" stroke="url(#tg-gold-rim)" stroke-width="4.5" stroke-linejoin="round"/>
-    <text x="256" y="402" text-anchor="middle" fill="#fff5dc" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="42" font-weight="900" letter-spacing="5">头盖骨</text>
-    <text x="256" y="425" text-anchor="middle" fill="#f3cb78" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" letter-spacing="5.5">TOUGAIGU</text>
+    <text x="256" y="400" text-anchor="middle" fill="#fff5dc" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="25" font-weight="900" letter-spacing="0.5">快乐biubiubiu</text>
+    <text x="256" y="424" text-anchor="middle" fill="#f3cb78" font-family="'Noto Sans SC','Source Han Sans SC',system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="700" letter-spacing="4">HAPPY BIU</text>
   </g>
 </svg>

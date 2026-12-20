@@ -96,7 +96,7 @@ export class DreamLostCase {
     if(this.seenClues.length<2){this.notice={text:'先照看失物的另一面',remaining:2};return true;}
     const judgement=evaluateLostClaim(this.config.id,this.variant,claimant.id);if(!judgement.valid)return false;
     const kind=judgement.correct?'solve':'wrong';this.feedback={kind,text:judgement.feedback,claimantId:claimant.id};
-    this.handoff=context.reducedMotion?null:{kind,claimantId:claimant.id,progress:0,duration:judgement.correct?.7:.85,from:{x:this.layout.object.x,y:this.layout.object.y},to:{x:target.x,y:target.y}};
+    this.handoff=context.reducedMotion?null:{kind,claimantId:claimant.id,progress:0,duration:judgement.correct ? 0.7 : 0.85,from:{x:this.layout.object.x,y:this.layout.object.y},to:{x:target.x,y:target.y}};
     if(judgement.correct){
       this.roundSolved=true;this.record.solvedVariants=indexes([...this.record.solvedVariants,this.variant]);
       this.encoreElapsed=context.reducedMotion?LOST_ENCORE_DURATION:0;
@@ -155,7 +155,10 @@ export class DreamLostCase {
   getSnapshot(){
     if(this.destroyed||!this.available)return null;
     const encore=this.getEncore();
-    return {caseId:this.config.id,title:this.config.title,phase:this.phase,variant:this.variant,nearBox:this.nearBox(),opened:this.opened,seenClues:this.seenClues.length,totalClues:2,hint:this.getHint(),evidence:this.getEvidence(),
+    const target=this.phase==='active'?this.nearestTarget():null;
+    const canOpen=this.context?.form==='body'&&this.bodyInRange(this.context.body);
+    const replay=this.roundSolved&&this.record.solvedVariants.length===2;
+    return {caseId:this.config.id,title:this.config.title,phase:this.phase,variant:this.variant,nearBox:this.nearBox(),opened:this.opened,seenClues:this.seenClues.length,totalClues:2,hint:this.getHint(),evidence:this.getEvidence(),canOpen,nextCase:this.roundSolved&&!replay,replay,selectedTarget:target?.kind??null,
       encore:encore?{caption:encore.caption,stage:encore.stage,settled:encore.settled}:null};
   }
   getEncore(){

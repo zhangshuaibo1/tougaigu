@@ -8,45 +8,58 @@ const IMPORT_LIMIT = 256_000;
 const MODES = new Set(['standard', 'endless', 'daily']);
 
 export const CHARACTERS = [
-  { id: 'bone', name: '小骨', title: '皇冠萌团子', description: '披着暖金晨曦披风、挥着星星骨棒的皇冠萌团子。生命更高，飞弹更有力。', color: '#ffd878', unlockCost: 0, health: 110, attack: 20, speed: 185, talent: '结实骨架', shortDescription: '均衡 · 高生命' },
-  { id: 'witch', name: '骨巫', title: '星帽小魔女', description: '戴着樱粉流光大星帽的小魔女，开局自带一颗守护小星星环绕。', color: '#ff85b8', unlockCost: 180, health: 85, attack: 17, speed: 180, talent: '初始守护星环', shortDescription: '法术 · 环绕流' },
-  { id: 'rogue', name: '夜骨', title: '蜜桃兔疾行者', description: '竖着暖橘蜜桃兔耳兜帽的小快腿，流星刚划过星海就已经溜远啦。', color: '#ff9f68', unlockCost: 320, health: 90, attack: 17, speed: 215, talent: '迅捷冲刺与暴击', shortDescription: '敏捷 · 暴击流' },
+  { id: 'bone', name: '小骨', title: '皇冠骨王骑士', tier: '初始', element: 'impact', attackSkill: '王权碎骨震击', description: '头戴黄金王冠、身披绯红银甲挥舞鎏金战锤的骷髅骑士，重击震退群敌。', color: '#ffd878', unlockCost: 0, health: 110, attack: 20, speed: 185, talent: '结实骨架 · 碎骨震退', skillName: '旋风骨锤', skillDesc: '环身挥出 8 枚穿透金骨飞锤并震退近身怪潮', shortDescription: '初始 · 重锤震击' },
+  { id: 'witch', name: '骨巫', title: '星穹冰晶魔导', tier: '凡阶', element: 'frost', attackSkill: '极寒冰晶魔弹', description: '身披星图深蓝斗篷、手持六棱冰晶法杖的少年魔导，冰系飞弹寒霜冻缓敌群。', color: '#ff85b8', unlockCost: 180, health: 85, attack: 17, speed: 180, talent: '守护星环 · 寒霜减速', skillName: '极寒冰星阵', skillDesc: '绽放冰星法阵冻结敌群、清空近身弹幕并齐射冰星', shortDescription: '凡阶 · 冰霜控场' },
+  { id: 'rogue', name: '夜骨', title: '暗月双刃影忍', tier: '灵阶', element: 'wind_nature', attackSkill: '疾风双月旋刃', description: '身披暗紫兜帽斗篷、双持流光新月弯刀的疾风影忍，破风高暴连斩。', color: '#ff9f68', unlockCost: 320, health: 90, attack: 17, speed: 215, talent: '迅捷冲刺 · 疾风高暴', skillName: '幻影千刃舞', skillDesc: '瞬闪无敌并向四周齐射 12 枚穿透高暴星刃', shortDescription: '灵阶 · 疾风双刃' },
+  { id: 'paladin', name: '圣铠骨骑', title: '曜阳圣盾骑士', tier: '精锐', element: 'impact', attackSkill: '圣阳十字重击', description: '身披白金羽翼重铠、执烈阳鸢盾与黄金圣剑的圣堂骑士，护盾减伤重击破阵。', color: '#ffe28a', unlockCost: 580, health: 150, attack: 27, speed: 205, talent: '圣光重铠 · 护盾震击', skillName: '圣域天罚锤', skillDesc: '圣锤震碎大范围敌群，回复生命并凝结星辉圣盾', shortDescription: '精锐 · 重铠圣盾' },
+  { id: 'corsair', name: '狂鲨船长', title: '炎龙火铳船长', tier: '史诗', element: 'flame', attackSkill: '炎龙火铳爆弹', description: '头戴金边三角船长帽、手持咆哮炎龙火铳的红袍海盗王，开局双发烈焰爆燃弹。', color: '#ff7664', unlockCost: 980, health: 138, attack: 34, speed: 226, talent: '双铳齐射 · 烈焰灼烧', skillName: '皇家舰炮轰炸', skillDesc: '呼叫 6 发黄金舰炮覆盖轰炸敌阵并磁吸周围金星', shortDescription: '史诗 · 炎铳灼烧' },
+  { id: 'archon', name: '雷霆天尊', title: '紫霄御雷神尊', tier: '传说', element: 'thunder', attackSkill: '紫霄连锁神雷', description: '银发紫金仙袍、周身悬浮六柄紫电神枪的御雷仙尊，命中触发雷电连锁感电。', color: '#ffc854', unlockCost: 1680, health: 156, attack: 42, speed: 242, talent: '九霄雷体 · 连锁感电', skillName: '九霄万雷引', skillDesc: '引落 10 道九霄神雷连环劈击并进入狂飙攻速', shortDescription: '传说 · 万雷感电' },
+  { id: 'seraph', name: '炽翼星皇', title: '六翼圣焰女武神', tier: '神话', element: 'flame', attackSkill: '六翼圣焰裁决', description: '展开六片璀璨圣羽、挥舞烈焰圣裁巨剑的神话女武神，圣焰持续灼烧与自愈。', color: '#fff098', unlockCost: 2680, health: 182, attack: 52, speed: 258, talent: '炽天圣环 · 圣焰灼烧', skillName: '炽天六翼圣裁', skillDesc: '六翼清扫全屏弹幕，释放 16 道圣裁剑波并大幅回血', shortDescription: '神话 · 六翼圣焰' },
+  { id: 'sovereign', name: '银河星帝', title: '群星环轨大帝', tier: '至尊', element: 'ki_beam', attackSkill: '银河贯天星束', description: '头戴星冕皇冠、周身环绕黄金行星星轨的银河大帝，发射超新星贯天能量光束。', color: '#ffd452', unlockCost: 4280, health: 218, attack: 64, speed: 276, talent: '行星浮游炮 · 贯天光束', skillName: '万象双龙灭世', skillDesc: '双龙轰出全屏超新星、清弹幕并磁吸全场全部金星', shortDescription: '至尊 · 贯天光波' },
+  { id: 'xiyin', name: '冬鲸娘·汐音', title: '蔚海雪鲸神姬', tier: '神姬', supreme: true, element: 'water', attackSkill: '蔚海雪鲸水炮', description: '头戴深蓝雪花绒帽与呆毛、轻摆分叉蓝鲸尾的冬装女仆神姬，释放深海潮汐水浪溅射伤害。', color: '#ff9a76', unlockCost: 5280, health: 236, attack: 70, speed: 282, talent: '蔚海鲸歌 · 水系潮汐', skillName: '雪鲸沧海潮汐', skillDesc: '召唤雪鲸大海啸击退并潮汐减速群敌、清弹幕并齐射 16 枚深海雪鲸水弹', shortDescription: '神姬 · 水系潮汐' },
+  { id: 'linxue', name: '灵鹿姬·凛雪', title: '霜林冰角仙姬', tier: '仙姬', supreme: true, element: 'frost', attackSkill: '霜鹿极光冰箭', description: '头生冰蓝晶莹鹿角、身披薄荷雪花绒领短装的森灵仙姬，冰系极光箭凝结六棱霜花破冰增伤。', color: '#ffd27d', unlockCost: 6280, health: 252, attack: 76, speed: 290, talent: '霜林鹿鸣 · 极寒破冰', skillName: '霜鹿极光箭雨', skillDesc: '冰角绽放森灵极光，回复生命凝盾并齐射 18 支极寒冰晶鹿箭', shortDescription: '仙姬 · 冰系极光' },
+  { id: 'miaoxing', name: '灵猫娘·喵星', title: '九喵异瞳星神', tier: '星神', supreme: true, element: 'thunder', attackSkill: '异瞳虹彩星雷', description: '拥有粉金异色双瞳、紫粉渐变猫耳猫尾与虹彩四芒星发饰的九喵本尊星神，三连虹雷弹跳跃连锁感电。', color: '#ff8598', unlockCost: 7580, health: 268, attack: 84, speed: 298, talent: '异瞳星愿 · 连锁星雷', skillName: '九喵虹星狂欢', skillDesc: '粉金异瞳引爆虹星雷暴超新星，清屏吸星并连落 14 道喵爪神雷', shortDescription: '星神 · 雷系虹星' },
+  { id: 'yaohua', name: '金葵姬·曜华', title: '炽阳丝绒女帝', tier: '神帝', supreme: true, element: 'flame', attackSkill: '金葵日冕圣焰', description: '长发如落日流金、佩戴金葵花饰并身着酒红丝绒冬礼裙的炽阳女帝，三连金葵火轮点燃日冕烈焰持续灼烧。', color: '#ff884d', unlockCost: 8880, health: 290, attack: 92, speed: 305, talent: '金葵日冕 · 圣焰灼烧', skillName: '金葵炽阳盛典', skillDesc: '盛开巨型金葵日冕清扫全屏弹幕，大幅回血并轰出 20 道曜金圣焰葵火枪', shortDescription: '神帝 · 火系日冕' },
 ];
 
 export const UPGRADES = [
-  { id: 'damage', name: '硬骨头', description: '白骨飞弹伤害提高 20%。再硬一点，就能打穿黑夜。', type: 'power', max: 5, icon: 'bone', color: '#efaa70' },
-  { id: 'haste', name: '手速超度', description: '攻击速度提高 15%。让怪物少等一会儿。', type: 'power', max: 5, icon: 'bolt', color: '#efaa70' },
-  { id: 'speed', name: '脚底抹油', description: '移动速度提高 8%。留得青骨在，不怕墓园宽。', type: 'survival', max: 5, icon: 'wind', color: '#a7dac3' },
-  { id: 'vitality', name: '加一根肋骨', description: '最大生命提高 22，并立即恢复 22 点生命。', type: 'survival', max: 5, icon: 'heart', color: '#a7dac3' },
-  { id: 'regen', name: '骨头也会长', description: '每秒恢复 0.18 点生命。慢慢来，还能再活一会。', type: 'survival', max: 5, icon: 'sprout', color: '#a7dac3' },
-  { id: 'magnet', name: '招魂磁铁', description: '拾取范围增加 30。灵魂会自己找上门。', type: 'survival', max: 5, icon: 'magnet', color: '#a7dac3' },
-  { id: 'multishot', name: '一骨三连', description: '每次攻击多发射一枚白骨飞弹。多一根，多一份安心。', type: 'weapon', max: 3, icon: 'arrows', color: '#b9a2f5' },
-  { id: 'pierce', name: '穿骨而过', description: '飞弹可以额外穿透一个敌人。前排也挡不住。', type: 'weapon', max: 3, icon: 'arrow', color: '#b9a2f5' },
-  { id: 'crit', name: '会心一骨', description: '暴击率增加 8 个百分点。偶尔，狠狠地幸运一下。', type: 'power', max: 5, icon: 'spark', color: '#efaa70' },
-  { id: 'orbit', name: '灵魂环绕', description: '增加一颗环绕你的护身骷髅，触碰敌人时造成伤害。', type: 'weapon', max: 4, icon: 'orbit', color: '#b9a2f5' },
-  { id: 'lightning', name: '天打雷劈', description: '定期释放连锁闪电。升级提高伤害，并电到更多敌人。', type: 'weapon', max: 4, icon: 'lightning', color: '#b9a2f5' },
-  { id: 'blast', name: '原地散架', description: '击败敌人时有概率引发爆炸。升级扩大威力与范围。', type: 'weapon', max: 4, icon: 'burst', color: '#b9a2f5' },
-  { id: 'freeze', name: '冷到骨子里', description: '白骨飞弹使敌人减速。升级提高减速效果与持续时间。', type: 'weapon', max: 4, icon: 'snow', color: '#b9a2f5' },
-  { id: 'vampirism', name: '借点阳寿', description: '每击败一个敌人，恢复 0.15 点生命。以战养骨。', type: 'survival', max: 5, icon: 'drop', color: '#a7dac3' },
-  { id: 'shield', name: '祖传锅盖', description: '获得能抵挡一次伤害的护盾。升级缩短护盾恢复时间。', type: 'survival', max: 4, icon: 'shield', color: '#a7dac3' },
-  { id: 'luck', name: '祖坟冒青烟', description: '获得的经验提高 8%，恢复道具更容易出现。', type: 'power', max: 5, icon: 'clover', color: '#efaa70' },
-  { id: 'range', name: '长骨远虑', description: '飞弹射程提高 12%。把麻烦解决在远处。', type: 'power', max: 5, icon: 'target', color: '#efaa70' },
-  { id: 'size', name: '大骨熬汤', description: '飞弹体积增加 15%。这么大一根，总能打中。', type: 'power', max: 5, icon: 'expand', color: '#efaa70' },
+  { id: 'damage', name: '硬骨头', description: '白骨飞弹伤害提高 20%。再硬一点，就能打穿黑夜。', type: 'power', max: 5, icon: 'bone', color: '#ffc452' },
+  { id: 'haste', name: '手速超度', description: '攻击速度提高 15%。让怪物少等一会儿。', type: 'power', max: 5, icon: 'bolt', color: '#ffc452' },
+  { id: 'speed', name: '脚底抹油', description: '移动速度提高 8%。留得青骨在，不怕星海宽。', type: 'survival', max: 5, icon: 'wind', color: '#64f0c8' },
+  { id: 'vitality', name: '加一根肋骨', description: '最大生命提高 22，并立即恢复 22 点生命。', type: 'survival', max: 5, icon: 'heart', color: '#64f0c8' },
+  { id: 'regen', name: '骨头也会长', description: '每秒恢复 0.18 点生命。慢慢来，还能再活一会。', type: 'survival', max: 5, icon: 'sprout', color: '#64f0c8' },
+  { id: 'magnet', name: '招魂磁铁', description: '拾取范围增加 30。星火会自己找上门。', type: 'survival', max: 5, icon: 'magnet', color: '#64f0c8' },
+  { id: 'multishot', name: '一骨三连', description: '每次攻击多发射一枚白骨飞弹。多一根，多一份安心。', type: 'weapon', max: 3, icon: 'arrows', color: '#7ed8ff' },
+  { id: 'pierce', name: '穿骨而过', description: '飞弹可以额外穿透一个敌人。前排也挡不住。', type: 'weapon', max: 3, icon: 'arrow', color: '#7ed8ff' },
+  { id: 'crit', name: '会心一骨', description: '暴击率增加 8 个百分点。偶尔，狠狠地幸运一下。', type: 'power', max: 5, icon: 'spark', color: '#ffc452' },
+  { id: 'orbit', name: '灵魂环绕', description: '增加一颗环绕你的护身星灵，触碰敌人时造成伤害。', type: 'weapon', max: 4, icon: 'orbit', color: '#7ed8ff' },
+  { id: 'lightning', name: '天打雷劈', description: '定期释放连锁闪电。升级提高伤害，并电到更多敌人。', type: 'weapon', max: 4, icon: 'lightning', color: '#7ed8ff' },
+  { id: 'blast', name: '原地散架', description: '击败敌人时有概率引发爆炸。升级扩大威力与范围。', type: 'weapon', max: 4, icon: 'burst', color: '#7ed8ff' },
+  { id: 'freeze', name: '冷到骨子里', description: '白骨飞弹使敌人减速。升级提高减速效果与持续时间。', type: 'weapon', max: 4, icon: 'snow', color: '#7ed8ff' },
+  { id: 'vampirism', name: '借点阳寿', description: '每击败一个敌人，恢复 0.15 点生命。以战养骨。', type: 'survival', max: 5, icon: 'drop', color: '#64f0c8' },
+  { id: 'shield', name: '祖传锅盖', description: '获得能抵挡一次伤害的护盾。升级缩短护盾恢复时间。', type: 'survival', max: 4, icon: 'shield', color: '#64f0c8' },
+  { id: 'luck', name: '星运高照', description: '获得的经验提高 8%，恢复道具更容易出现。', type: 'power', max: 5, icon: 'clover', color: '#ffc452' },
+  { id: 'range', name: '长骨远虑', description: '飞弹射程提高 12%。把麻烦解决在远处。', type: 'power', max: 5, icon: 'target', color: '#ffc452' },
+  { id: 'size', name: '大骨熬汤', description: '飞弹体积增加 15%。这么大一根，总能打中。', type: 'power', max: 5, icon: 'expand', color: '#ffc452' },
 ];
 
 export const SYNERGIES = [
-  { id: 'soul-ring', name: '灵魂星环', description: '更多星火绕着你转。', requirements: { orbit: 4, speed: 3 }, color: '#b9a2f5' },
-  { id: 'thunder', name: '雷霆共鸣', description: '让墓园听见你的心跳。', requirements: { lightning: 4, haste: 3 }, color: '#a7dac3' },
-  { id: 'bone-storm', name: '白骨风暴', description: '把白骨飞弹变成一场风暴。', requirements: { damage: 5, multishot: 3 }, color: '#efaa70' },
-  { id: 'frost-nova', name: '极寒星爆', description: '击败减速目标必触发大范围冰星连环超新星。', requirements: { freeze: 4, blast: 4 }, color: '#7ee4ff' },
+  { id: 'soul-ring', evoKey: 'orbit', name: '灵魂星环', description: '更多星火绕着你转。', requirements: { orbit: 4, speed: 3 }, color: '#7ed8ff' },
+  { id: 'thunder', evoKey: 'lightning', name: '雷霆共鸣', description: '让星海听见你的心跳。', requirements: { lightning: 4, haste: 3 }, color: '#64f0c8' },
+  { id: 'bone-storm', evoKey: 'bone', name: '白骨风暴', description: '把白骨飞弹变成一场风暴。', requirements: { damage: 5, multishot: 3 }, color: '#ffc452' },
+  { id: 'frost-nova', evoKey: 'frost', name: '极寒星爆', description: '击败减速目标必触发大范围冰星连环超新星。', requirements: { freeze: 4, blast: 4 }, color: '#9eefff' },
+  { id: 'star-lance', evoKey: 'lance', name: '破晓贯星枪', description: '每第 3 轮齐射额外轰出贯穿全屏的曜金螺旋贯星神枪，暴击威能跃升。', requirements: { pierce: 3, crit: 4 }, color: '#ffd86b' },
+  { id: 'solar-aegis', evoKey: 'aegis', name: '炽阳圣盾域', description: '周期性与格挡时绽放净界圣环波，震退灼烧近身魔群并清空普通敌弹。', requirements: { shield: 4, vitality: 4 }, color: '#64f0c8' },
+  { id: 'crimson-lotus', evoKey: 'crimson', name: '涅槃红莲域', description: '脚下盛开六瓣涅槃红莲，周期性降下汲魂红莲星火并以战养血。', requirements: { vampirism: 4, regen: 4 }, color: '#ff6b9d' },
+  { id: 'galaxy-vortex', evoKey: 'galaxy', name: '星河引力涡', description: '在敌群中心撕开黑洞引力涡，持续聚怪减速并在坍缩时爆发吸星冲击。', requirements: { range: 4, size: 4 }, color: '#b892ff' },
 ];
 
 export const META_UPGRADES = [
-  { id: 'damage', name: '骨质强化', description: '每级提高 4% 初始伤害。', baseCost: 40, max: 5, color: '#efaa70', icon: 'bone' },
-  { id: 'vitality', name: '厚实骨架', description: '每级增加 8 点初始生命。', baseCost: 40, max: 5, color: '#a7dac3', icon: 'heart' },
-  { id: 'haste', name: '灵巧关节', description: '每级提高 3% 初始攻击速度。', baseCost: 50, max: 5, color: '#efaa70', icon: 'bolt' },
-  { id: 'magnet', name: '招魂体质', description: '每级增加 10 点初始拾取范围。', baseCost: 35, max: 5, color: '#b9a2f5', icon: 'magnet' },
-  { id: 'luck', name: '祖先保佑', description: '每级提高 2% 经验获取。', baseCost: 60, max: 5, color: '#a7dac3', icon: 'clover' },
+  { id: 'damage', name: '骨质强化', description: '每级提高 4% 初始伤害。', baseCost: 40, max: 5, color: '#ffc452', icon: 'bone' },
+  { id: 'vitality', name: '厚实骨架', description: '每级增加 8 点初始生命。', baseCost: 40, max: 5, color: '#64f0c8', icon: 'heart' },
+  { id: 'haste', name: '灵巧关节', description: '每级提高 3% 初始攻击速度。', baseCost: 50, max: 5, color: '#ffc452', icon: 'bolt' },
+  { id: 'magnet', name: '招魂体质', description: '每级增加 10 点初始拾取范围。', baseCost: 35, max: 5, color: '#7ed8ff', icon: 'magnet' },
+  { id: 'luck', name: '星辉眷顾', description: '每级提高 2% 经验获取。', baseCost: 60, max: 5, color: '#64f0c8', icon: 'clover' },
 ];
 
 export const ACHIEVEMENTS = [
@@ -57,19 +70,51 @@ export const ACHIEVEMENTS = [
   { id: 'level10', name: '骨骼惊奇', description: '在一场冒险中达到 10 级。', reward: 50, icon: 'bolt' },
   { id: 'survive180', name: '夜还很长', description: '在墓园坚持至少 3 分钟。', reward: 50, icon: 'clock' },
   { id: 'win', name: '等到天亮', description: '完成一次墓园突围或每日挑战。', reward: 120, icon: 'sun' },
-  { id: 'allheroes', name: '一家人，骨骨齐齐', description: '解锁全部 3 位角色。', reward: 80, icon: 'group' },
+  { id: 'allheroes', name: '一家人，骨骨齐齐', description: '解锁全部 12 位角色。', reward: 80, icon: 'group' },
 ];
 
 export const ENEMIES = [
-  { id: 'ghost', name: '小骷髅兵', title: '红眼呆萌骷髅', description: '披着交叉骨纹小斗篷、瞪着红宝石眼睛咔哒咔哒追过来的小骷髅！', tip: '留意脚下红色危险圈，绕着星盘外圈放风筝。', color: '#ff6b81' },
-  { id: 'bat', name: '飞翼炸弹', title: '插翅引信圆弹', description: '长着小恶魔翅膀、头顶引信嘶嘶冒大火星的黑色圆滚滚炸弹怪！', tip: '保持移动，必要时空格冲刺穿出炸弹包围。', color: '#ff5263' },
-  { id: 'slime', name: '海胆地雷', title: '八刺骷髅水雷', description: '浑身长满红黄警示尖刺、正面嵌着白骷髅徽章的弹跳大海胆雷！', tip: '持续火力压制，千万别贴上它的尖刺圈。', color: '#ffd452' },
-  { id: 'mage', name: '掷弹骨巫', title: '举弹骷髅巫师', description: '戴着巫师尖帽的白骷髅，高举点燃的圆炸弹远远朝你抛投！', tip: '紧盯飞来的冒火花圆炸弹，横向走位躲避。', color: '#ff7aa2' },
-  { id: 'charger', name: '火药桶怪', title: '红桶角骷髅车', description: '鲜红黄条纹 TNT 火药桶顶着带角白骷髅盾，红圈闪烁就会猛冲撞人！', tip: '看到脚下尖刺红圈亮起时立刻向侧面闪避。', color: '#ff4757' },
-  { id: 'boss', name: '炸弹骨王', title: '巨型骷髅魔王', description: '头戴金冠、挥舞巨型引信炸弹与红眼角骷髅弹幕的三阶段大魔王！', tip: '观察红色蓄力圈，从带角骷髅弹幕的缝隙穿过。', color: '#ffbe4d' },
+  { id: 'ghost', name: '小骷髅兵', title: '红眼呆萌骷髅', minLevel: 1, element: 'impact', attackSkill: '白骨短棒重击', description: '披着绯红破风小斗篷、高举白骨大棒追击的瓷白小骷髅，近身造成物理敲击震荡！', tip: '留意脚下红色危险圈，绕着星盘外圈放风筝。', color: '#ff5c77' },
+  { id: 'bat', name: '飞翼炸弹', title: '炽翼引信圆弹', minLevel: 1, element: 'flame', attackSkill: '引信爆炎火冲', description: '扇动炽橙恶魔翼、头顶引信冒着烈焰火花的深红炸弹恶魔，撞击引燃火焰灼烧！', tip: '保持移动，必要时空格冲刺穿出火焰炸弹包围。', color: '#ff7b38' },
+  { id: 'pikamouse', name: '雷灯萤', title: '放电航标虫', minLevel: 1, element: 'thunder', attackSkill: '雷灯脉冲', description: '半透明鞘翅裹着青金灯囊，沿航道折飞，放出令目标短暂感电的电荷弹。', tip: '腹灯亮起时横移，避开瞄准你当前位置的雷弹。', color: '#b7ee75' },
+  { id: 'snowking', name: '霜铃水母', title: '冰隙拾声者', minLevel: 1, element: 'frost', attackSkill: '霜铃冰球', description: '浅青冰铃下悬着细长触丝，感到逼近便后撤，留下能冻缓行者的冰球。', tip: '冰球沿直线飞来，保持侧向移动就能避开冻缓。', color: '#7adff2' },
+  { id: 'tmallcat', name: '墨彩飞蛾', title: '夜印拾粉者', minLevel: 1, element: 'whimsy_burst', attackSkill: '墨粉爆团', description: '深靛蛾翼遍布玫红墨纹，蓄力时折拢双翼，甩出会炸响的墨粉团。', tip: '墨翼亮起时离开正前方，避开紧接着飞来的墨粉团。', color: '#ec8cc3' },
+  { id: 'jddog', name: '驿星梭', title: '驳港信号梭', minLevel: 1, element: 'impact', attackSkill: '星梭直冲', description: '棱尖青梭以尾鳍发出闸门信号，短暂锁向后沿直线猛冲。', tip: '梭头对准你时侧移，等它冲过后再回身。', color: '#57cdeb' },
+  { id: 'strawpirate', name: '弹簧寄居蟹', title: '回收栈簧钳蟹', minLevel: 1, element: 'impact', attackSkill: '簧钳弹击', description: '它把一枚旧缓冲筒当成壳，压实弹簧大钳后，弹出高速直线冲击。', tip: '钳簧收紧时往两侧走，避开正面的弹击。', color: '#ea9870' },
+  { id: 'ggbondpig', name: '糖晶蜗牛', title: '蓄晶缓行者', minLevel: 1, element: 'whimsy_burst', attackSkill: '回旋晶屑', description: '棱面糖晶在蜗牛的螺壳上缓慢长大。它甩出弧行晶片，近身时还会震开碎晶。', tip: '留出一段距离，再横移绕过弯来的晶片。', color: '#f08ac9' },
+  { id: 'totorospirit', name: '风帆鳐', title: '帷风滑翔鳐', minLevel: 1, element: 'wind_nature', attackSkill: '帆涡风团', description: '青绿帆翼在气潮中起落，鳐鳍合压时会抛出带击退的旋涡风团。', tip: '翼缘泛光时侧移，让带击退的风团从身旁掠过。', color: '#60ddb9' },
+  { id: 'sootsprite', name: '砂糖海星', title: '盐湾晶砂海星', minLevel: 1, element: 'whimsy_burst', attackSkill: '砂糖星弹', description: '五瓣蜜色软体在礁边跳跃，把体表结出的细颗粒压成一枚星状投射物。', tip: '横移避开单发星弹，成群时用范围攻击清出通路。', color: '#f4cf86' },
+  { id: 'slime', name: '海胆地雷', title: '发条八刺水雷', minLevel: 2, element: 'whimsy_burst', attackSkill: '发条蒸汽尖刺爆', description: '镶嵌蒸汽压力表与黄铜齿轮的琥珀橙八刺机械水雷，近身迸发高压尖刺冲击！', tip: '持续远程火力压制，千万别贴上它的橙光警示尖刺圈。', color: '#ff9642' },
+  { id: 'squirturtle', name: '泡泡壶鱼', title: '循环管路鼓腹鱼', minLevel: 2, element: 'water', attackSkill: '双泡水弹', description: '吹胀的圆壶腹带着瓷纹，鱼嘴连续喷出两路水泡，命中会湿身推退。', tip: '认清左右分开的泡弹，从中间或外侧通过。', color: '#53d4ed' },
+  { id: 'foxspirit', name: '夜纱蝶', title: '夜航回声蝶', minLevel: 2, element: 'psychic_shadow', attackSkill: '夜翼牵引', description: '深紫月翼裹着细纱，扇出会沿回声微微转向的暗影弹。', tip: '绕大弧线移动，转向弹贴近时用冲刺拉开。', color: '#d4a5ff' },
+  { id: 'reindeerdoc', name: '潮汐花螺', title: '水门珊瑚花螺', minLevel: 2, element: 'water', attackSkill: '潮花双泡', description: '陶红锥螺从壳口张开环形珊瑚花，斜向吐出两枚透亮潮泡。', tip: '沿两枚斜射潮泡之间靠近，或绕向外侧。', color: '#ffa387' },
+  { id: 'mage', name: '掷弹骨巫', title: '紫袍星咒骨巫', minLevel: 3, element: 'psychic_shadow', attackSkill: '紫电星咒暗影弹', description: '身披星图紫巫袍的骷髅魔导，掌心悬浮紫雷符文魔弹远远抛投造成暗影侵蚀伤害！', tip: '紧盯飞来的紫电符文魔弹，横向走位躲避。', color: '#c864ff' },
+  { id: 'charger', name: '火药桶怪', title: '烈焰角魔火药战车', minLevel: 3, element: 'flame', attackSkill: '熔火火药桶冲撞', description: '羊角骷髅盾开道、满载点燃火药桶与喷火排气管怒吼狂飙的重型烈焰战车，冲撞附带爆炎灼烧！', tip: '看到脚下尖刺红圈亮起时立刻向垂直侧面冲刺闪避。', color: '#ff4757' },
+  { id: 'monkeyking', name: '引雷铜蜂', title: '高塔导流蜂', minLevel: 3, element: 'thunder', attackSkill: '击地引雷', description: '环腹铜蜂缩翼蓄力，沿轴猛冲，散出近身雷环再射一枚雷弹。', tip: '看到蜂体收翼就侧闪，给冲刺终点的雷环留出距离。', color: '#f4c85d' },
+  { id: 'leafninja', name: '旋光纸鸢', title: '折光巡流鸢', minLevel: 3, element: 'ki_beam', attackSkill: '折翼风旋', description: '斜角折纸翼会随侧风合拢，压出直线飞行的高速风旋，命中会推退。', tip: '看见翼尖收拢就斜向离开风旋的直线路径。', color: '#61dbe0' },
+  { id: 'sentinel', name: '星铠重盾卫', title: '鎏金塔盾铁卫', minLevel: 4, element: 'impact', attackSkill: '圣十字塔盾震地', description: 'Lv.4 皇家蓝重铠骷髅圣卫，左执鎏金十字巨塔盾减免正面弹幕，右挥钉头重锤顿地震波！', tip: '利用穿透、连锁雷电或绕向侧后破盾，避开金色顿盾震波圈。', color: '#52b8ff' },
+  { id: 'superqiang', name: '陨铁拳蟹', title: '深湾陨矿蟹', minLevel: 4, element: 'impact', attackSkill: '陨甲冲撞', description: '宽背岩甲堆着深蓝碎铁，前钳合拢压地后沿目标方向快速冲撞。', tip: '矿钳泛光时向侧翼闪避，等冲撞过去再靠近。', color: '#8796ef' },
+  { id: 'charwyvern', name: '熔灯蝠', title: '热隙提炉蝠', minLevel: 5, element: 'flame', attackSkill: '三扇熔火', description: '细骨焰翼带着铜橙灯腹，盘旋时将三枚熔火同时洒向前方，点燃中弹者。', tip: '三枚火弹扇形展开，先看清邻弹间隙再穿过。', color: '#ff965f' },
+  { id: 'nofaceghost', name: '暮纱水母', title: '薄暮码头帘灵', minLevel: 5, element: 'psychic_shadow', attackSkill: '薄暮三棱', description: '烟紫薄纱垂过暗银伞缘，蓄势时放慢漂移，向前展开三枚暮色棱刺。', tip: '贴着扇面的斜向间隙穿行，避开三枚棱刺。', color: '#a98df5' },
+  { id: 'gengarghost', name: '幽光海葵', title: '裂隙荧触葵', minLevel: 6, element: 'psychic_shadow', attackSkill: '闪隙暗泡', description: '弯曲的亮紫触手包着暗核，距离适合时会侧移换位，再按新角度射出暗泡。', tip: '看到它换位就重看弹道，持续侧向移动。', color: '#c486f9' },
+  { id: 'calciferflame', name: '炉心蜗牛', title: '暖轨炉壳蜗牛', minLevel: 6, element: 'flame', attackSkill: '双芯余烬', description: '厚壁橙铜螺壳透出蓝芯炉火，蜗牛折线穿行时向前射出双发余烬。', tip: '避开两颗并行余烬，沿更宽的一侧绕行。', color: '#ffae67' },
+  { id: 'wraith', name: '裂空星镰灵', title: '双月折跃镰卫', minLevel: 7, element: 'psychic_shadow', attackSkill: '虚空折跃双镰斩', description: 'Lv.7 悬浮暗紫残雾中的黑袍死神剑灵，双持紫焰巨镰锁定猎物高速空间折跃斩击！', tip: '看到双柄紫焰巨镰亮起蓄力时横向冲刺，保持中距火力压制。', color: '#e854b8' },
+  { id: 'saiyangoku', name: '曜金日晷', title: '曦线校时器', minLevel: 7, element: 'ki_beam', attackSkill: '日晷聚光', description: '斜针悬在刻度金盘上，停转时把日光聚成一枚沿直线飞驰的高能光弹。', tip: '刻针亮起时提前向侧方冲刺，避开高速光弹。', color: '#ffd265' },
+  { id: 'ultrahero', name: '双棱灯塔', title: '浮廊航标塔', minLevel: 8, element: 'ki_beam', attackSkill: '双棱射束', description: '两根浮动的银蓝棱柱围住中央灯芯，棱顶对齐时折出高速直射光束。', tip: '两束顶灯同时变亮时离开灯塔正前方。', color: '#cdeaff' },
+  { id: 'bullking', name: '鼓风鲸', title: '风井导流鲸', minLevel: 9, element: 'wind_nature', attackSkill: '双弧涡刃', description: '宽肩鲸背有隆起的通风井，蓄足气流时射出向两侧拐弯的涡刃。', tip: '涡刃从中线向外转，认清中轴空隙再向前穿过。', color: '#66d9b3' },
+  { id: 'prism', name: '棱镜星核兽', title: '浑天三棱晶灵', minLevel: 10, element: 'ki_beam', attackSkill: '浑天三棱翡翠激光', description: 'Lv.10 远古黄金符文三环浑天仪环抱悬浮翡翠晶核，蓄力折射齐射三道贯星翡翠激光！', tip: '趁三环符文轨合拢发光时穿过扇形激光缝隙，集火击碎翡翠晶核。', color: '#5ce8c2' },
+  { id: 'baltanclaw', name: '冰钳蟹', title: '浮冰横移蟹', minLevel: 11, element: 'frost', attackSkill: '折跃冰波', description: '平扁冰甲四周伸出蓝白巨钳，横向换位后同时放出两枚冻缓冰波。', tip: '见到旧位置的冰环就保持侧移，从新落点重新判断射线。', color: '#76aff7' },
+  { id: 'valkyrie', name: '星焰羽刃姬', title: '炽翼回旋女武神', minLevel: 12, element: 'wind_nature', attackSkill: '四翼炽羽风暴剑波', description: 'Lv.12 展开四片绯金烈羽的玫瑰金铠女武神，凌空双剑挥出左右弧形炽羽风暴刃！', tip: '观察绯金四翼扬起轨迹，切入两道弧形羽刃中轴盲区集火。', color: '#ff68a8' },
+  { id: 'psychicmew', name: '镜蝶', title: '测向镜翅蝶', minLevel: 13, element: 'psychic_shadow', attackSkill: '四向镜闪', description: '四片银紫反光翼围着核眼，蓄力完成后一口气从四个斜角放出牵引光片。', tip: '四束光片只走斜角，站到镜蝶的正横向或正纵向。', color: '#cebcff' },
+  { id: 'dragonkoron', name: '星轨鳗', title: '轨尺潜航鳗', minLevel: 14, element: 'ki_beam', attackSkill: '星轨三束', description: '分节青绿长身沿潮线游弋，扁头额光在蓄满后射出三枚星轨光矢。', tip: '三枚光矢从扇面分开，避开中路后再斜穿夹角。', color: '#67d9bb' },
+  { id: 'colossus', name: '星岩巨像兵', title: '三盾引力铁巨像', minLevel: 15, element: 'impact', attackSkill: '三盾紫晶引力震爆', description: 'Lv.15 蒸汽齿轮黑曜重装机甲巨像，周身悬浮三面紫晶能量护盾并轰出重型引力震地冲击波！', tip: '高频弹幕逐层击碎三面紫晶护盾，切勿在紫晶引力震波圈内久留。', color: '#a68cff' },
+  { id: 'leviathan', name: '虚空星鲲灵', title: '暗潮极光游鲲', minLevel: 18, element: 'water', attackSkill: '极光星渊暗潮水涡', description: 'Lv.18 遨游星渊的极光星空巨鲲，双翼胸鳍流转星河，吐出三颗追踪暗潮漩涡水泡造成深海潮汐牵引减速！', tip: '用冲刺或环身星轮引爆追踪暗潮水泡，趁星鲲回旋换向时全力集火。', color: '#38e8ff' },
+  { id: 'boss', name: '炸弹骨王', title: '无尽星渊魔王', minLevel: 1, element: 'flame', attackSkill: '星渊魔王劫火弹幕', description: '头戴黄金王冠、执骷髅魔杖与烈焰魔剑的无尽星渊大魔王，周身环绕恶魔火骷髅释放多阶螺旋劫火与四大血脉领域！', tip: '紧盯蓄力红圈与二阶狂暴绝技预警，击破即可赢取真·星神遗物赐福。', color: '#ffbe4d' },
 ];
 
 const charIds = new Set(CHARACTERS.map((item) => item.id));
+const upgradeIds = UPGRADES.map((item) => item.id);
+const upgradeIdSet = new Set(upgradeIds);
 const achievementIds = new Set(ACHIEVEMENTS.map((item) => item.id));
 const metaById = new Map(META_UPGRADES.map((item) => [item.id, item]));
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -80,11 +125,144 @@ const integer = (value, fallback = 0, maximum = WALLET_LIMIT, minimum = 0) => Ma
 const objectField = (object, key) => isRecord(object) && own(object, key) && isRecord(object[key]) ? object[key] : {};
 const arrayField = (object, key) => isRecord(object) && own(object, key) && Array.isArray(object[key]) ? object[key] : [];
 
+export const AUTO_UPGRADE_PRESETS = Object.freeze({
+  synergy: Object.freeze({
+    id: 'synergy',
+    name: '超武共鸣流',
+    priority: Object.freeze(['multishot', 'damage', 'orbit', 'lightning', 'haste', 'freeze', 'blast', 'shield', 'crit', 'pierce', 'magnet', 'vitality', 'speed', 'vampirism', 'regen', 'range', 'size', 'luck']),
+  }),
+  offense: Object.freeze({
+    id: 'offense',
+    name: '极限输出流',
+    priority: Object.freeze(['multishot', 'damage', 'haste', 'crit', 'pierce', 'lightning', 'orbit', 'blast', 'range', 'size', 'freeze', 'magnet', 'speed', 'shield', 'vampirism', 'vitality', 'luck', 'regen']),
+  }),
+  survival: Object.freeze({
+    id: 'survival',
+    name: '不死续航流',
+    priority: Object.freeze(['shield', 'vitality', 'vampirism', 'regen', 'magnet', 'speed', 'freeze', 'orbit', 'multishot', 'damage', 'haste', 'lightning', 'blast', 'crit', 'pierce', 'luck', 'range', 'size']),
+  }),
+});
+
+/** 创建互不共享可变数组的默认自动升级策略配置。 */
+export function createDefaultAutoUpgrade() {
+  return {
+    enabled: false,
+    preset: 'synergy',
+    synergyFirst: true,
+    priority: [...AUTO_UPGRADE_PRESETS.synergy.priority],
+    excluded: [],
+  };
+}
+
+/** 校验并清洗自动升级策略，确保 18 项异能拥有完整确定性优先级且排除项不锁死全部选项。 */
+export function sanitizeAutoUpgrade(raw) {
+  const base = createDefaultAutoUpgrade();
+  if (!isRecord(raw)) return base;
+  base.enabled = raw.enabled === true;
+  base.synergyFirst = typeof raw.synergyFirst === 'boolean' ? raw.synergyFirst : true;
+  const presetKey = typeof raw.preset === 'string' && (own(AUTO_UPGRADE_PRESETS, raw.preset) || raw.preset === 'custom')
+    ? raw.preset
+    : 'synergy';
+  base.preset = presetKey;
+  const fallbackOrder = own(AUTO_UPGRADE_PRESETS, presetKey)
+    ? AUTO_UPGRADE_PRESETS[presetKey].priority
+    : AUTO_UPGRADE_PRESETS.synergy.priority;
+  const seen = new Set();
+  const nextPriority = [];
+  for (const id of arrayField(raw, 'priority')) {
+    if (typeof id === 'string' && upgradeIdSet.has(id) && !seen.has(id)) {
+      seen.add(id);
+      nextPriority.push(id);
+    }
+  }
+  for (const id of fallbackOrder) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      nextPriority.push(id);
+    }
+  }
+  for (const id of upgradeIds) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      nextPriority.push(id);
+    }
+  }
+  base.priority = nextPriority;
+  const maxExcluded = Math.max(0, upgradeIds.length - 3);
+  base.excluded = [...new Set(arrayField(raw, 'excluded').filter((id) => typeof id === 'string' && upgradeIdSet.has(id)))].slice(0, maxExcluded);
+  return base;
+}
+
+/** 根据玩家设定的超武共鸣开关、双超武合璧互补权重、排除列表与自定义优先级顺序，在三选一候选项中静默选出最优异能。 */
+export function pickAutoUpgradeChoice(choices, currentUpgrades = {}, autoConfig = null) {
+  if (!Array.isArray(choices)) return null;
+  const validChoices = choices.filter((id) => typeof id === 'string' && upgradeIdSet.has(id));
+  if (!validChoices.length) return null;
+  const cfg = sanitizeAutoUpgrade(autoConfig);
+  const excludedSet = new Set(cfg.excluded);
+  const pool = validChoices.filter((id) => !excludedSet.has(id));
+  const candidates = pool.length > 0 ? pool : validChoices;
+  const cur = isRecord(currentUpgrades) ? currentUpgrades : {};
+
+  const evoReady = new Set();
+  const evoStarted = new Set();
+  if (cfg.synergyFirst) {
+    for (const syn of SYNERGIES) {
+      const entries = Object.entries(syn.requirements);
+      if (entries.every(([k, lvl]) => integer(cur[k], 0, 10) >= lvl)) evoReady.add(syn.evoKey);
+      else if (entries.some(([k]) => integer(cur[k], 0, 10) > 0)) evoStarted.add(syn.evoKey);
+    }
+  }
+
+  let bestId = candidates[0];
+  let bestScore = -Infinity;
+  for (const id of candidates) {
+    let score = 0;
+    if (cfg.synergyFirst) {
+      const curLvl = integer(cur[id], 0, 10);
+      const nextLvl = curLvl + 1;
+      for (const syn of SYNERGIES) {
+        if (!own(syn.requirements, id)) continue;
+        const reqLvl = syn.requirements[id];
+        if (curLvl >= reqLvl) continue;
+        const partners = Object.entries(syn.requirements).filter(([k]) => k !== id);
+        const partnersReady = partners.every(([k, lvl]) => integer(cur[k], 0, 10) >= lvl);
+        const partnersStarted = partners.some(([k]) => integer(cur[k], 0, 10) > 0);
+        let baseSyn = 280;
+        if (partnersReady && nextLvl >= reqLvl) baseSyn = 3000;
+        else if (partnersReady || (partnersStarted && nextLvl >= reqLvl)) baseSyn = 1600;
+        else if (partnersStarted) baseSyn = 900;
+
+        let duetBonus = 0;
+        for (const duet of HYPER_WEAPON_DUETS) {
+          if (!duet.pair.includes(syn.evoKey)) continue;
+          const otherEvo = duet.pair[0] === syn.evoKey ? duet.pair[1] : duet.pair[0];
+          if (evoReady.has(otherEvo)) {
+            duetBonus = Math.max(duetBonus, 650);
+          } else if (evoStarted.has(otherEvo) && (partnersStarted || curLvl > 0)) {
+            duetBonus = Math.max(duetBonus, 180);
+          }
+        }
+        score = Math.max(score, baseSyn + duetBonus);
+      }
+    }
+    const idx = cfg.priority.indexOf(id);
+    const rankScore = (upgradeIds.length - (idx >= 0 ? idx : upgradeIds.length)) * 10;
+    const total = score + rankScore;
+    if (total > bestScore) {
+      bestScore = total;
+      bestId = id;
+    }
+  }
+  return bestId;
+}
+
 /** createDefaultSave：创建并初始化模块实例或结构化数据对象。 */
 export function createDefaultSave() {
   return {
     version: 1,
     bones: 0,
+    serverGrantedBones: 0,
     selectedCharacter: 'bone',
     unlockedCharacters: ['bone'],
     meta: { damage: 0, vitality: 0, haste: 0, magnet: 0, luck: 0 },
@@ -92,7 +270,7 @@ export function createDefaultSave() {
     achievements: [],
     history: [],
     dailyBests: {},
-    settings: { sound: true, reducedMotion: false },
+    settings: { sound: true, reducedMotion: false, autoUpgrade: createDefaultAutoUpgrade() },
   };
 }
 
@@ -119,13 +297,14 @@ function sanitizeHistory(item) {
 }
 
 /** Return a fresh, whitelisted v1 save. Invalid containers/versions throw. */
-/** 校验并返回白名单化的《再活一局》v1 存档对象；遇到非法结构时抛出异常。 */
+/** 校验并返回白名单化的《快乐biubiubiu》v1 存档对象；遇到非法结构时抛出异常。 */
 export function validateSave(raw) {
   if (!isRecord(raw) || !own(raw, 'version') || raw.version !== 1) {
-    throw new Error('这不是可读取的头盖骨存档，或存档版本暂不支持。');
+    throw new Error('这不是可读取的快乐biubiubiu存档，或存档版本暂不支持。');
   }
   const save = createDefaultSave();
   save.bones = integer(own(raw, 'bones') ? raw.bones : 0);
+  save.serverGrantedBones = integer(own(raw, 'serverGrantedBones') ? raw.serverGrantedBones : 0);
   if (typeof raw.lastPaymentOrder === 'string' && PAYMENT_ORDER_NO.test(raw.lastPaymentOrder)) {
     save.lastPaymentOrder = raw.lastPaymentOrder;
     save.paymentRevision = integer(raw.paymentRevision);
@@ -156,7 +335,67 @@ export function validateSave(raw) {
   const settings = objectField(raw, 'settings');
   save.settings.sound = typeof settings.sound === 'boolean' ? settings.sound : true;
   save.settings.reducedMotion = typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : false;
+  save.settings.autoUpgrade = sanitizeAutoUpgrade(settings.autoUpgrade);
   return save;
+}
+
+/** 无损高水位合并两份存档（用于游客本地进度与云端账号首次登录合并，不丢失角色、成就、最高战绩与设置）。 */
+export function mergeSaves(primaryRaw, secondaryRaw) {
+  const a = isRecord(primaryRaw) ? validateSave({ version: 1, ...primaryRaw }) : createDefaultSave();
+  const b = isRecord(secondaryRaw) ? validateSave({ version: 1, ...secondaryRaw }) : createDefaultSave();
+  const merged = createDefaultSave();
+  const grantA = a.serverGrantedBones || 0;
+  const grantB = b.serverGrantedBones || 0;
+  merged.serverGrantedBones = Math.max(grantA, grantB);
+  const deltaToA = Math.max(0, grantB - grantA);
+  const deltaToB = Math.max(0, grantA - grantB);
+  merged.bones = Math.min(WALLET_LIMIT, Math.max(a.bones + deltaToA, b.bones + deltaToB));
+  if ((b.paymentRevision || 0) >= (a.paymentRevision || 0) && b.lastPaymentOrder) {
+    merged.lastPaymentOrder = b.lastPaymentOrder;
+    merged.paymentRevision = b.paymentRevision;
+    merged.purchasedBoneCredit = Math.max(a.purchasedBoneCredit || 0, b.purchasedBoneCredit || 0);
+  } else if (a.lastPaymentOrder) {
+    merged.lastPaymentOrder = a.lastPaymentOrder;
+    merged.paymentRevision = a.paymentRevision;
+    merged.purchasedBoneCredit = Math.max(a.purchasedBoneCredit || 0, b.purchasedBoneCredit || 0);
+  }
+  merged.unlockedCharacters = ['bone', ...new Set([...a.unlockedCharacters, ...b.unlockedCharacters].filter((id) => id !== 'bone'))];
+  merged.selectedCharacter = merged.unlockedCharacters.includes(b.selectedCharacter) && b.selectedCharacter !== 'bone'
+    ? b.selectedCharacter
+    : (merged.unlockedCharacters.includes(a.selectedCharacter) ? a.selectedCharacter : 'bone');
+  for (const item of META_UPGRADES) {
+    merged.meta[item.id] = Math.max(a.meta[item.id] || 0, b.meta[item.id] || 0);
+  }
+  for (const key of Object.keys(merged.stats)) {
+    merged.stats[key] = Math.max(a.stats[key] || 0, b.stats[key] || 0);
+  }
+  merged.stats.wins = Math.min(merged.stats.wins, merged.stats.runs);
+  merged.achievements = [...new Set([...a.achievements, ...b.achievements])];
+
+  const seenRuns = new Set();
+  const combinedHistory = [];
+  for (const entry of [...b.history, ...a.history]) {
+    const key = entry.id || `${entry.at}:${entry.mode}:${entry.score}`;
+    if (seenRuns.has(key)) continue;
+    seenRuns.add(key);
+    combinedHistory.push(entry);
+  }
+  combinedHistory.sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  merged.history = combinedHistory.slice(0, 20);
+
+  for (const dayKey of [...new Set([...Object.keys(a.dailyBests), ...Object.keys(b.dailyBests)])].sort().slice(-30)) {
+    const da = a.dailyBests[dayKey];
+    const db = b.dailyBests[dayKey];
+    merged.dailyBests[dayKey] = (!da || (db && db.score > da.score)) ? { ...db } : { ...da };
+  }
+  merged.settings = {
+    sound: b.settings.sound,
+    reducedMotion: b.settings.reducedMotion,
+    autoUpgrade: sanitizeAutoUpgrade(b.settings.autoUpgrade?.enabled || b.settings.autoUpgrade?.preset !== 'synergy'
+      ? b.settings.autoUpgrade
+      : a.settings.autoUpgrade),
+  };
+  return validateSave(merged);
 }
 
 /** browserStorage：封装当前模块的子流程逻辑并维护边界安全。 */
@@ -287,7 +526,8 @@ export function recordRun(save, result) {
   let earned = 0;
   let unlockedAchievements = [];
   if (qualified) {
-    const reward = Math.min(10_000, Math.floor(time / 4) + Math.floor(kills / 6) + bosses * 30 + (won ? 100 : 0));
+    const bonusBones = result.mode === 'daily' ? 0 : integer(result.bonusBones, 0, 2000);
+    const reward = Math.min(10_000, Math.floor(time / 4) + Math.floor(kills / 6) + bosses * 30 + (won ? 100 : 0) + bonusBones);
     const previousWallet = save.bones;
     save.bones = Math.min(WALLET_LIMIT, save.bones + reward);
     earned = save.bones - previousWallet;
@@ -351,6 +591,60 @@ export const HERO_QUOTES = Object.freeze({
     motto: '“只要跑得比引信火花更快，就没有送不到的破晓加急信！”',
     dawnLine: '夜影萌兔抖了抖飞翼脚环上的晨露：准点抵达破晓！这封星海来信一秒都没晚点。',
     retryLine: '夜影萌兔系紧了脚踝上的疾风羽翼：刚刚只是热身冲刺，下一趟直接穿云破雾！',
+  }),
+  paladin: Object.freeze({
+    role: '圣殿铁卫 · 誓约金盾骑士',
+    motto: '“圣盾立于身前，重锤镇守长夜——任何火药风暴都休想越过雷池半步！”',
+    dawnLine: '圣铠骨骑将太阳鸢盾顿入石庭：破晓钟声已响，今夜防线固若金汤！',
+    retryLine: '圣铠骨骑拂去金甲上的硝烟：护盾尚有余温，重整战锤再冲一次！',
+  }),
+  corsair: Object.freeze({
+    role: '星海霸主 · 狂鲨号皇家舰长',
+    motto: '“双铳上膛，舰炮齐鸣！这片星海的每一枚金币和晨光都归本船长接管！”',
+    dawnLine: '狂鲨船长潇洒压低金边三角帽：满载骨片与晨光返航，这趟远征大获全胜！',
+    retryLine: '狂鲨船长吹散双铳枪口的青烟：不过是一场逆风浪，校准炮位再来一局！',
+  }),
+  archon: Object.freeze({
+    role: '九霄灵骨 · 雷霆司命天尊',
+    motto: '“八鼓齐震，万雷听令——黑夜越沉，九霄雷光便越是耀眼！”',
+    dawnLine: '雷霆天尊收起背后轰鸣的八阵雷鼓：云开雾散，万道雷光已为黎明开道！',
+    retryLine: '雷霆天尊指尖跃动金色电弧：雷云正在重新积蓄，下一击定叫暗潮灰飞烟灭！',
+  }),
+  seraph: Object.freeze({
+    role: '六翼圣骸 · 炽天日冕星皇',
+    motto: '“六翼所覆皆为净土，圣火长明之处，永夜亦将化作拂晓！”',
+    dawnLine: '炽翼星皇舒展六片流金羽翼：晨曦与圣火交相辉映，整座圣域已迎来新生！',
+    retryLine: '炽翼星皇头顶三重光轮再度亮起：圣焰永不熄灭，展开羽翼再赴天穹！',
+  }),
+  sovereign: Object.freeze({
+    role: '万象龙骸 · 银河至尊星帝',
+    motto: '“双龙巡天，万星朝宗——朕所在之处，便是照彻诸天的破晓帝座！”',
+    dawnLine: '银河星帝双肩龙炮昂首长吟：万象归序，诸天星域尽沐破晓金辉！',
+    retryLine: '银河星帝轻叩龙首帝杖：星轨重列，双龙浮游炮已再度充能完毕！',
+  }),
+  xiyin: Object.freeze({
+    role: '蔚海雪鲸神姬 · 九喵冬装领航女仆',
+    motto: '“雪花绒帽戴稳啦，小蓝鲸尾拍一拍浪花，再汹涌的跨次元怪潮都会乖乖化作冰晶星砂！”',
+    dawnLine: '冬鲸娘·汐音轻抚围裙上的小蓝鲸刺绣微笑致意：沧海潮平，破晓的第一缕暖阳已经洒在海面啦！',
+    retryLine: '冬鲸娘·汐音扶正头顶晃动的呆毛与绒球睡帽：潮汐正在重新涨起，下一浪一定把它们全部冲走！',
+  }),
+  linxue: Object.freeze({
+    role: '霜林冰角仙姬 · 极光森灵守护者',
+    motto: '“冰晶鹿角映着极光，薄荷风雪吹过之处，迷路的星辰都会找到回家的林径。”',
+    dawnLine: '灵鹿姬·凛雪头顶冰角折射出清澈晨辉：霜林初晴，漫天晨露都在为你奏响凯旋风铃！',
+    retryLine: '灵鹿姬·凛雪轻理胸前红丝绒雪花领结：森灵护盾已经重聚，深呼吸再踏雪出击吧！',
+  }),
+  miaoxing: Object.freeze({
+    role: '九喵异瞳星神 · 虹彩星愿化身',
+    motto: '“左眼藏着玫瑰星云，右眼盛着破晓金阳——喵呜！今晚整片银河都是本喵的游乐场！”',
+    dawnLine: '灵猫娘·喵星开心地晃着紫粉渐变大猫尾：喵哈哈！虹星满载大获全胜，快把金星都收进小礼袋！',
+    retryLine: '灵猫娘·喵星拍了拍头顶迷你冬青圣诞帽：本喵的九条星命才热身呢，下一局用异瞳神雷轰翻全场！',
+  }),
+  yaohua: Object.freeze({
+    role: '炽阳丝绒女帝 · 破晓金葵主宰',
+    motto: '“金葵向阳而生，酒红丝绒所至皆为盛夏暖昼——任何永夜寒潮都休想令群星黯淡半分！”',
+    dawnLine: '金葵姬·曜华撩起如瀑流金橙发优雅颔首：炽阳升座，万千金葵已在破晓星盘尽数盛放！',
+    retryLine: '金葵姬·曜华轻抚鬓边金葵黑缎流苏：日冕炉火愈燃愈炽，下一轮齐射定叫群魔俯首！',
   }),
 });
 
@@ -450,11 +744,35 @@ export const WAVE_TITLES = Object.freeze([
   '破晓前最深黑夜',
 ]);
 
-/** getWaveAnnouncement：根据查询条件与状态安全解析并返回目标数据。 */
+const INFINITE_WAVE_EPOCHS = Object.freeze([
+  '破晓彼岸新篇',
+  '银心裂隙远征',
+  '超新星冕狂潮',
+  '万象神域巡天',
+  '星渊煌龙苏醒',
+  '永恒黎明圣歌',
+]);
+const INFINITE_WAVE_PHENOMENA = Object.freeze([
+  '极光跃迁门开启',
+  '重盾星卫列阵',
+  '双月星镰掠影',
+  '浑天棱镜齐鸣',
+  '王冠精英巡猎',
+  '星陨圣匣降临',
+  '双螺旋星岚翻涌',
+  '诸天星轨共鸣',
+]);
+
+/** getWaveAnnouncement：解析无限波次标题，前 10 波呈现破晓序章，第 11 波起持续演化无尽深空新纪元。 */
 export function getWaveAnnouncement(wave) {
   const w = Math.max(1, Math.floor(Number(wave) || 1));
-  const subtitle = WAVE_TITLES[Math.min(w - 1, WAVE_TITLES.length - 1)] || '无尽深空回响';
-  return `第 ${w} 波 · ${subtitle}`;
+  if (w <= WAVE_TITLES.length) {
+    return `第 ${w} 波 · ${WAVE_TITLES[w - 1]}`;
+  }
+  const over = w - WAVE_TITLES.length - 1;
+  const epoch = INFINITE_WAVE_EPOCHS[Math.floor(over / 3) % INFINITE_WAVE_EPOCHS.length];
+  const phenom = INFINITE_WAVE_PHENOMENA[over % INFINITE_WAVE_PHENOMENA.length];
+  return `第 ${w} 波 · ${epoch}：${phenom}`;
 }
 
 export const SYNERGY_LORE = Object.freeze({
@@ -462,6 +780,10 @@ export const SYNERGY_LORE = Object.freeze({
   thunder: '星海铭文：“脉冲星每一次闪烁，都是守夜人替黎明敲响的节拍。”',
   'bone-storm': '星海铭文：“哪怕只剩一把旧骨棒，只要肯迎风挥出，也能吹散漫天阴霾。”',
   'frost-nova': '星海铭文：“把最冷的寒夜凝成冰晶花瓣，绽放时便是照亮星渊的超新星。”',
+  'star-lance': '星海铭文：“当锋芒与信念对准同一颗启明星，一枪便能洞穿重重永夜。”',
+  'solar-aegis': '星海铭文：“真正的坚盾从不只是退守，而是替身后万家灯火荡开整片风浪。”',
+  'crimson-lotus': '星海铭文：“在暗潮中心盛放的红莲，每一瓣都燃着不肯熄灭的生命余温。”',
+  'galaxy-vortex': '星海铭文：“将辽阔射程折成微型星璇，连最狂躁的怪潮也会被温柔揽入引力掌心。”',
 });
 
 export const ENEMY_LORE = Object.freeze({
@@ -470,7 +792,37 @@ export const ENEMY_LORE = Object.freeze({
   slime: '星渊生态：漂流在彗尾尘埃里的警示浮标水雷，一受惊吓就会原地蹦跳亮起红黄尖刺。',
   mage: '星渊生态：自封为星盘烟花师的尖帽骨巫，总爱把点燃的圆炸弹当成礼花往外抛。',
   charger: '星渊生态：装满暴脾气星尘的红黄火药桶战车，冲锋前脚下必定先亮起一圈红光打招呼。',
-  boss: '三阶王座档案：第一阶段「提灯守墓人」摇晃墓园灯笼巡视，第二阶段「腐败骑士」挥动双刃月戟冲阵，第三阶段「永夜骨王」展开蚀日双翼——击碎它冠冕上的旧发条即可迎来破晓。',
+  sentinel: '星渊生态：驻守高阶星域的鎏金塔盾重卫，巨盾镶嵌脉冲星核，顿盾蓄力时会震开一圈金色星环。',
+  wraith: '星渊生态：游弋于暗分子云与深空裂隙的双镰剑灵，擅长化作紫晶残影折跃突袭粗心的旅人。',
+  prism: '星渊生态：远古观星台遗落的浑天三棱星核兽，三道黄铜赤道环高速旋转并折射三角星芒弹幕。',
+  valkyrie: '星渊生态：浴超新星余烬而生的鎏金羽刃女武神，每次振翼都会洒下两道绚丽而危险的回旋炽羽刃。',
+  colossus: '星渊生态：由昴宿寒晶与远古陨铁锻造的发条巨像，三枚环身星岩盾片如同移动的深空堡垒。',
+  leviathan: '星渊生态：在马头暗云潮汐间自在巡游的极光星鲲，摆尾之间便会吐出晶莹闪烁的暗潮引力星泡。',
+  pikamouse: '星渊生态：以旧航标漏出的静电为食，常成群在接驳桥下补电。',
+  snowking: '星渊生态：栖在冷库外壁的负温潮层，伞下那颗霜珠会记下货轨的颤动。',
+  tmallcat: '星渊生态：夜印铺关灯后，它会钻进滚筒清走干掉的墨粉，翼面因此积有几层旧航图。',
+  jddog: '星渊生态：成双停在空置的信号槽，会把旧调度哨声一站站送过断掉的轨道。',
+  squirturtle: '星渊生态：随循环水管迁徙，常把吃剩的矿釉沉在腹皮上，留下水位刻线。',
+  foxspirit: '星渊生态：尾随无灯货艇的音波飞行，翅缘能截下一段段回声并短暂保存。',
+  monkeyking: '星渊生态：以避雷塔导流槽为巢，蜂针预先吸收溢出电量，护巢时一次释放。',
+  leafninja: '星渊生态：常在高处的轨索间试探哪股风更稳，翼面折痕会积累不同的夜光尘。',
+  charwyvern: '星渊生态：依附废炉下的暖气流，翅脉自带一道耐热琥珀层，足以飞过排风道。',
+  gengarghost: '星渊生态：常在积水的气闸附近扎根，受惊便收紧触手，沿相邻阴影迅速换一个落脚点。',
+  bullking: '星渊生态：把冬季回流的湿风吞入腹中，再用背上的风井送回风力站。',
+  psychicmew: '星渊生态：挂在观测镜背面觅食，鳞膜擅长复刻从不同象限照入的光线。',
+  strawpirate: '星渊生态：沿回收栈捡废钢簧，壳口朝上睡觉，以免夜潮里积进太多砂子。',
+  reindeerdoc: '星渊生态：伏在花池水门记录涨落，水质稳定时珊瑚花才敢展开。',
+  ggbondpig: '星渊生态：在补给仓凉架上舔星蜜，饱食后把多余糖分沉进螺壳，凝成芬芳的粗晶。',
+  superqiang: '星渊生态：只在含磁陨铁坡上脱壳，丢弃旧钳时常会带走一丛矿石屑。',
+  totorospirit: '星渊生态：绒帷带的岩缝是它的育幼场，成鳐用鳍面感知来自不同泊位的气压。',
+  sootsprite: '星渊生态：小群跟着潮线轮流翻起石屑，五瓣角端常粘着不同颜色的晶砂。',
+  nofaceghost: '星渊生态：每晚随暮潮上浮，透明伞边会在停泊灯的反射里织起半张帘。',
+  calciferflame: '星渊生态：冬季贴在排暖轨上蓄热，冷下来就沿温差折返，壳内炉窗始终朝亮处。',
+  saiyangoku: '星渊生态：会在岸壁投下不断移动的针影，守夜人以前借其中最长的一道校准换班差。',
+  dragonkoron: '星渊生态：以冷却轨缝里的电藻为食，体侧每一道白色游线都能从迷雾里辨认近旁岔道。',
+  ultrahero: '星渊生态：来自失去地基的流动栈道，分开的两根棱柱用同一颗潮汐核维持浮力。',
+  baltanclaw: '星渊生态：生活在薄冰与开水交界处，脱壳后用带倒角的钳尖把断冰压成两边。',
+  boss: '三阶王座档案：自「提灯守墓人」「腐败骑士」「永夜骨王」一路蜕变至无尽星章「星渊煌龙骨帝」与「破晓神罚天尊」，每击破一尊皆会开启新星章并赐下星界圣物。',
 });
 
 export const UPGRADE_WHISPERS = Object.freeze({
@@ -503,7 +855,7 @@ export function getUpgradeSynergyHint(upgradeId, currentUpgrades = {}) {
     const nextLevels = { ...currentUpgrades, [upgradeId]: (currentUpgrades[upgradeId] || 0) + 1 };
     const readyOnPick = Object.entries(syn.requirements).every(([reqId, reqLv]) => (nextLevels[reqId] || 0) >= reqLv);
     if (readyOnPick) {
-      return { ready: true, text: `⚡ 选此项立即觉醒「${syn.name}」！` };
+      return { ready: true, text: `ϟ 选此项立即觉醒「${syn.name}」` };
     }
     const partnerEntry = Object.entries(syn.requirements).find(([reqId]) => reqId !== upgradeId);
     const partnerName = partnerEntry ? UPGRADES.find(u => u.id === partnerEntry[0])?.name : '';
@@ -556,11 +908,12 @@ export const ACHIEVEMENT_EPIGRAPHS = Object.freeze({
   allheroes: '星盘铭记：骨冠、星巫与夜兔终于重逢，往后的长夜再也不必独自守望。',
 });
 
-/** buildRunStorySummary：创建并初始化模块实例或结构化数据对象。 */
+/** buildRunStorySummary：根据本局推进的无限星章、波次、首领讨伐数与超武共鸣生成叙事战记摘要。 */
 export function buildRunStorySummary(result = {}, characterId = 'bone') {
   const hero = CHARACTERS.find(c => c.id === characterId) || CHARACTERS[0];
   const sec = Math.max(0, Math.floor(Number(result.time) || 0));
   const wave = 1 + Math.floor(sec / 30);
+  const chapter = Math.max(1, Math.floor(Number(result.chapter) || (1 + Math.floor(sec / 90))));
   const bosses = Math.max(0, Math.floor(Number(result.bosses) || 0));
   const lvl = Math.max(1, Math.floor(Number(result.level) || 1));
   const lead = getWaveAnnouncement(wave);
@@ -568,30 +921,76 @@ export function buildRunStorySummary(result = {}, characterId = 'bone') {
     ? result.evolutions.map(id => EVOLUTION_EPIGRAPHS[id]?.name).filter(Boolean)
     : [];
   const evoClause = evoNames.length > 0 ? `，觉醒「${evoNames.join(' · ')}」超武共鸣` : '';
+  const chapterClause = chapter > 3 ? ` · 远征第 ${chapter} 星章` : '';
   if (result.won) {
-    return `星海战记：${hero.name}一路闯至「${lead}」，升至 Lv.${lvl}${bosses > 0 ? ` 并击退 ${bosses} 尊星渊首领` : ''}${evoClause}，成功将整座永夜星盘护送至破晓晨光。`;
+    return `星海战记：${hero.name}一路闯至「${lead}」${chapterClause}，升至 Lv.${lvl}${bosses > 0 ? ` 并击退 ${bosses} 尊星渊首领` : ''}${evoClause}，成功将整座永夜星盘护送至破晓晨光并开拓无尽新篇。`;
   }
   if (sec < 15) {
     return `星海战记：${hero.name}刚踏入「${lead}」试探风向。站稳脚跟坚持满 15 秒，九喵就能替你把散落的骨片带回工坊。`;
   }
-  return `星海战记：${hero.name}今夜抵达「${lead}」（Lv.${lvl}）${bosses > 0 ? `，途中正面击溃 ${bosses} 尊首领` : ''}${evoClause}。带回的星火与骨片，已化作下一局迎向黎明的底气。`;
+  return `星海战记：${hero.name}今夜抵达「${lead}」${chapterClause}（Lv.${lvl}）${bosses > 0 ? `，途中正面击溃 ${bosses} 尊首领` : ''}${evoClause}。带回的星火与骨片，已化作下一局迎向黎明的底气。`;
 }
 
 export const HERO_AFFINITIES = Object.freeze({
   bone: Object.freeze({
     synergyId: 'storm',
     synergyName: '白骨风暴',
-    badge: '本命共鸣 · 白骨风暴（骨片伤害 Lv.5 + 多重投射 Lv.3）',
+    badge: '本命共鸣 · 白骨风暴（硬骨头 Lv.5 + 一骨三连 Lv.3）',
   }),
   witch: Object.freeze({
     synergyId: 'supernova',
     synergyName: '极寒星爆',
-    badge: '本命共鸣 · 极寒星爆（寒霜脉冲 Lv.4 + 骨爆回响 Lv.4）',
+    badge: '本命共鸣 · 极寒星爆（冷到骨子里 Lv.4 + 原地散架 Lv.4）',
   }),
   rogue: Object.freeze({
     synergyId: 'eclipse',
-    synergyName: '月蚀星轮',
-    badge: '本命共鸣 · 月蚀星轮（环身骨轮 Lv.4 + 轻盈步伐 Lv.3）',
+    synergyName: '灵魂星环',
+    badge: '本命共鸣 · 灵魂星环（灵魂环绕 Lv.4 + 脚底抹油 Lv.3）',
+  }),
+  paladin: Object.freeze({
+    synergyId: 'eclipse',
+    synergyName: '灵魂星环',
+    badge: '本命共鸣 · 灵魂星环（自带圣盾减伤 + 环身圣卫防线）',
+  }),
+  corsair: Object.freeze({
+    synergyId: 'storm',
+    synergyName: '白骨风暴',
+    badge: '本命共鸣 · 白骨风暴（开局双发火铳 + 皇家舰炮覆盖）',
+  }),
+  archon: Object.freeze({
+    synergyId: 'thunder',
+    synergyName: '雷霆共鸣',
+    badge: '本命共鸣 · 雷霆共鸣（开局连锁天雷 + 手速超度 Lv.3）',
+  }),
+  seraph: Object.freeze({
+    synergyId: 'supernova',
+    synergyName: '极寒星爆',
+    badge: '本命共鸣 · 炽天圣环（常驻灼烧自愈 + 六翼清屏圣裁）',
+  }),
+  sovereign: Object.freeze({
+    synergyId: 'storm',
+    synergyName: '白骨风暴',
+    badge: '本命共鸣 · 万象龙骸（双龙自动锁敌炮 + 开局双发穿透）',
+  }),
+  xiyin: Object.freeze({
+    synergyId: 'supernova',
+    synergyName: '极寒星爆',
+    badge: '本命共鸣 · 蔚海雪鲸（开局双发冰环 + 极寒星爆超新星）',
+  }),
+  linxue: Object.freeze({
+    synergyId: 'lance',
+    synergyName: '破晓贯星枪',
+    badge: '本命共鸣 · 霜林鹿鸣（双层圣盾高暴 + 破晓贯星神箭）',
+  }),
+  miaoxing: Object.freeze({
+    synergyId: 'thunder',
+    synergyName: '雷霆共鸣',
+    badge: '本命共鸣 · 异瞳虹星（开局三连星雷 + 九喵虹彩狂欢）',
+  }),
+  yaohua: Object.freeze({
+    synergyId: 'crimson',
+    synergyName: '涅槃红莲域',
+    badge: '本命共鸣 · 金葵日冕（三连穿透圣焰 + 炽阳不灭盛典）',
   }),
 });
 
@@ -616,7 +1015,7 @@ export const ASTRAL_WONDERS_LORE = Object.freeze([
   Object.freeze({
     id: 'frenzy',
     name: '星怒圣坛',
-    symbol: '⚡',
+    symbol: 'ϟ',
     effect: '攻速与移速飙升 · 环身日冕耀斑',
     lore: '封存着超新星余烬的古老星盘座，驻足点亮后可引动日冕级狂飙火力。',
   }),
@@ -637,7 +1036,7 @@ export const ASTRAL_WONDERS_LORE = Object.freeze([
   Object.freeze({
     id: 'meteor_pod',
     name: '流星奇遇礼匣',
-    symbol: '🎁',
+    symbol: '◈',
     effect: '击破掉落稀有金星、爱心与连斩助力',
     lore: '顺着英仙座流星雨坠入战场的丝带礼匣，里面总藏着雪中送炭的惊喜。',
   }),
@@ -665,9 +1064,9 @@ export function getStarMewCompanionNote(result = {}, mode = 'standard') {
 }
 
 export const MODE_STAR_PROLOGUES = Object.freeze({
-  standard: '星图序章：守过五分钟长夜并击碎停摆王冠，黎明邮局的第一班白鸽就会飞越星盘。',
-  endless: '星图序章：深入猎户旋臂更远处的未知星渊，看看小骨与九喵能把篝火守到第几重天光。',
-  daily: '星图序章：全宇宙冒险者共享同一张今日星图，在公平起点下刻下今日最亮的一笔。',
+  standard: '星图序章：跨越五分钟破晓里程碑点亮晨光勋章后航程绝不终止——只要守夜人未倒下，无尽星章、新首领与新圣物将一路延展。',
+  endless: '星图序章：深入八大星域与高危暗云禁域，角色不倒即可无限突破星章，迎战王冠精英与飞升神罚首领。',
+  daily: '星图序章：全宇宙冒险者共享同一张今日无限星图，不设时间终点，凭实力刷新今日最深星章纪录。',
 });
 
 export const EVOLUTION_EPIGRAPHS = Object.freeze({
@@ -675,6 +1074,10 @@ export const EVOLUTION_EPIGRAPHS = Object.freeze({
   lightning: Object.freeze({ name: '雷霆永动', epigraph: '超武铭文：深空脉冲化作永不停歇的跳跃电弧，替守夜人照亮整片猎户旋臂。' }),
   bone: Object.freeze({ name: '白骨风暴', epigraph: '超武铭文：漫天旋舞的流金骨镰卷起破晓星风，在永夜深处辟出通往黎明的航道。' }),
   frost: Object.freeze({ name: '极寒星爆', epigraph: '超武铭文：绝对零度的六棱冰晶在敌阵中央绽放超新星，让喧嚣火药瞬间凝成静谧霜花。' }),
+  lance: Object.freeze({ name: '破晓贯星枪', epigraph: '超武铭文：螺旋曜金神枪挟会心星芒破空贯阵，纵有千重铁甲亦一击洞穿。' }),
+  aegis: Object.freeze({ name: '炽阳圣盾域', epigraph: '超武铭文：四瓣鎏金翡翠圣盾随脉搏震荡净界光波，将漫天冷箭尽数化为飞灰。' }),
+  crimson: Object.freeze({ name: '涅槃红莲域', epigraph: '超武铭文：六瓣绯金红莲于星盘绽放，汲取暗影余烬源源不断反哺守夜心火。' }),
+  galaxy: Object.freeze({ name: '星河引力涡', epigraph: '超武铭文：微缩黑洞吸积盘牵引八方敌影聚拢坍缩，在寂静之后绽开聚星新星。' }),
 });
 
 /** getWorkshopMasteryWhisper：根据查询条件与状态安全解析并返回目标数据。 */
@@ -696,10 +1099,40 @@ export function getWorkshopMasteryWhisper(meta = {}) {
   return `匠艺阶位：待燃星炉（0/${maxTotal}） · 收集星渊骨片点亮工坊，永久强化将跨越每一场长夜。`;
 }
 
+export const WORLD_EVENTS_LORE = Object.freeze([
+  Object.freeze({
+    id: 'runic_obelisk',
+    name: '符文方尖碑',
+    symbol: '▲',
+    effect: '驻足占领充能 · 爆发清场并奖励 +15 骨片',
+  }),
+  Object.freeze({
+    id: 'treasure_goblin',
+    name: '黄金盗宝骨灵',
+    symbol: '♛',
+    effect: '限时追猎 · 击破爆出 +20 骨片并刷新觉醒战技',
+  }),
+  Object.freeze({
+    id: 'world_biomes',
+    name: '深空八大星域',
+    symbol: '❖',
+    effect: '航行猎户星云/仙女星流/玫瑰遗迹/礁湖星渊/船底星帷/昴宿星团/面纱星云/马头暗云享星域增益',
+  }),
+]);
+
 export const HERO_STAR_VOWS = Object.freeze({
   bone: '守夜誓言：哪怕王冠在风雪里蒙尘，小骨也要替每一位迷路旅人守住通往黎明的星桥。',
   witch: '守夜誓言：星盘上的每一颗寒霜脉冲，都是骨巫为漫长黑夜谱写的安眠摇篮曲。',
   rogue: '守夜誓言：只要夜骨的兔耳还能听见风声，就没有一封破晓加急信会被暗潮拦下。',
+  paladin: '守夜誓言：圣铠不碎、金盾不退，誓约铁卫愿作黎明前最坚实的一道城墙。',
+  corsair: '守夜誓言：双铳所指即是航向，狂鲨船长必率舰炮轰开最浓重的永夜迷雾。',
+  archon: '守夜誓言：九霄雷鼓昼夜长鸣，以万道天雷替人间劈开第一缕破晓晨光。',
+  seraph: '守夜誓言：六翼圣焰焚尽阴霾，日冕光轮将护佑每一颗不肯屈服的星火。',
+  sovereign: '守夜誓言：双龙巡疆、万象归心，银河星帝必令诸天暗潮臣服于破晓之下。',
+  xiyin: '守夜誓言：蔚海鲸歌伴着冬雪轻吟，汐音会用温柔而澎湃的潮汐护送每一颗晨星平安靠岸。',
+  linxue: '守夜誓言：冰晶鹿角映照破晓林海，凛雪愿化作永夜中最澄澈的一束极光替旅人引路。',
+  miaoxing: '守夜誓言：粉金异瞳锁定每一处暗影，喵星将以漫天虹彩星愿把长夜点亮成盛大庆典！',
+  yaohua: '守夜誓言：金葵盛放之处永无寒冬，曜华必以炽阳日冕照彻诸天星海直至黎明降临。',
 });
 
 /** getHeroStarVow：根据查询条件与状态安全解析并返回目标数据。 */
@@ -710,10 +1143,40 @@ export function getHeroStarVow(heroId = 'bone') {
 export const ENEMY_COUNTER_TACTICS = Object.freeze({
   ghost: '破阵要诀：成群聚拢时最适合触发骨爆回响与环身骨轮，顺着弧线绕圈即可成片收割金星。',
   bat: '破阵要诀：飞翼引信速度极快但韧性偏脆，优先提升攻速或连锁闪电即可在近身前引爆。',
+  pikamouse: '破阵要诀：它在放电前仍会拐弯。等光圈亮起，横向走一小段再回头攻击。',
+  snowking: '破阵要诀：霜铃习惯退开后出弹。保持横移，别一头追进刚射出的冰球。',
+  tmallcat: '破阵要诀：墨粉团直飞且体积较大。用短促侧步闪开，别横穿同批蛾群的出弹线。',
+  jddog: '破阵要诀：等待蓄力接近结束再横向跨出冲锋线，过早折返会回到它的锁定路线上。',
   slime: '破阵要诀：水雷外壳厚重却移速缓慢，利用寒霜脉冲控场拉扯，切忌扎进密集雷区。',
+  squirturtle: '破阵要诀：两枚泡弹从出水口分开，越远间隙越大。横移时留意另一枚泡弹。',
+  foxspirit: '破阵要诀：夜翼弹轻微追向你。先沿一侧拉开，等弹头经过再向蝶身切入。',
   mage: '破阵要诀：投弹前头顶火药球会明显蓄力膨胀，横向冲刺即可轻松避开落点红圈。',
   charger: '破阵要诀：车头亮起蓄力震颤红环时正处于直线锁定，垂直侧滑一步便能让它扑空。',
-  boss: '破阵要诀：紧盯脚下蓄力警示光环并抢占星海圣坛狂飙增益，保留冲刺无敌帧穿出弹幕封锁。',
+  monkeyking: '破阵要诀：冲锋后近身区域仍会受伤，横闪要走够距离，再避开最后的雷弹。',
+  leafninja: '破阵要诀：折翼后的风旋射速快。保持斜向运动，逐步绕向它的侧翼火力空隙。',
+  sentinel: '破阵要诀：正面鎏金巨盾能削减直击伤害，配合连锁天雷、环身星轮或绕侧齐射可迅速击溃盾防。',
+  charwyvern: '破阵要诀：扇面的中路也有一枚火弹。斜切到相邻两发之间，别站在它的正前方。',
+  gengarghost: '破阵要诀：它会在中段距离突然偏移，暗泡瞄准的是换位后的角度。别沿原来的预判线撤退。',
+  wraith: '破阵要诀：双月紫晶星镰泛起寒芒时即将折跃突刺，留一次冲刺横向拉开即可反手收割。',
+  bullking: '破阵要诀：两个风刃向外转弯，迎面优先走中轴，避免追到外侧弧线上。',
+  prism: '破阵要诀：浑天三环合拢时会呈三角扇面发射星芒弹，贴近斜角盲区持续输出即可打碎晶核。',
+  valkyrie: '破阵要诀：双道炽羽星刃弹呈左右夹角回旋飞出，迎面微移切入中轴空隙即可无伤反击。',
+  psychicmew: '破阵要诀：它的四向弹按场地固定斜角射出。看镜蝶当前位置选一条正轴，相邻弹之间最宽。',
+  strawpirate: '破阵要诀：它抬钳后会减慢脚步。借这段时间绕向侧后，别沿放出的直线重击撤退。',
+  reindeerdoc: '破阵要诀：两束潮泡在中轴两侧分开，准备转向时先看清剩下的一发。',
+  ggbondpig: '破阵要诀：晶片会在飞行中转弯，蓄力结束时还可能迸出近身震圈。绕远半步更稳。',
+  superqiang: '破阵要诀：它蓄力时会缓行瞄准。等临近冲起再侧闪，冲完之后最适合回身。',
+  totorospirit: '破阵要诀：它仍会在蓄力时滑近，先改向避开出弹处，再追着尾翼间隙输出。',
+  sootsprite: '破阵要诀：它们常从斜向齐射。别跟着单只绕圈，用穿透弹或范围攻击打散小群。',
+  nofaceghost: '破阵要诀：眼前同时有中路和两侧棱刺。留到扇面散开再走夹角，避免贴脸穿弹。',
+  calciferflame: '破阵要诀：看双发余烬之间是否已经拉开距离。持续绕走比沿蜗牛的折线路径追击安全。',
+  saiyangoku: '破阵要诀：它收速蓄光后才射击。看到针影拉直就移开眼前的轴线，避免等出弹再反应。',
+  dragonkoron: '破阵要诀：星轨光矢中路最准，等两侧展开便可以错开中轴，从光束间隙输出。',
+  ultrahero: '破阵要诀：两棱收光后只向目标方向发一次射束。提前横向绕过去，避免沿光束反向逃跑。',
+  baltanclaw: '破阵要诀：冰环留在原位，弹却从横移后的两钳发出。等方向明确后再从两束之间绕过。',
+  colossus: '破阵要诀：先以高射速或穿透飞弹剥离其三枚环身星岩护盾，再趁引力震波间隙爆发输出。',
+  leviathan: '破阵要诀：虚空星鲲吐出的暗潮星泡飞行较慢但带微弱追踪，大弧度环绕走位即可甩开星泡集火本体。',
+  boss: '破阵要诀：紧盯脚下蓄力警示光环并拾取战场星界圣物，保留冲刺无敌帧穿出螺旋弹幕封锁。',
 });
 
 /** getEnemyCounterTactic：根据查询条件与状态安全解析并返回目标数据。 */
@@ -792,16 +1255,23 @@ export const WAVE_OMEN_EPIGRAPHS = Object.freeze([
   '潮汐预兆：破晓前最深的一刻已经来临——再撑片刻，黎明邮局的白鸽便会振翅。',
 ]);
 
-/** getWaveOmenEpigraph：根据查询条件与状态安全解析并返回目标数据。 */
+/** getWaveOmenEpigraph：返回当前波次的潮汐预兆题记，第 11 波起动态生成无限星章天象预兆。 */
 export function getWaveOmenEpigraph(wave) {
   const w = Math.max(1, Math.floor(Number(wave) || 1));
-  return WAVE_OMEN_EPIGRAPHS[Math.min(w - 1, WAVE_OMEN_EPIGRAPHS.length - 1)] || '';
+  if (w <= WAVE_OMEN_EPIGRAPHS.length) return WAVE_OMEN_EPIGRAPHS[w - 1];
+  const chapter = 1 + Math.floor((w - 1) / 3);
+  const omens = [
+    `潮汐预兆：第 ${chapter} 星章天幕裂开极光星门，重盾铁卫与双月镰灵正随深空暗潮列阵逼近。`,
+    `潮汐预兆：远古浑天棱镜在第 ${chapter} 星章高空共鸣，拾取坠落的星界圣物即可逆转密集弹幕。`,
+    `潮汐预兆：王冠精英与飞升首领的威压笼罩第 ${chapter} 星章，你的武器与星冕正绽放更高阶辉光。`,
+  ];
+  return omens[(w - 11) % omens.length];
 }
 
 export const MODE_TACTICAL_CADENCES = Object.freeze({
-  standard: '巡航节拍：5 分钟十波渐进星潮，兼顾构筑成型与三阶首领决战。',
-  endless: '巡航节拍：无尽深空不设终点，考验超武共鸣极限与冲刺容错。',
-  daily: '巡航节拍：全球同种子的公平试炼，纯粹凭走位与升级抉择刷新高分。',
+  standard: '巡航节拍：跨越 5 分钟破晓授勋后无缝驶入无限星章，角色不倒即可持续解锁新剧情、新魔物与新圣物。',
+  endless: '巡航节拍：狂暴星潮倍速演进且不设终点，八大星域阶梯险境考验超武与圣物极限联动。',
+  daily: '巡航节拍：全球同种子的无限星章公平试炼，纯粹凭走位与构筑冲击最高深空纪录。',
 });
 
 /** getModeTacticalCadence：根据查询条件与状态安全解析并返回目标数据。 */
@@ -881,7 +1351,37 @@ export const ENEMY_STAR_TROPHY_NOTES = Object.freeze({
   slime: '星猎铭记：重装星雷退散后会留下晶莹的引力涟漪，提醒守夜人保持轻盈的步伐。',
   mage: '星猎铭记：紫袍骨巫垂下星杖时，奥术弹幕便化作温顺的萤星重归银河。',
   charger: '星猎铭记：冲锋骨骑刹住脚步的瞬间，狂暴的彗尾也会安静地折成一道银弧。',
-  boss: '星猎铭记：炸弹骨王卸下三重王冠后，整片深空都会亮起通往黎明邮局的航标。',
+  sentinel: '星猎铭记：星铠重盾卫放下鎏金巨盾的刹那，盾面十字星纹会化作守护航道的温暖灯标。',
+  wraith: '星猎铭记：裂空星镰灵收起双月晶刃后，凌厉折跃残影会消散成一串柔和的紫罗兰星雾。',
+  prism: '星猎铭记：棱镜星核兽停转三环星轨时，核心翡翠晶石会折射出七彩极光洒满星盘。',
+  valkyrie: '星猎铭记：星焰羽刃姬敛起流金双翼致意，散落的炽羽化作了温暖航路的玫瑰色星火。',
+  colossus: '星猎铭记：星岩巨像兵停下胸口轰鸣的发条炉芯，三枚星岩护盾安稳落成深空驿站的踏脚石。',
+  leviathan: '星猎铭记：虚空星鲲灵轻摆极光尾鳍潜入银河深处，留下一串清澈如海风的湛蓝星晶。',
+  pikamouse: '星猎铭记：一枚失去电荷的透明灯鳞落在桥边，细看还能辨出航标的刻度。',
+  snowking: '星猎铭记：退潮后留下了一截能在掌心发清音的空心霜管。',
+  tmallcat: '星猎铭记：脱落的翼粉印出半截无人认领的航线，装订进了港务地图。',
+  jddog: '星猎铭记：停下来的梭体吐出一张窄纸条，上面只记着最后一次安全到站的时间。',
+  squirturtle: '星猎铭记：褪下的矿釉呈壶形，摇一摇能听见最后一口余水。',
+  foxspirit: '星猎铭记：脱落的纱鳞依稀重复锈船的三声鸣笛。',
+  monkeyking: '星猎铭记：废蜂针被安在避雷塔上，还能偶尔接走雨后的余电。',
+  leafninja: '星猎铭记：一片脱落的薄折页带着回程轨的灯号，可为夜航人辨认方向。',
+  charwyvern: '星猎铭记：冷却炉台上掉下一片翅脉，到了傍晚仍留着微暖。',
+  gengarghost: '星猎铭记：旧落点多了一片无声亮斑，可以在暮雾里留作路标。',
+  bullking: '星猎铭记：它留下的旧风鳞随手拨动就会低鸣，校风员用它判断隧道里的压力差。',
+  psychicmew: '星猎铭记：翼镜留下两面完整切片，熟练校准后能同时观测两段过境星光。',
+  strawpirate: '星猎铭记：磨平的旧钢簧躺在空壳里，旁边刻着它搬过的货栈门牌。',
+  reindeerdoc: '星猎铭记：空壳保存了一节石化珊瑚，纹路里标着一整年的潮高。',
+  ggbondpig: '星猎铭记：最大的破碎晶面留着一串足印，沿足印能找到它曾藏食的药草架。',
+  superqiang: '星猎铭记：一块落地的旧甲仍带磁性，挂在驳船板上能吸住遗失的螺钉。',
+  totorospirit: '星猎铭记：一缕脱落的帆脉卡住礁边的小梭，后来被织手收入首批新帆。',
+  sootsprite: '星猎铭记：扫过湿沙还能看见五瓣印记，一列印记沿岸拐了两个细弯。',
+  nofaceghost: '星猎铭记：伞缘掉落的一段纱线挂在锚链上，潮涨潮落时会自己反卷。',
+  calciferflame: '星猎铭记：一片旧炉窗在煤灰里完整冷却，还记得炉腔最亮时的蓝色。',
+  saiyangoku: '星猎铭记：一段断刻度凝成温黄金箔，背面留下了没有人能读懂的第十三格时差。',
+  dragonkoron: '星猎铭记：轨缝里意外留下一段鳗甲。灯照进去时它显示旧航图上漏记的一处回流湾。',
+  ultrahero: '星猎铭记：灯座上残余的一颗磨砂光粒被镶回了新栈桥的起点。',
+  baltanclaw: '星猎铭记：被它裁下的一对冰棱落进温水后，还能维持一整夜的规整切面。',
+  boss: '星猎铭记：炸弹骨王卸下三重王冠后，整片深空都会亮起通往黎明邮局与无尽星海的航标。',
 });
 
 /** getEnemyStarTrophyNote：根据查询条件与状态安全解析并返回目标数据。 */
@@ -930,6 +1430,10 @@ export const SYNERGY_CONSTELLATION_EPIGRAPHS = Object.freeze({
   thunder: '星盘共鸣：天鹰雷霆座 · 急促脉搏引动连环电弧，令漫天暗影在刹那间化为白昼。',
   'bone-storm': '星盘共鸣：猎户飞刃阵 · 满阶锋骨化作漫天旋风，替守夜人劈开最拥挤的星渊。',
   'frost-nova': '星盘共鸣：天鹅冰晶冕 · 霜寒与爆裂交织成连环冰新星，让汹涌怪潮凝成静谧冰花。',
+  'star-lance': '星盘共鸣：人马贯星矢 · 极致穿透与会心金芒合铸螺旋神枪，洞穿整列重甲防线。',
+  'solar-aegis': '星盘共鸣：仙女净界盾 · 磐石体魄与圣盾共鸣，化作荡清弹幕的炽阳领域。',
+  'crimson-lotus': '星盘共鸣：凤凰涅槃莲 · 汲魂与再生交融成不灭红莲，愈战愈盛生生不息。',
+  'galaxy-vortex': '星盘共鸣：仙后漩涡冕 · 广域射程与巨化星弹坍缩成引力星璇，聚拢群敌一举涤荡。',
 });
 
 /** getSynergyConstellationEpigraph：根据查询条件与状态安全解析并返回目标数据。 */
@@ -1132,7 +1636,7 @@ export function getCentennialStarPantheonRank(save = {}) {
 export const EXPEDITION_VANGUARD_RANKS = Object.freeze([
   Object.freeze({ id: 'commander', rank: '百战破晓远征统帅', motto: '远征勋阶：二十轮深空出征且成功迎来破晓，永夜星盘的每一道航标都铭记你的足迹。' }),
   Object.freeze({ id: 'veteran', rank: '星海突围老练先驱', motto: '远征勋阶：历经多轮怪潮淬炼或已突破黎明防线，深空航线愈发游刃有余。' }),
-  Object.freeze({ id: 'ranger', rank: '再活一局巡夜队员', motto: '远征勋阶：已多次重返永夜星盘，每一局带回的骨片都在让下次出征更强。' }),
+  Object.freeze({ id: 'ranger', rank: '快乐biubiubiu巡夜队员', motto: '远征勋阶：已多次重返永夜星盘，每一局带回的骨片都在让下次出征更强。' }),
   Object.freeze({ id: 'rookie', rank: '初踏星盘守夜新锐', motto: '远征勋阶：深空远征刚刚拉响号角，每一次出航都会积累宝贵的实战历练。' }),
 ]);
 
@@ -1453,6 +1957,36 @@ export const ENEMY_DAWN_ORIGIN_STORIES = Object.freeze({
   slime: '睡前身世：鲸落书库墨水瓶里滚出来的一滴星空果冻，圆滚滚的肚子里裹着没写完的标点符号，蹦跳时还会溅起微甜的果味星沫。',
   mage: '睡前身世：借月剧场后台走丢的发条木偶司仪，披着旧丝绒幕布练习抛接彩球，最佩服能看穿它弹道节拍的灵巧舞伴。',
   charger: '睡前身世：钟楼停摆那天溜出来的急脾气发条闹钟，总以为再不冲快一点就会错过明早的日出，绕开它的直线冲锋就能让它喘口气。',
+  sentinel: '睡前身世：原本是黎明邮局金库大门上的黄铜门环卫兵，总把路过的流星当成没登记的访客，敲响它的盾牌就像按响了早安门铃。',
+  wraith: '睡前身世：裁缝铺遗落在夜风里的两弯银月剪刀影，在星云间飞快穿梭只是想把凌乱的夜幕裁成整齐的晨曦窗帘。',
+  prism: '睡前身世：老天文台穹顶下那盏爱转圈的八音盒三棱镜，每逢高阶星潮就会唱着歌把星光拆成彩色糖果抛向四周。',
+  valkyrie: '睡前身世：借月剧场芭蕾八音盒顶端的金翼领舞偶，每逢深空星风起舞就会旋出两片闪亮的羽毛书签。',
+  colossus: '睡前身世：海崖防波堤旁帮老船长搬运石锚的发条石像鬼，怀里揣着三块舍不得放下的幸运鹅卵星石。',
+  leviathan: '睡前身世：鲸落图书馆穹顶画卷里游出来的发光小纸鲸，喜欢吹出圆滚滚的蓝色星泡泡和夜航人捉迷藏。',
+  pikamouse: '睡前身世：第一只雷灯萤从引航员忘在窗台上的试电灯里钻出来，学会了用腹光答复夜班铃。',
+  snowking: '睡前身世：旧冷库的管道结了第一场霜，一枚会响的冰泡脱离管壁，长成了冰铃。',
+  tmallcat: '睡前身世：夜印铺的一页湿航图被风揭起，向窗外一折，便长出两片墨翅。',
+  jddog: '睡前身世：一束退役道岔的校准光撞进废铜管，次日清晨自己滑进了收发轨。',
+  squirturtle: '睡前身世：废弃的量水壶没有被打碎，暖潮涌进壶嘴，长成了一尾会吐泡的小鱼。',
+  foxspirit: '睡前身世：戏棚打烊时余音穿过一片挂起的暗纱，风停以后出现了会扇动的半月轮廓。',
+  monkeyking: '睡前身世：原来是塔顶的一根校准针，春雷打过后钻出一对薄铜翼。',
+  leafninja: '睡前身世：旧气象室裁下的试风纸恰好吹进两股相反的气流，纸角在风中自己折成了翅。',
+  charwyvern: '睡前身世：旧检修梯上挂的提灯裂了缝，两缕热风钻过灯框，长成一对薄翅。',
+  gengarghost: '睡前身世：旧复式气闸第一次照进弱紫探灯时，地面的反光收拢成许多触手。',
+  bullking: '睡前身世：歇班的鼓风井盖漏了半宿余风。守夜人照过去时，井盖已经长成巨鲸的背。',
+  psychicmew: '睡前身世：校镜师忘了把四面废镜收回仓库，四道晨光一聚，便带着镜片飞出了窗。',
+  strawpirate: '睡前身世：港务员卸下一只弹簧垫留在礁石上，第二天一早废壳便在石缝间横着跑。',
+  reindeerdoc: '睡前身世：水门脱落的一截珊瑚搭上一枚陶锥空壳，涨潮时带着壳向上攀了四寸。',
+  ggbondpig: '睡前身世：一滴渗进星砂的枫蜜长出细长触须，捡了最初那粒方糖当壳。',
+  superqiang: '睡前身世：一片陨铁坠进干船坞的螃蟹洞，卷潮来时，洞口探出了两只石棱钳。',
+  totorospirit: '睡前身世：第一张会自己鼓风的旧帆在灰雨里丢了绳结，向上一跃，沿着热流滑进菜市。',
+  sootsprite: '睡前身世：制盐盘里有片糖霜迟迟不化，到第二天翻过盘沿，原来长了五只软足。',
+  nofaceghost: '睡前身世：无人的小码头留着一条没收起的测潮纱，雾涨之后，那条纱已经游到了别的泊位。',
+  calciferflame: '睡前身世：没人再给旧暖轨添燃石，一点没散尽的蓝火却和扣着的铜盆一同爬走了。',
+  saiyangoku: '睡前身世：屋顶的玄铜日晷第一次照到极昼时，一圈刻度脱离台座，浮在山壁投下针影。',
+  dragonkoron: '睡前身世：最早的轨道工从回流沟里捞起一段弯尺，刻度在手里一游，就从窗下滑回了水。',
+  ultrahero: '睡前身世：落潮后留下两枚并排亮起的标位棱镜，它们拆下底座就浮上了雾面。',
+  baltanclaw: '睡前身世：夜里一块走失的浮冰卡住了左岸水门。天一亮，两个冰角扣住了门框开始横走。',
   boss: '睡前身世：汇聚整片长夜未拆焦虑与旧钟摆重锤的守夜骨王，三顶王冠下其实藏着一颗盼望有人替它敲响破晓晨钟的柔软旧芯。',
 });
 
@@ -1654,6 +2188,10 @@ export const SYNERGY_AWAKENING_CHRONICLES = Object.freeze({
   thunder: '觉醒纪事：「小骨在脉冲双星航道高举投骨引落第一道金雷，从此每一次脉搏跳动都会唤来贯穿天幕的雷霆天柱。」',
   'bone-storm': '觉醒纪事：「九喵把宇航背包里的备用骨片一口气抛向星风漩涡，漫天回旋的新月骨镰瞬间织成了密不透风的黄金风暴。」',
   'frost-nova': '觉醒纪事：「夜兔踏过冰火山卫星喷流时带回六棱霜晶，每当寒霜凝结的敌影碎裂，整片深空都会绽放璀璨冰星超新星。」',
+  'star-lance': '觉醒纪事：「狂鲨船长将天狼星棱晶嵌入枪尖，每三轮齐射便有一柄曜金螺旋长枪撕裂长夜直抵彼岸。」',
+  'solar-aegis': '觉醒纪事：「圣铠骨骑把黎明铜钟的余韵封入鸢盾，圣环荡开之时漫天火药弹皆化作温暖晨风。」',
+  'crimson-lotus': '觉醒纪事：「炽翼星皇将温室破晓花种撒入星盘，六瓣红莲随心跳盛放，在激战中绽出永不枯竭的生机。」',
+  'galaxy-vortex': '觉醒纪事：「银河星帝轻旋帝杖在敌阵中央点亮紫金星璇，四散的魔潮与金星皆循引力归于一处。」',
 });
 
 /** getSynergyAwakeningChronicle：根据查询条件与状态安全解析并返回目标数据。 */
@@ -1848,6 +2386,36 @@ export const ENEMY_PEACE_EPILOGUES = Object.freeze({
   slime: '破晓归宿：「海胆星雷收起尖刺化作温室天窗下的储露水晶球，替归先生自动浇灌每一盆晨曦花苞。」',
   mage: '破晓归宿：「摘下兜帽的星咒骨师回到鲸落图书馆当夜班校书员，用星辉魔杖替蓝页整理散落的书签。」',
   charger: '破晓归宿：「不再横冲直撞的重装炸弹当上了黎明邮局的包裹推车员，再沉的越冬礼匣也能稳稳送上山坡。」',
+  sentinel: '破晓归宿：「星铠重盾卫把鎏金塔盾横架在溪流上化作稳稳的晨光小桥，护送早起送信的邮差跨过露水草坡。」',
+  wraith: '破晓归宿：「裂空星镰灵收起双刃当上了花房修枝园丁，三两下就把藤蔓修剪成了迎风微笑的新月拱门。」',
+  prism: '破晓归宿：「棱镜星核兽悬在黎明邮局大厅中央当彩虹吊灯，每天清晨都在地板上投出暖洋洋的七色晨曦。」',
+  valkyrie: '破晓归宿：「星焰羽刃姬立在黎明邮局铜屋顶当镀金风向标，迎着晨风替每一只启程信鸽指引顺风航线。」',
+  colossus: '破晓归宿：「星岩巨像兵蹲在海崖码头当上了稳当的系缆石桩，任凭海浪拍打也稳稳拉住归港小船。」',
+  leviathan: '破晓归宿：「虚空星鲲灵游回鲸落书库的高窗外伴读，每逢孩子们翻开童话书就吐出一串七彩泡泡。」',
+  pikamouse: '破晓归宿：「它们被安置在黎明邮局的檐下，一到交班就替发报机充电。」',
+  snowking: '破晓归宿：「它迁到了花舱的水槽下，为夜间的苗床保留一层薄凉。」',
+  tmallcat: '破晓归宿：「它照看印刷坊的晾纸廊，每晚在手写航图边上扑出一行淡粉脚印。」',
+  jddog: '破晓归宿：「它沿黎明邮局的空中线送首班信，回站后在光槽里停到日落。」',
+  squirturtle: '破晓归宿：「它在育苗室的喷泉试水，清晨先为第一排穗苗吹去叶上的浮尘。」',
+  foxspirit: '破晓归宿：「借月剧场开演前，它用旧回声给后台演员报场。」',
+  monkeyking: '破晓归宿：「铜蜂回塔疏导雨季积电，小蜂能把闪光一路送往断电的栈桥。」',
+  leafninja: '破晓归宿：「它每天飞过水闸与钟楼，用折光在窗上画出一圈当天的风向。」',
+  charwyvern: '破晓归宿：「它沿工坊屋梁巡飞，暖过最先解冻的水管才回到暗处歇息。」',
+  gengarghost: '破晓归宿：「它被转移到港边的反光石墙，回港时触手尖的微光会随脚步亮起。」',
+  bullking: '破晓归宿：「它给锻造铺送来平稳的炉风，天气闷热时也绕集市吹散潮雾。」',
+  psychicmew: '破晓归宿：「它停在观星台夜班桌前，为每组新来的观众折出想找的星点。」',
+  strawpirate: '破晓归宿：「它找到一截报废的停靠梁，白天替回港的渡艇缓冲靠泊。」',
+  reindeerdoc: '破晓归宿：「它负责报花圃的浇水时刻，赤色花蕊一开，下一道水闸就应放水。」',
+  ggbondpig: '破晓归宿：「它帮糖匠在窗台挑选晶种，夕照会透过壳面，在桌上投下粉红斑点。」',
+  superqiang: '破晓归宿：「它把废矿从靠岸灯下移开，再将平整的一面嵌进海崖矮墙。」',
+  totorospirit: '破晓归宿：「它在跨港索道上试风，翅尖压低时渡船便知道该等一班。」',
+  sootsprite: '破晓归宿：「它们在花舱育苗区清走多余的糖砂，土上总能找到一排小星印。」',
+  nofaceghost: '破晓归宿：「它把薄纱铺在桥下当夜间反光帘，让低飞的驿梭顺利辨清桥孔。」',
+  calciferflame: '破晓归宿：「花房的育种台分给它一条暖轨，晚上负责让几盘怕冷的种子发芽。」',
+  saiyangoku: '破晓归宿：「它在港口天台给晨钟校时，冬夜照不到太阳也能储够一班船的引光。」',
+  dragonkoron: '破晓归宿：「它绕行跨港索道，把夜间误入水面的浮标一枚枚推回泊位。」',
+  ultrahero: '破晓归宿：「它在潮汐交界的双航道中间守灯，给两边归队的驿梭留出安全距离。」',
+  baltanclaw: '破晓归宿：「它在冷舱外修齐碎浮冰，做成避风沟，让补给车过桥时挡住风雪。」',
   boss: '破晓归宿：「停摆怀表重新滴答作响后，炸弹骨王坐在海崖钟楼顶层泡起了热麦茶，替每一班早安列车报时。」',
 });
 
@@ -2076,10 +2644,12 @@ export const WAVE_MILESTONE_DISPATCHES = Object.freeze({
   10: '星潮战报：第十波永夜骨王张开深渊双翼亲临星盘，跨越此关即向黎明邮局发回破晓捷报！',
 });
 
-/** getWaveMilestoneDispatch：根据查询条件与状态安全解析并返回目标数据。 */
+/** getWaveMilestoneDispatch：解析波次里程碑战报，第 11 波起输出无限星章远征动态战报。 */
 export function getWaveMilestoneDispatch(wave = 1) {
-  const w = Math.max(1, Math.min(10, Math.floor(Number(wave) || 1)));
-  return WAVE_MILESTONE_DISPATCHES[w] || WAVE_MILESTONE_DISPATCHES[1];
+  const raw = Math.max(1, Math.floor(Number(wave) || 1));
+  if (raw <= 10) return WAVE_MILESTONE_DISPATCHES[raw] || WAVE_MILESTONE_DISPATCHES[1];
+  const chapter = 1 + Math.floor((raw - 1) / 3);
+  return `星潮战报：第 ${raw} 波（第 ${chapter} 星章）深空裂隙全面洞开，王冠精英、高阶棱镜星核与飞升首领携星界圣物同场降临！`;
 }
 
 export const STAR_WAVE_COMMANDER_RANKS = Object.freeze([
@@ -2251,6 +2821,15 @@ export const HERO_SILHOUETTE_MANTRAS = Object.freeze({
   bone: '净界轮廓箴言：深空苍蓝越静谧，小骨脚下的暗绒隔影盘与晨曦暖金王冠便越灼目，哪怕千骑围拢也绝不与冷色星海混同半分。',
   witch: '净界轮廓箴言：冷银星河退居天幕深处，骨巫的晴空玫瑰尖帽与暖金铃环在暗绒底座衬托下宛若破夜炬火，一举一动皆清晰夺目。',
   rogue: '净界轮廓箴言：冰蓝巨行星与深海星旋静悬远方，夜骨的一袭落日绯红披风与曜金冲刺脉冲如流星裁破夜幕，锋芒分毫毕现。',
+  paladin: '净界轮廓箴言：圣铠骨骑的鎏金圣十字重铠与太阳鸢盾在暗绒隔影盘上熠熠生辉，重盾战环如破晓金城般清晰稳固。',
+  corsair: '净界轮廓箴言：狂鲨船长的绯红大氅与金边三角帽迎着深空冷风猎猎飞扬，双铳火光在星盘中央格外醒目。',
+  archon: '净界轮廓箴言：雷霆天尊背后的八阵金雷神鼓与飞仙流绶在夜色中自成日冕，万雷环绕令主角身姿一眼锁定。',
+  seraph: '净界轮廓箴言：炽翼星皇展开六片鎏金圣羽与三重日冕光轮，灿金圣焰将周遭幽暗星潮彻底照亮。',
+  sovereign: '净界轮廓箴言：银河星帝头顶金龙帝冠、双肩游龙星炮金芒流转，帝座光环在万军怪潮中威仪赫赫。',
+  xiyin: '净界轮廓箴言：冬鲸娘·汐音的纯白荷叶女仆围裙、红丝绒领结与灵动蓝鲸尾在暖金星环映衬下清丽夺目。',
+  linxue: '净界轮廓箴言：灵鹿姬·凛雪的冰晶鹿角与薄荷白绒冬装在暖阳底环托举下纤毫毕现，森灵仙姿一眼倾心。',
+  miaoxing: '净界轮廓箴言：灵猫娘·喵星的绯红雪花斗篷、紫粉渐变猫耳与虹彩四芒星在深空星盘上绽放最闪耀的偶像光彩。',
+  yaohua: '净界轮廓箴言：金葵姬·曜华如瀑流金橙发与酒红丝绒金葵礼裙在夜幕中炽烈如阳，尽显破晓女帝华贵气场。',
 });
 
 /** getHeroSilhouetteMantra：根据查询条件与状态安全解析并返回目标数据。 */
@@ -2448,9 +3027,43 @@ export const BESTIARY_PEDESTAL_NOTES = Object.freeze({
   boss: '图鉴转台志 · 炸弹骨王：三阶段王冠与巨型绯红预警环威压十足，紧盯蓄力光圈即可无伤周旋。',
 });
 
-/** getBestiaryPedestalNote：根据查询条件与状态安全解析并返回目标数据。 */
+const EXTENDED_BESTIARY_PEDESTAL_NOTES = Object.freeze({
+  slime: '图鉴转台志 · 海胆地雷：黄铜发条箍配八向红黄警示刺，保持中距火力即可安全排雷。',
+  sentinel: '图鉴转台志 · 星铠重盾卫：鎏金星十字巨盾正面减伤，绕侧或借闪电链与穿透即可瓦解盾墙。',
+  wraith: '图鉴转台志 · 裂空星镰灵：双月紫晶星镰折跃突袭前会绽放寒芒，侧向冲刺即可完美闪避。',
+  prism: '图鉴转台志 · 棱镜星核兽：三环浑天星轨包裹翡翠晶核，穿插扇形星芒弹道缝隙集火核心。',
+  valkyrie: '图鉴转台志 · 星焰羽刃姬：流金四羽振翼升空齐射双弧刃，贴中轴切入即可避开回旋羽锋。',
+  colossus: '图鉴转台志 · 星岩巨像兵：三枚环身星岩盾片可逐层击碎，留意脚下紫金引力脉冲圈。',
+  leviathan: '图鉴转台志 · 虚空星鲲灵：双翼极光星鲲游弋吐出暗潮星泡，环形拉扯即可轻松化解追踪。',
+  pikamouse: '图鉴转台志 · 雷灯萤：认准三节青金腹灯和两片短鞘翼。',
+  snowking: '图鉴转台志 · 霜铃水母：浅蓝六边伞沿和冰白触丝随浮游缓慢舒张。',
+  tmallcat: '图鉴转台志 · 墨彩飞蛾：三角宽翼布有墨斑，翼背从深靛过渡到玫红。',
+  jddog: '图鉴转台志 · 驿星梭：扁菱形金属舟有一对宽尾鳍，沿中轴布着蓝白信号窗。',
+  squirturtle: '图鉴转台志 · 泡泡壶鱼：圆瓷釉腹有白色水位纹，正面圆嘴与侧鳍很容易区分。',
+  foxspirit: '图鉴转台志 · 夜纱蝶：上翅像两弯深紫月牙，翼下纱尾会随飞行轻摆。',
+  monkeyking: '图鉴转台志 · 引雷铜蜂：铜环锁住节状腹甲，细蜂针与青色半透明翼在外侧反光。',
+  leafninja: '图鉴转台志 · 旋光纸鸢：对角剪裁的青白翼面带深色折线，尾部悬一段短缎穗。',
+  charwyvern: '图鉴转台志 · 熔灯蝠：铜红翼膜沿骨线向外分叉，腹下垂一颗橙黄炉灯。',
+  gengarghost: '图鉴转台志 · 幽光海葵：灯盘呈环状，长短不齐的荧紫触手外开，中央留着深色暗核。',
+  bullking: '图鉴转台志 · 鼓风鲸：鼓形背井突出在阔体鲸肩上，尾鳍短宽且有一道亮缘。',
+  psychicmew: '图鉴转台志 · 镜蝶：每侧上下两片镜翼构成菱状轮廓，中缝能看见银紫背光。',
+  strawpirate: '图鉴转台志 · 弹簧寄居蟹：珊瑚色大钳从暖铜卷簧伸出，贝壳盖住半边甲身。',
+  reindeerdoc: '图鉴转台志 · 潮汐花螺：陶红锥壳保有白色螺纹，壳口的米白珊瑚瓣向外张开。',
+  ggbondpig: '图鉴转台志 · 糖晶蜗牛：粉晶螺壳带几块伸出的切面，壳下露出短钝触须。',
+  superqiang: '图鉴转台志 · 陨铁拳蟹：深蓝重甲呈横向六边体，两只陨铁钳表面留着发白的矿缝。',
+  totorospirit: '图鉴转台志 · 风帆鳐：宽三角帆翼带白青筋络，尾线细而向下弯。',
+  sootsprite: '图鉴转台志 · 砂糖海星：五条圆钝软臂呈蜜色，臂尖点着几粒浅粉细晶。',
+  nofaceghost: '图鉴转台志 · 暮纱水母：暗银伞骨接四道烟紫长纱，伞缘反射时可见圆形空腔。',
+  calciferflame: '图鉴转台志 · 炉心蜗牛：厚铜色卷壳有三道铆接缝，圆炉窗露出明亮蓝芯。',
+  saiyangoku: '图鉴转台志 · 曜金日晷：圆盘上有发光刻度，一枚斜着伸出的金针高于盘面。',
+  dragonkoron: '图鉴转台志 · 星轨鳗：长体由青玉般的扁节相连，头背只有一道额光和两列白刻线。',
+  ultrahero: '图鉴转台志 · 双棱灯塔：等高不同的银蓝棱柱由一个光桥连接，底部悬空。',
+  baltanclaw: '图鉴转台志 · 冰钳蟹：钻蓝宽甲有浅色切面，前侧冰钳开口呈不对称的楔形。',
+});
+
+/** getBestiaryPedestalNote：返回怪物图鉴暗曜转台战术注记，覆盖基础与高阶觉醒魔物。 */
 export function getBestiaryPedestalNote(enemyId = 'ghost') {
-  return BESTIARY_PEDESTAL_NOTES[enemyId] || BESTIARY_PEDESTAL_NOTES.ghost;
+  return BESTIARY_PEDESTAL_NOTES[enemyId] || EXTENDED_BESTIARY_PEDESTAL_NOTES[enemyId] || BESTIARY_PEDESTAL_NOTES.ghost;
 }
 
 export const CELESTIAL_NAVIGATOR_RANKS = Object.freeze([
@@ -2549,7 +3162,1728 @@ export function getStormStarlightMarshalRank({ unlockedHeroes = 1, wins = 0, bos
   return STORM_STARLIGHT_MARSHAL_RANKS[3];
 }
 
+// v360.0.0: 八大星域差异化怪物生态与阶梯险度、八大英雄精雕武库、四大战场星界圣物、无限星章飞升首领与动态剧情编年史
+export const BIOME_MONSTER_PROFILES = Object.freeze({
+  sanctuary: Object.freeze({
+    id: 'sanctuary',
+    tier: 1,
+    tierLabel: 'Ⅰ阶 · 初醒净界',
+    lineage: '创世云港巡游群',
+    hpMul: 1.0,
+    dmgMul: 1.0,
+    spdMul: 1.0,
+    xpMul: 1.0,
+    eliteBonus: 0,
+    crestColor: '#ffd878',
+    traitId: 'starlight',
+    traitName: '云港初潮',
+    traitDesc: '弹簧寄居蟹、雷灯萤与霜铃水母最常见，适合在短波次间积累升级',
+    preferredSpecies: Object.freeze(['strawpirate', 'ggbondpig', 'totorospirit', 'sootsprite', 'pikamouse', 'snowking', 'tmallcat', 'jddog']),
+  }),
+  observatory: Object.freeze({
+    id: 'observatory',
+    tier: 2,
+    tierLabel: 'Ⅱ阶 · 银心外环',
+    lineage: '银心浮标巡守群',
+    hpMul: 1.15,
+    dmgMul: 1.1,
+    spdMul: 1.05,
+    xpMul: 1.15,
+    eliteBonus: 0.04,
+    crestColor: '#7ed8ff',
+    traitId: 'aegis',
+    traitName: '银心星幕',
+    traitDesc: '银心精怪韧性较高，双棱灯塔和旋光纸鸢会发射高速直线弹',
+    preferredSpecies: Object.freeze(['ultrahero', 'baltanclaw', 'psychicmew', 'jddog', 'leafninja', 'mage', 'sentinel', 'prism']),
+  }),
+  emerald: Object.freeze({
+    id: 'emerald',
+    tier: 2,
+    tierLabel: 'Ⅱ阶 · 极光灵域',
+    lineage: '极光气帷洄游群',
+    hpMul: 1.18,
+    dmgMul: 1.1,
+    spdMul: 1.06,
+    xpMul: 1.18,
+    eliteBonus: 0.05,
+    crestColor: '#64f0c8',
+    traitId: 'regen',
+    traitName: '极光灵脉',
+    traitDesc: '沐浴极光时缓慢自愈，小心风帆鳐的涡弹与夜纱蝶的追踪弹',
+    preferredSpecies: Object.freeze(['totorospirit', 'sootsprite', 'reindeerdoc', 'foxspirit', 'pikamouse', 'leafninja', 'prism', 'valkyrie']),
+  }),
+  harbor: Object.freeze({
+    id: 'harbor',
+    tier: 2,
+    tierLabel: 'Ⅱ阶 · 暗尘漩涡',
+    lineage: '礁湖暗潮洄游群',
+    hpMul: 1.2,
+    dmgMul: 1.14,
+    spdMul: 1.1,
+    xpMul: 1.2,
+    eliteBonus: 0.06,
+    crestColor: '#6ee0ff',
+    traitId: 'surge',
+    traitName: '暗潮冲浪',
+    traitDesc: '弹簧寄居蟹从近处出击，潮汐花螺和泡泡壶鱼用斜射水弹封路',
+    preferredSpecies: Object.freeze(['strawpirate', 'reindeerdoc', 'squirturtle', 'baltanclaw', 'snowking', 'leviathan', 'wraith']),
+  }),
+  frost: Object.freeze({
+    id: 'frost',
+    tier: 3,
+    tierLabel: 'Ⅲ阶 · 凛冬晶域',
+    lineage: '昴宿冰隙栖息群',
+    hpMul: 1.3,
+    dmgMul: 1.2,
+    spdMul: 1.08,
+    xpMul: 1.28,
+    eliteBonus: 0.08,
+    crestColor: '#9eefff',
+    traitId: 'frost_armor',
+    traitName: '凛霜晶甲',
+    traitDesc: '霜铃水母常后退射出冻缓冰球，双棱灯塔在寒晶巨像身后出弹',
+    preferredSpecies: Object.freeze(['reindeerdoc', 'snowking', 'ultrahero', 'squirturtle', 'sentinel', 'colossus', 'prism']),
+  }),
+  market: Object.freeze({
+    id: 'market',
+    tier: 3,
+    tierLabel: 'Ⅲ阶 · 遗迹星墟',
+    lineage: '遗迹回收栈聚居群',
+    hpMul: 1.34,
+    dmgMul: 1.24,
+    spdMul: 1.14,
+    xpMul: 1.32,
+    eliteBonus: 0.09,
+    crestColor: '#ffc452',
+    traitId: 'clockwork',
+    traitName: '栈道过载',
+    traitDesc: '陨铁拳蟹直冲，墨彩飞蛾和暮纱水母在旧栈道间集群出弹',
+    preferredSpecies: Object.freeze(['ggbondpig', 'superqiang', 'nofaceghost', 'tmallcat', 'monkeyking', 'foxspirit', 'charger', 'valkyrie']),
+  }),
+  forge: Object.freeze({
+    id: 'forge',
+    tier: 4,
+    tierLabel: 'Ⅳ阶 · 炽焰深渊',
+    lineage: '面纱热井巡游群',
+    hpMul: 1.46,
+    dmgMul: 1.32,
+    spdMul: 1.18,
+    xpMul: 1.42,
+    eliteBonus: 0.12,
+    crestColor: '#ff7b38',
+    traitId: 'ember_rage',
+    traitName: '热井升流',
+    traitDesc: '炉心蜗牛与熔灯蝠的火弹会灼烧，曜金日晷与星轨鳗擅长远程压制',
+    preferredSpecies: Object.freeze(['calciferflame', 'saiyangoku', 'dragonkoron', 'charwyvern', 'bullking', 'monkeyking', 'valkyrie']),
+  }),
+  necropolis: Object.freeze({
+    id: 'necropolis',
+    tier: 4,
+    tierLabel: 'Ⅳ阶 · 永夜王庭',
+    lineage: '暗分子潮隙迁行群',
+    hpMul: 1.56,
+    dmgMul: 1.38,
+    spdMul: 1.2,
+    xpMul: 1.5,
+    eliteBonus: 0.15,
+    crestColor: '#e854b8',
+    traitId: 'void_blink',
+    traitName: '潮隙折跃',
+    traitDesc: '冰钳蟹与幽光海葵会换位出弹，镜蝶从四个斜角封路，此域星晶收益最高',
+    preferredSpecies: Object.freeze(['nofaceghost', 'baltanclaw', 'dragonkoron', 'saiyangoku', 'ultrahero', 'gengarghost', 'psychicmew', 'leviathan']),
+  }),
+});
 
+/** getBiomeMonsterProfile：按星域 ID 返回对应的怪物军团血脉、阶梯险度倍率与生态词条配置。 */
+export function getBiomeMonsterProfile(biomeId = 'sanctuary') {
+  return BIOME_MONSTER_PROFILES[biomeId] || BIOME_MONSTER_PROFILES.sanctuary;
+}
 
+export const BIOME_SCENIC_WONDERS = Object.freeze({
+  sanctuary: Object.freeze({ id: 'sanctuary', name: '创世浑天星锚', x: 0, y: -165, color: '#ffd878', accent: '#7ad4ff', motif: 'anchor', summary: '原点双翼日冕星钟与悬浮八角罗盘星，指引守夜航线', storyHook: '创世浑天星锚的黄金钟摆正与你的脉搏同频回响' }),
+  observatory: Object.freeze({ id: 'observatory', name: '银心折光星晷', x: 0, y: -560, color: '#92c8ff', accent: '#ffe494', motif: 'sundial', summary: '三拱哥特星门环抱旋转发条星轮，折射仙女星流', storyHook: '银心折光星晷校准了北天星轨，战技灵力奔涌提速' }),
+  market: Object.freeze({ id: 'market', name: '玫瑰发条天钟', x: 560, y: 0, color: '#ffc266', accent: '#ff7ea8', motif: 'clocktower', summary: '双层黄金齿轮天钟与新月摆锤，催动超新星攻速节拍', storyHook: '玫瑰发条天钟敲响超新星快板，漫天飞弹愈发急促' }),
+  harbor: Object.freeze({ id: 'harbor', name: '礁湖脉冲灯塔', x: 0, y: 560, color: '#6ee2ff', accent: '#ffe694', motif: 'lighthouse', summary: '螺旋星带灯柱托举双翼引航星灯，照破暗尘漩涡', storyHook: '礁湖脉冲灯塔扫开暗尘迷雾，冲刺残影如流风踏浪' }),
+  emerald: Object.freeze({ id: 'emerald', name: '极光生命圣树', x: 640, y: -640, color: '#5ce8d8', accent: '#fff4b8', motif: 'lifetree', summary: '双螺旋极光羽冠与翠玉星铃交织，洒下治愈星露', storyHook: '极光生命圣树的翠玉风铃轻晃，温润星露抚平战伤' }),
+  frost: Object.freeze({ id: 'frost', name: '昴宿七曜冰冠', x: -640, y: -640, color: '#9eeeff', accent: '#ffd878', motif: 'icecrown', summary: '七枚环绕冰晶钟罩与新月霜翼，凝结凛冬寒雾', storyHook: '昴宿七曜冰冠折射湛蓝霜芒，令追击的魔群寸步难行' }),
+  forge: Object.freeze({ id: 'forge', name: '超新星锻铁星炉', x: 640, y: 640, color: '#ffad48', accent: '#fff098', motif: 'starforge', summary: '琥珀日冕熔炉与旋转锻星锤翼，淬炼会心锋芒', storyHook: '超新星锻铁星炉喷薄赤金星火，主武锋芒灼热倍增' }),
+  necropolis: Object.freeze({ id: 'necropolis', name: '永夜双月王座', x: -640, y: 640, color: '#d896ff', accent: '#38e8ff', motif: 'throne', summary: '暗紫哥特双拱门拱卫双月紫晶悬星，镇守暗云王庭', storyHook: '永夜双月王座升起幽紫极光，高危禁域伴随最丰厚星晶' }),
+});
 
+/** getBiomeScenicWonder：按星域 ID 返回该星域的 3D/2D 标志性悬浮场景奇观配置。 */
+export function getBiomeScenicWonder(biomeId = 'sanctuary') {
+  return BIOME_SCENIC_WONDERS[biomeId] || BIOME_SCENIC_WONDERS.sanctuary;
+}
+
+export const CHAPTER_CELESTIAL_PHENOMENA = Object.freeze([
+  Object.freeze({
+    id: 'meteor_shower',
+    name: '破晓流星火雨',
+    color: '#ffd468',
+    accent: '#ff8c42',
+    duration: 14,
+    effect: '天降金色流星火雨轰击敌群并坠落高阶金星',
+    dispatch: '天象奇观「破晓流星火雨」划破天穹，金焰流星正协同轰击怪潮！',
+  }),
+  Object.freeze({
+    id: 'aurora_tide',
+    name: '极光治愈星潮',
+    color: '#64f0c8',
+    accent: '#9ef6ff',
+    duration: 14,
+    effect: '翡翠极光笼罩星盘，持续恢复生命并扩展拾取磁极',
+    dispatch: '天象奇观「极光治愈星潮」漫过星桥，温润极光正源源不断修补星躯！',
+  }),
+  Object.freeze({
+    id: 'chrono_eclipse',
+    name: '双月时空日珥',
+    color: '#7ee8ff',
+    accent: '#d896ff',
+    duration: 14,
+    effect: '双月日珥迟滞全场敌弹 35%，英雄暴击率提升 15%',
+    dispatch: '天象奇观「双月时空日珥」高悬深空，敌方弹幕凝滞且会心星芒暴涨！',
+  }),
+  Object.freeze({
+    id: 'supernova_crest',
+    name: '超新星冕脉冲',
+    color: '#ff86c8',
+    accent: '#ffe694',
+    duration: 14,
+    effect: '日冕脉冲点燃武器流光，攻速与伤害同步提升 18%',
+    dispatch: '天象奇观「超新星冕脉冲」激荡八荒，主武器与战技迸发日冕级威能！',
+  }),
+]);
+
+/** getCelestialPhenomenon：按天象 ID 或无限星章序号返回对应的深空动态天象配置。 */
+export function getCelestialPhenomenon(keyOrIndex = 0) {
+  if (typeof keyOrIndex === 'string') {
+    return CHAPTER_CELESTIAL_PHENOMENA.find((p) => p.id === keyOrIndex) || CHAPTER_CELESTIAL_PHENOMENA[0];
+  }
+  const idx = Math.abs(Math.floor(Number(keyOrIndex) || 0)) % CHAPTER_CELESTIAL_PHENOMENA.length;
+  return CHAPTER_CELESTIAL_PHENOMENA[idx];
+}
+
+export const HERO_ARSENAL_PROFILES = Object.freeze({
+  bone: Object.freeze({ weaponName: '皇家翼骨权杖', projectileLabel: '金翼星骨锤', accentColor: '#ffd878', coreColor: '#fffaf0', trailColor: '#ffb84d' }),
+  witch: Object.freeze({ weaponName: '极光新月魔杖', projectileLabel: '六芒冰星棱弹', accentColor: '#ff85b8', coreColor: '#9ef5e2', trailColor: '#7ed8ff' }),
+  rogue: Object.freeze({ weaponName: '疾风双月晶刃', projectileLabel: '破空新月飞刃', accentColor: '#96f0ff', coreColor: '#ffffff', trailColor: '#ff9f68' }),
+  paladin: Object.freeze({ weaponName: '誓约太阳圣锤', projectileLabel: '鎏金圣十字锤', accentColor: '#ffe28a', coreColor: '#fffdf2', trailColor: '#64f0c8' }),
+  corsair: Object.freeze({ weaponName: '狂鲨双星火铳', projectileLabel: '金箍皇家炮弹', accentColor: '#ff7664', coreColor: '#ffd468', trailColor: '#ff9642' }),
+  archon: Object.freeze({ weaponName: '九霄雷鼓天戟', projectileLabel: '双月紫电雷戟', accentColor: '#ffc854', coreColor: '#8cecff', trailColor: '#7ed8ff' }),
+  seraph: Object.freeze({ weaponName: '炽天六翼圣剑', projectileLabel: '日冕羽翼光剑', accentColor: '#fff098', coreColor: '#ffffff', trailColor: '#ff85b8' }),
+  sovereign: Object.freeze({ weaponName: '万象双龙帝杖', projectileLabel: '破晓金龙星枪', accentColor: '#ffd452', coreColor: '#9ef6ff', trailColor: '#ffe27a' }),
+  xiyin: Object.freeze({ weaponName: '蔚海雪鲸金铃杖', projectileLabel: '冰晶蓝鲸潮汐弹', accentColor: '#56b4ff', coreColor: '#f0fbff', trailColor: '#ff9a76' }),
+  linxue: Object.freeze({ weaponName: '霜林冰角翡翠弓', projectileLabel: '森灵极光冰鹿箭', accentColor: '#64f0c8', coreColor: '#ffffff', trailColor: '#ffd27d' }),
+  miaoxing: Object.freeze({ weaponName: '九喵虹星祈愿球', projectileLabel: '异瞳虹彩四芒星', accentColor: '#c77dff', coreColor: '#ffe27a', trailColor: '#ff8598' }),
+  yaohua: Object.freeze({ weaponName: '炽阳金葵皇权杖', projectileLabel: '曜金向阳烈焰轮', accentColor: '#ffb703', coreColor: '#fff6d6', trailColor: '#e63946' }),
+});
+
+/** getHeroArsenalProfile：返回指定英雄的专属精雕主武器名称、飞弹制式与光效配色。 */
+export function getHeroArsenalProfile(heroId = 'bone') {
+  return HERO_ARSENAL_PROFILES[heroId] || HERO_ARSENAL_PROFILES.bone;
+}
+
+export const HERO_SKILL_AWAKENINGS = Object.freeze({
+  bone: Object.freeze({
+    heroId: 'bone',
+    baseName: '旋风骨锤',
+    awakenedName: '王权破晓圣锤阵',
+    shortLabel: '神技',
+    color: '#ffe27a',
+    summary: '震退清弹扩至 215px，环身齐射 14 枚 4 穿透金翼风暴圣锤',
+  }),
+  witch: Object.freeze({
+    heroId: 'witch',
+    baseName: '极寒冰星阵',
+    awakenedName: '永冬极光星穹阵',
+    shortLabel: '神技',
+    color: '#7efce8',
+    summary: '4.8 秒深冻清弹 + 14 枚冰星弹，并在原地凝结 2.4 秒极寒引力星涡',
+  }),
+  rogue: Object.freeze({
+    heroId: 'rogue',
+    baseName: '幻影千刃舞',
+    awakenedName: '彗尾月影万刃杀',
+    shortLabel: '神技',
+    color: '#88f4ff',
+    summary: '1.35 秒无敌疾射 18 枚月影星刃，并向强敌追射 2 柄 12 穿透破晓贯星枪',
+  }),
+  paladin: Object.freeze({
+    heroId: 'paladin',
+    baseName: '圣域天罚锤',
+    awakenedName: '曜阳誓约不朽城',
+    shortLabel: '神技',
+    color: '#ffe898',
+    summary: '恢复 28% 最大生命、凝结 2 层圣盾并额外爆发炽阳净界圣环波',
+  }),
+  corsair: Object.freeze({
+    heroId: 'corsair',
+    baseName: '皇家舰炮轰炸',
+    awakenedName: '黄金无敌舰队齐射',
+    shortLabel: '神技',
+    color: '#ffb84d',
+    summary: '升级为 10 发重型黄金舰炮齐射、全屏吸星并额外震落 3 颗稀有金星',
+  }),
+  archon: Object.freeze({
+    heroId: 'archon',
+    baseName: '九霄万雷引',
+    awakenedName: '太虚紫霄神雷劫',
+    shortLabel: '神技',
+    color: '#d896ff',
+    summary: '引落 14 道紫霄神雷轰击强敌，并免费唤醒 5 秒九霄雷鼓护驾',
+  }),
+  seraph: Object.freeze({
+    heroId: 'seraph',
+    baseName: '炽天六翼圣裁',
+    awakenedName: '破晓十二翼创世歌',
+    shortLabel: '神技',
+    color: '#fff4a8',
+    summary: '全屏净弹恢复 32% 生命、齐射 20 道圣裁光剑并绽放汲魂红莲脉搏',
+  }),
+  sovereign: Object.freeze({
+    heroId: 'sovereign',
+    baseName: '万象双龙灭世',
+    awakenedName: '诸天万龙归宗引',
+    shortLabel: '神技',
+    color: '#ffd452',
+    summary: '全屏超新星伤害提升 30%、齐射 20 枚帝星神枪并唤醒 6 秒双金龙护驾',
+  }),
+  xiyin: Object.freeze({
+    heroId: 'xiyin',
+    baseName: '雪鲸沧海潮汐',
+    awakenedName: '冥海神鲸永冬涡',
+    shortLabel: '神技',
+    color: '#76d4ff',
+    summary: '深冻全屏清弹并恢复 26% 生命、齐射 20 枚穿浪雪鲸弹并展开极寒引力涡',
+  }),
+  linxue: Object.freeze({
+    heroId: 'linxue',
+    baseName: '霜鹿极光箭雨',
+    awakenedName: '森罗冰角万箭圣域',
+    shortLabel: '神技',
+    color: '#7efce8',
+    summary: '恢复 32% 生命、凝结 2 层圣盾，齐射 22 支极光冰鹿神箭并爆发净界圣环',
+  }),
+  miaoxing: Object.freeze({
+    heroId: 'miaoxing',
+    baseName: '九喵虹星狂欢',
+    awakenedName: '异瞳创世九喵星神祭',
+    shortLabel: '神技',
+    color: '#ff9ebb',
+    summary: '全屏虹星超新星清弹吸星、劈落 18 道异瞳神雷并唤醒 6 秒九霄雷鼓护驾',
+  }),
+  yaohua: Object.freeze({
+    heroId: 'yaohua',
+    baseName: '金葵炽阳盛典',
+    awakenedName: '破晓金葵神帝耀世冕',
+    shortLabel: '神技',
+    color: '#ffd166',
+    summary: '全屏日冕清弹恢复 35% 生命、轰出 24 道金葵曜阳神枪并唤醒 6 秒双金龙护驾',
+  }),
+});
+
+/** getHeroSkillAwakening：返回指定英雄在觉醒任一超武或达到 Lv.12+ 后的神圣主动奥义配置。 */
+export function getHeroSkillAwakening(heroId = 'bone') {
+  return HERO_SKILL_AWAKENINGS[heroId] || HERO_SKILL_AWAKENINGS.bone;
+}
+
+export const ASTRAL_FIELD_RELICS = Object.freeze([
+  Object.freeze({
+    id: 'star_blade',
+    name: '星陨圣剑匣',
+    color: '#ffd468',
+    accent: '#fff6d8',
+    duration: 12,
+    summary: '齐射 12 柄环身破晓星剑，12 秒内武器伤害提升 35% 且穿透 +1',
+    lore: '封存猎户座剑鞘星芒的鎏金圣匣，开启瞬间万剑齐鸣。',
+  }),
+  Object.freeze({
+    id: 'chrono_hourglass',
+    name: '时空星沙漏',
+    color: '#7ee8ff',
+    accent: '#e4fbff',
+    duration: 4.5,
+    summary: '全场魔物深层时空凝滞 4.5 秒，并立即刷新觉醒战技与冲刺冷却',
+    lore: '归先生留在深空驿道的黄铜星沙漏，翻转之间令万千引信屏息。',
+  }),
+  Object.freeze({
+    id: 'aurora_plume',
+    name: '极光灵羽',
+    color: '#64f0c8',
+    accent: '#e2fff6',
+    duration: 12,
+    summary: '12 秒内移速提升 28%、暴击率提升 22%，并环绕极光羽翼护体',
+    lore: '黎明信使掠过船底星帷时飘落的流光圣羽，踏风而行百邪不侵。',
+  }),
+  Object.freeze({
+    id: 'nova_chalice',
+    name: '超新星圣杯',
+    color: '#ff86c8',
+    accent: '#ffe8f5',
+    duration: 0,
+    summary: '立即恢复 35% 最大生命、凝结 2 层星辉圣盾并爆发清弹超新星',
+    lore: '盛满玫瑰星云晨露的黄金圣爵，饮下即绽放净界曙光。',
+  }),
+  Object.freeze({
+    id: 'thunder_drum',
+    name: '九霄雷鼓匣',
+    color: '#b892ff',
+    accent: '#ffe898',
+    duration: 12,
+    summary: '召唤 4 面环身紫金雷鼓持续 12 秒，自动轰击周围强敌并麻痹减速',
+    lore: '镌刻九霄云雷阵纹的紫金战鼓，鼓槌起落间万雷护主。',
+  }),
+  Object.freeze({
+    id: 'dragon_seal',
+    name: '万象龙魂玺',
+    color: '#ff9f43',
+    accent: '#9ef6ff',
+    duration: 12,
+    summary: '双金龙盘旋护驾 12 秒，自动吐息追踪龙焰并提供 20% 伤害减免',
+    lore: '镇守银河帝座的赤金龙玺，解封之时双龙吟啸涤荡群魔。',
+  }),
+]);
+
+/** getAstralFieldRelic：按圣物 ID 查询战场星界圣物的完整属性与图鉴说明。 */
+export function getAstralFieldRelic(relicId = 'star_blade') {
+  return ASTRAL_FIELD_RELICS.find((r) => r.id === relicId) || ASTRAL_FIELD_RELICS[0];
+}
+
+export const ASTRAL_RELIC_RESONANCES = Object.freeze([
+  Object.freeze({
+    id: 'imperial_armory',
+    name: '天剑龙皇脉',
+    color: '#ffd468',
+    accent: '#ff9f43',
+    relicIds: Object.freeze(['star_blade', 'dragon_seal']),
+    pairLabel: '星陨圣剑匣 + 万象龙魂玺',
+    tier1Chapter: 4,
+    tier1Name: '龙剑同辉',
+    tier1Short: '龙剑Ⅰ阶',
+    tier1Summary: '第 4+ 星章激活：主武伤害 +18%、穿透 +1，圣剑与龙魂持续时间延至 16 秒',
+    tier2Chapter: 5,
+    tier2Charges: 3,
+    tier2Name: '破晓天帝神兵印',
+    tier2Short: '天帝神兵Ⅱ阶',
+    tier2Summary: '第 5+ 星章满 3 点：主武伤害升至 +32%，每 2.6 秒自动追射 2 道赤金帝龙剑气',
+  }),
+  Object.freeze({
+    id: 'chrono_tempest',
+    name: '雷霆时律脉',
+    color: '#7ee8ff',
+    accent: '#b892ff',
+    relicIds: Object.freeze(['chrono_hourglass', 'thunder_drum']),
+    pairLabel: '时空星沙漏 + 九霄雷鼓匣',
+    tier1Chapter: 4,
+    tier1Name: '时雷交响',
+    tier1Short: '时雷Ⅰ阶',
+    tier1Summary: '第 4+ 星章激活：战技与冲刺冷却提速 22%，击杀减冷却升至 0.42 秒，雷鼓延至 16 秒',
+    tier2Chapter: 5,
+    tier2Charges: 3,
+    tier2Name: '太虚永劫神雷钟',
+    tier2Short: '太虚神钟Ⅱ阶',
+    tier2Summary: '第 5+ 星章满 3 点：攻速提升 18%，每 3.2 秒敲响神雷钟劈落 4 道时空麻痹紫电',
+  }),
+  Object.freeze({
+    id: 'aurora_sanctuary',
+    name: '极光圣爵脉',
+    color: '#64f0c8',
+    accent: '#ff86c8',
+    relicIds: Object.freeze(['aurora_plume', 'nova_chalice']),
+    pairLabel: '极光灵羽 + 超新星圣杯',
+    tier1Chapter: 4,
+    tier1Name: '羽爵圣咏',
+    tier1Short: '羽爵Ⅰ阶',
+    tier1Summary: '第 4+ 星章激活：移速 +14%、暴击率 +12%、常驻 12% 减伤，灵羽延至 16 秒',
+    tier2Chapter: 6,
+    tier2Charges: 3,
+    tier2Name: '创世涅槃不朽冕',
+    tier2Short: '涅槃圣冕Ⅱ阶',
+    tier2Summary: '第 6+ 星章满 3 点：减伤升至 20%，每 5.5 秒绽放创世甘露回血清弹并周期凝盾',
+  }),
+]);
+
+export const ASTRAL_PANTHEON_APEX = Object.freeze({
+  id: 'genesis_pantheon',
+  name: '诸天星神万象冕',
+  shortTag: '万神终极星冕',
+  color: '#ffe278',
+  accent: '#9ef6ff',
+  minChapter: 6,
+  requirementLabel: '第 6+ 星章 · 三大遗物共鸣脉全部点亮',
+  summary: '全伤害额外乘算 ×1.24、暴击倍率 +0.35，并展开诸天星神三环万象神冕',
+});
+
+/** evaluateRelicResonanceTree：根据本局圣物收集账本与当前星章（第 4+ 高阶星章专属）计算三大星神遗物共鸣脉与万神终极星冕状态。 */
+export function evaluateRelicResonanceTree(relicVault = {}, chapter = 1) {
+  const ch = Math.max(1, Math.floor(Number(chapter) || 1));
+  const vault = relicVault || {};
+  const branches = {
+    imperial_armory: 0,
+    chrono_tempest: 0,
+    aurora_sanctuary: 0,
+  };
+  const charges = {
+    imperial_armory: 0,
+    chrono_tempest: 0,
+    aurora_sanctuary: 0,
+  };
+  const activeNodes = [];
+
+  for (const spec of ASTRAL_RELIC_RESONANCES) {
+    const [aId, bId] = spec.relicIds;
+    const countA = Math.max(0, Number(vault[aId]) || 0);
+    const countB = Math.max(0, Number(vault[bId]) || 0);
+    const branchCharges = countA + countB;
+    charges[spec.id] = branchCharges;
+    let tier = 0;
+    if (ch >= (spec.tier1Chapter || 4) && countA >= 1 && countB >= 1) {
+      tier = ch >= spec.tier2Chapter && branchCharges >= spec.tier2Charges ? 2 : 1;
+    }
+    branches[spec.id] = tier;
+    if (tier > 0) {
+      activeNodes.push({
+        id: spec.id,
+        name: spec.name,
+        tier,
+        tierName: tier === 2 ? spec.tier2Name : spec.tier1Name,
+        shortTag: tier === 2 ? spec.tier2Short : spec.tier1Short,
+        color: spec.color,
+        accent: spec.accent,
+        summary: tier === 2 ? spec.tier2Summary : spec.tier1Summary,
+      });
+    }
+  }
+
+  const pantheon = ch >= ASTRAL_PANTHEON_APEX.minChapter
+    && branches.imperial_armory >= 1
+    && branches.chrono_tempest >= 1
+    && branches.aurora_sanctuary >= 1;
+
+  if (pantheon) {
+    activeNodes.unshift({
+      id: ASTRAL_PANTHEON_APEX.id,
+      name: ASTRAL_PANTHEON_APEX.name,
+      tier: 3,
+      tierName: ASTRAL_PANTHEON_APEX.name,
+      shortTag: ASTRAL_PANTHEON_APEX.shortTag,
+      color: ASTRAL_PANTHEON_APEX.color,
+      accent: ASTRAL_PANTHEON_APEX.accent,
+      summary: ASTRAL_PANTHEON_APEX.summary,
+    });
+  }
+
+  const totalTier = branches.imperial_armory
+    + branches.chrono_tempest
+    + branches.aurora_sanctuary
+    + (pantheon ? 2 : 0);
+
+  return {
+    chapter: ch,
+    branches,
+    charges,
+    pantheon,
+    totalTier,
+    activeNodes,
+  };
+}
+
+export const ASTRAL_COVENANT_TRIALS = Object.freeze([
+  Object.freeze({
+    id: 'crimson_hunt',
+    name: '血月猎魂契约',
+    shortTag: '血月猎魂',
+    color: '#ff5e78',
+    accent: '#ffd468',
+    duration: 14,
+    riskText: '14 秒试炼期内魔潮刷新提速 35% 且敌群移速 +16%',
+    rewardText: '圆满后永久提升全武器伤害 +16%（可叠 3 层）、获 +18 骨片并降临 1 枚星界圣物',
+  }),
+  Object.freeze({
+    id: 'eclipse_aegis',
+    name: '蚀日坚守契约',
+    shortTag: '蚀日坚守',
+    color: '#ffd452',
+    accent: '#64f0c8',
+    duration: 14,
+    riskText: '14 秒试炼期内立即召唤 3 名王冠精锐且周期降下蚀日烈焰圈',
+    rewardText: '圆满后永久提升最大生命 +26、恢复 30% 生命、凝结 2 层圣盾并令三大遗物共鸣脉各 +1 点',
+  }),
+  Object.freeze({
+    id: 'void_singularity',
+    name: '虚空奇点契约',
+    shortTag: '虚空奇点',
+    color: '#b892ff',
+    accent: '#7ee8ff',
+    duration: 14,
+    riskText: '14 秒试炼期内敌方飞弹航速提升 18%',
+    rewardText: '圆满后永久提升暴击率 +8% 与攻速 +12%（可叠 3 层），并引爆清屏超新星吸纳全屏金星',
+  }),
+]);
+
+/** getAstralCovenantTrial：按契约 ID 返回第 4+ 高阶星章深空奇遇星门契约的风险试炼与永久祝福配置。 */
+export function getAstralCovenantTrial(covenantId = 'crimson_hunt') {
+  return ASTRAL_COVENANT_TRIALS.find((c) => c.id === covenantId) || ASTRAL_COVENANT_TRIALS[0];
+}
+
+export const INFINITE_BOSS_LINEAGES = Object.freeze([
+  Object.freeze({
+    id: 'dragon_emperor',
+    name: '星渊煌龙骨帝',
+    title: '曜金龙冕深渊帝君',
+    color: '#ff9f43',
+    accent: '#ffe694',
+    mechanicId: 'dragon_pillars',
+    mechanicName: '煌龙裂界火柱',
+    counterTip: '留意脚下三座赤金龙纹预警阵，趁炎柱喷发前穿出三角阵眼并躲避四溅龙焰。',
+    note: '召唤三座煌龙裂界火柱封锁走位，并驾驭双环螺旋龙息弹幕的远古龙骸帝君。',
+  }),
+  Object.freeze({
+    id: 'nova_arbiter',
+    name: '超新星裁决者',
+    title: '浑天日冕审判统领',
+    color: '#52b8ff',
+    accent: '#d6f5ff',
+    mechanicId: 'arbiter_cross',
+    mechanicName: '十字裁决星芒阵',
+    counterTip: '四向冰蓝瞄准线亮起后将化作顺时针旋转的十字星束，顺向绕圈或冲刺过线即可无伤破阵。',
+    note: '背负三道浑天裁决星轮，展开旋转十字裁决光束封锁星盘的审判统领。',
+  }),
+  Object.freeze({
+    id: 'void_sovereign',
+    name: '万象虚空主宰',
+    title: '暗云双镰裂界魔王',
+    color: '#e854b8',
+    accent: '#ffd6f5',
+    mechanicId: 'void_rift',
+    mechanicName: '蚀月折跃裂隙',
+    counterTip: '远离暗紫虚空裂隙引力中心，提防主宰折跃现身瞬间挥出的八向回旋紫晶镰刃。',
+    note: '撕开暗紫虚空引力裂隙牵引猎物，随后折跃突袭并齐射回旋镰刃的裂界魔王。',
+  }),
+  Object.freeze({
+    id: 'dawn_celestial',
+    name: '破晓神罚天尊',
+    title: '六翼蚀日终焉圣骸',
+    color: '#5ce8c2',
+    accent: '#fff4b8',
+    mechanicId: 'celestial_orbs',
+    mechanicName: '神罚护法星核阵',
+    counterTip: '优先击碎环绕天尊的 3 枚护法日冕星核，全部击破即可剥离减伤护幕并触发天尊破防易伤！',
+    note: '召唤 3 枚可击破的护法日冕星核结成减伤神幕，立于无尽星渊顶点的六翼天尊。',
+  }),
+]);
+
+/** getInfiniteBossProfile：根据无限首领阶数（1..∞）返回首领名号、配色、专属技能机制与破阵要诀。 */
+export function getInfiniteBossProfile(stage = 1) {
+  const st = Math.max(1, Math.floor(Number(stage) || 1));
+  if (st === 1) {
+    return { stage: 1, lineageId: 'crypt_warden', name: '提灯守墓人', title: '雾港铁笼巡夜领主', color: '#ff5c77', accent: '#ffd468', mechanicId: 'radial_lantern', mechanicName: '铁笼星火环', counterTip: '观察脚下红色蓄力圈，趁环形炸弹扩散间隙斜向穿插。' };
+  }
+  if (st === 2) {
+    return { stage: 2, lineageId: 'blight_knight', name: '腐败骑士', title: '双月重戟旧卫统领', color: '#ff4757', accent: '#ffe28a', mechanicId: 'halberd_volley', mechanicName: '重戟火药齐射', counterTip: '保持中远距离环绕拉扯，用冲刺无敌帧越过密集弹幕。' };
+  }
+  if (st === 3) {
+    return { stage: 3, lineageId: 'night_king', name: '永夜骨王', title: '蚀日五芒终局魔王', color: '#ffbe4d', accent: '#fff0a8', mechanicId: 'eclipse_crown', mechanicName: '永夜蚀日弹幕', counterTip: '紧盯五芒晶冠蓄力红光，击破它即可点亮破晓勋章并开启无尽星门！' };
+  }
+  const cycle = INFINITE_BOSS_LINEAGES[(st - 4) % INFINITE_BOSS_LINEAGES.length];
+  const tierRoman = st - 3;
+  return {
+    stage: st,
+    lineageId: cycle.id,
+    name: tierRoman > 4 ? `${cycle.name}·第${tierRoman}冕` : cycle.name,
+    title: cycle.title,
+    color: cycle.color,
+    accent: cycle.accent,
+    mechanicId: cycle.mechanicId,
+    mechanicName: cycle.mechanicName,
+    counterTip: cycle.counterTip,
+    note: cycle.note,
+  };
+}
+
+const INFINITE_CHAPTER_CHRONICLES = Object.freeze([
+  Object.freeze({ title: '第 1 星章 · 猎户微光启航', line: '黎明邮局点亮原点罗盘，未寄出的梦化作满天晨星伴你启程。' }),
+  Object.freeze({ title: '第 2 星章 · 银心塔盾列阵', line: '远方星桥浮现鎏金重盾卫与圣坛光柱，侧翼拉扯正是破阵良机。' }),
+  Object.freeze({ title: '第 3 星章 · 双月裂空暗潮', line: '暗分子云吹来凛冽星风，双月星镰灵自虚空折跃试探你的锋芒。' }),
+  Object.freeze({ title: '第 4 星章 · 破晓彼岸新纪元', line: '第一缕破晓金光已送达邮局！深空星门全面洞开，浑天棱镜与星界圣物正等待真正的远征者。' }),
+  Object.freeze({ title: '第 5 星章 · 炽翼与寒晶交响', line: '星焰羽刃姬与昴宿寒晶巨像陆续苏醒，天象奇观在天幕洒下璀璨星辉。' }),
+  Object.freeze({ title: '第 6 星章 · 超新星炉膛狂歌', line: '面纱星云的炽热余烬点燃战意，九霄雷鼓与龙魂圣玺在星渊回响。' }),
+  Object.freeze({ title: '第 7 星章 · 虚空星鲲巡游记', line: '极光星鲲自马头暗云深处浮现，八大星域奇观地标齐齐点亮远航灯火。' }),
+  Object.freeze({ title: '第 8 星章 · 永恒黎明无尽航路', line: '阿拾与拾光的信鸽飞越群星之巅——只要守夜人未曾倒下，传奇便永无止境！' }),
+]);
+
+/** getInfiniteStageNarrative：结合无限星章、当前星域地标、活跃天象与出战英雄生成持续演进的新剧情播报。 */
+export function getInfiniteStageNarrative(chapter = 1, biomeId = 'sanctuary', characterId = 'bone', phenomenonId = '') {
+  const ch = Math.max(1, Math.floor(Number(chapter) || 1));
+  const hero = CHARACTERS.find((c) => c.id === characterId) || CHARACTERS[0];
+  const biomeProfile = getBiomeMonsterProfile(biomeId);
+  const wonder = getBiomeScenicWonder(biomeId);
+  const phenom = phenomenonId ? getCelestialPhenomenon(phenomenonId) : null;
+  const phenomClause = phenom ? `天幕正逢「${phenom.name}」，` : '';
+  if (ch <= INFINITE_CHAPTER_CHRONICLES.length) {
+    const base = INFINITE_CHAPTER_CHRONICLES[ch - 1];
+    return {
+      chapter: ch,
+      wonderName: wonder.name,
+      title: base.title,
+      line: `${hero.name}行至「${wonder.name}」（${biomeProfile.tierLabel}）——${phenomClause}${base.line}`,
+    };
+  }
+  const themes = ['星河圣歌', '极昼远征', '万象破界', '天穹巡礼', '神话再临', '星海不朽', '星鲲破浪', '天钟长鸣'];
+  const actions = [
+    `${phenomClause}${wonder.storyHook}，坠落的六大星界圣物愈发璀璨。`,
+    `${hero.name}的神装星冕已与「${wonder.name}」完全同频，哪怕羽刃姬与星岩巨像倾巢而出亦难挡锋芒。`,
+    `黎明邮局收到了来自第 ${ch} 星章的远航捷报，${wonder.name}正向未知的深空彼岸投射晨光！`,
+    `${phenomClause}「${biomeProfile.lineage}」唤醒了远古虚空星鲲与王冠精英，高险度星潮化作漫天金色星雨。`,
+  ];
+  const theme = themes[(ch - 1) % themes.length];
+  const line = actions[(ch - 1) % actions.length];
+  return {
+    chapter: ch,
+    wonderName: wonder.name,
+    title: `第 ${ch} 星章 · ${theme}（${biomeProfile.tierLabel}）`,
+    line,
+  };
+}
+
+/** getInfiniteBossNarrative：为第 1..∞ 阶首领降临或击破生成专属剧情演出台词。 */
+export function getInfiniteBossNarrative(stage = 1, event = 'spawn') {
+  const profile = getInfiniteBossProfile(stage);
+  if (event === 'defeat') {
+    if (profile.stage === 3) {
+      return `破晓里程碑达成！「${profile.name}」冠冕碎裂化作晨光，无尽星门已为你敞开——冒险继续！`;
+    }
+    return `第 ${profile.stage} 阶首领「${profile.name}」伏首，星界圣物与跃迁极光已降临战场！`;
+  }
+  if (profile.stage >= 4 && profile.mechanicName) {
+    return `第 ${profile.stage} 阶首领「${profile.name}」携专属绝技「${profile.mechanicName}」降临——${profile.counterTip}`;
+  }
+  return `第 ${profile.stage} 阶首领「${profile.name}」（${profile.title}）撕裂星幕降临，小心蓄力红圈！`;
+}
+
+export const ELEMENT_DAMAGE_PROFILES = Object.freeze({
+  thunder: Object.freeze({ id: 'thunder', icon: 'ϟ', name: '雷电伤害', shortTag: 'ϟ 雷电感电', color: '#ffd93b', ringColor: '#fef08a', effectDesc: '触发跳跃电弧并施加感电微麻痹' }),
+  water: Object.freeze({ id: 'water', icon: '◈', name: '水系伤害', shortTag: '◈ 潮汐水系', color: '#2ec4f1', ringColor: '#bae6fd', effectDesc: '激起潮汐水浪溅射并施加湿身缓速与推浪' }),
+  frost: Object.freeze({ id: 'frost', icon: '❖', name: '冰霜伤害', shortTag: '❖ 极寒冰霜', color: '#7ee8ff', ringColor: '#e0f2fe', effectDesc: '凝结六棱霜晶并施加寒霜冻缓' }),
+  flame: Object.freeze({ id: 'flame', icon: '✹', name: '烈焰伤害', shortTag: '✹ 烈焰灼烧', color: '#ff6b2b', ringColor: '#fed7aa', effectDesc: '引燃高温火苗造成持续灼烧伤害' }),
+  ki_beam: Object.freeze({ id: 'ki_beam', icon: '◎', name: '气功光波', shortTag: '◎ 气功光束', color: '#38bdf8', ringColor: '#e0f2fe', effectDesc: '高能压缩气功或十字光线破空冲击震退' }),
+  wind_nature: Object.freeze({ id: 'wind_nature', icon: '≋', name: '疾风森灵', shortTag: '≋ 旋风森灵', color: '#34d399', ringColor: '#bbf7d0', effectDesc: '卷起翠叶飓风刃造成旋风吹拂位移' }),
+  psychic_shadow: Object.freeze({ id: 'psychic_shadow', icon: '◉', name: '超能暗影', shortTag: '◉ 超能暗影', color: '#c77dff', ringColor: '#f3e8ff', effectDesc: '释放精神强念或幽冥暗影造成念力牵引' }),
+  impact: Object.freeze({ id: 'impact', icon: '⬡', name: '武装重击', shortTag: '⬡ 武装重击', color: '#fb7185', ringColor: '#fecdd3', effectDesc: '重拳或巨锤猛击震出物理冲击波' }),
+  whimsy_burst: Object.freeze({ id: 'whimsy_burst', icon: '✦', name: '奇趣爆弹', shortTag: '✦ 彩星爆弹', color: '#ff66a3', ringColor: '#fbcfe8', effectDesc: '绽放十字彩星礼花与回旋糖弹冲击' }),
+});
+
+const heroByIdMap = new Map(CHARACTERS.map((h) => [h.id, h]));
+const enemyByIdMap = new Map(ENEMIES.map((e) => [e.id, e]));
+
+/** getElementDamageProfile：根据元素类型 ID 返回对应的元素伤害视觉配色、几何徽记与状态机制配置。 */
+export function getElementDamageProfile(elementId = 'impact') {
+  return ELEMENT_DAMAGE_PROFILES[elementId] || ELEMENT_DAMAGE_PROFILES.impact;
+}
+
+/** getHeroElementProfile：返回指定英雄绑定的元素伤害档案与专属技能招式名。 */
+export function getHeroElementProfile(heroId = 'bone') {
+  const hero = heroByIdMap.get(heroId) || CHARACTERS[0];
+  const base = getElementDamageProfile(hero?.element || 'impact');
+  return { ...base, attackSkill: hero?.attackSkill || hero?.skillName || base.name };
+}
+
+/** getEnemyElementProfile：返回指定怪物绑定的元素伤害档案与招牌攻击招式名。 */
+export function getEnemyElementProfile(enemyId = 'ghost') {
+  const enemy = enemyByIdMap.get(enemyId) || ENEMIES[0];
+  const base = getElementDamageProfile(enemy?.element || 'impact');
+  return { ...base, attackSkill: enemy?.attackSkill || base.name };
+}
+
+export const ELEMENTAL_SYMPHONY_REACTIONS = Object.freeze([
+  Object.freeze({
+    id: 'electro_surge',
+    name: '感电雷潮',
+    formulaLabel: '潮汐水系 + 雷电感电',
+    glyph: 'ϟ',
+    color: '#67e8f9',
+    accent: '#fde047',
+    radius: 155,
+    damageMul: 0.58,
+    summary: '湿身与雷电交汇引爆跨步电浆潮，向周围最多 4 名敌人跳跃传导 58% 连锁雷水伤害并延长麻痹。',
+  }),
+  Object.freeze({
+    id: 'melt_vapor',
+    name: '融星汽爆',
+    formulaLabel: '烈焰灼烧 + 极寒冰霜 / 潮汐水系',
+    glyph: '✹',
+    color: '#ff9254',
+    accent: '#7ee8ff',
+    radius: 115,
+    damageMul: 0.65,
+    summary: '高温烈焰与冰水碰撞瞬间汽化爆破，追加 65% 融星高额伤害并炸开蒸汽环清空近处普通敌弹。',
+  }),
+  Object.freeze({
+    id: 'shatter_prism',
+    name: '破冰碎晶',
+    formulaLabel: '极寒冰霜 + 武装重击 / 气功光波',
+    glyph: '❖',
+    color: '#9eefff',
+    accent: '#fda4af',
+    radius: 120,
+    damageMul: 0.52,
+    summary: '寒霜脆化目标遭重锤或气功轰击触发破冰，追加 52% 破冰暴伤并向四周迸射 6 枚穿透冰棱飞针。',
+  }),
+  Object.freeze({
+    id: 'firestorm_cyclone',
+    name: '烈焰风漩',
+    formulaLabel: '烈焰灼烧 + 疾风森灵',
+    glyph: '≋',
+    color: '#ff7849',
+    accent: '#34d399',
+    radius: 130,
+    damageMul: 0.46,
+    summary: '旋风卷入火种化作扩散火旋风，将灼烧印记扩散至周围群敌并附加气旋震退。',
+  }),
+  Object.freeze({
+    id: 'overload_plasma',
+    name: '超载爆轰',
+    formulaLabel: '烈焰灼烧 + 雷电感电 / 奇趣爆弹',
+    glyph: '✦',
+    color: '#fb7185',
+    accent: '#ffd93b',
+    radius: 125,
+    damageMul: 0.55,
+    summary: '雷火激撞触发超载等离子爆破，对范围敌群造成 55% 高热爆伤与强力击退。',
+  }),
+  Object.freeze({
+    id: 'astral_collapse',
+    name: '星渊坍缩',
+    formulaLabel: '超能暗影 + 任一元素附着',
+    glyph: '◉',
+    color: '#c77dff',
+    accent: '#7dd3fc',
+    radius: 135,
+    damageMul: 0.48,
+    summary: '引力奇点引爆目标元素印记，将周围敌群聚拢坍缩并施加 3.2 秒 +22% 破甲易伤。',
+  }),
+]);
+
+const reactionByIdMap = new Map(ELEMENTAL_SYMPHONY_REACTIONS.map((item) => [item.id, item]));
+
+/** getElementalSymphonyReaction：按反应 ID 获取元素交响复合反应配置。 */
+export function getElementalSymphonyReaction(reactionId = 'electro_surge') {
+  return reactionByIdMap.get(reactionId) || ELEMENTAL_SYMPHONY_REACTIONS[0];
+}
+
+/** resolveElementalReaction：根据目标当前身上的元素附着计时与新命中的元素类型，判定触发的跨系元素复合反应。 */
+export function resolveElementalReaction(target = {}, incomingElement = '') {
+  if (!target || !incomingElement) return null;
+  const hasWater = (target.drenchedTimer || 0) > 0.05;
+  const hasFrost = (target.chillTimer || 0) > 0.05 || (target.slow || 0) > 0.25;
+  const hasThunder = (target.shockTimer || 0) > 0.05;
+  const hasFlame = (target.burnTimer || 0) > 0.05;
+  const hasAnyAura = hasWater || hasFrost || hasThunder || hasFlame;
+
+  if (incomingElement === 'psychic_shadow' && hasAnyAura) return reactionByIdMap.get('astral_collapse');
+  if ((incomingElement === 'thunder' && hasWater) || (incomingElement === 'water' && hasThunder)) {
+    return reactionByIdMap.get('electro_surge');
+  }
+  if ((incomingElement === 'flame' && (hasFrost || hasWater)) || ((incomingElement === 'frost' || incomingElement === 'water') && hasFlame)) {
+    return reactionByIdMap.get('melt_vapor');
+  }
+  if ((incomingElement === 'impact' || incomingElement === 'ki_beam') && hasFrost) {
+    return reactionByIdMap.get('shatter_prism');
+  }
+  if ((incomingElement === 'wind_nature' && hasFlame) || (incomingElement === 'flame' && (target.windMarkTimer || 0) > 0.05)) {
+    return reactionByIdMap.get('firestorm_cyclone');
+  }
+  if ((incomingElement === 'thunder' || incomingElement === 'whimsy_burst') && hasFlame) {
+    return reactionByIdMap.get('overload_plasma');
+  }
+  if (incomingElement === 'flame' && hasThunder) {
+    return reactionByIdMap.get('overload_plasma');
+  }
+  return null;
+}
+
+export const HYPER_WEAPON_DUETS = Object.freeze([
+  Object.freeze({
+    id: 'tempest_judgment',
+    name: '天雷破晓圣裁',
+    shortTag: '天雷破晓',
+    pair: Object.freeze(['lightning', 'lance']),
+    pairLabel: '雷霆共鸣 + 破晓贯星枪',
+    glyph: 'ϟ',
+    color: '#ffe066',
+    accent: '#7ee8ff',
+    cooldown: 3.0,
+    summary: '全武器暴击伤害 +24%，每 3.0 秒自动锁定强敌轰落天雷贯星圣枪并炸裂 4 道交叉感电电弧。',
+  }),
+  Object.freeze({
+    id: 'frostfire_eclipse',
+    name: '冰火涅槃星冕',
+    shortTag: '冰火涅槃',
+    pair: Object.freeze(['frost', 'crimson']),
+    pairLabel: '极寒星爆 + 涅槃红莲域',
+    glyph: '✹',
+    color: '#ff7aa2',
+    accent: '#8ef8ff',
+    cooldown: 2.2,
+    summary: '红莲脉搏同时施加极寒与烈焰印记并引爆融星汽爆，每次触发元素交响反应额外恢复 1.2 点生命。',
+  }),
+  Object.freeze({
+    id: 'celestial_bastion',
+    name: '曜阳星环壁垒',
+    shortTag: '曜阳壁垒',
+    pair: Object.freeze(['orbit', 'aegis']),
+    pairLabel: '灵魂星环 + 炽阳圣盾域',
+    glyph: '⬡',
+    color: '#64f0c8',
+    accent: '#ffd86b',
+    cooldown: 3.4,
+    summary: '护身星灵转速提升 45% 并附加烈阳灼烧，圣盾上限提升至 6 层，净界圣环波冷却缩短 25%。',
+  }),
+  Object.freeze({
+    id: 'abyssal_maelstrom',
+    name: '归墟万刃星涡',
+    shortTag: '归墟星涡',
+    pair: Object.freeze(['bone', 'galaxy']),
+    pairLabel: '白骨风暴 + 星河引力涡',
+    glyph: '◉',
+    color: '#c084fc',
+    accent: '#ffd452',
+    cooldown: 3.8,
+    summary: '黑洞引力涡范围扩大 28%，持续向四周旋射 8 枚穿透风暴飞刃并在坍缩时触发星渊破甲坍缩。',
+  }),
+]);
+
+/** evaluateHyperWeaponDuets：根据本局已觉醒的八曜超武集合判定已激活的双超武合璧终极形态。 */
+export function evaluateHyperWeaponDuets(evolutions) {
+  const hasEvo = (key) => Boolean(evolutions && (typeof evolutions.has === 'function' ? evolutions.has(key) : evolutions[key]));
+  const active = [];
+  const activeMap = {};
+  for (const duet of HYPER_WEAPON_DUETS) {
+    if (duet.pair.every((k) => hasEvo(k))) {
+      active.push(duet);
+      activeMap[duet.id] = true;
+    }
+  }
+  return { count: active.length, active, activeMap };
+}
+
+export const BOSS_ELEMENTAL_WARDS = Object.freeze({
+  dragon_pillars: Object.freeze({
+    id: 'flame_ward',
+    mechanicId: 'dragon_pillars',
+    name: '炽炎龙鳞护幕',
+    shortTag: '炎鳞护幕',
+    glyph: '✹',
+    color: '#ff7849',
+    accent: '#ffd86b',
+    weakElements: Object.freeze(['water', 'frost']),
+    weakLabel: '弱水系 / 冰霜与元素交响',
+    summary: '抵消 35% 直击生命伤害；水系、冰霜造成 1.85 倍破幕，元素交响反应造成 2.6 倍碎幕并引爆 4 秒易伤。',
+  }),
+  arbiter_cross: Object.freeze({
+    id: 'thunder_ward',
+    mechanicId: 'arbiter_cross',
+    name: '雷裁天轮护幕',
+    shortTag: '雷轮护幕',
+    glyph: 'ϟ',
+    color: '#52b8ff',
+    accent: '#fde047',
+    weakElements: Object.freeze(['flame', 'wind_nature']),
+    weakLabel: '弱烈焰 / 疾风与元素交响',
+    summary: '抵消 35% 直击生命伤害；烈焰、疾风造成 1.85 倍破幕，元素交响反应造成 2.6 倍碎幕并引爆 4 秒易伤。',
+  }),
+  void_rift: Object.freeze({
+    id: 'void_ward',
+    mechanicId: 'void_rift',
+    name: '暗影虚空护幕',
+    shortTag: '虚空护幕',
+    glyph: '◉',
+    color: '#c77dff',
+    accent: '#7ee8ff',
+    weakElements: Object.freeze(['ki_beam', 'thunder']),
+    weakLabel: '弱气功 / 雷电与元素交响',
+    summary: '抵消 35% 直击生命伤害；气功、雷电造成 1.85 倍破幕，元素交响反应造成 2.6 倍碎幕并引爆 4 秒易伤。',
+  }),
+  celestial_orbs: Object.freeze({
+    id: 'frost_ward',
+    mechanicId: 'celestial_orbs',
+    name: '极寒星晶护幕',
+    shortTag: '星晶护幕',
+    glyph: '❖',
+    color: '#7ee8ff',
+    accent: '#fda4af',
+    weakElements: Object.freeze(['flame', 'impact']),
+    weakLabel: '弱烈焰 / 重击与元素交响',
+    summary: '抵消 35% 直击生命伤害；烈焰、重击造成 1.85 倍破幕，元素交响反应造成 2.6 倍碎幕并引爆 4 秒易伤。',
+  }),
+});
+
+/** getBossElementalWard：返回第 8+ 阶神话飞升首领按血脉绝技绑定的元素逆鳞护幕配置。 */
+export function getBossElementalWard(mechanicId = 'dragon_pillars', stage = 1) {
+  if ((Number(stage) || 1) < 8) return null;
+  return BOSS_ELEMENTAL_WARDS[mechanicId] || BOSS_ELEMENTAL_WARDS.dragon_pillars;
+}
+
+export const ELEMENTAL_RESONANCE_NEXUSES = Object.freeze([
+  Object.freeze({
+    id: 'tidal_nexus',
+    element: 'water',
+    name: '潮汐沧澜星阵',
+    shortTag: '沧澜附魔',
+    glyph: '◈',
+    color: '#38bdf8',
+    accent: '#bae6fd',
+    duration: 12,
+    summary: '踏入即释放沧澜推浪，并赋予全武器 12 秒潮汐水系双附魔，高频触发感电雷潮与融星汽爆。',
+  }),
+  Object.freeze({
+    id: 'frost_nexus',
+    element: 'frost',
+    name: '极寒霜晶星阵',
+    shortTag: '霜晶附魔',
+    glyph: '❖',
+    color: '#7ee8ff',
+    accent: '#e0f2fe',
+    duration: 12,
+    summary: '踏入即冻结近身魔群，并赋予全武器 12 秒极寒冰霜双附魔，高频触发破冰碎晶与融星汽爆。',
+  }),
+  Object.freeze({
+    id: 'thunder_nexus',
+    element: 'thunder',
+    name: '紫霄惊雷星阵',
+    shortTag: '惊雷附魔',
+    glyph: 'ϟ',
+    color: '#ffd93b',
+    accent: '#fef08a',
+    duration: 12,
+    summary: '踏入即降落感电落雷，并赋予全武器 12 秒紫霄雷电双附魔，高频触发感电雷潮与超载爆轰。',
+  }),
+  Object.freeze({
+    id: 'solar_nexus',
+    element: 'flame',
+    name: '炽阳圣焰星阵',
+    shortTag: '圣焰附魔',
+    glyph: '✹',
+    color: '#ff6b2b',
+    accent: '#fed7aa',
+    duration: 12,
+    summary: '踏入即绽放日冕火环，并赋予全武器 12 秒炽阳烈焰双附魔，高频触发融星汽爆、烈焰风漩与超载爆轰。',
+  }),
+]);
+
+/** getElementalResonanceNexus：按星阵 ID 或元素 ID 获取对应的四象元素共鸣星阵配置。 */
+export function getElementalResonanceNexus(idOrElement = 'tidal_nexus') {
+  return ELEMENTAL_RESONANCE_NEXUSES.find((n) => n.id === idOrElement || n.element === idOrElement) || ELEMENTAL_RESONANCE_NEXUSES[0];
+}
+
+export const QUAD_HYPER_APOTHEOSIS = Object.freeze({
+  id: 'quad_hyper_apotheosis',
+  name: '创世四曜神王冕',
+  shortTag: '四曜神王冕',
+  requirementLabel: '觉醒 4 件超武或 2 组双超武合璧',
+  glyph: '♛',
+  color: '#ffe278',
+  accent: '#9ef6ff',
+  damageMul: 1.28,
+  cooldown: 4.0,
+  summary: '全武器与元素反应伤害 ×1.28，元素反应内置冷却缩减至 0.24 秒，每 4.0 秒自动释放 12 道破界四象神芒。',
+});
+
+/** evaluateQuadHyperApotheosis：判定本局是否已达成四曜创世神装大满贯（4 件超武或 2 组双超武合璧）。 */
+export function evaluateQuadHyperApotheosis(evolutions, hyperDuets) {
+  const evoCount = evolutions ? (typeof evolutions.size === 'number' ? evolutions.size : Object.keys(evolutions).length) : 0;
+  const duetCount = hyperDuets ? (typeof hyperDuets.size === 'number' ? hyperDuets.size : Object.keys(hyperDuets).length) : 0;
+  return Boolean(evoCount >= 4 || duetCount >= 2);
+}
+
+export const ASTRAL_FAMILIAR_SPIRITS = Object.freeze([
+  Object.freeze({
+    id: 'whale_spirit',
+    name: '沧澜小雪鲸',
+    shortTag: '沧澜雪鲸',
+    motif: 'whale',
+    glyph: '◈',
+    color: '#67e8f9',
+    accent: '#fde047',
+    heroLabel: '冬鲸娘·汐音（Lv.1 初醒） / 骨巫 · 夜骨（Lv.6 觉醒）',
+    summary: '悬停右翼齐射互补元素追猎星弹（雷 / 火），自动引爆感电雷潮、融星汽爆与烈焰风漩；Lv.14 或双超武合璧后晋升二阶双连齐射。',
+  }),
+  Object.freeze({
+    id: 'antler_spirit',
+    name: '霜角冰灵鹿',
+    shortTag: '霜角灵鹿',
+    motif: 'antler',
+    glyph: '❖',
+    color: '#8ef8ff',
+    accent: '#ff9254',
+    heroLabel: '灵鹿姬·凛雪（Lv.1 初醒） / 小骨 · 圣铠骨骑（Lv.6 觉醒）',
+    summary: '悬停右翼齐射互补元素追猎星弹（火 / 冰），自动引爆融星汽爆与破冰碎晶并高效削减首领逆鳞护幕；Lv.14 或合璧后晋升二阶双连齐射。',
+  }),
+  Object.freeze({
+    id: 'starcat_spirit',
+    name: '异瞳九喵灵',
+    shortTag: '异瞳喵灵',
+    motif: 'starcat',
+    glyph: 'ϟ',
+    color: '#ff9ebb',
+    accent: '#38bdf8',
+    heroLabel: '灵猫娘·喵星（Lv.1 初醒） / 狂鲨船长 · 炽翼星皇（Lv.6 觉醒）',
+    summary: '悬停右翼齐射互补元素追猎星弹（水 / 雷），自动引爆感电雷潮、超载爆轰与融星汽爆；Lv.14 或合璧后晋升二阶双连齐射。',
+  }),
+  Object.freeze({
+    id: 'sunflower_spirit',
+    name: '曜金日冕灵',
+    shortTag: '曜金日冕',
+    motif: 'sunflower',
+    glyph: '✹',
+    color: '#ffd166',
+    accent: '#9eefff',
+    heroLabel: '金葵姬·曜华（Lv.1 初醒） / 雷霆天尊 · 银河星帝（Lv.6 觉醒）',
+    summary: '悬停右翼齐射互补元素追猎星弹（冰 / 水），自动引爆融星汽爆、感电雷潮与破冰碎晶；Lv.14 或合璧后晋升二阶双连齐射。',
+  }),
+]);
+
+export const HERO_FAMILIAR_BINDINGS = Object.freeze({
+  xiyin: Object.freeze({ spiritId: 'whale_spirit', awakenLevel: 1, assistElement: 'thunder', reactionId: 'electro_surge', reactionName: '感电雷潮' }),
+  witch: Object.freeze({ spiritId: 'whale_spirit', awakenLevel: 6, assistElement: 'flame', reactionId: 'melt_vapor', reactionName: '融星汽爆' }),
+  rogue: Object.freeze({ spiritId: 'whale_spirit', awakenLevel: 6, assistElement: 'flame', reactionId: 'firestorm_cyclone', reactionName: '烈焰风漩' }),
+  linxue: Object.freeze({ spiritId: 'antler_spirit', awakenLevel: 1, assistElement: 'flame', reactionId: 'melt_vapor', reactionName: '融星汽爆' }),
+  bone: Object.freeze({ spiritId: 'antler_spirit', awakenLevel: 6, assistElement: 'frost', reactionId: 'shatter_prism', reactionName: '破冰碎晶' }),
+  paladin: Object.freeze({ spiritId: 'antler_spirit', awakenLevel: 6, assistElement: 'frost', reactionId: 'shatter_prism', reactionName: '破冰碎晶' }),
+  miaoxing: Object.freeze({ spiritId: 'starcat_spirit', awakenLevel: 1, assistElement: 'water', reactionId: 'electro_surge', reactionName: '感电雷潮' }),
+  corsair: Object.freeze({ spiritId: 'starcat_spirit', awakenLevel: 6, assistElement: 'thunder', reactionId: 'overload_plasma', reactionName: '超载爆轰' }),
+  seraph: Object.freeze({ spiritId: 'starcat_spirit', awakenLevel: 6, assistElement: 'water', reactionId: 'melt_vapor', reactionName: '融星汽爆' }),
+  yaohua: Object.freeze({ spiritId: 'sunflower_spirit', awakenLevel: 1, assistElement: 'frost', reactionId: 'melt_vapor', reactionName: '融星汽爆' }),
+  archon: Object.freeze({ spiritId: 'sunflower_spirit', awakenLevel: 6, assistElement: 'water', reactionId: 'electro_surge', reactionName: '感电雷潮' }),
+  sovereign: Object.freeze({ spiritId: 'sunflower_spirit', awakenLevel: 6, assistElement: 'frost', reactionId: 'shatter_prism', reactionName: '破冰碎晶' }),
+});
+
+/** getHeroFamiliarSpirit：获取指定英雄绑定的 3D 本命星灵、初醒等级与互补触发元素配置。 */
+export function getHeroFamiliarSpirit(heroId = 'bone') {
+  const binding = HERO_FAMILIAR_BINDINGS[heroId] || HERO_FAMILIAR_BINDINGS.bone;
+  const spirit = ASTRAL_FAMILIAR_SPIRITS.find((s) => s.id === binding.spiritId) || ASTRAL_FAMILIAR_SPIRITS[0];
+  const elemProfile = ELEMENT_DAMAGE_PROFILES[binding.assistElement] || ELEMENT_DAMAGE_PROFILES.frost;
+  const unison = FAMILIAR_UNISON_ULTIMATES.find((u) => u.spiritId === spirit.id) || FAMILIAR_UNISON_ULTIMATES[0];
+  return {
+    ...spirit,
+    heroId: HERO_FAMILIAR_BINDINGS[heroId] ? heroId : 'bone',
+    awakenLevel: binding.awakenLevel,
+    assistElement: binding.assistElement,
+    assistElementName: elemProfile.name,
+    reactionId: binding.reactionId,
+    reactionName: binding.reactionName,
+    unisonId: unison.id,
+    unisonName: unison.name,
+    unisonShortTag: unison.shortTag,
+    unisonSummary: unison.summary,
+  };
+}
+
+export const FAMILIAR_UNISON_ULTIMATES = Object.freeze([
+  Object.freeze({
+    id: 'whale_maelstrom',
+    spiritId: 'whale_spirit',
+    motif: 'whale',
+    name: '沧澜雪鲸潮汐涡',
+    shortTag: '雪鲸潮汐涡',
+    glyph: '◈',
+    color: '#67e8f9',
+    accent: '#fde047',
+    radius: 235,
+    summary: '释放 [F] 战技时同步掀起潮汐雷漩，清空近身普通敌弹、牵引周围敌群并施加湿身与感电双附着引爆连锁反应。',
+  }),
+  Object.freeze({
+    id: 'antler_prism_rain',
+    spiritId: 'antler_spirit',
+    motif: 'antler',
+    name: '霜角极光破界阵',
+    shortTag: '霜角破界阵',
+    glyph: '❖',
+    color: '#8ef8ff',
+    accent: '#ff9254',
+    radius: 245,
+    summary: '释放 [F] 战技时同步齐射 8 道冰火棱镜贯星枪（二阶神化扩至 12 道），引爆融星与破冰反应并对首领与冠冕护幕造成 2.2 倍削减。',
+  }),
+  Object.freeze({
+    id: 'starcat_nova_arc',
+    spiritId: 'starcat_spirit',
+    motif: 'starcat',
+    name: '九喵异瞳星雷阵',
+    shortTag: '异瞳星雷阵',
+    glyph: 'ϟ',
+    color: '#ff9ebb',
+    accent: '#38bdf8',
+    radius: 260,
+    summary: '释放 [F] 战技时同步跃动 6 道水雷异瞳星弧（二阶神化扩至 9 道并凝结 +1 层圣盾），高频传导感电雷潮与超载爆轰。',
+  }),
+  Object.freeze({
+    id: 'sunflower_corona_ring',
+    spiritId: 'sunflower_spirit',
+    motif: 'sunflower',
+    name: '曜金日冕圣炎轮',
+    shortTag: '日冕圣炎轮',
+    glyph: '✹',
+    color: '#ffd166',
+    accent: '#9eefff',
+    radius: 250,
+    summary: '释放 [F] 战技时同步绽放冰火日冕圣环，回复 10% 最大生命（二阶神化升至 15%）、灼烧冻缓群敌并凝出 2 颗稀有金星。',
+  }),
+]);
+
+/** getFamiliarUnisonUltimate：按本命星灵 ID 或形态标识获取对应的 [F] 星灵合击奥义配置。 */
+export function getFamiliarUnisonUltimate(spiritIdOrMotif = 'whale_spirit') {
+  return FAMILIAR_UNISON_ULTIMATES.find((u) => u.spiritId === spiritIdOrMotif || u.motif === spiritIdOrMotif || u.id === spiritIdOrMotif) || FAMILIAR_UNISON_ULTIMATES[0];
+}
+
+export const ELEMENTAL_CHAMPION_AFFIXES = Object.freeze([
+  Object.freeze({
+    id: 'tidal_sovereign',
+    name: '沧澜潮汐冠冕',
+    shortTag: '沧澜冠冕',
+    element: 'water',
+    glyph: '◈',
+    color: '#38bdf8',
+    accent: '#fde047',
+    weakElements: Object.freeze(['thunder', 'frost']),
+    weakLabel: '弱雷电 / 冰霜',
+    preferredSpecies: Object.freeze(['squirturtle', 'reindeerdoc', 'baltanclaw', 'leviathan']),
+    summary: '第 3+ 星章披覆潮汐棱镜护幕（减伤 30%），雷电、冰霜或跨系反应可倍速碎幕；讨伐获 +8 骨片、缩减 3 秒战技冷却并爆发清场波。',
+  }),
+  Object.freeze({
+    id: 'glacial_sovereign',
+    name: '凛冬霜晶冠冕',
+    shortTag: '凛冬冠冕',
+    element: 'frost',
+    glyph: '❖',
+    color: '#7ef9ff',
+    accent: '#fb7185',
+    weakElements: Object.freeze(['flame', 'impact']),
+    weakLabel: '弱烈焰 / 重击',
+    preferredSpecies: Object.freeze(['snowking', 'prism', 'wraith', 'nofaceghost']),
+    summary: '第 3+ 星章披覆极寒霜晶护幕（减伤 30%），烈焰、重击或跨系反应可倍速碎幕；讨伐获 +8 骨片、缩减 3 秒战技冷却并迸射破冰波。',
+  }),
+  Object.freeze({
+    id: 'thunder_sovereign',
+    name: '紫霄雷鸣冠冕',
+    shortTag: '紫霄冠冕',
+    element: 'thunder',
+    glyph: 'ϟ',
+    color: '#facc15',
+    accent: '#c084fc',
+    weakElements: Object.freeze(['flame', 'wind']),
+    weakLabel: '弱烈焰 / 疾风',
+    preferredSpecies: Object.freeze(['pikamouse', 'monkeyking', 'ultrahero', 'saiyangoku']),
+    summary: '第 3+ 星章披覆紫霄雷鸣护幕（减伤 30%），烈焰、疾风或跨系反应可倍速碎幕；讨伐获 +8 骨片、缩减 3 秒战技冷却并轰落超载波。',
+  }),
+  Object.freeze({
+    id: 'solar_sovereign',
+    name: '炽阳烈焰冠冕',
+    shortTag: '炽阳冠冕',
+    element: 'flame',
+    glyph: '✹',
+    color: '#fb923c',
+    accent: '#67e8f9',
+    weakElements: Object.freeze(['water', 'frost']),
+    weakLabel: '弱潮汐 / 冰霜',
+    preferredSpecies: Object.freeze(['charwyvern', 'calciferflame', 'bullking', 'valkyrie']),
+    summary: '第 3+ 星章披覆炽阳圣焰护幕（减伤 30%），潮汐、冰霜或跨系反应可倍速碎幕；讨伐获 +8 骨片、缩减 3 秒战技冷却并炸开净弹环。',
+  }),
+]);
+
+/** getElementalChampionAffix：按词缀 ID 或元素 ID 获取对应的四象元素冠冕精英配置。 */
+export function getElementalChampionAffix(idOrElement = 'tidal_sovereign') {
+  return ELEMENTAL_CHAMPION_AFFIXES.find((a) => a.id === idOrElement || a.element === idOrElement) || ELEMENTAL_CHAMPION_AFFIXES[0];
+}
+
+export const ASTRAL_DASH_WAKES = Object.freeze([
+  Object.freeze({
+    id: 'water_wake',
+    element: 'water',
+    name: '沧澜潮汐星痕',
+    shortTag: '潮汐星痕',
+    glyph: '≋',
+    color: '#38bdf8',
+    accent: '#bae6fd',
+    motif: 'wave',
+    summary: '冲刺路径留下 2.2 秒潮汐星痕，周期冲刷途经敌群并施加湿身缓速；极星闪避擦弹立即返还 45% 冲刺冷却与 1.5 秒战技冷却。',
+  }),
+  Object.freeze({
+    id: 'frost_wake',
+    element: 'frost',
+    name: '极寒霜晶星痕',
+    shortTag: '霜晶星痕',
+    glyph: '❖',
+    color: '#7ef9ff',
+    accent: '#e0f2fe',
+    motif: 'spire',
+    summary: '冲刺路径凝结 2.2 秒六棱霜晶星痕，周期冻缓途经敌群并累积冰霜附着；极星闪避同步追射 3 枚互补元素星闪飞刃。',
+  }),
+  Object.freeze({
+    id: 'thunder_wake',
+    element: 'thunder',
+    name: '紫霄惊雷星痕',
+    shortTag: '惊雷星痕',
+    glyph: 'ϟ',
+    color: '#facc15',
+    accent: '#c084fc',
+    motif: 'star',
+    summary: '冲刺路径跃动 2.2 秒高压紫雷星痕，周期麻痹感电途经敌群；极星闪避赋予 2.5 秒极星洞察（暴击率 +24%、射速 +20%）。',
+  }),
+  Object.freeze({
+    id: 'flame_wake',
+    element: 'flame',
+    name: '炽阳圣焰星痕',
+    shortTag: '圣焰星痕',
+    glyph: '✹',
+    color: '#fb923c',
+    accent: '#fde047',
+    motif: 'wing',
+    summary: '冲刺路径燃起 2.2 秒炽阳流火星痕，周期点燃途经敌群并联动水冰引爆融星汽爆；极星闪避直接吞噬擦过普通敌弹。',
+  }),
+  Object.freeze({
+    id: 'ki_beam_wake',
+    element: 'ki_beam',
+    name: '破晓光棱星痕',
+    shortTag: '光棱星痕',
+    glyph: '✦',
+    color: '#fde047',
+    accent: '#7ee8ff',
+    motif: 'star',
+    summary: '冲刺路径留下 2.2 秒破晓气功星痕，对冰封敌群直接引爆破冰碎晶并对护幕造成穿透削减。',
+  }),
+  Object.freeze({
+    id: 'wind_nature_wake',
+    element: 'wind_nature',
+    name: '疾风森羽星痕',
+    shortTag: '疾风星痕',
+    glyph: '↗',
+    color: '#4ade80',
+    accent: '#a7f3d0',
+    motif: 'wing',
+    summary: '冲刺路径卷起 2.2 秒森灵风旋星痕，推开近身追兵并联动灼烧敌群扩散烈焰风漩。',
+  }),
+  Object.freeze({
+    id: 'psychic_shadow_wake',
+    element: 'psychic_shadow',
+    name: '星渊幻影星痕',
+    shortTag: '星渊星痕',
+    glyph: '◎',
+    color: '#c084fc',
+    accent: '#f472b6',
+    motif: 'wave',
+    summary: '冲刺路径留下 2.2 秒暗影念力星痕，对任意元素附着敌群引爆星渊坍缩并施加破甲易伤。',
+  }),
+  Object.freeze({
+    id: 'impact_wake',
+    element: 'impact',
+    name: '曜金裂地星痕',
+    shortTag: '曜金星痕',
+    glyph: '⬡',
+    color: '#fbbf24',
+    accent: '#fef08a',
+    motif: 'spire',
+    summary: '冲刺路径震起 2.2 秒曜金武装星痕，震退途经敌群并联动冰霜附着高频引爆破冰碎晶。',
+  }),
+  Object.freeze({
+    id: 'whimsy_burst_wake',
+    element: 'whimsy_burst',
+    name: '虹星琉璃星痕',
+    shortTag: '虹星星痕',
+    glyph: '✧',
+    color: '#f472b6',
+    accent: '#fde047',
+    motif: 'star',
+    summary: '冲刺路径绽放 2.2 秒虹星琉璃星痕，周期迸发彩星震波并联动灼烧敌群引爆超载爆轰。',
+  }),
+]);
+
+/** getHeroDashWake：根据英雄固有九系元素获取对应的 [SPACE] 3D 冲刺星痕配置。 */
+export function getHeroDashWake(heroId = 'bone') {
+  const elem = getHeroElementProfile(heroId);
+  return ASTRAL_DASH_WAKES.find((w) => w.element === elem.id) || ASTRAL_DASH_WAKES[7];
+}
+
+export const ELEMENTAL_GRAND_CONVERGENCE = Object.freeze({
+  id: 'tri_symphony_convergence',
+  name: '万象三律交响劫',
+  shortTag: '万象三律冕',
+  requirementLabel: '单局触发 3 种不同元素交响反应（其后每 12 次反应重奏）',
+  glyph: '♛',
+  color: '#7ef9ff',
+  accent: '#ffe278',
+  reactionDamageMul: 1.18,
+  pickupBonus: 25,
+  radius: 280,
+  summary: '单局点亮 3 种跨系元素交响反应即刻觉醒（此后每累计 12 次反应重奏一次）：释放 280px 破界棱镜新星清空普通敌弹、以 3.0 倍削减重创首领与冠冕护幕、吸附周围金星，并永久提升 +18% 元素反应伤害与 +25 拾取范围。',
+});
+
+/** evaluateGrandConvergence：判定当前已触发的元素交响反应谱系种类是否满足万象三律交响劫觉醒条件。 */
+export function evaluateGrandConvergence(reactionsById) {
+  if (!isRecord(reactionsById)) return { distinctCount: 0, ready: false };
+  const distinctCount = Object.keys(reactionsById).filter((k) => Number(reactionsById[k]) > 0).length;
+  return { distinctCount, ready: distinctCount >= 3 };
+}
+
+export const BIOME_GUARDIAN_TURRETS = Object.freeze([
+  Object.freeze({
+    id: 'sanctuary_turret',
+    biomeId: 'sanctuary',
+    name: '圣域破晓光棱塔',
+    shortTag: '破晓光棱塔',
+    element: 'ki_beam',
+    glyph: '▲',
+    color: '#fde047',
+    accent: '#7ee8ff',
+    duration: 20,
+    summary: '占领圣域符文方尖碑后化为 20 秒破晓光棱哨塔，优先锁定披覆护幕的首领与冠冕精英发射双穿透光棱弹（1.75 倍碎幕）。',
+  }),
+  Object.freeze({
+    id: 'frost_turret',
+    biomeId: 'frost',
+    name: '凛冬极寒霜晶塔',
+    shortTag: '极寒霜晶塔',
+    element: 'frost',
+    glyph: '❖',
+    color: '#7ef9ff',
+    accent: '#e0f2fe',
+    duration: 20,
+    summary: '占领凛冬星域方尖碑后化为 20 秒极寒霜晶哨塔，周期齐射六棱冰晶炮冻缓强敌并联动火/重击引爆融星与破冰。',
+  }),
+  Object.freeze({
+    id: 'forge_turret',
+    biomeId: 'forge',
+    name: '熔炉炽阳炎炮塔',
+    shortTag: '炽阳炎炮塔',
+    element: 'flame',
+    glyph: '✹',
+    color: '#fb923c',
+    accent: '#fde047',
+    duration: 20,
+    summary: '占领星铁熔炉方尖碑后化为 20 秒炽阳炎炮哨塔，周期轰出高热熔岩弹点燃群敌并重创冰霜与雷裁护幕。',
+  }),
+  Object.freeze({
+    id: 'emerald_turret',
+    biomeId: 'emerald',
+    name: '翡翠疾风森灵塔',
+    shortTag: '疾风森灵塔',
+    element: 'wind_nature',
+    glyph: '↗',
+    color: '#4ade80',
+    accent: '#a7f3d0',
+    duration: 20,
+    summary: '占领翡翠星林方尖碑后化为 20 秒疾风森灵哨塔，周期发射旋风翠羽弹扩散烈焰风漩并削减雷鸣护幕。',
+  }),
+  Object.freeze({
+    id: 'harbor_turret',
+    biomeId: 'harbor',
+    name: '星港沧澜潮汐塔',
+    shortTag: '沧澜潮汐塔',
+    element: 'water',
+    glyph: '≋',
+    color: '#38bdf8',
+    accent: '#bae6fd',
+    duration: 20,
+    summary: '占领深空星港方尖碑后化为 20 秒沧澜潮汐哨塔，周期倾泻高压潮汐炮施加湿身并联动雷火引爆感电与融星。',
+  }),
+  Object.freeze({
+    id: 'observatory_turret',
+    biomeId: 'observatory',
+    name: '观星紫霄雷鸣塔',
+    shortTag: '紫霄雷鸣塔',
+    element: 'thunder',
+    glyph: 'ϟ',
+    color: '#facc15',
+    accent: '#c084fc',
+    duration: 20,
+    summary: '占领天穹观星台方尖碑后化为 20 秒紫霄雷鸣哨塔，周期劈射紫雷轨炮感电强敌并引爆感电雷潮与超载爆轰。',
+  }),
+  Object.freeze({
+    id: 'necropolis_turret',
+    biomeId: 'necropolis',
+    name: '冥城星渊冥火塔',
+    shortTag: '星渊冥火塔',
+    element: 'psychic_shadow',
+    glyph: '◎',
+    color: '#c084fc',
+    accent: '#f472b6',
+    duration: 20,
+    summary: '占领白骨冥城方尖碑后化为 20 秒星渊冥火哨塔，周期发射念力暗影炮对元素附着强敌引爆星渊坍缩破甲。',
+  }),
+  Object.freeze({
+    id: 'market_turret',
+    biomeId: 'market',
+    name: '星集虹星琉璃塔',
+    shortTag: '虹星琉璃塔',
+    element: 'whimsy_burst',
+    glyph: '✧',
+    color: '#f472b6',
+    accent: '#fde047',
+    duration: 20,
+    summary: '占领流星灯市方尖碑后化为 20 秒虹星琉璃哨塔，周期轰射彩星爆裂弹联动烈焰引爆超载等离子爆破。',
+  }),
+]);
+
+/** getBiomeGuardianTurret：按星域 ID 或哨塔 ID 获取占领符文方尖碑后觉醒的 3D 守护星灵哨塔配置。 */
+export function getBiomeGuardianTurret(biomeIdOrTurretId = 'sanctuary') {
+  return BIOME_GUARDIAN_TURRETS.find((t) => t.biomeId === biomeIdOrTurretId || t.id === biomeIdOrTurretId) || BIOME_GUARDIAN_TURRETS[0];
+}
+
+export const ASTRAL_COMBO_TIERS = Object.freeze([
+  Object.freeze({
+    id: 'combo_tier_1',
+    tier: 1,
+    minCombo: 15,
+    name: '星芒初鸣',
+    shortTag: '星律Ⅰ阶',
+    glyph: '✦',
+    color: '#7ee8ff',
+    accent: '#bae6fd',
+    fireRateMul: 1.10,
+    speedMul: 1.05,
+    critBonus: 0,
+    reactionMul: 1.0,
+    summary: '连斩达 15 击进入星律Ⅰ阶：主武器射速 +10%，移速 +5%。',
+  }),
+  Object.freeze({
+    id: 'combo_tier_2',
+    tier: 2,
+    minCombo: 35,
+    name: '流光破阵',
+    shortTag: '星律Ⅱ阶',
+    glyph: '✧',
+    color: '#64f0c8',
+    accent: '#a7f3d0',
+    fireRateMul: 1.18,
+    speedMul: 1.09,
+    critBonus: 0.08,
+    reactionMul: 1.0,
+    summary: '连斩达 35 击进入星律Ⅱ阶：主武器射速 +18%，移速 +9%，暴击率 +8%。',
+  }),
+  Object.freeze({
+    id: 'combo_tier_3',
+    tier: 3,
+    minCombo: 65,
+    name: '天璇裂界',
+    shortTag: '星律Ⅲ阶',
+    glyph: 'ϟ',
+    color: '#ffd166',
+    accent: '#fef08a',
+    fireRateMul: 1.26,
+    speedMul: 1.13,
+    critBonus: 0.15,
+    reactionMul: 1.08,
+    summary: '连斩达 65 击进入星律Ⅲ阶：射速 +26%，暴击率 +15%，元素反应伤害 +8%，每 15 连斩自动炸开互补元素星爆环（1.8 倍破幕）。',
+  }),
+  Object.freeze({
+    id: 'combo_tier_4',
+    tier: 4,
+    minCombo: 100,
+    name: '诸星无双冕',
+    shortTag: '星律Ⅳ阶',
+    glyph: '♛',
+    color: '#ff85a1',
+    accent: '#ffe278',
+    fireRateMul: 1.34,
+    speedMul: 1.16,
+    critBonus: 0.22,
+    reactionMul: 1.16,
+    summary: '连斩达 100 击登顶诸星无双冕：射速 +34%，移速 +16%，暴击率 +22%，元素反应伤害 +16%，持续触发连斩星爆环。',
+  }),
+]);
+
+/** evaluateComboTempoTier：根据当前连斩计数返回激活的最高星律连斩阶配置（未达 15 连斩返回 null）。 */
+export function evaluateComboTempoTier(combo = 0) {
+  const n = Math.max(0, Math.floor(Number(combo) || 0));
+  for (let i = ASTRAL_COMBO_TIERS.length - 1; i >= 0; i--) {
+    if (n >= ASTRAL_COMBO_TIERS[i].minCombo) return ASTRAL_COMBO_TIERS[i];
+  }
+  return null;
+}
+
+export const ASTRAL_EXPEDITION_MILESTONES = Object.freeze([
+  Object.freeze({
+    id: 'wayfarer_3',
+    tier: 1,
+    requiredBiomes: 3,
+    name: '三域巡星使',
+    shortTag: '巡星三域',
+    glyph: '◈',
+    color: '#7ee8ff',
+    accent: '#fde047',
+    speedMul: 1.08,
+    damageMul: 1.0,
+    pickupBonus: 20,
+    summary: '单局踏足 3 座不同星域（每首次踏足新星域奖励 +8 骨片、回复 10% 最大生命并缩减 2 秒战技冷却）：本局永久移速 +8%，拾取范围 +20。',
+  }),
+  Object.freeze({
+    id: 'wayfarer_5',
+    tier: 2,
+    requiredBiomes: 5,
+    name: '五域踏星侯',
+    shortTag: '巡星五域',
+    glyph: '❖',
+    color: '#64f0c8',
+    accent: '#ffd166',
+    speedMul: 1.11,
+    damageMul: 1.12,
+    pickupBonus: 32,
+    summary: '单局踏足 5 座不同星域：本局永久全武器伤害 +12%、移速 +11%、凝结 +1 层圣盾并立即召唤一座四象共鸣星阵。',
+  }),
+  Object.freeze({
+    id: 'wayfarer_8',
+    tier: 3,
+    requiredBiomes: 8,
+    name: '八荒巡天帝冕',
+    shortTag: '八荒帝冕',
+    glyph: '♛',
+    color: '#ffe278',
+    accent: '#7ef9ff',
+    speedMul: 1.15,
+    damageMul: 1.24,
+    pickupBonus: 48,
+    summary: '单局踏遍全部 8 座星域达成大满贯：额外获 +25 骨片、凝结 +2 层圣盾，本局永久全武器与元素反应伤害 +24%、拾取范围 +48。',
+  }),
+]);
+
+/** evaluateExpeditionMilestone：根据已探索星域集合或数量返回当前达成的最高八荒巡星里程碑。 */
+export function evaluateExpeditionMilestone(visitedBiomes) {
+  const count = typeof visitedBiomes === 'number'
+    ? visitedBiomes
+    : (visitedBiomes && typeof visitedBiomes.size === 'number' ? visitedBiomes.size : (Array.isArray(visitedBiomes) ? visitedBiomes.length : 1));
+  for (let i = ASTRAL_EXPEDITION_MILESTONES.length - 1; i >= 0; i--) {
+    if (count >= ASTRAL_EXPEDITION_MILESTONES[i].requiredBiomes) return ASTRAL_EXPEDITION_MILESTONES[i];
+  }
+  return null;
+}
+
+export const ASTRAL_SHRINE_BLESSINGS = Object.freeze([
+  Object.freeze({
+    id: 'frenzy',
+    name: '星怒战印 · 紫霄雷刻',
+    shortTag: '星怒战印',
+    element: 'thunder',
+    glyph: 'ϟ',
+    color: '#ffb84d',
+    accent: '#fde047',
+    fireRateMul: 1.06,
+    critBonus: 0.05,
+    summary: '激活星怒圣坛除 10 秒攻速翻倍外，瞬发 185px 雷耀净弹破盾波（1.8x 削盾），并本局永久烙印射速 +6%、暴击率 +5%。',
+  }),
+  Object.freeze({
+    id: 'radiance',
+    name: '星泉圣印 · 破晓曜刻',
+    shortTag: '星泉圣印',
+    element: 'ki_beam',
+    glyph: '❖',
+    color: '#6ef2c5',
+    accent: '#bae6fd',
+    maxHpBonus: 22,
+    pickupBonus: 18,
+    summary: '激活星泉圣坛除回复生命与凝结圣盾外，瞬发 185px 曜光易伤破盾波（1.8x 削盾），并本局永久提升生命上限 +22、拾取范围 +18。',
+  }),
+  Object.freeze({
+    id: 'wealth',
+    name: '聚星天印 · 沧澜星刻',
+    shortTag: '聚星天印',
+    element: 'water',
+    glyph: '✦',
+    color: '#7ad8ff',
+    accent: '#ffe278',
+    speedMul: 1.06,
+    reactionMul: 1.10,
+    summary: '激活聚星圣坛除全屏吸星与金星喷涌外，瞬发 185px 沧澜潮汐破盾波（1.8x 削盾），并本局永久提升移速 +6%、元素反应伤害 +10%。',
+  }),
+]);
+
+/** getShrineElementalBlessing：按圣坛类型（frenzy / radiance / wealth）获取对应的永久圣印与破盾脉波配置。 */
+export function getShrineElementalBlessing(kind = 'frenzy') {
+  return ASTRAL_SHRINE_BLESSINGS.find((b) => b.id === kind) || ASTRAL_SHRINE_BLESSINGS[0];
+}
+
+export const ASTRAL_SHRINE_TRINITY = Object.freeze({
+  id: 'shrine_trinity_crown',
+  name: '三星圣坛共鸣 · 曜星三圣冕',
+  shortTag: '曜星三圣冕',
+  glyph: '♛',
+  color: '#ffe278',
+  accent: '#7ef9ff',
+  requiredKinds: 3,
+  damageMul: 1.16,
+  reactionMul: 1.16,
+  fireRateMul: 1.12,
+  bonusBones: 20,
+  aegisBonus: 2,
+  satelliteInterval: 1.6,
+  summary: '单局集齐星怒、星泉、聚星全部 3 类圣坛圣印后觉醒：立获 +20 骨片、+2 层圣盾并刷新 [F] 战技，本局永久全伤害与反应伤害 +16%、射速 +12%，并唤醒 3 枚环轨 3D 三圣棱晶卫星每 1.6 秒轮射三系破盾星枪。',
+});
+
+export const CHAMPION_TROPHY_SIGILS = Object.freeze([
+  Object.freeze({
+    id: 'tidal_sovereign',
+    name: '沧澜战利魂印',
+    shortTag: '沧澜魂印',
+    element: 'water',
+    glyph: '◈',
+    color: '#38bdf8',
+    accent: '#bae6fd',
+    cooldownRateMul: 1.12,
+    pickupBonus: 16,
+    summary: '讨伐沧澜潮汐冠冕统领夺取：3D 潮汐魂印常驻环身，本局永久提升 [F] 战技与 [SPACE] 冲刺冷却恢复速率 +12%、拾取范围 +16。',
+  }),
+  Object.freeze({
+    id: 'glacial_sovereign',
+    name: '凛冬战利魂印',
+    shortTag: '凛冬魂印',
+    element: 'frost',
+    glyph: '❖',
+    color: '#7ef9ff',
+    accent: '#fb7185',
+    maxHpBonus: 20,
+    chillDamageMul: 1.12,
+    summary: '讨伐凛冬霜晶冠冕统领夺取：3D 霜晶魂印常驻环身，本局永久提升生命上限 +20，且对缓速、冰缓或带护幕强敌伤害 +12%。',
+  }),
+  Object.freeze({
+    id: 'thunder_sovereign',
+    name: '紫霄战利魂印',
+    shortTag: '紫霄魂印',
+    element: 'thunder',
+    glyph: 'ϟ',
+    color: '#facc15',
+    accent: '#c084fc',
+    fireRateMul: 1.10,
+    critBonus: 0.08,
+    summary: '讨伐紫霄雷鸣冠冕统领夺取：3D 紫雷魂印常驻环身，本局永久提升全武器射速 +10%、暴击率 +8%。',
+  }),
+  Object.freeze({
+    id: 'solar_sovereign',
+    name: '炽阳战利魂印',
+    shortTag: '炽阳魂印',
+    element: 'flame',
+    glyph: '✹',
+    color: '#fb923c',
+    accent: '#fde047',
+    damageMul: 1.12,
+    reactionMul: 1.12,
+    summary: '讨伐炽阳烈焰冠冕统领夺取：3D 圣焰魂印常驻环身，本局永久提升全武器伤害 +12% 与元素反应伤害 +12%。',
+  }),
+]);
+
+/** getChampionTrophySigil：按冠冕统领词缀 ID 或元素获取对应的战利魂印配置。 */
+export function getChampionTrophySigil(affixId = 'tidal_sovereign') {
+  return CHAMPION_TROPHY_SIGILS.find((s) => s.id === affixId || s.element === affixId) || CHAMPION_TROPHY_SIGILS[0];
+}
+
+export const CHAMPION_GRAND_REGALIA = Object.freeze({
+  id: 'four_crown_regalia',
+  name: '四象冠冕统御 · 诸王魂冕',
+  shortTag: '四象统御',
+  glyph: '♛',
+  color: '#fde047',
+  accent: '#fb923c',
+  requiredSigils: 4,
+  damageMul: 1.15,
+  bonusBones: 24,
+  aegisBonus: 2,
+  summary: '单局讨伐集齐沧澜、凛冬、紫霄、炽阳全部 4 枚冠冕战利魂印后觉醒：立获 +24 骨片与 +2 层圣盾，本局永久全伤害与元素反应伤害额外乘算 +15%。',
+});
 
