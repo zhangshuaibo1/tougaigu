@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PAINTED_STATION_URL,PAINTED_STATION_CONFIG,getPaintedStationLayout,
-  drawPaintedStation,createPaintedSceneAssets,
+  drawPaintedStation,createPaintedSceneAssets,paintedSource,
 } from '../dist/dream-painted-scene.js';
 
 const station=Object.freeze({mode:'story',chapterIndex:0});
@@ -143,6 +143,64 @@ test('destroy releases a ready image and never retries it',async()=>{
   let calls=0;const assets=createPaintedSceneAssets({loadImage:()=>{calls++;return loadedImage();}});
   assert.equal(await assets.request(station),true);assets.destroy();
   assert.equal(assets.getImage(station),null);assert.equal(await assets.request(station),false);assert.equal(calls,1);
+});
+
+test('站台按原图尺寸只生成一张远景，镜头变化时复用，离场主动释放',async()=>{
+  const draws=[],listeners={},surface={
+    getContext(type){assert.equal(type,'2d');return {drawImage:(...args)=>draws.push(args)};},
+    addEventListener(name,fn){listeners[name]=fn;},
+  };
+  let allocations=0;
+  const image={...loadedImage(),ownerDocument:{createElement(type){
+    assert.equal(type,'canvas');allocations++;return surface;
+  }}};
+  const assets=createPaintedSceneAssets({loadImage:()=>image});
+  assert.equal(await assets.request({mode:'festival',chapterIndex:0}),false);
+  assert.equal(allocations,0);
+  await Promise.all([assets.request(station),assets.request(station)]);
+  assert.equal(allocations,1);
+  assert.deepEqual(draws,[[image,0,0,2172,724]]);
+  assert.equal(surface.width,2172);assert.equal(surface.height,724);
+  assert.equal(assets.getImage(station),image);
+  assert.equal(paintedSource(image),surface);
+  for(const [w,x] of [[390,0],[1280,400],[667,900]]){
+    const c=context(),layout=getPaintedStationLayout(view(w,x));
+    assert.equal(drawPaintedStation(c,view(w,x),image),true);
+    assert.deepEqual(c.calls[1],['drawImage',surface,layout.x,layout.y,layout.width,layout.height]);
+    c.assertRestored();
+  }
+  assert.equal(draws.length,1);
+  assets.destroy();assets.destroy();
+  assert.equal(surface.width,0);
+  assert.equal(paintedSource(image),image);
+  assert.doesNotThrow(()=>listeners.contextlost());
+});
+
+test('离屏上下文丢失或分配失败后仍能用原图，其他章节不占用站台缓存',async()=>{
+  for (const kind of ['create','context','draw','lost','oversize','webp','later']){
+    let allocations=0,lost;
+    const surface={
+      addEventListener(name,fn){if(name==='contextlost')lost=fn;},
+      getContext(){return kind==='context'?null:{
+        drawImage(){if(kind==='draw')throw Error('unavailable');},
+        isContextLost:()=>kind==='lost',
+      };},
+    };
+    const image={...loadedImage(),ownerDocument:{createElement(){
+      allocations++;if(kind==='create')throw Error('no canvas');return surface;
+    }}};
+    if(kind==='oversize')image.naturalWidth=8192;
+    const other=kind==='webp',scene=other?{mode:'story',chapterIndex:1}:station;
+    const assets=createPaintedSceneAssets({loadImage:()=>image,chapterIndex:scene.chapterIndex,src:other?'garden.webp':undefined});
+    assert.equal(await assets.request(scene),true,kind);
+    if(other||kind==='oversize')assert.equal(allocations,0);
+    if(kind==='later'){assert.equal(paintedSource(image),surface);lost();assert.equal(surface.width,0);}
+    assert.equal(paintedSource(image),image,kind);
+    assert.equal(assets.getImage(scene),image,kind);
+    assert.equal(assets.getSnapshot().status,'ready');
+    assert.equal(drawPaintedStation(context(),view(),image),true);
+    assets.destroy();
+  }
 });
 
 test('default loading is harmless when the browser Image constructor is unavailable',async()=>{

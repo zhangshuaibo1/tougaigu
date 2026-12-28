@@ -14,6 +14,38 @@ export const PAINTED_STATION_CONFIG=Object.freeze({
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const positive=value=>Number.isFinite(value)&&value>0;
 
+// 站台 SVG 含几百个重复花瓣。按原图尺寸栅格化一次，两种渲染模式共享，
+// 视差裁切、灯光和角色仍逐帧计算。仅为本章创建，切场销毁时立即释放像素。
+const stationLayers=new WeakMap();
+function releaseStationLayer(image){
+  const surface=stationLayers.get(image);
+  if(!surface)return;
+  stationLayers.delete(image);
+  surface.width=0;
+}
+
+function cacheStationLayer(image){
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(!positive(w)||!positive(h)||w*h>2097152||!image.ownerDocument?.createElement)return;
+  try{
+    const surface=image.ownerDocument.createElement('canvas');
+    surface.width=w;
+    surface.height=h;
+    const ctx=surface.getContext('2d');
+    if(!ctx)return;
+    ctx.drawImage(image,0,0,w,h);
+    if(ctx.isContextLost?.())return;
+    surface.addEventListener('contextlost',()=>releaseStationLayer(image),{once:true});
+    stationLayers.set(image,surface);
+  }catch{
+    // 内存受限或无法建立离屏画布时仍可直接画原图。
+  }
+}
+
+export function paintedSource(image){
+  return stationLayers.get(image)||image;
+}
+
 /**
  * Read getSceneBackdropView() without modifying it. Coordinates are logical
  * screen coordinates, before the engine's world/camera translation.
@@ -68,7 +100,7 @@ export function drawPaintedStation(context,view,image){
     context.globalCompositeOperation='source-over';
     context.imageSmoothingEnabled=true;
     context.imageSmoothingQuality='high';
-    context.drawImage(image,layout.x,layout.y,layout.width,layout.height);
+    context.drawImage(paintedSource(image),layout.x,layout.y,layout.width,layout.height);
     drawn=true;
   }catch{drawn=false;}
   finally{
@@ -150,6 +182,7 @@ export function createPaintedSceneAssets(options={}){
     }).then(loaded=>{
       if(status==='destroyed')return false;
       if(!readyImage(loaded))throw new Error('The painted station image has no loaded pixels.');
+      if(chapterIndex===0&&src===PAINTED_STATION_URL)cacheStationLayer(loaded);
       image=loaded;status='ready';return true;
     }).catch(()=>{
       if(status!=='destroyed'){image=null;status='error';}
@@ -161,6 +194,6 @@ export function createPaintedSceneAssets(options={}){
     request,
     getImage(context){return status==='ready'&&eligible(context)?image:null;},
     getSnapshot(){return Object.freeze({status});},
-    destroy(){image=null;status='destroyed';},
+    destroy(){releaseStationLayer(image);image=null;status='destroyed';},
   });
 }

@@ -14,6 +14,7 @@ import { getOutfitPalette } from './dream-festival-art.js';
 import { pointOnCapRoute } from './dream-cap-activity-engine.js';
 import { DREAM_PHYSICS } from './dream-engine-base.js';
 import { getTheatreEncoreView } from './dream-theatre-encore.js';
+import { paintedSource } from './dream-painted-scene.js';
 
 const TAU = Math.PI * 2;
 const FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Source Han Sans SC", sans-serif';
@@ -4135,7 +4136,7 @@ function drawDistantSky(c, image, pixelW, pixelH, progress, opacity) {
   c.save();
   try {
     c.globalAlpha = opacity;
-    c.drawImage(image, (w - sw) * (.14 + .72 * progress), (h - sh) * .36, sw, sh, 0, 0, pixelW, pixelH);
+    c.drawImage(paintedSource(image), (w - sw) * (.14 + .72 * progress), (h - sh) * .36, sw, sh, 0, 0, pixelW, pixelH);
   } finally {
     c.restore();
   }
