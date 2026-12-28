@@ -320,3 +320,82 @@ test('guided arrivals require a stop, not just a moving frame inside the ring',(
     }
   } finally {game.destroy()}
 });
+
+test('方向盘斜飞进铃当帧提示，松手原地停稳，继续按仍能离开并转动第二个铃',()=>{
+  for (const upFrames of [3, 8, 11, 15]) {
+    const game=scene();
+    try {
+      game.setInput({x:1});tick(game,56);game.setInput({x:0});tick(game,12);
+      assert.equal(game.toggleSoul(),true);
+      let axes=[0,-1], shown;
+      const drive=snapshot=>{
+        shown=snapshot.capActivity.nearbySwitchId;
+        const speed=touchApproach(game,null,snapshot);
+        game.setInput({x:axes[0]*speed,y:axes[1]*speed,pad:true});
+      };
+      const steer=(x,y)=>{axes=[x,y];drive(game.getSnapshot())};
+      game.callbacks.onHud=drive;
+      steer(0,-1);tick(game,upFrames);steer(-1,-1);
+      for (let i=0;i<90&&!game.capActivity.nearbySwitchId;i++) tick(game,1);
+      assert.equal(shown,'a');
+      tick(game,10);
+      const {x,y}=game.soul;
+      steer(0,0);tick(game,15);
+      assert.equal(game.soul.x,x);assert.equal(game.soul.y,y);
+      assert.equal(game.capActivity.nearbySwitchId,'a');
+      assert.equal(game.interact(),true);
+      steer(1,0);
+      for (let i=0;i<108&&game.capActivity.nearbySwitchId!=='b';i++) tick(game,1);
+      assert.equal(shown,'b');
+      steer(0,0);tick(game,15);
+      assert.equal(game.capActivity.nearbySwitchId,'b');
+      assert.equal(game.interact(),true);
+      assert.equal(game.capActivity.switchCount,2);
+    } finally {game.destroy()}
+  }
+});
+
+test('键盘松开或未进铃时保留飞行惯性，触控不扩大可转铃的范围',()=>{
+  const game=scene();
+  try {
+    game.setInput({x:1});tick(game,56);game.setInput({x:0});tick(game,12);
+    game.toggleSoul();
+    game.setInput({x:-1,y:-1,pad:true});tick(game,2);game.setInput({});
+    assert.ok(game.soul.vx<0);
+    assert.equal(game.capActivity.nearbySwitchId,null);
+    const bell=game.capActivity.nodes.a;
+    Object.assign(game.soul,{x:bell.x+41,y:bell.y,vx:22,vy:0});
+    game.setInput({x:.22,pad:true});game.setInput({});
+    assert.equal(game.capActivity.nearestSwitch(game.soul),null);
+    assert.equal(game.soul.vx,22);
+    Object.assign(game.soul,{x:bell.x,y:bell.y});
+    game.setInput({x:1});tick(game,2);game.setInput({});
+    assert.equal(game.capActivity.nearbySwitchId,'a');
+    assert.ok(game.soul.vx>0);
+  } finally {game.destroy()}
+});
+
+test('失物匣的触控停靠只对实际碰到的物证与认领者生效，不会自动翻面或交还',()=>{
+  const game=scene();
+  try {
+    game.start({chapterIndex:0, sound:false, capActivityRecord:{completedSteps:[0,1,2],completedVariants:[0]}});
+    game.setInput({x:1});tick(game,90);game.setInput({});tick(game,15);
+    assert.equal(game.lostCase.bodyInRange(game.body),true);
+    assert.equal(game.interact(),true);
+    assert.equal(game.toggleSoul(),true);
+    const lost=game.lostCase;
+    for(const spot of [lost.layout.object,...lost.layout.claimants]){
+      Object.assign(game.soul,{x:spot.x+spot.r-2,y:spot.y,vx:140,vy:3});
+      const {x,y}=game.soul;
+      const chosen=lost.nearestTarget(game.soul);
+      assert.ok(chosen);
+      game.setInput({x:.24,pad:true});game.setInput({});tick(game,15);
+      assert.equal(game.soul.x,x);assert.equal(game.soul.y,y);
+      assert.deepEqual(lost.nearestTarget(game.soul),chosen);
+      assert.equal(lost.seenClues.length,0);
+      assert.equal(lost.phase,'active');
+      game.setInput({x:1,pad:true});tick(game,20);
+      assert.ok(game.soul.x>x+spot.r);
+    }
+  } finally {game.destroy()}
+});

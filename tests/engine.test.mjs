@@ -140,6 +140,30 @@ test('击败首领与换章共享一条战报，画面中央不再重复播报�
   g.destroy();
 });
 
+test('横屏冲刺后立即查战局，左右追镜都能看清战技与合击，怪物受击点不变', () => {
+  const lane = {left:266, right:399, top:72};
+  const g = makeGame({characterId:'xiyin'}, {getCastSpace:()=>lane});
+  g.width = 667;
+  g.height = 375;
+  g.labels.length = 0;
+  g.castLabel('雪鲸沧海潮汐!', '#8cf');
+  g.castLabel('◆ 合击 · 雪鲸潮汐', '#8cf', '合击·雪鲸潮汐', 52);
+  g.float(120, 200, '65', '#fff');
+  for (const x of [235, 431]) {
+    const boxes = [], lines = [];
+    const c = { save:noop, restore:noop, beginPath:noop, stroke:noop, fill:noop, strokeText:noop,
+      fillText: (text,x) => lines.push([text,x]), measureText: t => ({width:t.length*14}),
+      roundRect: (left,top,w,h) => boxes.push([left,top,w,h]) };
+    drawCombatLabels(c,g,(px,py)=>px===120?[px,py]:[x,py+160]);
+    assert.deepEqual(lines[0], ['65',120]);
+    assert.deepEqual(lines.slice(1).map(([text])=>text),['合击·雪鲸潮汐','雪鲸沧海潮汐!']);
+    assert.equal(boxes.length,2);
+    for(const [left,top,w,h] of boxes) assert.ok(left>=lane.left && left+w<=lane.right && top+h/2>=lane.top);
+    assert.ok(boxes[0][1]+boxes[0][3] < boxes[1][1]);
+  }
+  g.destroy();
+});
+
 test('自动升级恢复持续输入，手动升级仍保持停步，轨道几何统一合璧转速', () => {
   let automatic;
   automatic = makeGame({}, {

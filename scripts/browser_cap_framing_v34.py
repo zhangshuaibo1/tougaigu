@@ -6,9 +6,10 @@ assigns game coordinates, clocks, saves, methods, camera or drawing routines.
 import base64, hashlib, json, re, time
 from urllib.parse import urlparse
 from pathlib import Path
+from browser_frame_evidence import FRAME_PNG_PROBE
 HERE=Path(__file__).resolve().parent
 
-PROBE="""
+PROBE=FRAME_PNG_PROBE+"""
 window.__qaFramingRead=()=>{
   if(!game?.body)return null;
   const t=game.options.reducedMotion?0:game.visualTime,p=game.getCharacterPresentation(t),shown=game.getSoulPresentation(p);
@@ -29,7 +30,7 @@ window.__qaFramingRead=()=>{
 window.__qaFramingWatchStart=(label)=>{
   if(window.__qaFramingWatch)throw Error('one observer at a time');
   const samples=[],latches={},pictures={},events=[];let active=true,raf=0;
-  const capture=(name,s)=>{if(!latches[name]){latches[name]=s;pictures[name]=game.canvas.toDataURL('image/png');}};
+  const capture=(name,s)=>{if(!latches[name]){latches[name]=s;pictures[name]=window.__qaTakeFrame(game.canvas);}};
   const observe=e=>{if(e.isTrusted&&(e.type==='keydown'||e.target?.closest?.('button')))events.push({type:e.type,code:e.code||null,target:e.target?.id||e.target?.dataset?.direction||null,isTrusted:e.isTrusted,repeat:e.repeat||false,time:performance.now()});};
   function tick(){if(!active)return;const s=window.__qaFramingRead();if(samples.length<900)samples.push(s);
     if(s.cap.phase==='opening'&&s.cap.openness>.02&&s.cap.openness<.3)capture('opening-early',s);
@@ -42,9 +43,9 @@ window.__qaFramingWatchStart=(label)=>{
   for(const name of ['keydown','pointerdown','click'])window.addEventListener(name,observe,true);
   const timer=setTimeout(()=>stop(),15000);
   function stop(){if(active){active=false;cancelAnimationFrame(raf);clearTimeout(timer);for(const name of ['keydown','pointerdown','click'])window.removeEventListener(name,observe,true);}return {label,samples,latches,pictures,events};}
-  window.__qaFramingWatch={stop};raf=requestAnimationFrame(tick);
+  window.__qaFramingWatch={stop,seen:name=>Boolean(latches[name])};raf=requestAnimationFrame(tick);
 };
-window.__qaFramingWatchStop=()=>{const result=window.__qaFramingWatch.stop();delete window.__qaFramingWatch;return result;};
+window.__qaFramingWatchStop=()=>{const result=window.__qaFramingWatch.stop();delete window.__qaFramingWatch;return window.__qaFinishFrames(result);};
 window.__qaFramingResizeStart=()=>{
   window.__qaFramingResizeResult=null;
   window.addEventListener('resize',()=>{requestAnimationFrame(()=>{
@@ -124,7 +125,7 @@ async def exercise_cap_framing(browser,args,output,api):
     assert isinstance(expected_version,str) and expected_version.strip(),'framing checks require explicit args.version'
     assert urlparse(args.url).scheme in ['http','https'],'current URL must use HTTP or HTTPS'
     out=Path(output)/'cap-framing';out.mkdir(parents=True,exist_ok=True);root=HERE.parent
-    paths=[*sorted((root/'dist').glob('*.js')),*[root/name for name in ['dist/index.html','dist/dream.html','dist/survivor.html','package.json','scripts/browser_cap_framing_v34.py','scripts/browser-smoke.py','tests/cap-framing-v34.test.mjs']]]
+    paths=[*sorted((root/'dist').glob('*.js')),*[root/name for name in ['dist/index.html','dist/dream.html','dist/survivor.html','package.json','scripts/browser_cap_framing_v34.py','scripts/browser_frame_evidence.py','scripts/browser-smoke.py','tests/cap-framing-v34.test.mjs']]]
     sources={str(p.relative_to(root)):sha(p.read_bytes()) for p in paths}
     report={'schema':'cap-framing-v34-1','expectedVersion':expected_version,'currentURL':args.url,
       'scope':'Fresh current-URL contexts with readonly app probes and original keyboard/touch/UI controls',
@@ -163,7 +164,12 @@ async def exercise_cap_framing(browser,args,output,api):
                 other=(320,680) if width==390 else (390,844)
                 record['pausedResize']=await resize_paused(page,folder,*other,'paused-resize-first',expected,expected_version)
                 record['pausedResizeBack']=await resize_paused(page,folder,width,height,'paused-resize-back',expected,expected_version)
-                await page.locator('#stage-resume').tap();await page.wait_for_timeout(900);record['return']=await watch_stop(page,folder,'return',expected_version);assert 'returning' in record['return']['latches'] and 'closed' in record['return']['latches']
+                await page.locator('#stage-resume').tap()
+                try:
+                    await page.wait_for_function("() => window.__qaFramingWatch.seen('closed')", timeout=2500)
+                finally:
+                    record['return']=await watch_stop(page,folder,'return',expected_version)
+                assert 'returning' in record['return']['latches'] and 'closed' in record['return']['latches']
                 await api.toggle(page,touch);await page.wait_for_timeout(700);await page.evaluate('window.__qaFramingWatchStart("E-reversal")');await api.toggle(page,touch);await page.wait_for_timeout(120);await api.toggle(page,touch);await page.wait_for_timeout(80)
                 reversal=validate(await page.evaluate('window.__qaFramingRead()'),expected_version);assert reversal['cap']['phase']=='opening' and reversal['cap']['returnFrom'] is None;record['reversalSnapshot']=reversal;await page.wait_for_timeout(700);record['reversal']=await watch_stop(page,folder,'reversal',expected_version)
                 await api.toggle(page,touch);await page.wait_for_timeout(800);await steer(page,200,None,touch,api);await api.hold(page,'left',seconds=.36,touch=touch);await page.wait_for_timeout(250)

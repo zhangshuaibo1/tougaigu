@@ -104,8 +104,9 @@ export class DreamCapActivity {
   nearRing(body=this.context?.body){return !!body&&Math.abs(finite(body.x,-1000)-this.layout.anchor.x)<=110&&Math.abs(finite(body.y,-1000)-this.layout.anchor.y)<=65;}
   nearestSwitch(soul){
     if(!soul||!Number.isFinite(soul.x)||!Number.isFinite(soul.y))return null;
-    const nearby=['a','b'].map(id=>({id,distance:distance(soul,this.nodes[id])})).filter(entry=>entry.distance<=CAP_ACTIVITY_SWITCH_RADIUS).sort((a,b)=>a.distance-b.distance);
-    return nearby[0]?.id||null;
+    const a=distance(soul,this.nodes.a),b=distance(soul,this.nodes.b);
+    if(Math.min(a,b)>CAP_ACTIVITY_SWITCH_RADIUS)return null;
+    return a<=b?'a':'b';
   }
   refresh(context){
     if(this.destroyed)return;

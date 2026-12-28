@@ -46,8 +46,14 @@ export class DreamLostCase {
   nearBox(body=this.context?.body){return !!body&&Math.abs(body.y-this.layout.box.y)<90&&Math.abs(body.x-this.layout.box.x)<90;}
   isExpanded(context=this.context){return !this.destroyed&&this.available&&this.opened&&context?.form==='soul'&&this.bodyInRange(context.body)&&['playing','paused'].includes(context.state);}
   nearestTarget(soul=this.context?.soul){
-    const candidates=[{kind:'object',index:null,...this.layout.object},...this.layout.claimants.map((point,index)=>({kind:'claimant',index,...point}))];
-    return candidates.map(target=>({...target,distance:distance(soul,target)})).filter(target=>target.distance<=target.r).sort((a,b)=>a.distance-b.distance)[0]||null;
+    // 同一物理步可能查询多次。只构造命中的目标，等距时按物证、认领者的先后顺序处理。
+    const {object,claimants}=this.layout;
+    let best=null,index=null,nearest=Infinity;
+    for(let i=-1;i<claimants.length;i++){
+      const spot=i<0?object:claimants[i],d=distance(soul,spot);
+      if(d<=spot.r&&d<nearest){best=spot;index=i<0?null:i;nearest=d;}
+    }
+    return best?{kind:index===null?'object':'claimant',index,...best,distance:nearest}:null;
   }
   refresh(context){
     if(this.destroyed)return;

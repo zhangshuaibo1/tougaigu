@@ -121,6 +121,20 @@ def compare_surfaces(before, after, tolerance=.5):
             'scope': 'Only these paired actual Canvas/buffer/control measurements; not a previous complete release or all gameplay states'}
 
 
+async def wait_for_painted_dialogue(page, after=None):
+    """头像可先于气泡淡入完成。等本次对白真正可见，不能用上一句或透明首帧作证。"""
+    await page.wait_for_function("""after => {
+      const clock=window.__qaDialogueClockRead();
+      const bubble=document.querySelector('#cap-bubble');
+      const portrait=document.querySelector('#cap-bubble-portrait');
+      return clock.showClass && clock.text && clock.lastShownAt !== null &&
+        (after === null || clock.lastShownAt > after) && clock.opacity >= .999 &&
+        bubble.getClientRects().length > 0 && getComputedStyle(bubble).visibility === 'visible' &&
+        portrait?.complete && portrait.naturalWidth > 0;
+    }""", arg=after, timeout=1500)
+    return await page.evaluate('window.__qaDialogueClockRead().lastShownAt')
+
+
 async def exercise_dialogue_matrix(browser, args, output, api):
     """Run six fresh contexts; use no state or timing from the main route."""
     output = Path(output)/'dialogue-matrix'; output.mkdir(parents=True, exist_ok=True)
@@ -172,8 +186,7 @@ async def exercise_dialogue_matrix(browser, args, output, api):
             record['canvasComparisonIsOldCompleteRelease']=False
             # First opening is actual authored dialogue, never text injection.
             await api.toggle(page, False)
-            await page.wait_for_timeout(200)
-            await page.wait_for_function("()=>{const p=document.querySelector('#cap-bubble-portrait');return p?.complete&&p.naturalWidth>0;}", timeout=1500)
+            opened_at = await wait_for_painted_dialogue(page)
             opening=await page.evaluate('window.__qaDialogueRead()')
             record['dialogues'].append(capture_dialogue(output, case['label']+'-opening', opening, require_bubble=True,
                                                        screenshot=case['label']+'-opening.png'))
@@ -181,9 +194,8 @@ async def exercise_dialogue_matrix(browser, args, output, api):
             async def ticket():
                 return bool(re.match(r'1\s*/', await page.locator('#stage-memories').inner_text()))
             await api.drive_to(page, 270, 420, until=ticket, limit=4)
-            await page.wait_for_timeout(120)
             assert await ticket(), 'independent real flight did not collect ticket'
-            await page.wait_for_function("()=>{const p=document.querySelector('#cap-bubble-portrait');return p?.complete&&p.naturalWidth>0;}", timeout=1500)
+            await wait_for_painted_dialogue(page, after=opened_at)
             held=await page.evaluate('window.__qaRead()')
             assert held['deaths'] == 0 and held['runId'] == initial['runId'] and held['bodyIdentity'] == initial['bodyIdentity'], 'independent first-station route reset or died'
             assert held['firstTicket']['phase'] == 'held' and held['form'] == 'soul', 'independent ticket did not remain naturally held'

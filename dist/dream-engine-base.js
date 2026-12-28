@@ -181,7 +181,23 @@ export class DreamGame {
     if(paint&&!this.destroyed){this.repaintOnPause=false;this.render();}
     if(typeof requestAnimationFrame==='function')this.raf=requestAnimationFrame(t=>this.frame(t));
   }
-  setInput(input={}){this.input={x:clamp(Number(input.x)||0,-1,1),y:clamp(Number(input.y)||0,-1,1)};}
+  precisionTarget(){
+    if(this.capActivity?.phase==='active')return this.capActivity.nearestSwitch(this.soul);
+    if(this.lostCase?.phase==='active')return this.lostCase.nearestTarget(this.soul)?.kind||null;
+    return null;
+  }
+  setInput(input={}){
+    const x=clamp(Number(input.x)||0,-1,1),y=clamp(Number(input.y)||0,-1,1);
+    const fine=this.state==='playing'&&this.form==='soul'&&
+      (this.capActivity?.phase==='active'||this.lostCase?.phase==='active');
+    // 只在松开方向盘且已进入转铃、物证或交还范围时停稳。键盘、风区与持续按住不受影响。
+    if(this.input?.pad&&!x&&!y&&fine&&this.precisionTarget()&&
+       !this.level.winds.some(area=>insideWind(this.soul,area))){
+      this.soul.vx=0;this.soul.vy=0;
+    }
+    this.input={x,y};
+    if(input.pad&&fine&&(x||y))this.input.pad=true;
+  }
   createCapActivity(record,revision){
     const activity=getCapActivity({chapterIndex:this.chapterIndex,festivalId:this.festivalId});
     return activity?new DreamCapActivity(activity,{record,revision,chapterIndex:this.chapterIndex,festivalId:this.festivalId,mode:this.mode,onEvent:event=>this.callbacks.onCapActivity?.(event)}):null;
@@ -610,10 +626,15 @@ export class DreamGame {
     for(const pad of this.pads){pad.boing=Math.max(0,pad.boing-dt);pad.cooldown=Math.max(0,pad.cooldown-dt);if(this.form==='body'&&b.grounded&&pad.cooldown===0&&b.x>pad.x&&b.x<pad.x+pad.w&&Math.abs(b.y-pad.y)<6){b.vy=-pad.power;b.grounded=false;b.coyote=0;b.platform=null;pad.boing=.75;pad.cooldown=.6;this.burst(b.x,b.y-12,17,this.level.theme.accent,120);this.sound('bounce');this.event('借一朵蘑菇的力气，跳得比烦恼更高。','bounce');}}
     if(this.jumpBuffer>0&&(b.grounded||b.coyote>0)&&this.form==='body')this.jump();
     this.updatePlates();
+    const previousTarget=this.input.pad ? this.precisionTarget() : null;
     if(this.form==='soul'){
-      const s=this.soul;let nx=this.input.x,ny=this.input.y;const length=Math.hypot(nx,ny);if(length>1){nx/=length;ny/=length;}
+      const s=this.soul;let nx=this.input.x,ny=this.input.y;const length=Math.hypot(nx,ny);
       let wx=0,wy=0;for(const wind of this.level.winds){if(insideWind(s,wind)){wx+=wind.dx;wy+=wind.dy;}}
-      s.vx=mix(s.vx,nx*DREAM_PHYSICS.soulSpeed+wx,dt*7);s.vy=mix(s.vy,ny*DREAM_PHYSICS.soulSpeed+wy,dt*7);
+      const fine=this.input.pad&&!wx&&!wy;
+      if(fine&&nx&&ny){nx*=Math.SQRT1_2;ny*=Math.SQRT1_2;}
+      else if(length>1){nx/=length;ny/=length;}
+      const steering=fine&&previousTarget?20:7;
+      s.vx=mix(s.vx,nx*DREAM_PHYSICS.soulSpeed+wx,dt*steering);s.vy=mix(s.vy,ny*DREAM_PHYSICS.soulSpeed+wy,dt*steering);
       const sx=s.x,sy=s.y;s.x=clamp(s.x+s.vx*dt,16,this.level.width-16);s.y=clamp(s.y+s.vy*dt,32,545);
       for(const gate of this.level.barriers.filter(g=>g.plateId&&!this.barrierOpen(g))){
         if(circleRect(s.x,s.y,15,gate)){if(sx+15<=gate.x)s.x=gate.x-15;else if(sx-15>=gate.x+gate.w)s.x=gate.x+gate.w+15;else{s.x=sx;s.y=sy;}s.vx=0;this.event('门只听身体的重量。按 E 回去，让身体踩住铜踏板。','hint');}
@@ -643,6 +664,8 @@ export class DreamGame {
     this.capActivity?.update(dt,this.capActivityContext());
     if(this.destroyed||this.state!=='playing')return;
     this.lostCase?.update(dt,this.lostCaseContext());
+    // 进出操作范围的这一帧就更新按键和触控速度，不等下一次常规刷新。
+    if(this.input.pad&&previousTarget!==this.precisionTarget())this.hudTick=0;
     if(this.moonPlay){
       const before=this.moonPlay.current.targets.filter(target=>target.lit).length;
       this.moonPlay.update(dt,this.capActivityContext());

@@ -1920,8 +1920,9 @@ function syncInput() {
   const up = heldKeys.has('KeyW') || heldKeys.has('ArrowUp') || pointerDirections.has('up');
   const down = heldKeys.has('KeyS') || heldKeys.has('ArrowDown') || pointerDirections.has('down');
   $$('[data-direction]').forEach(button => button.classList.toggle('held', pointerDirections.has(button.dataset.direction)));
-  const speed = padGestures.size && !heldKeys.size ? touchApproach(game, activeStop, currentHud) : 1;
-  game?.setInput({ x: (Number(right) - Number(left)) * speed, y: (Number(down) - Number(up)) * speed });
+  const pad = padGestures.size > 0 && !heldKeys.size;
+  const speed = pad ? touchApproach(game, activeStop, currentHud) : 1;
+  game?.setInput({ x: (Number(right) - Number(left)) * speed, y: (Number(down) - Number(up)) * speed, pad });
 }
 
 /** resetInput：封装当前模块的子流程逻辑并维护边界安全。 */

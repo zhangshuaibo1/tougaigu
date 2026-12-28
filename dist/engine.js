@@ -82,12 +82,18 @@ export function drawCombatLabels(c, game, project) {
       const point = project(q.x, q.y, 34 + rise);
       if (!point || point[0] < -12 || point[0] > width + 12 || point[1] < -12 || point[1] > height + 12) continue;
       let [x, y] = point;
+      let text = q.text, span = limit;
       c.globalAlpha = Math.min(1, q.life * 4);
       if (q.big) {
-        const w = Math.min(limit, (c.measureText?.(q.text)?.width || 64) + 16);
+        const area = q.castCaption && game.cb?.getCastSpace?.(width, height);
+        if (area) {
+          span = Math.min(limit, area.right - area.left);
+          if (span < 146) text = q.castCaption;
+        }
+        const w = Math.min(span, (c.measureText?.(text)?.width || 64) + 16);
         const half = w / 2;
-        x = clamp(x, half + 8, width - half - 8);
-        const ceiling = height <= 540 ? 70 : 82;
+        x = clamp(x, half + (area?.left ?? 8), (area?.right ?? width - 8) - half);
+        const ceiling = area?.top ?? (height <= 540 ? 70 : 82);
         const base = Math.min(y - 16, height - step);
         y = Math.max(ceiling, base - (q.row || 0) * step);
         // 搜索范围只限于锚点上方四行，不能把战果贴到不相干的敌人身上。
@@ -106,8 +112,8 @@ export function drawCombatLabels(c, game, project) {
       c.strokeStyle = '#08122e';
       c.lineWidth = q.big ? 2.4 : 3.2;
       c.fillStyle = q.color;
-      c.strokeText(q.text, x, y, limit - 16);
-      c.fillText(q.text, x, y, limit - 16);
+      c.strokeText(text, x, y, span - 16);
+      c.fillText(text, x, y, span - 16);
     }
   }
   c.restore();
@@ -1336,7 +1342,7 @@ export class ArenaGame {
         if (this.gravityWells.length > 3) this.gravityWells.shift();
       }
       this.rings.push({ x: p.x, y: p.y, r: 18, max: freezeR, life: .82, color: '#8ef8e4' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '极寒冰星阵!', '#8ef8e4', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '极寒冰星阵!', '#8ef8e4');
     } else if (cid === 'rogue') {
       p.invincible = Math.max(p.invincible, awakened ? 1.35 : 1.15);
       this.frenzyTimer = Math.max(this.frenzyTimer || 0, awakened ? 4.5 : 3.5);
@@ -1354,7 +1360,7 @@ export class ArenaGame {
         }
       }
       this.rings.push({ x: p.x, y: p.y, r: 16, max: awakened ? 245 : 210, life: .62, color: '#9ef2ff' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '幻影千刃舞!', '#9ef2ff', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '幻影千刃舞!', '#9ef2ff');
     } else if (cid === 'paladin') {
       const heal = Math.max(24, Math.round(this.stats.maxHp * (awakened ? .28 : .24)));
       p.hp = Math.min(this.stats.maxHp, p.hp + heal);
@@ -1370,7 +1376,7 @@ export class ArenaGame {
       }
       if (awakened) this.triggerSolarAegisPulse(1.15);
       this.rings.push({ x: p.x, y: p.y, r: 18, max: slamR, life: .82, color: '#ffe28a' });
-      this.float(p.x, p.y - 36, `${awakened ? awkCfg.awakenedName : '圣域天罚'} +${heal}!`, '#ffe28a', true);
+      this.castLabel(`${awakened ? awkCfg.awakenedName : '圣域天罚'} +${heal}!`, '#ffe28a');
     } else if (cid === 'corsair') {
       const targets = this.enemies.filter(e => !e.dead && distance(e, p) < 460).sort((a, b) => distance(a, p) - distance(b, p));
       const salvos = awakened ? 10 : 6;
@@ -1393,7 +1399,7 @@ export class ArenaGame {
           this.gems.push({ x: p.x + Math.cos(ga) * 32, y: p.y + Math.sin(ga) * 32, value: 6, r: 7, attracted: true, rare: true });
         }
       }
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '皇家舰炮轰炸!', '#ffb854', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '皇家舰炮轰炸!', '#ffb854');
     } else if (cid === 'archon') {
       this.frenzyTimer = Math.max(this.frenzyTimer || 0, awakened ? 5.5 : 4.5);
       const strikeCap = awakened ? 14 : 10;
@@ -1405,7 +1411,7 @@ export class ArenaGame {
       }
       if (awakened) this.relicDrumTimer = Math.max(this.relicDrumTimer || 0, 5.0);
       this.rings.push({ x: p.x, y: p.y, r: 20, max: awakened ? 295 : 260, life: .72, color: '#ffc854' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '九霄万雷引!', '#ffe066', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '九霄万雷引!', '#ffe066');
     } else if (cid === 'seraph') {
       this.enemyShots.length = 0;
       const heal = Math.max(30, Math.round(this.stats.maxHp * (awakened ? .32 : .28)));
@@ -1425,7 +1431,7 @@ export class ArenaGame {
         this.rings.push({ x: p.x, y: p.y, r: 16, max: 235, life: .65, color: '#ff6b9d' });
       }
       this.rings.push({ x: p.x, y: p.y, r: 22, max: awakened ? 350 : 320, life: .88, color: '#fff098' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '炽天六翼圣裁!', '#fff098', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '炽天六翼圣裁!', '#fff098');
     } else if (cid === 'sovereign') {
       this.enemyShots.length = 0;
       for (const g of this.gems) g.attracted = true;
@@ -1442,7 +1448,7 @@ export class ArenaGame {
       if (awakened) this.relicDragonTimer = Math.max(this.relicDragonTimer || 0, 6.0);
       this.rings.push({ x: p.x, y: p.y, r: 26, max: awakened ? 405 : 370, life: .95, color: '#ffd452' });
       this.rings.push({ x: p.x, y: p.y, r: 14, max: 255, life: .72, color: '#7ee8ff' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '万象双龙灭世!', '#ffd452', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '万象双龙灭世!', '#ffd452');
     } else if (cid === 'xiyin') {
       this.enemyShots.length = 0;
       const heal = Math.round(this.stats.maxHp * (awakened ? .26 : .18));
@@ -1461,7 +1467,7 @@ export class ArenaGame {
         this.gravityWells.push({ x: p.x, y: p.y, r: 145, age: 0, life: 2.6, maxLife: 2.6, tick: .2, color: '#56b4ff' });
       }
       this.rings.push({ x: p.x, y: p.y, r: 22, max: awakened ? 360 : 305, life: .88, color: '#56b4ff' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '雪鲸沧海潮汐!', '#76d4ff', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '雪鲸沧海潮汐!', '#76d4ff');
     } else if (cid === 'linxue') {
       this.enemyShots = this.enemyShots.filter(b => distance(b, p) > (awakened ? 340 : 280));
       const heal = Math.round(this.stats.maxHp * (awakened ? .32 : .24));
@@ -1474,7 +1480,7 @@ export class ArenaGame {
       }
       if (awakened) this.triggerSolarAegisPulse();
       this.rings.push({ x: p.x, y: p.y, r: 20, max: awakened ? 350 : 295, life: .85, color: '#64f0c8' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '霜鹿极光箭雨!', '#7efce8', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '霜鹿极光箭雨!', '#7efce8');
     } else if (cid === 'miaoxing') {
       this.enemyShots.length = 0;
       for (const g of this.gems) g.attracted = true;
@@ -1494,7 +1500,7 @@ export class ArenaGame {
       }
       if (awakened) this.relicDrumTimer = Math.max(this.relicDrumTimer || 0, 6.0);
       this.rings.push({ x: p.x, y: p.y, r: 24, max: awakened ? 390 : 340, life: .92, color: '#ff8598' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '九喵虹星狂欢!', '#ff9ebb', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '九喵虹星狂欢!', '#ff9ebb');
     } else if (cid === 'yaohua') {
       this.enemyShots.length = 0;
       for (const g of this.gems) g.attracted = true;
@@ -1511,7 +1517,7 @@ export class ArenaGame {
       if (awakened) this.relicDragonTimer = Math.max(this.relicDragonTimer || 0, 6.0);
       this.rings.push({ x: p.x, y: p.y, r: 26, max: awakened ? 420 : 375, life: .96, color: '#ffb703' });
       this.rings.push({ x: p.x, y: p.y, r: 14, max: 265, life: .74, color: '#e63946' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '金葵炽阳盛典!', '#ffd166', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '金葵炽阳盛典!', '#ffd166');
     } else {
       const clearR = awakened ? 215 : 175;
       const hitR = awakened ? 230 : 190;
@@ -1527,7 +1533,7 @@ export class ArenaGame {
         this.shots.push({ x: p.x, y: p.y - 7, vx: Math.cos(a) * (awakened ? 545 : 510), vy: Math.sin(a) * (awakened ? 545 : 510), damage: baseDmg * (awakened ? 2.25 : 1.75), crit: true, r: this.stats.shotSize * 1.28, life: .92, pierce: awakened ? 4 : 2, hits: new Set(), angle: a, heroId: cid, boneStorm: awakened });
       }
       this.rings.push({ x: p.x, y: p.y, r: 16, max: hitR, life: .72, color: '#ffd878' });
-      this.float(p.x, p.y - 36, awakened ? `${awkCfg.awakenedName}!` : '旋风骨锤!', '#ffd878', true);
+      this.castLabel(awakened ? `${awkCfg.awakenedName}!` : '旋风骨锤!', '#ffd878');
     }
     if (this.mode !== 'daily' && this.familiarActive) {
       this.triggerFamiliarUnisonUltimate(baseDmg, awakened);
@@ -1651,7 +1657,7 @@ export class ArenaGame {
         if (!e.dead) this.triggerElementalSymphonyReaction(e, spec.assistElement, dmg);
       }
     }
-    this.float(p.x, p.y - 52, `${unison.glyph} 合击 · ${unison.shortTag}`, unison.color, true);
+    this.castLabel(`${unison.glyph} 合击 · ${unison.shortTag}`, unison.color, `合击·${unison.shortTag}`, 52);
     return unison;
   }
 
@@ -5555,8 +5561,13 @@ export class ArenaGame {
     });
   }
 
+  /** 仅英雄主动战技和合击可避开检查面板。敌人招式和伤害数字保留原来的命中位置。 */
+  castLabel(text, color, caption = text, lift = 36) {
+    this.float(this.player.x, this.player.y - lift, text, color, true, caption);
+  }
+
   /** 在世界坐标处推入一条带上限裁剪的浮动战斗数字或状态提示文本。 */
-  float(x, y, text, color, big = false) {
+  float(x, y, text, color, big = false, castCaption = null) {
     if (this.labels.length >= 65) this.labels.shift();
     // 同帧出现的战技、星灵合击和升级共用锚点，分配稳定行号，避免投影后文字重叠。
     let row = 0;
@@ -5575,7 +5586,7 @@ export class ArenaGame {
         this.labels.splice(index, 1);
       }
     }
-    this.labels.push({ x, y, text, color, big, row, life: .65 });
+    this.labels.push({ x, y, text, color, big, castCaption, row, life: .65 });
   }
   /** 在世界坐标处生成受粒子总数上限与减少动态效果约束的爆散粒子簇。 */
   puff(x, y, color, count, speed) {

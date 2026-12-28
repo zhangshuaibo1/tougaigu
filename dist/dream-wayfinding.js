@@ -45,8 +45,9 @@ export function touchApproach(game, stop, snapshot) {
   // 风廊同时施加横向和竖向速度。若在灯边降速，单指交替按方向时会抵不过逆风。
   if (game?.form === 'soul') {
     if (snapshot?.inWind || snapshot?.target?.kind === 'hazard') return 1;
+    if (snapshot?.capActivity?.nearbySwitchId) return .22;
     if (snapshot?.target?.kind === 'lamp' || snapshot?.moonPlay?.canTurn) return .36;
-    if (snapshot?.capActivity?.nearbySwitchId || snapshot?.lostCase?.selectedTarget) return .30;
+    if (snapshot?.lostCase?.selectedTarget) return .24;
     // 高速飞行松手后还会滑过约 43 个世界单位。进入小目标前逐步减速，避免图标
     // 刚变成「交还失物」就滑出判定范围。仍可向任意方向离开，不吸附到目标中心。
     const soul = game.soul;
@@ -57,13 +58,14 @@ export function touchApproach(game, stop, snapshot) {
       for (const node of [nodes.a,nodes.b]) {
         gap = Math.min(gap, Math.hypot(soul.x-node.x,soul.y-node.y) - CAP_ACTIVITY_SWITCH_RADIUS);
       }
+      return Math.min(1, .22 + Math.max(0,gap) / 88);
     } else if (snapshot?.lostCase?.phase === 'active') {
       const {object,claimants} = game.lostCase.layout;
       for (const node of [object,...claimants]) {
         gap = Math.min(gap, Math.hypot(soul.x-node.x,soul.y-node.y) - node.r);
       }
     }
-    return Math.min(1,.30 + Math.max(0,gap)/66);
+    return Math.min(1,.24 + Math.max(0,gap)/66);
   }
   if (!game?.body?.grounded) return 1;
   if (stop) return Math.abs(stop.anchor.x - game.body.x) < 62 ? .32 : 1;

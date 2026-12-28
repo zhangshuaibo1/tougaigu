@@ -8,10 +8,11 @@ normal release checks use the current args.url and strict args.version.
 import base64, hashlib, json, re, time
 from pathlib import Path
 from urllib.parse import urlparse
+from browser_frame_evidence import FRAME_PNG_PROBE
 
 HERE=Path(__file__).resolve().parent
 
-COMPANION_PROBE="""
+COMPANION_PROBE=FRAME_PNG_PROBE+"""
 import {getCompanionView as __qaCompanionView} from './dream-companion-art.js';
 window.__qaCompanionRead=()=>{
   if(!game?.body)return null;
@@ -39,7 +40,7 @@ OBSERVER="""({tag,images=true})=>{
   const initial=window.__qaCompanionRead(),started=performance.now();
   function latch(name,s){
     if(latches[name])return;latches[name]=s;
-    if(images)pictures[name]=document.querySelector('#dream-canvas').toDataURL('image/png');
+    if(images)pictures[name]=window.__qaTakeFrame(document.querySelector('#dream-canvas'));
   }
   function read(){return {tag,initial,samples:[...samples],events:[...events],latches:{...latches},pictures:{...pictures},active,elapsedMs:performance.now()-started};}
   function native(e){
@@ -58,7 +59,7 @@ OBSERVER="""({tag,images=true})=>{
   }
   for(const type of types)window.addEventListener(type,native,true);
   timer=setTimeout(()=>{active=false;cancelAnimationFrame(raf);for(const type of types)window.removeEventListener(type,native,true);},5200);
-  window.__qaCompanionObserver={read,stop};raf=requestAnimationFrame(tick);return initial;
+  window.__qaCompanionObserver={stop,seen:name=>Boolean(latches[name])};raf=requestAnimationFrame(tick);return initial;
 }"""
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -83,7 +84,7 @@ async def capture(page,folder,name,records,expected_version):
     return s
 
 async def take_observer(page,folder,name,expected_version):
-    result=await page.evaluate('window.__qaCompanionObserver.stop()')
+    result=await page.evaluate('window.__qaFinishFrames(window.__qaCompanionObserver.stop())')
     pictures=result.pop('pictures');result['pictures']=[]
     for label,url in pictures.items():
         data=base64.b64decode(url.split(',',1)[1]);file=folder/(name+'-'+label+'-canvas.png');file.write_bytes(data)
@@ -101,10 +102,12 @@ async def watch_from_above(page,touch,api):
     # This picture needs a real, slowly moving soul above the cat, not a pixel-
     # exact waypoint. The old driver's predicted 12px release can asymptotically
     # stop at 12.0000000003px; accept this explicit visible observation region.
-    async def arrived():
+    async def arrived(check_drift=False):
         a=await page.evaluate('window.__qaRead()')
-        return a['form']=='soul' and 140<=a['x']<=185 and 280<=a['y']<=320 and abs(a['vx'])<40 and abs(a['vy'])<40
-    await api.drive_to(page,165,300,touch=touch,until=arrived,limit=4)
+        inside=a['form']=='soul' and 140<=a['x']<=185 and 280<=a['y']<=320 and abs(a['vx'])<40 and abs(a['vy'])<40
+        # 灵魂松手后仍按原速度衰减。只允许在预计停点也在观察框中时提前结束操控。
+        return inside and (not check_drift or (140<=a['x']+a['vx']/7<=185 and 280<=a['y']+a['vy']/7<=320))
+    await api.drive_to(page,165,300,touch=touch,until=lambda:arrived(True),limit=4)
     # drive_to releases the held native control in finally. Let the original
     # inertial motion settle before a second observation after that release.
     await page.wait_for_timeout(220)
@@ -123,7 +126,7 @@ async def exercise_companion(browser,args,output,api):
             'baselineURL':baseline,'currentURL':args.url,'cases':[],
             'notCovered':['complete chapter/story route','physical phone','Safari','device performance','all optional activities','OS reduced-motion media preference']}
     if urlparse(args.url).hostname in ['127.0.0.1','localhost']:report['notCovered'].append('public HTTPS')
-    report['sourceFiles']={name:sha((HERE.parent/name).read_bytes()) for name in ['dist/dream-companion-art.js','dist/dream-engine.js','dist/dream-engine-base.js','dist/index.html','dist/dream.html','dist/survivor.html','scripts/browser_companion_v33.py']}
+    report['sourceFiles']={name:sha((HERE.parent/name).read_bytes()) for name in ['dist/dream-companion-art.js','dist/dream-engine.js','dist/dream-engine-base.js','dist/index.html','dist/dream.html','dist/survivor.html','scripts/browser_companion_v33.py','scripts/browser_frame_evidence.py']}
     report['sourceFilesScope']='Local files at execution; page version equality alone does not prove every remotely served byte.'
     report['visibilityBounds']='Conservative world offsets: left -32 (tail control points -28 minus3.35 stroke), right+30, top-62, bottom+9; original camera, scale and viewport offset apply.'
     report['chromiumVersion']=browser.version;started=time.monotonic();report_path=out/'report.json'
@@ -164,7 +167,10 @@ async def exercise_companion(browser,args,output,api):
                 record['pause']={'snapshot':paused,'after':still,'canvasBytesEqual':True}
                 if touch:await page.locator('#stage-resume').tap()
                 else:await page.locator('#stage-resume').click()
-                await page.wait_for_timeout(900);record['return']=await take_observer(page,folder,'return',expected_version)
+                try:
+                    await page.wait_for_function("() => window.__qaCompanionObserver.seen('closed')", timeout=2500)
+                finally:
+                    record['return']=await take_observer(page,folder,'return',expected_version)
                 assert all(key in record['return']['latches'] for key in ['returning','arrival-blink','closed'])
                 await capture(page,folder,'returned',record['captures'],expected_version)
                 await api.toggle(page,touch);await page.wait_for_timeout(700);await watch_from_above(page,touch,api)

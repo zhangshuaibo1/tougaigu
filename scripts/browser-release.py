@@ -228,6 +228,87 @@ def check_battle_space(page):
     assert not issues, ("战局信息遮挡或溢出", issues)
 
 
+def verify_portrait_motion(browser, origin):
+    """在实际展台和图鉴中读取可见帧，不导入渲染器，不修改游戏时钟。"""
+    context = browser.new_context(viewport={"width": 1280, "height": 800},
+                                  locale="zh-CN", reduced_motion="no-preference")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors, records = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("response", lambda res: errors.append(f"{res.status} {urlsplit(res.url).path}")
+            if res.status >= 400 else None)
+    find = page.locator
+
+    def check(canvas, key):
+        canvas.scroll_into_view_if_needed()
+        expect(canvas).to_be_in_viewport()
+        expect(canvas).to_have_attribute("data-rendered", "3d")
+        # 只统计不透明的模型边缘，不把透明辉光当作截断。要求两次实际换帧。
+        frame = canvas.evaluate("""async c => {
+          const ctx=c.getContext('2d');
+          const w=c.width,h=c.height;
+          const read=()=>ctx.getImageData(0,0,w,h).data;
+          let previous=read(),changes=0,edge=0,opaque=0;
+          const start=performance.now();
+          do {
+            await new Promise(requestAnimationFrame);
+            const pixels=read();
+            let diff=0,solid=0,touching=0;
+            for(let k=3;k<pixels.length;k+=4) {
+              if(pixels[k]>=210){
+                solid++;
+                const i=k>>>2;
+                if(i<w || i>=w*(h-1) || i%w===0 || i%w===w-1) touching++;
+              }
+              if(pixels[k]!==previous[k] || pixels[k-1]!==previous[k-1] ||
+                 pixels[k-2]!==previous[k-2] || pixels[k-3]!==previous[k-3]) diff++;
+            }
+            previous=pixels;
+            if(diff>8) changes++;
+            opaque=solid;
+            edge=Math.max(edge,touching);
+          } while(changes<2 && performance.now()-start<4200);
+          return {changes,edge,opaque,area:w*h};
+        }""")
+        assert frame["changes"] >= 2 and frame["opaque"] > frame["area"] * .025 and frame["edge"] == 0, (key, frame)
+        records.append(key)
+
+    try:
+        page.goto(urljoin(origin, "survivor.html"), wait_until="load", timeout=45000)
+        expect(find('meta[name="application-version"]')).to_have_attribute("content", VERSION)
+        find("#roster-button").click()
+        expect(find("[data-hero]")).to_have_count(12)
+        for button in find("[data-hero]").all():
+            button.click()
+            model = find("#hero-model")
+            hero = button.get_attribute("data-hero")
+            expect(model).to_have_attribute("data-portrait", hero)
+            expect(model).to_have_attribute("data-rendered", "3d")
+            model.press("f")
+            expect(find("#hero-preview-skill")).to_have_class("hero-preview-skill is-firing")
+            check(model, "hero-" + hero)
+        print("PASS hero cast frames", len(records), flush=True)
+        find('[data-page="journal"]').click()
+        enemies = find('.enemy-card:not(.boss-preview) [data-enemy-portrait]')
+        expect(enemies).to_have_count(35)
+        for canvas in enemies.all():
+            canvas.hover()
+            check(canvas, "enemy-" + canvas.get_attribute("data-enemy-portrait"))
+        print("PASS bestiary frames", len(records)-12, flush=True)
+        for stage in range(1, 8):
+            find(f'[data-boss-stage="{stage}"]').click()
+            canvas = find('.boss-preview canvas')
+            expect(canvas).to_have_attribute('data-stage', str(stage))
+            canvas.hover()
+            check(canvas, f"boss-{stage}")
+        assert len(records) == len(set(records)) == 54
+        assert not errors, errors
+        print("PASS 54 animated portraits with opaque edges clear, including 7 boss forms", flush=True)
+    finally:
+        context.close()
+
+
 def verify_boss(browser, origin, output):
     """在新的横屏游客窗口用英雄试玩和自动升级挑战首领，不写入账号或修改游戏时钟。"""
     context = browser.new_context(viewport={"width": 667, "height": 375},
@@ -414,6 +495,7 @@ def main():
     parser.add_argument("--chromium")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--boss", action="store_true", help="增加横屏实战到首领登场的验收")
+    parser.add_argument("--portraits", action="store_true", help="检查全部 3D 展台和图鉴模型的连续帧与边缘")
     parser.add_argument("--journey", type=Path, help="本地回归自然通关后导出的 completed-journey.json")
     args = parser.parse_args()
     origin = urlsplit(args.url)
@@ -427,6 +509,8 @@ def main():
         try:
             for width, height in SIZES:
                 verify_size(browser, args.url, width, height, args.output)
+            if args.portraits:
+                verify_portrait_motion(browser, args.url)
             if args.boss:
                 verify_boss(browser, args.url, args.output)
             if args.journey:

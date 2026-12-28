@@ -145,6 +145,7 @@ let menuLease = null;
 let shellOverlayOpen = false;
 let shellExpanded = false;
 let hudDrawerExpanded = false;
+let castSpace = null;
 let currentShrinePills = [];
 const renderedShrinePills = new WeakMap();
 let shell = null;
@@ -542,9 +543,23 @@ function renderShrinePills(pills) {
   renderedShrinePills.set(target, html);
 }
 
+// 横屏冲刺后镜头仍在追赶角色。只在面板展开或窗口尺寸变化后测量一次两侧空隙，
+// 不在每帧读布局，也不将屏幕边距带入角色或弹幕的世界坐标。
+function getCastSpace(width, height) {
+  if (!hudDrawerExpanded || height > 540 || width < 460 || width <= height) return null;
+  if (castSpace?.width === width && castSpace.height === height) return castSpace;
+  const drawer = $('#hud-fold-drawer').getBoundingClientRect();
+  const signals = $('.hud-signals').getBoundingClientRect();
+  const left = drawer.right + 6, right = signals.left - 7;
+  if (!drawer.width || !signals.width || right - left < 72) return null;
+  castSpace = { width, height, left, right, top: drawer.top + 12 };
+  return castSpace;
+}
+
 /** 展开或收起战局详情。 */
 function setHudDrawerExpanded(next) {
   hudDrawerExpanded = Boolean(next);
+  castSpace = null;
   $('#hud-corner-left')?.classList.toggle('is-expanded', hudDrawerExpanded);
   const drawer = $('#hud-fold-drawer');
   if (drawer) {
@@ -2195,6 +2210,7 @@ function startRun() {
     : 'WASD 或方向键移动 · 自动射击';
   try {
     game = new ArenaGame($('#game-canvas'), {
+      getCastSpace,
       onHud,
       onUpgrade: showUpgrade,
       onEnd: finishRun,
