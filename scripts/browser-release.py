@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = json.loads((ROOT / "package.json").read_text())["version"]
-SIZES = [(1280, 800), (390, 844), (320, 640), (667, 375)]
+SIZES = [(1280, 800), (390, 844), (320, 640), (667, 375), (900, 520)]
 MODES = {"standard": "星海突围", "endless": "无尽星潮", "daily": "每日试炼"}
 CHAPTERS = ["苔灯站台", "倒流温室", "借月剧场", "鲸落图书馆", "钟摆海岸", "黎明邮局"]
 
@@ -141,7 +141,9 @@ def verify_size(browser, origin, width, height, output):
         click("#stage-jump")
         click("#stage-toggle")
         expect(find("#stage-form-name")).to_contain_text("阿拾")
-        if mobile:
+        if mobile or height <= 760:
+            expect(find("#dream-quick-items")).to_be_hidden()
+            expect(find("#stage-pouch")).to_be_visible()
             click("#stage-pouch")
             expect(find("#hub-rewards .inventory-grid")).to_be_in_viewport()
             visible_controls(".hub-close")

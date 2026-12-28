@@ -237,6 +237,10 @@ body.dream-play{--play-top:var(--shell-top);--play-bottom:var(--shell-bottom);ba
   #dream-stage .stage-communications:has(.stage-announcement.show) .stage-reading .stage-objective>#stage-objective{display:none}
 }
 /* 鼠标桌面的矮窗口仍保留整幅画布。仅触屏或较窄的横屏需要拇指操作带。 */
+@media(min-width:641px) and (max-height:760px) and (pointer:fine){
+  #dream-stage .dream-quick-items{display:none}
+  #dream-stage #stage-pouch{display:flex;min-width:68px;min-height:48px;padding-inline:10px}
+}
 @media(max-height:520px) and (min-width:900px) and (pointer:fine){
   #dream-stage .stage-actions{bottom:12px;right:17px}
   #dream-stage .stage-desktop-hint{bottom:16px}
