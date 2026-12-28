@@ -112,5 +112,5 @@ export const LEVELS = DREAM_LEVELS;
 /** getDreamLevel：根据查询条件与状态安全解析并返回目标数据。 */
 export function getDreamLevel(index=0) {
   const i=Number.isInteger(index)?Math.max(0,Math.min(DREAM_LEVELS.length-1,index)):0;
-  return JSON.parse(JSON.stringify(DREAM_LEVELS[i]));
+  return structuredClone(DREAM_LEVELS[i]);
 }

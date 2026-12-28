@@ -1047,6 +1047,7 @@ export class ArenaGame {
   start(options = {}) {
     cancelAnimationFrame(this.raf); this.destroyed = false;
     this.mode = ['standard', 'daily', 'endless'].includes(options.mode) ? options.mode : 'standard';
+    this.renderQuality = ['auto', 'balanced', 'high'].includes(options.quality) ? options.quality : 'auto';
     this.characterId = HEROES[options.characterId] ? options.characterId : 'bone';
     this.meta = this.mode === 'daily' ? {} : { ...(options.meta || {}) };
     this.seed = String(options.seed ?? Date.now()); this.rng = createRng(this.seed);
@@ -1077,7 +1078,7 @@ export class ArenaGame {
     this.imperialSwordTimer = 2.6; this.chronoTempestTimer = 3.2; this.auroraSanctuaryTimer = 5.5; this.auroraAegisCounter = 0;
     this.covenantGates = []; this.covenantGateId = 0; this.covenantTimer = 24; this.activeCovenant = null; this.covenantHazardTick = 3.4; this.covenantStacks = { crimson_hunt: 0, eclipse_aegis: 0, void_singularity: 0 }; this.covenantsCompleted = 0;
     this.celestialEvent = null; this.celestialTimer = 0; this.celestialNextTimer = 42; this.meteorStrikeTimer = 0; this.meteors = [];
-    this.petShots = []; this.skillBursts = []; this.reactionBursts = []; this.stageWarpTimer = 0;
+    this.petShots = []; this.skillBursts = []; this.reactionBursts = []; this.impactBursts = []; this.stageWarpTimer = 0;
     this.reactionCount = 0; this.reactionsById = {}; this.lastReaction = null;
     this.nexuses = []; this.nexusId = 0; this.nexusTimer = 17; this.nexusInfusion = null; this.nexusesActivated = 0;
     this.gravityWells = []; this.bossHazards = []; this.bossHazardId = 0;
@@ -1144,9 +1145,9 @@ export class ArenaGame {
   /** 切换合成音效开关状态。 */
   setSound(on) { this.sound = Boolean(on); }
   /** 将进行中的战局切换为暂停状态并清空残留移动向量。 */
-  pause() { if (this.state === 'playing') { this.state = 'paused'; this.setInput(); this.emitHud(); } }
+  pause() { if (this.state === 'playing') { this.state = 'paused'; this.setInput(); cancelAnimationFrame(this.raf); this.raf = 0; this.emitHud(); } }
   /** 从暂停状态恢复战局模拟并重置上一帧时间戳防止大步长跳变。 */
-  resume() { if (this.state === 'paused') { this.state = 'playing'; this.lastFrame = performance.now(); } }
+  resume() { if (this.state === 'paused') { this.state = 'playing'; this.lastFrame = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); } }
 
   /** 触发带短暂无敌帧、粒子拖尾与（非每日试炼）九系 3D 踏星星痕的定向冲刺；冷却未就绪或非运行态时返回 false。 */
   dash() {
@@ -1780,8 +1781,8 @@ export class ArenaGame {
       this.update(dt);
       if (!this.destroyed) this.render();
     }
-    // 暂停、升级和结算保留最后一帧，尺寸改变和切换视角各自负责重绘。
-    if (!this.destroyed && this.state !== 'ended') this.raf = requestAnimationFrame(t => this.frame(t));
+    // 暂停、升级和结算保留最后一帧，暂停态停止 RAF，恢复时再重新排队，避免空转占用主线程与电量。
+    if (!this.destroyed && this.state === 'playing') this.raf = requestAnimationFrame(t => this.frame(t));
   }
 
   /** 推进单步确定性无限星章战局模拟：绝不因时间结束，角色存活即持续演进新星章、新怪物、新圣物与新剧情。 */
@@ -3353,6 +3354,10 @@ export class ArenaGame {
     if (this.reactionBursts) {
       for (const rb of this.reactionBursts) rb.age += dt;
       this.reactionBursts = this.reactionBursts.filter(rb => rb.age < rb.duration);
+    }
+    if (this.impactBursts) {
+      for (const burst of this.impactBursts) burst.age += dt;
+      this.impactBursts = this.impactBursts.filter(burst => burst.age < burst.duration);
     }
     for (const q of this.particles) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .96; q.vy *= .96; }
     for (const q of this.labels) { q.life -= dt; if (!this.reducedMotion) q.y -= dt * 26; }
@@ -5006,6 +5011,21 @@ export class ArenaGame {
       damage *= .72;
       this.puff(e.x, e.y, '#9eefff', 4, 70);
     }
+    if (!this.impactBursts) this.impactBursts = [];
+    const impactProfile = getEnemyElementProfile(e.kind);
+    this.impactBursts.push({
+      x: e.x,
+      y: e.y,
+      age: 0,
+      duration: crit ? .34 : .20,
+      r: Math.max(8, e.r || 12),
+      color: crit ? '#ffe27a' : (impactProfile?.color || '#ff9c73'),
+      accent: crit ? '#fff6c7' : '#ffb3a4',
+      crit,
+      defeat: false,
+    });
+    if (this.impactBursts.length > 28) this.impactBursts.shift();
+    if (crit && damage > 35 && !this.reducedMotion) this.shake = Math.max(this.shake, 1.15);
     e.hp -= damage; e.flash = .12;
     if (e.boss && e.hp > 0 && !e.enraged && e.hp <= e.maxHp * .5) {
       this.triggerBossOverdrive(e);
@@ -5022,11 +5042,29 @@ export class ArenaGame {
     if (e.hp > 0) return;
 
     e.dead = true; this.kills++;
+    this.impactBursts.push({
+      x: e.x,
+      y: e.y,
+      age: 0,
+      duration: e.boss ? 1.05 : .48,
+      r: Math.max(10, e.r || 14),
+      color: e.boss ? '#ff704e' : (impactProfile?.color || '#ff9c73'),
+      accent: e.boss ? '#ffe27a' : '#fff0c2',
+      crit: Boolean(crit),
+      defeat: true,
+    });
     if (this.mode !== 'daily') {
       const cdCut = this.relicResonance?.branches?.chrono_tempest >= 1 ? .42 : .25;
       this.skillCooldown = Math.max(0, (this.skillCooldown || 0) - cdCut);
     }
     this.combo = (this.combo || 0) + 1; this.maxCombo = Math.max(this.maxCombo || 0, this.combo); this.comboTimer = COMBO_DURATION;
+    if (this.combo >= 5 && this.combo % 5 === 0) {
+      const tempoHz = 360 + Math.min(720, this.combo * 13);
+      this.tone(tempoHz, .045, 'triangle', .018, 80);
+      if (this.combo === 10 || this.combo === 25 || (this.combo >= 50 && this.combo % 25 === 0)) {
+        this.chord([tempoHz, tempoHz * 1.25, tempoHz * 1.5], .10, 'sine', .022);
+      }
+    }
     const comboBonus = this.mode !== 'daily' && this.combo >= 5 ? Math.min(25, Math.floor(this.combo / 5) * 3) : 0;
     this.score += (e.boss ? 600 * e.stage : e.goblin ? 450 : e.elite ? 48 : 12) + comboBonus;
     if (this.combo === 10 || this.combo === 25 || (this.combo >= 50 && this.combo % 25 === 0)) this.float(this.player.x, this.player.y - 40, `连斩 ×${this.combo}!`, '#ffd86b', true);

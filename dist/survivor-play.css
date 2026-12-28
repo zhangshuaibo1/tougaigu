@@ -105,7 +105,7 @@ body.survivor-play #hud-corner-left{top:max(6px,env(safe-area-inset-top,0px));le
 /* 超薄半透明事件胶囊、圣物增益与首领微缩血条（左上角左对齐，与右上角登录胶囊彻底分离） */
 .survivor-play .shrine-combo-hud{position:static;inset:auto;transform:none;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px;max-width:274px;pointer-events:none}
 .survivor-play .shrine-combo-hud[hidden]{display:none!important}
-.survivor-play .shrine-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(12,22,56,.77);border:1px solid #8ecaff42;color:#eef6ff;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.survivor-play .shrine-pill{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(12,22,56,.77);border:1px solid #8ecaff42;color:#eef6ff;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .survivor-play .shrine-pill.is-frenzy{background:rgba(68,34,20,.64);border-color:#ffb84d99;color:#ffe6a6}
 .survivor-play .shrine-pill.is-combo{background:rgba(34,28,74,.6);border-color:#ffd86b88;color:#ffea9f}
 .survivor-play .shrine-pill.is-shrine{border-color:var(--shrine-col,#ffe27a);color:#fff6dc}
@@ -489,6 +489,8 @@ body.survivor-play #hud-corner-left{top:max(6px,env(safe-area-inset-top,0px));le
 .survivor-play .setting-row small{color:#9ab6e0}
 .survivor-play .setting-row input{background:#192c63;border:1px solid #84c0ff40}
 .survivor-play .setting-row input:checked{background:#2d76c4;border-color:#96dcff99}
+.survivor-play #setting-quality{min-block-size:36px;min-inline-size:92px;padding:6px 28px 6px 10px;border-radius:9px;border:1px solid #84c0ff45;background:#0c1738;color:#e8f2ff;font-size:11px;font-weight:650}
+.survivor-play #setting-quality:focus-visible{outline:2px solid #ffe39a;outline-offset:3px}
 .survivor-play .help-dialog{width:540px;padding:22px 24px}
 .survivor-play .help-steps{margin:16px 0 18px;gap:12px}
 .survivor-play .help-steps article{padding:10px 12px;border-radius:12px;background:rgba(13,23,54,.76);border:1px solid #80bcff2b;gap:13px;align-items:flex-start}
@@ -838,8 +840,133 @@ body.survivor-play #hud-corner-left{top:max(6px,env(safe-area-inset-top,0px));le
 }
 
 /* 备战卡片与战局控件使用清晰的双层焦点环，保持星海背景上的可见对比。 */
-.survivor-play :is(.character-card,.mode-tab,.nav-link,.upgrade-option,.workshop-card):focus-visible{
+.survivor-play :is(.character-card,.mode-tab,.nav-link,.upgrade-option,.workshop-card,.workshop-filter-btn):focus-visible{
   outline:2px solid #ffe39a;
   outline-offset:3px;
   box-shadow:0 0 0 4px #071431d9,0 0 18px #ffd86b40;
+}
+
+.hero-stage-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%}
+.hero-stage-wrap canvas[data-turntable]{cursor:grab;touch-action:pan-y}
+.hero-stage-wrap canvas[data-turntable]:active{cursor:grabbing}
+.hero-stage-wrap canvas[data-turntable]:focus-visible{outline:2px solid #ffe28c;outline-offset:4px}
+.hero-turntable-hint{font-size:10.5px;color:#9cc4f6;opacity:.82;letter-spacing:.03em;user-select:none}
+.hero-kit-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:5px 0 4px}
+.hero-kit-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1.45;color:color-mix(in srgb,var(--kit-col,#7ee8ff) 78%,#ffffff);background:color-mix(in srgb,var(--kit-col,#7ee8ff) 14%,#091638d9);border:1px solid color-mix(in srgb,var(--kit-col,#7ee8ff) 42%,#ffffff18);max-width:100%}
+
+.workshop-guide-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px;padding:7px 10px;border-radius:12px;background:linear-gradient(155deg,#112252cc,#0b173ae6);border:1px solid #88beff30}
+.workshop-filter-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.workshop-filter-btn{padding:4px 10px;border-radius:999px;border:1px solid #8abfff38;background:#0e1d46cc;color:#c9defa;font-size:11.5px;line-height:1.4;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.workshop-filter-btn:hover{border-color:#ffd86b99;color:#fff8e6}
+.workshop-filter-btn.active{background:linear-gradient(145deg,#25468f,#183068);border-color:#ffd86bcc;color:#ffe7a6;font-weight:600}
+.workshop-expand-btn{font-size:12px;white-space:nowrap}
+
+.pause-loadout-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-height:112px;overflow-y:auto;margin:4px 0 10px;padding:7px 9px;border-radius:11px;background:#0a1536cc;border:1px solid #88beff29}
+.pause-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1.4;color:color-mix(in srgb,var(--chip-col,#9ed0ff) 75%,#ffffff);background:#122454d9;border:1px solid color-mix(in srgb,var(--chip-col,#9ed0ff) 38%,#ffffff1a)}
+.pause-chip.is-evo{border-color:#7ef9ff88;color:#d6fcff;background:#10345ce6}
+.pause-chip.is-gold{border-color:#ffd86baa;color:#fff0b8;background:#3a2b12cc}
+@media (max-width:640px){.pause-loadout-strip{max-height:148px;scrollbar-width:thin;scrollbar-color:#6faedf88 transparent}.pause-loadout-strip::-webkit-scrollbar{width:5px}.pause-loadout-strip::-webkit-scrollbar-thumb{background:#6faedf88;border-radius:99px}.pause-loadout-strip::-webkit-scrollbar-track{background:transparent}}
+
+@media (max-width: 760px){
+  .hero-story-whisper .hero-stage-wrap{flex:0 0 32%;max-width:34%}
+  .hero-story-whisper .hero-stage-wrap canvas{width:100%;height:auto;max-height:150px}
+  .hero-kit-chips{justify-content:flex-start}
+}
+@media (max-height: 500px) and (orientation: landscape){
+  .hero-story-whisper .hero-stage-wrap{flex:0 0 auto;max-width:100%}
+  .hero-story-whisper .hero-stage-wrap canvas{width:auto;height:106px}
+  .hero-turntable-hint{display:none}
+}
+@media (prefers-reduced-motion: no-preference){
+  .survivor-play dialog.game-dialog[open]{transition:opacity .18s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+  @starting-style{.survivor-play dialog.game-dialog[open]{opacity:0;transform:translateY(6px) scale(.985)}}
+}
+
+.bestiary-filter-bar{margin:6px 0 10px}
+.boss-stage-pills{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.boss-stage-btn{padding:2px 7px;border-radius:999px;border:1px solid #ff8aa145;background:#161e46cc;color:#ffd6df;font-size:10.5px;line-height:1.35;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.boss-stage-btn:hover{border-color:#ffd86baa;color:#fff8e6}
+.boss-stage-btn.active{background:linear-gradient(145deg,#66213c,#3b152a);border-color:#ffd86bcc;color:#ffe6a4;font-weight:600}
+.survivor-play .boss-stage-btn:focus-visible{outline:2px solid #ffe39a;outline-offset:2px}
+
+.result-combat-telemetry{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-2px 0 10px}
+.result-combat-telemetry span{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;line-height:1.4;color:#bfd5f6;background:#0e1d46d9;border:1px solid #88beff2e;font-variant-numeric:tabular-nums}
+.result-combat-telemetry b{color:#ffe59e;font-weight:600}
+
+/* 首领阶段、连击节奏和触屏按压反馈。 */
+.survivor-play #boss-hud{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.survivor-play #boss-hud.is-enraged{border-color:#ff536fba;box-shadow:0 0 18px #ff3b5c3d,inset 0 1px 0 #ffe9a52a}
+.survivor-play #boss-hud.is-telegraph{border-color:#ffd86bcc;transform:scale(1.025);box-shadow:0 0 22px #ffd86b45}
+.survivor-play .boss-hud-head{display:flex;align-items:center;gap:6px;min-width:0}
+.survivor-play .boss-phase-tag{padding:1px 5px;border-radius:999px;color:#ffe69b;background:#4c321a99;border:1px solid #ffd86b54;font-size:8.5px;font-weight:750;white-space:nowrap}
+.survivor-play .boss-phase-tag.is-enraged{color:#fff0f3;background:#6b1e3999;border-color:#ff7187a8}
+.survivor-play .combo-tempo-hud{position:absolute;z-index:6;left:50%;top:78px;translate:-50% 0;display:grid;grid-template-columns:auto auto minmax(90px,150px);align-items:center;gap:7px;padding:4px 9px;border-radius:999px;background:#0a173bd9;border:1px solid color-mix(in srgb,var(--tempo-col,#ffd166) 55%,#8cc8ff30);box-shadow:0 7px 18px #02061857,inset 0 1px 0 #fff8df1b;backdrop-filter:blur(8px);font-size:10px;color:#f5f8ff;font-variant-numeric:tabular-nums;pointer-events:none;opacity:.92;transition:opacity .18s ease,transform .18s ease}
+.survivor-play .combo-tempo-hud[hidden]{display:none}
+.survivor-play .combo-tempo-hud.is-hot{box-shadow:0 8px 24px color-mix(in srgb,var(--tempo-col,#ffd166) 24%,transparent),inset 0 1px 0 #fff8df2b;transform:scale(1.04)}
+.survivor-play .combo-tempo-hud>span:first-child{color:color-mix(in srgb,var(--tempo-col,#ffd166) 72%,#ffffff);font-weight:750}
+.survivor-play .combo-tempo-hud>span:nth-child(2){color:#a8c9ef;font-size:9px}
+.survivor-play .combo-tempo-hud>div{height:3px;overflow:hidden;border-radius:99px;background:#12224b}
+.survivor-play .combo-tempo-hud i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--tempo-col,#ffd166),#fff0a4);transition:width .16s ease}
+.survivor-play :is(.skill-button,.dash-button).is-pressed{transform:scale(.91);filter:brightness(1.22)}
+.survivor-play :is(.skill-button,.dash-button){touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (max-width:640px){.survivor-play .combo-tempo-hud{top:112px;left:max(8px,env(safe-area-inset-left,0px));translate:none;max-width:calc(100vw - 16px);grid-template-columns:auto auto minmax(54px,1fr);font-size:9px}.survivor-play .combo-tempo-hud>span:nth-child(2){max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.survivor-play .combo-tempo-hud.is-hot{transform:none}.survivor-play #boss-hud.is-telegraph{transform:none}}
+
+/* 第二轮氛围层：将当前星域色温以非常低的透明度投到战场边缘，让场景切换更有空间感，同时不遮挡弹幕与 HUD。 */
+.survivor-play #arena-atmosphere{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.46;background:radial-gradient(ellipse at 50% 52%,transparent 0 38%,color-mix(in srgb,var(--biome-atmos-color,#7ed8ff) 12%,transparent) 70%,rgba(2,6,22,.42) 100%);mix-blend-mode:screen;transition:opacity .6s ease,background .8s ease}
+.survivor-play #arena-atmosphere::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,color-mix(in srgb,var(--biome-atmos-color,#7ed8ff) 9%,transparent),transparent 32% 67%,color-mix(in srgb,var(--biome-atmos-color,#7ed8ff) 7%,transparent));opacity:.55}
+.survivor-play .hero-preview-skill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-block-size:36px;margin:6px auto 0;padding:5px 11px;border-radius:999px;color:#ffe8a8;background:linear-gradient(135deg,rgba(255,216,117,.18),rgba(24,48,103,.72));border:1px solid #ffd87566;font-size:11px;font-weight:700;cursor:pointer;transition:transform .16s ease,border-color .18s ease,background .18s ease}
+.survivor-play .hero-preview-skill:hover{transform:translateY(-1px);border-color:#ffe7a4;background:linear-gradient(135deg,rgba(255,216,117,.3),rgba(35,65,132,.86))}
+.survivor-play .hero-preview-skill:active{transform:scale(.97)}
+.survivor-play .hero-preview-skill span{font-size:14px;color:#fff1b2}
+.survivor-play .hero-preview-skill kbd{padding:1px 4px;border-radius:4px;background:#0c1a40;border:1px solid #8ecaff4a;color:#bedbff;font:inherit;font-size:9px}
+@media (prefers-reduced-motion:no-preference){
+  .survivor-play #arena-atmosphere{animation:biome-atmosphere-breathe 8s ease-in-out infinite}
+  .survivor-play .hero-preview-skill.is-firing{animation:hero-skill-preview-pop .48s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes biome-atmosphere-breathe{0%,100%{opacity:.34}50%{opacity:.54}}
+@keyframes hero-skill-preview-pop{0%{box-shadow:0 0 0 0 rgba(255,216,117,0)}45%{box-shadow:0 0 0 7px rgba(255,216,117,.18),0 0 22px rgba(126,232,255,.22)}100%{box-shadow:0 0 0 0 rgba(255,216,117,0)}}
+@media (prefers-reduced-motion:reduce){
+  .survivor-play #arena-atmosphere{animation:none;opacity:.42}
+}
+@media (max-width:760px){
+  .survivor-play .hero-preview-skill{min-block-size:44px;width:100%;margin-top:7px}
+}
+
+/* 出战简报把模式节奏、首领节点和操作重点固定在角色选择上方，避免新玩家需要翻找说明。 */
+.prep-brief{position:relative;margin:0 0 14px;padding:11px 13px 12px;border:1px solid #8cc8ff38;border-radius:16px;background:linear-gradient(135deg,rgba(21,47,104,.78),rgba(13,25,61,.92));box-shadow:inset 0 1px 0 #ffffff20,0 8px 20px #0206173d;overflow:hidden}
+.prep-brief::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 9% 0%,rgba(126,232,255,.18),transparent 35%),linear-gradient(90deg,transparent 0 70%,rgba(255,216,117,.07))}
+.prep-brief-heading{position:relative;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.prep-brief-kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8edcff;font-weight:750}
+.prep-brief-heading h2{margin:0;color:#fff0b7;font-size:16px;line-height:1.2}
+.prep-brief-mode{margin-left:auto;padding:3px 8px;border:1px solid #ffd8754d;border-radius:999px;color:#c9ddfa;background:#0b1739a8;font-size:10.5px;font-weight:650}
+.prep-brief-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.prep-brief-grid article{display:flex;gap:8px;min-width:0;padding:8px 9px;border:1px solid #89c8ff22;border-radius:11px;background:rgba(7,18,48,.48)}
+.prep-brief-grid article b{display:block;color:#edf6ff;font-size:11.5px;line-height:1.3}
+.prep-brief-grid article p{margin:3px 0 0;color:#aac8ee;font-size:10.5px;line-height:1.42;text-wrap:pretty}
+.brief-index{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:8px;background:rgba(255,216,117,.14);border:1px solid #ffd87555;color:#ffe69b;font:700 10px ui-monospace,monospace}
+.character-role{position:absolute;right:6px;top:5px;max-width:calc(100% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d2e6ff;font-size:9px;font-weight:650;opacity:.86}
+.character-playstyle{margin-top:1px;padding:1px 6px;border-radius:999px;color:color-mix(in srgb,var(--element) 74%,#ffffff);background:color-mix(in srgb,var(--element) 12%,#081632);border:1px solid color-mix(in srgb,var(--element) 30%,transparent);font-size:9px;line-height:1.4}
+.character-card.selected .character-role{color:#ffe6a4}
+.character-card.selected .character-playstyle{color:#fff3bd;border-color:#ffd87570;background:#5b411b5c}
+.hero-role-line{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 7px}
+.hero-role-line b,.hero-role-line span{padding:3px 8px;border-radius:999px;font-size:10.5px;line-height:1.35}
+.hero-role-line b{color:#fff0b4;background:color-mix(in srgb,var(--element) 24%,#142553);border:1px solid color-mix(in srgb,var(--element) 55%,#ffffff1c)}
+.hero-role-line span{color:#bcd7f8;background:#091735aa;border:1px solid #8cc8ff32}
+@media (prefers-reduced-motion:no-preference){
+  .prep-brief::after{content:"";position:absolute;inset:-30% 55% -30% -25%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-120%);animation:brief-sheen 7s ease-in-out infinite;pointer-events:none}
+  .character-card:hover .character-playstyle{transform:translateY(-1px)}
+}
+@keyframes brief-sheen{0%,72%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+@media (max-width:760px){
+  .prep-brief-grid{grid-template-columns:1fr}
+  .prep-brief-grid article{min-height:44px}
+  .prep-brief-mode{margin-left:0}
+  .character-role{font-size:8.5px}
+}
+@media (pointer:coarse){
+  .workshop-filter-btn,.boss-stage-btn{min-block-size:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .prep-brief::after{display:none}
 }

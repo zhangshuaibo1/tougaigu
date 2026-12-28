@@ -2501,9 +2501,14 @@ export function draw3DShiguang(r, {
     s.pop();
   }
 
-  const blink = 1 - 0.84 * clamp((Math.sin(t * 1.42 + 1) - 0.975) / 0.025, 0, 1);
+  const sgElapsed = t + 1.92;
+  const sgCycle = sgElapsed % 4.35;
+  const sgDouble = (Math.floor(sgElapsed / 4.35) % 3) === 2;
+  const isSgBlinking = !reducedMotion && (sgCycle < 0.105 || (sgDouble && sgCycle > 0.205 && sgCycle < 0.295));
+  const blink = isSgBlinking ? 0.16 : 1;
   const eyelid = sleepy ? 0.42 : blink;
-  const lookX = clamp(vx / 250, -1.1, 1.1) * 0.44;
+  const sgMicroGaze = reducedMotion ? 0 : Math.sin(t * 0.94 + 1.4) * 0.14;
+  const lookX = clamp(vx / 250, -1.1, 1.1) * 0.44 + sgMicroGaze;
   const lookY = clamp(-vy / 340, -1, 1) * 0.36;
   const braveFocus = nearLantern || holdingItem;
 

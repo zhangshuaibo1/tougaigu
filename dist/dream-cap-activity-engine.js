@@ -127,10 +127,10 @@ export class DreamCapActivity {
   }
   emit(type,target){
     if(this.destroyed||typeof this.onEvent!=='function')return;
-    this.onEvent({type,sceneId:this.config.id,variant:this.variant,...(Number.isInteger(target)?{stepIndex:target}:{}),completedSteps:[...this.delivered].sort(),switches:this.switchCount,activeSeconds:Math.round(this.activeSeconds*1000)/1000,resumed:this.resumed,attemptId:this.attemptId,...this.meta});
+    this.onEvent({type,sceneId:this.config.id,variant:this.variant,...(Number.isInteger(target)?{stepIndex:target}:{}),completedSteps:Array.from(this.delivered).sort(),switches:this.switchCount,activeSeconds:Math.round(this.activeSeconds*1000)/1000,resumed:this.resumed,attemptId:this.attemptId,...this.meta});
   }
   rememberPending(){
-    this.record.pending={variant:this.variant,completedSteps:[...this.delivered].sort(),attemptId:this.attemptId};
+    this.record.pending={variant:this.variant,completedSteps:Array.from(this.delivered).sort(),attemptId:this.attemptId};
     if(this.variant===0)this.record.completedSteps=indexes([...this.record.completedSteps,...this.delivered]);
   }
   commitCompletion(){

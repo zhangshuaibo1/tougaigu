@@ -649,7 +649,7 @@ export function getVipStatus(commerceSave) {
       progress: Math.min(1, totalPaidFen / tier.thresholdFen),
     };
   });
-  const activeTier = [...tiers].reverse().find(t => t.unlocked) || null;
+    const activeTier = tiers.findLast(t => t.unlocked) || null;
   const nextTier = tiers.find(t => !t.unlocked) || null;
   return {
     totalPaidFen,

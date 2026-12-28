@@ -1,5 +1,4 @@
 import { DreamGame } from './dream-engine.js';
-import { attachDream3DStage } from './dream-3d-stage.js';
 import { createStoryPortraitController } from './dream-story-portrait.js';
 import { renderEndingScene as renderEndingArtwork } from './dream-ending-art.js';
 import { getEndingScene, renderEndingScene } from './dream-ending-scene.js';
@@ -13,7 +12,6 @@ import { createCapBook } from './cap-book.js';
 import { getCapActivity } from './dream-cap-activities.js';
 import { CAP_ACTIVITY_SAVE_KEY, capActivityRevision, loadCapActivitySave, persistCapActivitySave, validateCapActivitySave, mergeCapActivitySaves, replaceCapActivitySave, getCapActivityRecord, getCapActivityStats, recordCapActivityEvent } from './cap-activity-progress.js';
 import { getLostCase, evaluateLostClaim, LOST_CASE_TOTALS } from './dream-lost-cases.js';
-import { createLostDiagram } from './lost-evidence.js';
 import { getStoryEncounter } from './dream-encounters.js';
 import { getJourneyFacts, getDiscoveredLetter, resolveChapterStory, getJourneyCapLines } from './dream-journey.js';
 import { getStageObjective, getStageActions, formatControlHint } from './dream-ui.js';
@@ -66,8 +64,40 @@ let hub = null;
 let hubSummary = null;
 let commerceStore = null;
 let commerceStorePromise = null;
+let dream3DStagePromise = null;
+let lostEvidencePromise = null;
 let currentFestival = null;
 let pendingTalk = false;
+let stageActionPulseTimer = null;
+
+/** 为梦境动作按钮和键盘动作提供同一条短促的场景反馈脉冲。 */
+function pulseStageAction(kind = 'interact') {
+  const stage = $('#dream-stage');
+  if (!stage) return;
+  const color = kind === 'jump' ? '#ffb86b' : kind === 'cap' ? '#b9e7ff' : '#ffe29a';
+  stage.style.setProperty('--stage-action-color', color);
+  stage.classList.remove('is-action-pulse');
+  requestAnimationFrame(() => stage.classList.add('is-action-pulse'));
+  clearTimeout(stageActionPulseTimer);
+  stageActionPulseTimer = setTimeout(() => stage.classList.remove('is-action-pulse'), 460);
+}
+
+/** 按需异步加载 3D 梦境舞台模块并安全挂载至当前活跃战局，削减梦境页首屏冷启动体积。 */
+function ensureDream3DStage(targetGame) {
+  if (!targetGame || targetGame.destroyed || !stereo3DEnabled) return;
+  if (targetGame.stage3D) {
+    targetGame.stage3D.setEnabled(stereo3DEnabled);
+    $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(targetGame.stage3D.isActive()));
+    return;
+  }
+  dream3DStagePromise ||= import('./dream-3d-stage.js');
+  dream3DStagePromise.then(({ attachDream3DStage }) => {
+    if (targetGame !== game || !targetGame || targetGame.destroyed || targetGame.stage3D) return;
+    const stage3D = attachDream3DStage(targetGame, { enabled: stereo3DEnabled });
+    $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(stage3D?.isActive()));
+    targetGame.render?.();
+  }).catch(() => {});
+}
 let runSessionId = '';
 let capBook = null;
 let capBubbleTimer = null;
@@ -262,8 +292,16 @@ function renderLostEvidence(lost) {
     }
     card.append(notes);
   }
-  const picture = createLostDiagram(diagram);
-  if (picture) card.append(picture);
+  if (diagram) {
+    const token = Symbol('lost-diagram');
+    card._diagramToken = token;
+    lostEvidencePromise ||= import('./lost-evidence.js');
+    lostEvidencePromise.then(({ createLostDiagram }) => {
+      if (!card.isConnected || card._diagramToken !== token) return;
+      const picture = createLostDiagram(diagram);
+      if (picture) card.append(picture);
+    }).catch(() => {});
+  }
 }
 
 /** onCapActivity：响应用户交互或引擎回调事件并协调视图更新。 */
@@ -495,8 +533,12 @@ function renderSettings() {
   $('#dream-pref-motion').checked = save.settings.reducedMotion;
   document.body.classList.toggle('reduced-motion', save.settings.reducedMotion);
   document.body.classList.toggle('stereo-3d-on', stereo3DEnabled);
-  game?.stage3D?.setEnabled(stereo3DEnabled);
-  $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(game?.stage3D?.isActive()));
+  if (stereo3DEnabled && game && !game.stage3D) {
+    ensureDream3DStage(game);
+  } else {
+    game?.stage3D?.setEnabled(stereo3DEnabled);
+    $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(game?.stage3D?.isActive()));
+  }
   game?.setSound(save.settings.sound);
   game?.setReducedMotion(save.settings.reducedMotion);
   capBook?.setReducedMotion(save.settings.reducedMotion);
@@ -599,7 +641,7 @@ function renderLobby() {
     const state = locked ? 'locked' : record.completed ? 'completed' : 'current';
     const status = locked ? icon('lock') + '未解锁' : !currentFestival && index === currentChapter && !settled ? '当前章节' : record.completed ? '已完成' : '可出发';
     const note = !locked ? (record.completed ? (getFlawlessChapterCitation(index, save) || getChapterReturnVisitNote(index, save)) : getChapterMapMotto(index)) : '';
-    const innerMarkup = '<div class="chapter-topline"><span class="chapter-number">CHAPTER 0' + (index + 1) + '</span><span class="chapter-status">' + status + '</span></div>' + icon(chapter.icon, 'chapter-icon') + '<h3>' + chapter.title + '</h3><span class="chapter-subtitle">' + chapter.subtitle + '</span><p>' + chapter.summary + '</p>' + (note ? '<small class="chapter-lantern-motto">✦ ' + escapeHtml(note) + '</small>' : '') + '<div class="chapter-bottom"><span class="chapter-stars" aria-label="最好成绩' + record.bestStars + '星">' + stars(record.bestStars) + '</span><span class="chapter-memories">' + icon('letter') + record.bestMemories + ' / 3 记忆</span>' + icon(locked ? 'lock' : 'arrow', 'chapter-arrow') + '</div>';
+    const innerMarkup = '<div class="chapter-topline"><span class="chapter-number">CHAPTER 0' + (index + 1) + '</span><span class="chapter-status">' + status + '</span></div>' + icon(chapter.icon, 'chapter-icon') + '<h3>' + escapeHtml(chapter.title) + '</h3><span class="chapter-subtitle">' + escapeHtml(chapter.subtitle) + '</span><p>' + escapeHtml(chapter.summary) + '</p>' + (note ? '<small class="chapter-lantern-motto">✦ ' + escapeHtml(note) + '</small>' : '') + '<div class="chapter-bottom"><span class="chapter-stars" aria-label="最好成绩' + record.bestStars + '星">' + stars(record.bestStars) + '</span><span class="chapter-memories">' + icon('letter') + record.bestMemories + ' / 3 记忆</span>' + icon(locked ? 'lock' : 'arrow', 'chapter-arrow') + '</div>';
     if (locked) {
       return '<article class="chapter-card locked" data-locked-chapter="' + index + '" data-lchap-step="0" tabindex="0" role="button" style="cursor:pointer;opacity:.72;--chapter-color:' + chapter.color + '" title="轻触聆听晶亭两百十二咏与冠冕学者勋阶">' + innerMarkup + '</article>';
     }
@@ -670,9 +712,9 @@ function renderJournal() {
     const letter = discoveredLetter(index), amount = letter.fragments.length, available = amount > 0 || letter.legacyOnly;
     const label = amount ? '已确认 ' + amount + ' / 3 片 · 拆开看看' : letter.legacyOnly ? '旧信已有记录 · 重访确认页码' : '还在等你找回';
     if (!available) {
-      return '<article class="memory-card" data-locked-letter="' + index + '" data-lletter-step="0" tabindex="0" role="button" style="cursor:pointer;opacity:.72" title="轻触聆听星鹅两百十一歌与拾忆典藏勋阶"><small>0' + (index + 1) + ' · ' + chapter.title + '</small><h4>' + chapter.letterTitle + '</h4><span>' + icon('lock') + label + '</span></article>';
+      return '<article class="memory-card" data-locked-letter="' + index + '" data-lletter-step="0" tabindex="0" role="button" style="cursor:pointer;opacity:.72" title="轻触聆听星鹅两百十一歌与拾忆典藏勋阶"><small>0' + (index + 1) + ' · ' + escapeHtml(chapter.title) + '</small><h4>' + escapeHtml(chapter.letterTitle) + '</h4><span>' + icon('lock') + escapeHtml(label) + '</span></article>';
     }
-    return '<button class="memory-card" data-letter="' + index + '"><small>0' + (index + 1) + ' · ' + chapter.title + '</small><h4>' + chapter.letterTitle + '</h4><span>' + icon('letter') + label + '</span></button>';
+    return '<button type="button" class="memory-card" data-letter="' + index + '"><small>0' + (index + 1) + ' · ' + escapeHtml(chapter.title) + '</small><h4>' + escapeHtml(chapter.letterTitle) + '</h4><span>' + icon('letter') + escapeHtml(label) + '</span></button>';
   }).join('');
   const riddleGrid = $('#riddle-echo-grid');
   if (riddleGrid) {
@@ -680,22 +722,22 @@ function renderJournal() {
   }
   $('#keepsake-grid').innerHTML = STORY_ITEMS.map(item => {
     const owned = save.chapters[item.chapterIndex].completed;
-    return '<article class="keepsake-card' + (owned ? '' : ' locked') + '" data-keepsake="' + item.chapterIndex + '"' + (owned ? ' data-keepsake-step="0" tabindex="0" role="button" title="轻触聆听信物掌心回响与信物来历"' : ' data-locked-keepsake="' + item.chapterIndex + '" data-lkeep-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听漏刻两百六咏与信物典藏勋阶"') + ' style="--item-color:' + item.color + '">' + icon(owned ? ('relic-' + item.chapterIndex) : 'lock', owned ? 'keepsake-relic-svg' : '') + '<div><h4>' + item.title + '</h4><p>' + (owned ? item.text : '通关本章后收进邮包。') + '</p></div></article>';
+    return '<article class="keepsake-card' + (owned ? '' : ' locked') + '" data-keepsake="' + item.chapterIndex + '"' + (owned ? ' data-keepsake-step="0" tabindex="0" role="button" title="轻触聆听信物掌心回响与信物来历"' : ' data-locked-keepsake="' + item.chapterIndex + '" data-lkeep-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听漏刻两百六咏与信物典藏勋阶"') + ' style="--item-color:' + item.color + '">' + icon(owned ? ('relic-' + item.chapterIndex) : 'lock', owned ? 'keepsake-relic-svg' : '') + '<div><h4>' + escapeHtml(item.title) + '</h4><p>' + escapeHtml(owned ? item.text : '通关本章后收进邮包。') + '</p></div></article>';
   }).join('');
   $('#stamp-grid').innerHTML = STAMPS.map((stamp, sIdx) => {
     const earned = stampIds.has(stamp.id);
-    return '<article class="stamp-card' + (earned ? ' earned' : '') + '" data-stamp-id="' + escapeHtml(stamp.id) + '"' + (earned ? ' data-stamp-step="0" tabindex="0" role="button" title="轻触聆听邮戳盖印清音与盖戳往事"' : ' data-locked-stamp="' + (sIdx % 6) + '" data-lstamp-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听纸鸢两百七谣与邮戳司印勋阶"') + '>' + icon(stamp.icon) + '<b>' + stamp.title + '</b><small>' + (earned ? '✓ 已盖上邮戳' : stamp.text) + '</small></article>';
+    return '<article class="stamp-card' + (earned ? ' earned' : '') + '" data-stamp-id="' + escapeHtml(stamp.id) + '"' + (earned ? ' data-stamp-step="0" tabindex="0" role="button" title="轻触聆听邮戳盖印清音与盖戳往事"' : ' data-locked-stamp="' + (sIdx % 6) + '" data-lstamp-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听纸鸢两百七谣与邮戳司印勋阶"') + '>' + icon(stamp.icon) + '<b>' + escapeHtml(stamp.title) + '</b><small>' + escapeHtml(earned ? '✓ 已盖上邮戳' : stamp.text) + '</small></article>';
   }).join('');
   $('#journal-choices').innerHTML = Object.entries(STORY_CHOICES).map(([key, choice]) => {
     const selected = choice.options.find(option => option.id === save.choices[key]);
     const available = save.chapters[choice.chapterIndex].completed;
-    return '<div class="journal-choice"' + (selected ? ' data-choice-card="' + escapeHtml(key) + '" data-choice-step="0" tabindex="0" title="轻触重温回信余音与晨后回响"' : '') + '><div' + (selected ? '' : ' data-pending-choice="' + choice.chapterIndex + '" data-pchoice-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听水车两百八吟与书信知音勋阶"') + '><h4>' + choice.title + '</h4><p>' + (selected ? selected.title : available ? '这封信，正等着你的回音' : '故事将在“' + CHAPTERS[choice.chapterIndex].title + '”抵达这里') + '</p></div>' + (available ? '<button data-reply="' + key + '">' + (selected ? '重新回信' : '写下回信') + '</button>' : '<button type="button" data-locked-reply="' + choice.chapterIndex + '" data-lreply-step="0" aria-disabled="true" style="opacity:.48" title="轻触聆听望云两百十四颂与书信知音勋阶">' + (selected ? '重新回信' : '写下回信') + '</button>') + '</div>';
+    return '<div class="journal-choice"' + (selected ? ' data-choice-card="' + escapeHtml(key) + '" data-choice-step="0" tabindex="0" title="轻触重温回信余音与晨后回响"' : '') + '><div' + (selected ? '' : ' data-pending-choice="' + choice.chapterIndex + '" data-pchoice-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听水车两百八吟与书信知音勋阶"') + '><h4>' + escapeHtml(choice.title) + '</h4><p>' + escapeHtml(selected ? selected.title : available ? '这封信，正等着你的回音' : '故事将在“' + CHAPTERS[choice.chapterIndex].title + '”抵达这里') + '</p></div>' + (available ? '<button type="button" data-reply="' + escapeHtml(key) + '">' + (selected ? '重新回信' : '写下回信') + '</button>' : '<button type="button" data-locked-reply="' + choice.chapterIndex + '" data-lreply-step="0" aria-disabled="true" style="opacity:.48" title="轻触聆听望云两百十四颂与书信知音勋阶">' + (selected ? '重新回信' : '写下回信') + '</button>') + '</div>';
   }).join('');
   const ending = getEnding(save);
   const skyRank = getEndingSkyCuratorRank(save.discoveredEndings.length);
   const skyAtlas = '<div class="ending-sky-atlas">' + getEndingConstellationView(save).map((sky, kIdx) => '<article class="ending-sky-card' + (sky.discovered ? ' discovered' : '') + (sky.current ? ' current' : '') + '" data-ending-sky="' + escapeHtml(sky.id) + '"' + (sky.discovered ? ' data-sky-step="0" tabindex="0" role="button" title="轻触重读破晓晨光回响与破晓附言"' : ' data-locked-sky="' + Math.min(5, kIdx * 2 + 1) + '" data-lsky-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听纸鸢两百七谣与天色典藏勋阶"') + ' style="--sky-color:' + sky.color + '"><div class="sky-head"><span>' + escapeHtml(sky.badge + ' · ' + sky.name) + '</span><small>' + (sky.current ? '✦ 当前天色' : sky.discovered ? '✓ 已收存' : '待探索') + '</small></div><strong>' + escapeHtml(sky.title) + '</strong><p>' + escapeHtml(sky.summary) + '</p></article>').join('') + '</div>';
   const endingNoteAttrs = ' class="dialog-note" data-journal-ending-note="5" data-jenote-step="0" tabindex="0" role="button" style="cursor:pointer" title="' + escapeHtml(skyRank.motto || '轻触聆听纸鸢两百七谣与书信知音勋阶') + '"';
-  $('#journal-ending').innerHTML = (ending ? '<button class="dream-secondary" id="journal-ending-open">' + icon('sun') + '重读最后的回信 · ' + ending.title + '</button><p' + endingNoteAttrs + '>已发现 ' + save.discoveredEndings.length + ' / 3 种结局 · ' + escapeHtml(skyRank.rank) + '。不同回信，会留下不同的天色。</p>' : '<p' + endingNoteAttrs + '>走完六个夜晚后，你写下的回信，会变成最后的天色 · ' + escapeHtml(skyRank.rank) + '。</p>') + skyAtlas;
+  $('#journal-ending').innerHTML = (ending ? '<button type="button" class="dream-secondary" id="journal-ending-open">' + icon('sun') + '重读最后的回信 · ' + escapeHtml(ending.title) + '</button><p' + endingNoteAttrs + '>已发现 ' + save.discoveredEndings.length + ' / 3 种结局 · ' + escapeHtml(skyRank.rank) + '。不同回信，会留下不同的天色。</p>' : '<p' + endingNoteAttrs + '>走完六个夜晚后，你写下的回信，会变成最后的天色 · ' + escapeHtml(skyRank.rank) + '。</p>') + skyAtlas;
 }
 
 /** openJournal：管理界面弹窗或游戏会话生命周期状态切换。 */
@@ -860,7 +902,7 @@ function openChoice(key, onDone = openJournal) {
   activeChoice = { key, onDone };
   $('#choice-title').textContent = choice.title;
   $('#choice-lead').textContent = choice.lead;
-  $('#choice-options').innerHTML = choice.options.map((option, index) => '<button class="choice-option' + (save.choices[key] === option.id ? ' selected' : '') + '" data-choice="' + option.id + '"><span>' + (index ? '☾' : '✧') + '</span><strong>' + option.title + '</strong><small>' + option.text + '</small></button>').join('');
+  $('#choice-options').innerHTML = choice.options.map((option, index) => { const selected = save.choices[key] === option.id; return '<button type="button" class="choice-option' + (selected ? ' selected' : '') + '" data-choice="' + escapeHtml(option.id) + '" aria-pressed="' + selected + '"><span>' + (index ? '☾' : '✧') + '</span><strong>' + escapeHtml(option.title) + '</strong><small>' + escapeHtml(option.text) + '</small></button>'; }).join('');
   wireChoiceCounselNote();
   openDialog('#choice-dialog');
 }
@@ -929,7 +971,7 @@ function openFestivalChoice(festival) {
   $('#choice-title').textContent = choice.title;
   $('#choice-lead').textContent = choice.lead;
   const selected = hub.getRecord(festival.id)?.choice;
-  $('#choice-options').innerHTML = choice.options.map((option, index) => '<button class="choice-option' + (selected === option.id ? ' selected' : '') + '" data-choice="' + option.id + '"><span>' + (index ? '☾' : '✧') + '</span><strong>' + escapeHtml(option.title) + '</strong><small>' + escapeHtml(option.text) + '</small></button>').join('');
+  $('#choice-options').innerHTML = choice.options.map((option, index) => { const isSelected = selected === option.id; return '<button type="button" class="choice-option' + (isSelected ? ' selected' : '') + '" data-choice="' + escapeHtml(option.id) + '" aria-pressed="' + isSelected + '"><span>' + (index ? '☾' : '✧') + '</span><strong>' + escapeHtml(option.title) + '</strong><small>' + escapeHtml(option.text) + '</small></button>'; }).join('');
   wireChoiceCounselNote();
   openDialog('#choice-dialog');
 }
@@ -1091,8 +1133,8 @@ function launchScene(index, festival) {
   const capScene = getCapScene({ chapterIndex: index, festivalId: festival?.id });
   const lost = getLostCase(capScene.id);
   game = new DreamGame($('#dream-canvas'), { onHud, onComplete: finishChapter, onPause: showPause, onEvent: announce, onPuzzle: showPuzzle, onTalk: showEncounter, onCapEvent, onCapActivity, onLostCase });
-  const stage3D = attachDream3DStage(game, { enabled: stereo3DEnabled });
-  $('#dream-stage').classList.toggle('has-stereo-camera', Boolean(stage3D?.isActive()));
+  $('#dream-stage').classList.remove('has-stereo-camera');
+  if (stereo3DEnabled) ensureDream3DStage(game);
   game.start({ chapterIndex: index, festival, capScene, letterChoice: save.choices.letter, clockChoice: save.choices.clock, firstTicketCollected: capBook?.getRecord('story-0')?.memories.includes(0) === true, greenhouseRecord: capBook?.getRecord('story-1'), capActivityRecord: getCapActivityRecord(capActivitySave, capScene.id), capActivityRevision: capActivityRevision(capActivitySave), lostCaseRecord: lost ? getLostRecord(lostSave, lost.id) : null, lostCaseRevision: lostRevision(lostSave), season: hub?.getSeason(), outfit: hub?.getOutfit() || 'auto', sound: save.settings.sound, reducedMotion: save.settings.reducedMotion });
   updateSeasonLabel();
   $('#dream-canvas').focus({ preventScroll: true });
@@ -1612,7 +1654,7 @@ function showPuzzle(payload) {
   puzzleQuestionEl.title = '轻触聆听星瀑两百一吟与守灯诗人勋阶';
   $('#puzzle-options').innerHTML = activePuzzle.order.map((answer, displayIndex) => '<button class="puzzle-option" data-answer="' + answer + '"><span aria-hidden="true">' + String.fromCharCode(65 + displayIndex) + '</span><span>' + escapeHtml(puzzle.options[answer]) + '</span><span class="puzzle-mark" aria-hidden="true"></span></button>').join('');
   $('#puzzle-feedback').textContent = '';
-  $('#puzzle-hints').innerHTML = '';
+    $('#puzzle-hints').replaceChildren();
   const resetExpEl = $('#puzzle-explanation');
   resetExpEl.hidden = true;
   resetExpEl.textContent = '';
@@ -1666,6 +1708,7 @@ function answerPuzzle(answer, assisted = false) {
 /** revealHint：封装当前模块的子流程逻辑并维护边界安全。 */
 function revealHint() {
   if (!activePuzzle || activePuzzle.solved) return;
+  if (typeof pulseStageAction === 'function') pulseStageAction('interact');
   if (activePuzzle.hints >= 2) { answerPuzzle(activePuzzle.puzzle.answer, true); return; }
   const hint = activePuzzle.puzzle.hints[activePuzzle.hints];
   activePuzzle.hints++;
@@ -1678,8 +1721,12 @@ function revealHint() {
   paragraph.style.cursor = 'pointer';
   paragraph.title = '轻触聆听璇玑两百十颂与守灯诗人勋阶';
   $('#puzzle-hints').append(paragraph);
+  paragraph.classList.add('is-new-hint');
   $('#puzzle-feedback').textContent = '';
-  $('#puzzle-hint').textContent = activePuzzle.hints === 1 ? '下一条提示 ✧' : '看看答案，再继续 →';
+  const hintButton = $('#puzzle-hint');
+  hintButton.textContent = activePuzzle.hints === 1 ? '下一条提示 ✧' : '看看答案，再继续 →';
+  hintButton.classList.remove('is-revealed');
+  requestAnimationFrame(() => hintButton.classList.add('is-revealed'));
 }
 
 /** leavePuzzle：封装当前模块的子流程逻辑并维护边界安全。 */
@@ -2991,9 +3038,9 @@ document.addEventListener('click', event => {
   event.stopImmediatePropagation();
 }, true);
 
-$('#stage-toggle').addEventListener('click', () => { if (gameplayAvailable()) { toggleStageForm(); $('#dream-canvas').focus({ preventScroll: true }); } });
-$('#stage-jump').addEventListener('click', () => { if (gameplayAvailable()) { game.jump(); $('#dream-canvas').focus({ preventScroll: true }); } });
-$('#stage-interact').addEventListener('click', () => { if (gameplayAvailable()) { game.interact(); if (!activePuzzle && !pendingTalk) $('#dream-canvas').focus({ preventScroll: true }); } });
+$('#stage-toggle').addEventListener('click', () => { if (gameplayAvailable()) { if (typeof pulseStageAction === 'function') pulseStageAction('cap'); toggleStageForm(); $('#dream-canvas').focus({ preventScroll: true }); } });
+$('#stage-jump').addEventListener('click', () => { if (gameplayAvailable()) { if (typeof pulseStageAction === 'function') pulseStageAction('jump'); game.jump(); $('#dream-canvas').focus({ preventScroll: true }); } });
+$('#stage-interact').addEventListener('click', () => { if (gameplayAvailable()) { if (typeof pulseStageAction === 'function') pulseStageAction('interact'); game.interact(); if (!activePuzzle && !pendingTalk) $('#dream-canvas').focus({ preventScroll: true }); } });
 $('#dream-stage').addEventListener('pointerdown', event => {
   if (event.pointerType === 'touch' || event.target.closest('.stage-actions, .stage-touch-move')) setControlSource('buttons');
 });
@@ -3028,12 +3075,12 @@ document.addEventListener('keydown', event => {
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(event.code)) {
     event.preventDefault();
     heldKeys.add(event.code);
-    if ((event.code === 'KeyW' || event.code === 'ArrowUp') && currentHud?.form === 'body' && !event.repeat) game.jump();
+    if ((event.code === 'KeyW' || event.code === 'ArrowUp') && currentHud?.form === 'body' && !event.repeat) { if (typeof pulseStageAction === 'function') pulseStageAction('jump'); game.jump(); }
     syncInput();
   }
-  if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) game.jump(); }
-  if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) toggleStageForm(); }
-  if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) game.interact(); }
+  if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) { if (typeof pulseStageAction === 'function') pulseStageAction('jump'); game.jump(); } }
+  if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) { if (typeof pulseStageAction === 'function') pulseStageAction('cap'); toggleStageForm(); } }
+  if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) { if (typeof pulseStageAction === 'function') pulseStageAction('interact'); game.interact(); } }
   if (!event.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
     const targetItem = REWARD_ITEMS[Number(event.code.slice(-1)) - 1];
     if (targetItem) { event.preventDefault(); triggerDreamQuickItem(targetItem.id); }

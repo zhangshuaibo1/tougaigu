@@ -94,5 +94,5 @@ export const FESTIVAL_LEVELS = definitions.map(authorStage);
 /** getFestivalLevel：根据查询条件与状态安全解析并返回目标数据。 */
 export function getFestivalLevel(id='halloween') {
   const level=FESTIVAL_LEVELS.find(item=>item.festivalId===id);
-  return level ? JSON.parse(JSON.stringify(level)) : null;
+  return level ? structuredClone(level) : null;
 }

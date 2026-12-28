@@ -2292,3 +2292,116 @@ test('v378.0.0: Three-Shrine Sovereign Trinity Satellites, Four-Affix Champion T
   assert.match(survivorHtml, /id="shrine-sigil-grid"/);
   assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(readme), false);
 });
+
+test('v380.0.0: 8-Biome 3D Atmosphere Motes, Co-Star Familiar Showcase Turntable, Workshop Filter Toolbar & Dream Dynamic 3D Split', async () => {
+  const {
+    draw3DBiomeAtmosphereMotes,
+    render3DSurvivorPortrait,
+  } = await import('../dist/arena-3d-stage.js');
+
+  // 1. All 8 Biomes render 3D ambient motes with strictly 0 gem, 0 head, 0 box & balanced stack, and skip under reducedMotion
+  const biomeIds = ['sanctuary', 'observatory', 'emerald', 'harbor', 'frost', 'market', 'forge', 'necropolis'];
+  for (const bid of biomeIds) {
+    const rMote = createMock3DRenderer();
+    draw3DBiomeAtmosphereMotes(rMote, { x: 120, y: -80 }, 640, 420, bid, 2.4, false);
+    assert.equal(rMote.stack.depth, 0);
+    assert.equal(rMote.calls.filter((c) => c.meshName === 'gem' || c.meshName === 'head' || c.meshName === 'box').length, 0);
+    assert.ok(rMote.calls.length >= 2, `Biome ${bid} must render 3D floating ambient motes`);
+
+    const rReduced = createMock3DRenderer();
+    draw3DBiomeAtmosphereMotes(rReduced, { x: 120, y: -80 }, 640, 420, bid, 2.4, true);
+    assert.equal(rReduced.calls.length, 0, 'reducedMotion must suppress drifting biome motes');
+  }
+
+  // 2. Detail 304x412 Hero Turntable co-renders Bound 3D Familiar Spirit alongside the articulated Hero (strictly 1 head, 0 gem)
+  const makePortraitCanvas = (w, h) => ({
+    width: w,
+    height: h,
+    getContext: () => ({ clearRect() {}, drawImage() {} }),
+  });
+  const prepPortraitRenderer = (mock) => Object.assign(mock, {
+    viewProj: new Float32Array(16),
+    eyePos: new Float32Array(3),
+    resize() {},
+    clearLights() {},
+    addPointLight() {},
+    drawShadow() {},
+    beginFrame: () => true,
+    canvas: {},
+  });
+  const rSmall = prepPortraitRenderer(createMock3DRenderer());
+  assert.equal(render3DSurvivorPortrait(makePortraitCanvas(124, 168), 'xiyin', '#fff7ea', 1.2, 0.3, rSmall), true);
+  assert.equal(rSmall.stack.depth, 0);
+  assert.equal(rSmall.calls.filter((c) => c.meshName === 'head').length, 1);
+  assert.equal(rSmall.calls.filter((c) => c.meshName === 'gem').length, 0);
+
+  const rLarge = prepPortraitRenderer(createMock3DRenderer());
+  assert.equal(render3DSurvivorPortrait(makePortraitCanvas(304, 412), 'xiyin', '#fff7ea', 1.2, 0.3, rLarge), true);
+  assert.equal(rLarge.stack.depth, 0);
+  assert.equal(rLarge.calls.filter((c) => c.meshName === 'head').length, 1, 'Co-starring 3D Familiar Spirit must add 0 extra head meshes');
+  assert.equal(rLarge.calls.filter((c) => c.meshName === 'gem').length, 0);
+  assert.ok(rLarge.calls.length > rSmall.calls.length + 4, '304x412 detail showcase must co-render Bound 3D Familiar Spirit');
+
+  // 3. Verify Workshop filter toolbar, Pause loadout strip, Dream async 3D code-split & zero decorative emojis
+  const indexHtml = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const survivorHtml = fs.readFileSync(new URL('../dist/survivor.html', import.meta.url), 'utf8');
+  const dreamApp = fs.readFileSync(new URL('../dist/dream-app.js', import.meta.url), 'utf8');
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(indexHtml, /id="workshop-guide-toolbar"/);
+  assert.match(indexHtml, /id="pause-loadout-strip"/);
+  assert.match(survivorHtml, /id="workshop-guide-toolbar"/);
+  assert.match(survivorHtml, /id="pause-loadout-strip"/);
+  assert.doesNotMatch(dreamApp, /^import\s+\{[^}]*\}\s+from\s+['"]\.\/dream-3d-stage\.js['"]/m);
+  assert.match(dreamApp, /import\(['"]\.\/dream-3d-stage\.js['"]\)/);
+  assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(readme), false);
+});
+
+test('v381.0.0: Main-Site Arena 3D Dynamic Split, Nine-Element Bestiary 3D Turntable Orbit & 6-Stage Boss Preview', async () => {
+  const { render3DEnemyPortrait } = await import('../dist/arena-3d-stage.js');
+  const { getEnemyElementProfile } = await import('../dist/content.js');
+
+  const makePortraitCanvas = (w = 84, h = 84) => ({
+    width: w,
+    height: h,
+    getContext: () => ({ clearRect() {}, drawImage() {} }),
+  });
+  const prepRenderer = (mock) => Object.assign(mock, {
+    viewProj: new Float32Array(16),
+    eyePos: new Float32Array(3),
+    resize() {},
+    clearLights() {},
+    addPointLight() {},
+    drawShadow() {},
+    beginFrame: () => true,
+    canvas: {},
+  });
+
+  // 1. Bestiary 3D Turntable tints pedestal ring by monster's 9-Element signature color & accepts yawOffset
+  const snowElem = getEnemyElementProfile('snowking');
+  const rSnow = prepRenderer(createMock3DRenderer());
+  assert.equal(render3DEnemyPortrait(makePortraitCanvas(), 'snowking', 1.1, 1, rSnow, 0.45), true);
+  assert.equal(rSnow.stack.depth, 0);
+  assert.equal(rSnow.calls.filter((c) => c.meshName === 'gem').length, 0);
+  assert.ok(rSnow.calls.some((c) => c.meshName === 'ringedDisc' && c.color === snowElem.color), 'Bestiary pedestal must reflect monster 9-element color');
+
+  // 2. All 6 Boss Ascension Stages render cleanly on the Bestiary 3D Turntable
+  for (let stage = 1; stage <= 6; stage++) {
+    const rBoss = prepRenderer(createMock3DRenderer());
+    assert.equal(render3DEnemyPortrait(makePortraitCanvas(), 'boss', 1.5, stage, rBoss, -0.3), true);
+    assert.equal(rBoss.stack.depth, 0);
+    assert.equal(rBoss.calls.filter((c) => c.meshName === 'gem').length, 0);
+  }
+
+  // 3. Main app.js dynamically imports arena-3d-stage.js & HTML includes Bestiary filter bar + Result combat telemetry
+  const mainApp = fs.readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+  const indexHtml = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const survivorHtml = fs.readFileSync(new URL('../dist/survivor.html', import.meta.url), 'utf8');
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(mainApp, /^import\s+\{[^}]*\}\s+from\s+['"]\.\/arena-3d-stage\.js['"]/m);
+  assert.match(mainApp, /import\(['"]\.\/arena-3d-stage\.js['"]\)/);
+  assert.match(indexHtml, /id="bestiary-filter-bar"/);
+  assert.match(indexHtml, /id="result-combat-telemetry"/);
+  assert.match(survivorHtml, /id="bestiary-filter-bar"/);
+  assert.match(survivorHtml, /id="result-combat-telemetry"/);
+  assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(readme), false);
+});
