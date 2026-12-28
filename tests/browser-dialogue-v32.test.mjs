@@ -89,6 +89,27 @@ b=copy.deepcopy(a);b['viewport']['width']=900;reject(lambda:module.compare_surfa
 b=copy.deepcopy(a);b['controls'].pop();reject(lambda:module.compare_surface_geometry(a,b),'control set changed')
 `));
 
+test('形态切换时共鸣键必须覆盖两个原始触点，其他按键和画布不得位移',()=>run(String.raw`
+a=sample();a['form']='body'
+a['controls'][0]['rect']=rect(1020,650,76,64)
+a['controls'].append(dict(item(1100,662,76,52),id='stage-interact',centerHits=True,isButton=True))
+b=copy.deepcopy(a);b['form']='soul'
+b['controls'][1]['rect']=rect(1100,650,156,64)
+b['controls'][-1].update(rect=rect(0,0,0,0),visible=False,centerHits=False)
+for old,new in [(a,b),(b,a)]:
+ assert 'stage-interact + stage-jump' in module.compare_surface_geometry(old,new)['checked']
+bad=copy.deepcopy(b);move(bad['controls'][1],1,0)
+reject(lambda:module.compare_surface_geometry(a,bad),'changed left')
+bad=copy.deepcopy(b);bad['controls'][-1]['visible']=True
+reject(lambda:module.compare_surface_geometry(a,bad),'duplicate action')
+bad=copy.deepcopy(b);bad['controls'][1]['centerHits']=False
+reject(lambda:module.compare_surface_geometry(a,bad),'unreachable action')
+bad=copy.deepcopy(b);move(bad['controls'][0],0,1)
+reject(lambda:module.compare_surface_geometry(a,bad),'stage-toggle changed top')
+bad=copy.deepcopy(a);bad['controls'][-1]['visible']=False
+reject(lambda:module.compare_surface_geometry(a,bad),'presentation changed')
+`));
+
 test('outside scopes remain explicit and failed observations preserve original evidence without replay',()=>run(String.raw`
 outside=dict(eligible=False,viewport=dict(width=390,height=844),reason='below-desktop-breakpoint')
 assert module.validate_dialogue_snapshot(outside,True)['actorAvoidanceChecked'] is False

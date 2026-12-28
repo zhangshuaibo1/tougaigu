@@ -11536,7 +11536,26 @@ test("v140.0.0: Midnight Royal-Sapphire UI & Miniature Canvas Overhaul, Zero-Gre
   const dreamPlayCss = fs.readFileSync(new URL("../dist/dream-play.css", import.meta.url), "utf8");
   const capPlayCss = fs.readFileSync(new URL("../dist/cap-play.css", import.meta.url), "utf8");
   assert.match(dreamPlayCss, /#1c347c/, "dream-play.css uses Midnight Royal-Sapphire modal highlight");
-  assert.match(dreamPlayCss, /\.stage-action\.jump-action\{background:linear-gradient\(155deg,#d59c60,#a55743\);border-color:#ecc092/, "The jump action has a warm ochre fill and a lighter outline");
+  // 直接检查渐变两端与文字的对比度，并保留暖色跳跃键和亮色描边要求。
+  function luminance(hex) {
+    const [r, g, b] = hex.match(/[\da-f]{2}/gi).map(pair => {
+      const v = parseInt(pair, 16) / 255;
+      return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * r + .7152 * g + .0722 * b;
+  }
+  const jump = dreamPlayCss.match(/\.stage-action\.jump-action\{background:linear-gradient\(155deg,(#\w{6}),(#\w{6})\);border-color:(#\w{6});color:(#\w{6});/);
+  assert.ok(jump);
+  for (const fill of jump.slice(1, 3)) {
+    const [r, g, b] = fill.match(/[\da-f]{2}/gi).map(pair => parseInt(pair, 16));
+    assert.ok(r > g && g > b && luminance(jump[3]) > luminance(fill), '暖色填充与更亮的描边');
+    assert.ok((luminance(fill) + .05) / (luminance(jump[4]) + .05) >= 4.5, '跳跃文字在渐变两端都应清晰');
+  }
+  const echo = dreamPlayCss.match(/#stage-jump\[data-ready="false"\]\{color:(#\w{6});background:linear-gradient\(155deg,(#\w{6}),(#\w{6})\)/);
+  assert.ok(echo);
+  for (const fill of echo.slice(2)) {
+    assert.ok((luminance(echo[1]) + .05) / (luminance(fill) + .05) >= 4.5, '回声文字在渐变两端都应清晰');
+  }
   assert.match(capPlayCss, /\.cap-3d-turntable-hint:focus-visible/, "cap-play.css provides accessible focus-visible ring on wind-up button");
 
   // 3. Verify balanced 2D Canvas state & high-contrast warm-on-cool strokes/fills across all 7 upgraded miniature & vignette painters

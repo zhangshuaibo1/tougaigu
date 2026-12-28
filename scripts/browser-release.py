@@ -160,11 +160,30 @@ def verify_size(browser, origin, width, height, output):
         click('[data-stop="borrow"]')
         expect(find("#stage-route")).to_be_visible()
         click("#stage-route")
+        expect(find("#stage-interact")).to_be_visible()
+        expect(find("#stage-jump")).to_have_attribute("aria-keyshortcuts", "Space")
+        toggle_bounds = find("#stage-toggle").bounding_box()
+        touch_bounds = [find(control).bounding_box() for control in ("#stage-interact", "#stage-jump")]
         click("#stage-toggle")
         expect(find("#stage-form-name")).to_contain_text("拾光")
+        expect(find("#stage-interact")).to_be_hidden()
+        expect(find("#stage-jump")).to_have_attribute("aria-keyshortcuts", "Space Q")
+        expect(find("#stage-jump")).to_have_accessible_name("发出回声脉冲")
+        visible_controls("#stage-toggle,#stage-jump")
+        after = find("#stage-toggle").bounding_box()
+        assert all(abs(toggle_bounds[axis] - after[axis]) <= 1 for axis in ("x", "y")), (toggle_bounds, after)
+        for box in touch_bounds:
+            assert find("#stage-jump").evaluate("""(button, b) => button.contains(
+              document.elementFromPoint(b.x + b.width/2, b.y + b.height/2))""", box), box
+        if width <= 640 and height > width:
+            assert find("#stage-jump").bounding_box()["height"] >= 110
+        capture("soul-action")
         click("#stage-jump")
         click("#stage-toggle")
         expect(find("#stage-form-name")).to_contain_text("阿拾")
+        expect(find("#stage-interact")).to_be_visible()
+        expect(find("#stage-jump")).to_have_accessible_name("跳跃")
+        expect(find("#stage-jump")).to_have_attribute("aria-keyshortcuts", "Space")
         if mobile or height <= 760:
             expect(find("#dream-quick-items")).to_be_hidden()
             expect(find("#stage-pouch")).to_be_visible()

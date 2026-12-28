@@ -5,7 +5,10 @@ import { DREAM_LEVELS } from './dream-levels.js';
 /** 根据当前关卡机关进度提炼单行简明旅途目标提示，避免说明书式堆砌。 */
 export function getStageObjective(snapshot = {}) {
   const soul = snapshot.form === 'soul';
-  if (soul && snapshot.target?.kind === 'lamp') return '与眼前的诗灯共鸣，解开它的谜题';
+  if (soul && snapshot.target?.kind === 'lamp') {
+    const lamp = snapshot.mode === 'festival' ? '谜灯' : '诗灯';
+    return (snapshot.target.index === 1 ? '第二盏' : '第一盏') + lamp + ' · 答对就能点亮';
+  }
   const lost = snapshot.lostCase;
   if (lost && (lost.nearBox || ['active', 'solved', 'delivering', 'returning'].includes(lost.phase))) return lost.title;
   const moon = snapshot.moonPlay;
@@ -44,43 +47,33 @@ export function getStageObjective(snapshot = {}) {
   return soul ? '身体留在踏板上 · 拾光向' + direction + '飞近第一盏诗灯' : '铜踏板在脚下 · 掀开头盖骨，让拾光去点灯';
 }
 
-/** getStageActions：根据查询条件与状态安全解析并返回目标数据。 */
+// 灵魂形态下 Q 和空格都会调用 pulse，沿用引擎的目标优先级，只显示一个操作。
+function soulAction(snapshot) {
+  if (snapshot.target?.kind === 'lamp') return ['解谜', 'key', '解谜，与诗灯共鸣'];
+  if (snapshot.target?.kind === 'hazard') return ['定住危险', 'clock'];
+  if (snapshot.moonPlay?.near && snapshot.moonPlay.canTurn) return ['转月镜', 'moon'];
+  const bell = snapshot.capActivity?.nearbySwitchId;
+  if (bell) return ['转导向铃', 'bell', '转导向铃 ' + bell.toUpperCase()];
+  const lost = snapshot.lostCase;
+  if (lost?.selectedTarget === 'object') return ['翻看物证', 'search'];
+  if (lost?.selectedTarget === 'claimant' && lost.seenClues >= lost.totalClues) return ['交还失物', 'letter'];
+  return ['回声脉冲', 'spark', '发出回声脉冲'];
+}
+
 export function getStageActions(snapshot = {}) {
-  const soul = snapshot.form === 'soul';
-  const actions = {
-    toggle: soul ? '回到身体' : '掀开头盖骨',
-    action: soul ? '回声脉冲' : '跳跃',
-    actionDescription: soul ? '发出回声脉冲' : '跳跃',
-    glyph: soul ? '✧' : '↑',
-    interact: '互动', interactDescription: '互动',
-  };
-  // 引擎先处理诗灯、危险与交谈，再处理附近的借月、借景和失物机关。
-  if (soul && snapshot.target?.kind === 'lamp') {
-    actions.action = actions.interact = '解谜';
-    actions.actionDescription = actions.interactDescription = '解谜：与诗灯共鸣，打开谜题';
-  } else if (soul && snapshot.target?.kind === 'hazard') {
-    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '定住危险';
-  } else if (!soul && snapshot.target?.kind === 'npc') {
-    actions.interact = '交谈';
-    actions.interactDescription = '与' + snapshot.target.name + '交谈';
-  } else if (snapshot.moonPlay?.near && (snapshot.moonPlay.canTurn || snapshot.moonPlay.canAdvance)) {
-    actions.interact = snapshot.moonPlay.canTurn ? '转月镜' : '换一幕';
-    actions.interactDescription = actions.interact;
-    if (snapshot.moonPlay.canTurn) actions.action = actions.actionDescription = '转月镜';
-  } else if (soul && snapshot.capActivity?.nearbySwitchId) {
-    actions.action = actions.interact = '转导向铃';
-    actions.actionDescription = actions.interactDescription = '转动导向铃 ' + snapshot.capActivity.nearbySwitchId.toUpperCase();
-  } else if (!soul && snapshot.capActivity?.canReplay) {
-    actions.interact = actions.interactDescription = '再借一景';
-  } else if (soul && snapshot.lostCase?.selectedTarget === 'object') {
-    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '翻看物证';
-  } else if (soul && snapshot.lostCase?.selectedTarget === 'claimant' && snapshot.lostCase.seenClues >= snapshot.lostCase.totalClues) {
-    actions.action = actions.interact = actions.actionDescription = actions.interactDescription = '交还失物';
-  } else if (!soul && snapshot.lostCase?.canOpen) {
-    actions.interact = actions.interactDescription = snapshot.lostCase.replay ? '再认领'
-      : snapshot.lostCase.nextCase ? '下一件失物' : snapshot.lostCase.opened ? '查看物证' : '打开失物匣';
+  if (snapshot.form === 'soul') {
+    const [action, icon, actionDescription = action] = soulAction(snapshot);
+    return { toggle: '回到身体', action, icon, actionDescription, interact: action, interactDescription: actionDescription };
   }
-  return actions;
+  const { target, moonPlay, capActivity, lostCase } = snapshot;
+  let interact = '互动';
+  if (target?.kind === 'npc') interact = '交谈';
+  else if (moonPlay?.near && moonPlay.canAdvance) interact = '换一幕';
+  else if (capActivity?.canReplay) interact = '再借一景';
+  else if (lostCase?.canOpen) interact = lostCase.replay ? '再认领'
+    : lostCase.nextCase ? '下一件失物' : lostCase.opened ? '查看物证' : '打开失物匣';
+  const interactDescription = target?.kind === 'npc' ? '与' + target.name + '交谈' : interact;
+  return { toggle: '掀开头盖骨', action: '跳跃', actionDescription: '跳跃', icon: 'arrow', interact, interactDescription };
 }
 
 // Use the last actual input source, never viewport width, to name controls.
@@ -94,14 +87,20 @@ export function formatControlHint(text, source = 'keyboard', actions = getStageA
     .replace(/按\s*空格\s*(解谜|定住危险|跳跃)/g, (_, verb) => '点' + button(verb))
     .replace(/E[：:]\s*掀开头盖骨/g, button('掀开头盖骨'))
     .replace(/E\s*掀盖/g, button('掀开头盖骨'))
+    .replace(/E\s*归位/g, button('回到身体'))
     .replace(/(按\s*)?E\b\s*(掀开头盖骨|回到身体)/g, (_, press, verb) =>
       (press ? '点' : '') + button(verb))
     .replace(/(?:按\s*)?Q\s*换一幕/g, button('换一幕'))
+    .replace(/\s*Q[：:]?\s*再借一景/g, button('再借一景'))
+    .replace(/Q[：:]\s*打开下一件失物/g, button('下一件失物'))
+    .replace(/Q[：:]\s*再认领一次/g, button('再认领'))
     .replace(/Q\s*查看下一件/g, button('下一件失物'))
     .replace(/Q[：:]\s*打开失物匣/g, button('打开失物匣'))
     .replace(/WASD\s*\/\s*方向键|WASD|方向键/g, '方向按钮')
     .replace(/(?:空格\s*\/\s*Q|Q\s*\/\s*空格)\s*转月镜/g, button('转月镜'))
     .replace(/空格\s*\/\s*Q[：:]\s*转动导向铃/g, button('转导向铃'))
+    .replace(/空格\s*\/\s*Q[：:]\s*与诗灯共鸣/g, '点' + button('解谜') + '，需要时可查看提示')
+    .replace(/空格\s*\/\s*Q[：:]\s*定住附近的危险/g, button('定住危险') + '后，回到身体趁机通过')
     .replace(/空格\s*\/\s*Q|Q\s*\/\s*空格/g, both)
     .replace(/按\s*E\b/g, '点' + button(actions.toggle))
     .replace(/按\s*Q\b/g, '点' + button(actions.interact))

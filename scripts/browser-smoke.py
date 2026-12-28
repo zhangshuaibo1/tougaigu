@@ -913,7 +913,10 @@ async def toggle(page,touch):
     else:await page.keyboard.press('e')
 
 async def puzzle(page,answer,wrong=None,touch=False,before_continue=None):
-    if touch:await page.locator('#stage-interact').tap()
+    if touch:
+        assert not await page.locator('#stage-interact').is_visible()
+        assert await page.locator('#stage-action-label').inner_text()=='解谜'
+        await page.locator('#stage-jump').tap()
     else:await page.keyboard.press('q')
     await page.locator('#puzzle-dialog[open]').wait_for()
     if wrong:
@@ -1003,7 +1006,7 @@ async def exercise(page,output,label,touch=False,full=False):
         await sample_phone_hud(page,output,label+'-plate',form='body',hint='踏板压住了')
         await page.screenshot(path=str(output/(label+'-plate.png')),full_page=True)
         await toggle(page,touch)
-        async def reachable():return await page.locator('#stage-interact-label').inner_text()=='解谜'
+        async def reachable():return await page.locator('#stage-action-label').inner_text()=='解谜'
         await drive_to(page,665,285,touch=touch,until=reachable)
         await page.screenshot(path=str(output/(label+'-lamp.png')),full_page=True)
         async with FaceSequence(page,output,label+'-first-lamp') as lamp_faces:
@@ -1092,7 +1095,7 @@ async def exercise_greenhouse(page,output,label):
     await page.screenshot(path=str(output/(label+'-greenhouse-seed-planted.png')),full_page=True)
 
     print(label,'solve first greenhouse lamp',flush=True)
-    async def reachable():return await page.locator('#stage-interact-label').inner_text()=='解谜'
+    async def reachable():return await page.locator('#stage-action-label').inner_text()=='解谜'
     await drive_to(page,630,250,until=reachable)
     await puzzle(page,'一把剪刀',wrong='一盏灯笼')
     assert re.match(r'1\s*/',await page.locator('#stage-seals').inner_text())
@@ -1541,7 +1544,7 @@ async def verify_first_theatre_lamp(page,output,label):
     assert near['chapterIndex']==2 and near['theatrePaint']['lampLit']==[False,False]
     assert abs(near['x']-515)<35 and abs(near['y']-285)<35
     assert '诗灯' in near['nearHint'], 'first real lamp did not offer an interaction hint'
-    await sample_phone_hud(page,output,label+'-first-lamp-reachable',form='soul',hint='诗灯',objective='与眼前的诗灯共鸣')
+    await sample_phone_hud(page,output,label+'-first-lamp-reachable',form='soul',hint='诗灯',objective='第一盏诗灯 · 答对就能点亮')
     await puzzle(page,'低头思故乡')
     await page.wait_for_function("()=>{const a=window.__qaRead()?.theatrePaint;return a?.lampLit?.[0]===true&&a.lightAmounts[0]>.5;}",timeout=4000)
     first=await page.evaluate('window.__qaRead()')

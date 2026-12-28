@@ -119,6 +119,46 @@ function makeGame(hud) {
   return { game, observations };
 }
 
+test('灵魂共鸣键随目标切换图标和快捷键，归位后恢复独立交谈和跳跃', () => {
+  const hud = makeHud(), { game } = makeGame(hud);
+  const markup = readFileSync(new URL('../dist/dream.html', import.meta.url), 'utf8');
+  const primary = hud.node('stage-jump'), secondary = hud.node('stage-interact');
+  try {
+    assert.equal(secondary.hidden, false);
+    assert.equal(primary.getAttribute('aria-keyshortcuts'), 'Space');
+    let moved = 0;
+    primary.focus = () => { moved++; };
+    hud.environment.document.activeElement = secondary;
+    assert.equal(game.toggleSoul(), true);
+    assert.equal(secondary.hidden, true);
+    assert.equal(moved, 1);
+    hud.environment.document.activeElement = primary;
+    assert.equal(primary.getAttribute('aria-keyshortcuts'), 'Space Q');
+    for (const [near, label, icon] of [
+      [{}, '回声脉冲', 'spark'],
+      [{target:{kind:'lamp'}}, '解谜', 'key'],
+      [{target:{kind:'hazard'}}, '定住危险', 'clock'],
+      [{moonPlay:{near:true, canTurn:true, progress:{lit:0}}}, '转月镜', 'moon'],
+      [{capActivity:{nearbySwitchId:'a'}}, '转导向铃', 'bell'],
+      [{lostCase:{selectedTarget:'object'}}, '翻看物证', 'search'],
+      [{lostCase:{selectedTarget:'claimant', seenClues:2, totalClues:2}}, '交还失物', 'letter'],
+    ]) {
+      hud.setClock(hud.getClock() + 90);
+      hud.onHud({...game.getSnapshot(), ...near});
+      assert.equal(hud.node('stage-action-label').textContent, label);
+      assert.ok(primary.getAttribute('aria-label').includes(label));
+      assert.equal(hud.node('stage-action-glyph').getAttribute('href'), '#d-' + icon);
+      assert.ok(markup.includes('<symbol id="d-' + icon + '"'), icon);
+      assert.equal(secondary.hidden, true);
+    }
+    hud.onHud({...game.getSnapshot(), form:'body', target:{kind:'npc', name:'归先生'}});
+    assert.equal(secondary.hidden, false);
+    assert.equal(secondary.getAttribute('aria-label'), '与归先生交谈');
+    assert.equal(primary.getAttribute('aria-label'), '跳跃');
+    assert.equal(primary.getAttribute('aria-keyshortcuts'), 'Space');
+  } finally { game.destroy(); }
+});
+
 test('production onHud synchronizes each real catch-up snapshot at the same wall time while other HUD stays gated', t => {
   const hud = makeHud(), { game, observations } = makeGame(hud);
   let timestamp = 0;

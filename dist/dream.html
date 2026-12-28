@@ -46,6 +46,8 @@
 <svg class="dream-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="d-star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="currentColor"/></symbol>
   <symbol id="d-spark" viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor"/></symbol>
+  <symbol id="d-bell" viewBox="0 0 24 24"><path d="M12 2v2m-8 13c3-3 2-5 2-7a6 6 0 0 1 12 0c0 2-1 4 2 7H4Zm6 3q2 3 4 0M3 5 1.5 8M21 5l1.5 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="d-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10a3 3 0 0 1 3-3"/></g></symbol>
   <symbol id="d-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="d-letter" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 7 8 6 8-6m-16 10 6-5m10 5-6-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="d-moon" viewBox="0 0 24 24"><path d="M19 16A9 9 0 0 1 9 3a9 9 0 1 0 10 13Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m18 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="currentColor"/></symbol>
@@ -108,9 +110,9 @@
   <div id="stage-touch-move" class="stage-touch-move" role="group" aria-label="方向控制，按住移动，滑动转向或斜飞。键盘或读屏激活移动一小步"><button data-direction="up" aria-label="向上飞行或跳跃">↑</button><button data-direction="left" aria-label="向左移动">←</button><span></span><button data-direction="right" aria-label="向右移动">→</button><button data-direction="down" aria-label="向下飞行">↓</button></div>
   <div class="stage-actions" role="group" aria-label="角色动作">
     <button type="button" id="stage-pouch" aria-label="随身邮包" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V6a6 6 0 0 1 12 0v2M4 7h16l2 13H2zM9 12v1a3 3 0 0 0 6 0v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>邮包</button>
-    <button id="stage-interact" class="stage-action secondary-action" aria-keyshortcuts="Q"><svg aria-hidden="true"><use href="#d-letter"/></svg><span id="stage-interact-label">互动</span><kbd aria-hidden="true">Q</kbd></button>
-    <button id="stage-toggle" class="stage-action soul-action" aria-describedby="stage-cap-label" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#d-cap"/></svg><span id="stage-toggle-label">掀开头盖骨</span><kbd aria-hidden="true">E</kbd></button>
-    <button id="stage-jump" class="stage-action jump-action" aria-keyshortcuts="Space"><span class="action-glyph" id="stage-action-glyph" aria-hidden="true">↑</span><span id="stage-action-label">跳跃</span><kbd aria-hidden="true">空格</kbd></button>
+    <button type="button" id="stage-toggle" class="stage-action soul-action" aria-describedby="stage-cap-label" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#d-cap"/></svg><span id="stage-toggle-label">掀开头盖骨</span><kbd aria-hidden="true">E</kbd></button>
+    <button type="button" id="stage-interact" class="stage-action secondary-action" aria-keyshortcuts="Q"><svg aria-hidden="true"><use href="#d-letter"/></svg><span id="stage-interact-label">互动</span><kbd aria-hidden="true">Q</kbd></button>
+    <button type="button" id="stage-jump" class="stage-action jump-action" aria-keyshortcuts="Space"><svg class="action-glyph" aria-hidden="true"><use id="stage-action-glyph" href="#d-arrow"/></svg><span id="stage-action-label">跳跃</span><kbd id="stage-action-keys" aria-hidden="true">空格</kbd></button>
   </div>
   <div id="dream-quick-items" class="dream-quick-items" aria-label="随身邮包快捷道具"></div>
   <div class="stage-desktop-hint"><span><kbd>←</kbd> <kbd>→</kbd> 移动</span><span class="stage-camera-hint">拖动转景 · 滚轮俯仰 · 双击复位</span></div>

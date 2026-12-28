@@ -85,7 +85,7 @@ async def return_body(page,driver,touch=False,settle=True):
         await page.wait_for_function("()=>{const s=window.__qaRead();return s?.form==='body'&&s.capPhase==='closed';}")
 
 async def answer_puzzle(page,driver,answer,touch=False,portrait='portrait-whale.svg'):
-    await action(page,driver,'q','#stage-interact',touch)
+    await action(page,driver,'q','#stage-jump',touch)
     await page.locator('#puzzle-dialog[open]').wait_for()
     await page.wait_for_function("""file=>{const p=document.querySelector('#puzzle-portrait');return p?.complete&&p.naturalWidth>0&&p.currentSrc.split('?')[0].endsWith('/'+file)&&p.getAttribute('src').split('?')[0].endsWith('/'+file);}""",arg=portrait,timeout=6500)
     await page.locator('#puzzle-portrait').evaluate("async p=>{await p.decode();}")

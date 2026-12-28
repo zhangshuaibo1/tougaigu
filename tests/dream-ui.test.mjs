@@ -36,7 +36,9 @@ test('a reachable lamp takes button and goal priority over nearby moon controls'
   const actions = getStageActions(snapshot);
   assert.equal(actions.action, '解谜'); assert.equal(actions.interact, '解谜');
   assert.match(actions.actionDescription, /与诗灯共鸣/);
-  assert.match(getStageObjective(snapshot), /诗灯.*谜题/);
+  assert.equal(getStageObjective(snapshot), '第一盏诗灯 · 答对就能点亮');
+  assert.equal(getStageObjective({ ...snapshot, target: { kind: 'lamp', index: 1 } }), '第二盏诗灯 · 答对就能点亮');
+  assert.equal(getStageObjective({ ...snapshot, mode: 'festival' }), '第一盏谜灯 · 答对就能点亮');
   snapshot.target = null;
   assert.equal(getStageActions(snapshot).action, '转月镜');
   snapshot.moonPlay.near = false;
@@ -60,11 +62,23 @@ test('pointer hints name actual buttons while keyboard hints preserve shortcuts'
   const text = 'WASD / 方向键飞行 · 按 E 回到身体 · 空格 / Q：共鸣';
   assert.equal(formatControlHint(text, 'keyboard', soul), text);
   const pointer = formatControlHint(text, 'buttons', soul);
-  assert.match(pointer, /方向按钮.*「回到身体」.*「回声脉冲」.*「互动」/);
+  assert.match(pointer, /方向按钮.*「回到身体」.*「回声脉冲」/);
+  assert.doesNotMatch(pointer, /「互动」/);
   assert.doesNotMatch(pointer, /WASD|方向键|\bE\b|\bQ\b|空格/);
   const lamp = getStageActions({ form: 'soul', target: { kind: 'lamp' } });
-  assert.equal(formatControlHint('空格 / Q：与诗灯共鸣', 'buttons', lamp), '「解谜」：与诗灯共鸣');
+  assert.equal(formatControlHint('空格 / Q：与诗灯共鸣', 'buttons', lamp), '点「解谜」，需要时可查看提示');
   assert.match(formatControlHint('按 E 掀开头盖骨', 'buttons', getStageActions({ form: 'body' })), /点「掀开头盖骨」/);
+});
+
+test('灵魂形态只指向当前这一种操作，归位后再给出身体按键提示', () => {
+  const actions = getStageActions({form: 'soul', target: {kind: 'hazard'}});
+  const hint = '空格 / Q：定住附近的危险';
+  assert.equal(formatControlHint(hint, 'buttons', actions), '「定住危险」后，回到身体趁机通过');
+  assert.equal(formatControlHint(hint, 'keyboard', actions), hint);
+  assert.equal(formatControlHint('E 归位后，圈内 Q 再借一景', 'buttons', actions), '「回到身体」后，圈内「再借一景」');
+  assert.equal(formatControlHint('Q：再借一景 · 换一条送达顺序', 'buttons'), '「再借一景」 · 换一条送达顺序');
+  assert.equal(formatControlHint('Q：打开下一件失物', 'buttons'), '「下一件失物」');
+  assert.equal(formatControlHint('Q：再认领一次', 'buttons'), '「再认领」');
 });
 
 test('触屏教程按目标动作显示正确按钮，切换形态前也不误导', () => {

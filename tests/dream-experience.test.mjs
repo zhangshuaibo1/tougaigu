@@ -40,7 +40,7 @@ test('protection eases in and out of one translucent pose, including reduced mot
 
 test('action labels follow reachable controls and retain engine interaction priority', () => {
   const snapshot = { form: 'soul', capActivity: { nearbySwitchId: 'a' }, lostCase: { selectedTarget: 'object' } };
-  assert.equal(getStageActions(snapshot).interactDescription, '转动导向铃 A');
+  assert.equal(getStageActions(snapshot).actionDescription, '转导向铃 A');
   assert.equal(getStageActions({ ...snapshot, moonPlay: { near: true, canTurn: true } }).action, '转月镜');
   assert.equal(getStageActions({ ...snapshot, target: { kind: 'hazard' } }).action, '定住危险');
   assert.equal(getStageActions({ ...snapshot, target: { kind: 'lamp' } }).action, '解谜');

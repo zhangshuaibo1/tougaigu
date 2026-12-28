@@ -1427,16 +1427,28 @@ function onHud(snapshot) {
     $('#stage-cap-activity-progress').innerHTML = [0, 1, 2].map(index => '<i class="' + (index < count ? 'done' : '') + '"></i>').join('');
   }
   const actions = getStageActions(snapshot);
-  $('#stage-toggle-label').textContent = actions.toggle;
-  $('#stage-action-label').textContent = actions.action;
-  $('#stage-action-glyph').textContent = actions.glyph;
-  $('#stage-interact-label').textContent = actions.interact;
-  $('#stage-toggle').setAttribute('aria-label', actions.toggle);
-  $('#stage-jump').setAttribute('aria-label', actions.actionDescription);
+  const primary = $('#stage-jump');
   const interactButton = $('#stage-interact');
-  interactButton.classList.toggle('long-action', actions.interact.length >= 4);
-  interactButton.setAttribute('aria-label', actions.interactDescription);
-  interactButton.setAttribute('data-ready', String(actions.interact !== '互动'));
+  if (previousForm !== snapshot.form) {
+    $('#stage-toggle-label').textContent = actions.toggle;
+    $('#stage-action-keys').textContent = soul ? '空格 / Q' : '空格';
+    primary.setAttribute('aria-keyshortcuts', soul ? 'Space Q' : 'Space');
+  }
+  // 只在动作切换时更换图标和名称，避免在连续移动时重复刷新读屏焦点。
+  if (primary.getAttribute('aria-label') !== actions.actionDescription) {
+    $('#stage-action-label').textContent = actions.action;
+    $('#stage-action-glyph').setAttribute('href', '#d-' + actions.icon);
+    primary.setAttribute('aria-label', actions.actionDescription);
+    primary.setAttribute('data-ready', String(soul && actions.icon !== 'spark'));
+  }
+  if (soul && document.activeElement === interactButton) primary.focus({ preventScroll: true });
+  if (interactButton.hidden !== soul) interactButton.hidden = soul;
+  if (!soul && interactButton.getAttribute('aria-label') !== actions.interactDescription) {
+    $('#stage-interact-label').textContent = actions.interact;
+    interactButton.classList.toggle('long-action', actions.interact.length >= 4);
+    interactButton.setAttribute('aria-label', actions.interactDescription);
+    interactButton.setAttribute('data-ready', String(actions.interact !== '互动'));
+  }
 }
 
 /** announce：封装当前模块的子流程逻辑并维护边界安全。 */
@@ -3222,7 +3234,12 @@ document.addEventListener('click', event => {
 }, true);
 
 $('#stage-toggle').addEventListener('click', () => { if (gameplayAvailable()) { pulseStageAction('cap'); toggleStageForm(); $('#dream-canvas').focus({ preventScroll: true }); } });
-$('#stage-jump').addEventListener('click', () => { if (gameplayAvailable()) { pulseStageAction('jump'); game.jump(); $('#dream-canvas').focus({ preventScroll: true }); } });
+$('#stage-jump').addEventListener('click', () => {
+  if (!gameplayAvailable()) return;
+  pulseStageAction(currentHud?.form === 'soul' ? 'interact' : 'jump');
+  game.jump();
+  if (!activePuzzle && !pendingTalk) $('#dream-canvas').focus({ preventScroll: true });
+});
 $('#stage-interact').addEventListener('click', () => { if (gameplayAvailable()) { pulseStageAction('interact'); game.interact(); if (!activePuzzle && !pendingTalk) $('#dream-canvas').focus({ preventScroll: true }); } });
 $('#dream-stage').addEventListener('pointerdown', event => {
   if (event.pointerType === 'touch' || event.target.closest('.stage-actions, .stage-touch-move')) setControlSource('buttons');
@@ -3279,7 +3296,7 @@ document.addEventListener('keydown', event => {
     if ((event.code === 'KeyW' || event.code === 'ArrowUp') && currentHud?.form === 'body' && !event.repeat) { pulseStageAction('jump'); game.jump(); }
     syncInput();
   }
-  if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) { pulseStageAction('jump'); game.jump(); } }
+  if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) { pulseStageAction(currentHud?.form === 'soul' ? 'interact' : 'jump'); game.jump(); } }
   if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) { pulseStageAction('cap'); toggleStageForm(); } }
   if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) { pulseStageAction('interact'); game.interact(); } }
   if (!event.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {

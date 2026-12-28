@@ -13,4 +13,9 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Keep controls crisp without repeatedly blurring the animated canvas beneath. */
 #dream-stage .stage-icon-button,#dream-stage .stage-goals,#dream-stage .stage-action,#dream-stage .stage-touch-move{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 基础动作区按两个相邻触点合成一个共鸣键。窄屏改用两列网格时由网格决定尺寸。 */
+#dream-stage .stage-actions{--action-width:84px;--action-gap:10px;gap:var(--action-gap)}
+#dream-stage .stage-actions .stage-action{flex:0 0 var(--action-width)}
+.soul-active #dream-stage #stage-jump{flex-basis:calc(2 * var(--action-width) + var(--action-gap))}
+#dream-stage #stage-interact[hidden]{display:none}
 @media(max-width:600px){#dream-stage .stage-objective{top:130px}#dream-stage .stage-objective>span{font-size:12px;line-height:1.7}#dream-stage .stage-objective>small{font-size:11px;line-height:1.65}#dream-stage .stage-touch-move{width:134px;height:134px;padding:0}#dream-stage .stage-goals b{font-size:12px}}

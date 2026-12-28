@@ -263,7 +263,25 @@ def compare_surface_geometry(before, after, tolerance=.5):
         assert before['canvas'][key] == after['canvas'][key], 'Canvas changed '+key
     a = {c['id']: c for c in before['controls']}; b = {c['id']: c for c in after['controls']}
     assert a.keys() == b.keys(), 'control set changed'
+    # 只在形态切换时，逐边比对原两键外框与共鸣键。其他控件仍需原位不动。
+    merging = {before.get('form'), after.get('form')} == {'body', 'soul'}
+    if merging:
+        body, soul = (a, b) if before['form'] == 'body' else (b, a)
+        assert {'stage-jump', 'stage-interact'} <= body.keys(), 'missing action buttons'
+        cells = [body['stage-interact'], body['stage-jump']]
+        merged, hidden = soul['stage-jump'], soul['stage-interact']
+        assert all(c['visible'] and c['centerHits'] for c in [*cells, merged]), 'unreachable action'
+        assert all(c['transform'] == 'none' for c in [*cells, merged, hidden]), 'transformed action'
+        assert not hidden['visible'] and _rect(hidden['rect'])['width'] == hidden['rect']['height'] == 0, 'duplicate action'
+        left, right = [_rect(c['rect']) for c in cells]
+        assert left['right'] <= right['left'] and min(left['height'], right['height']) > 0, 'overlapping action buttons'
+        top, bottom = min(left['top'], right['top']), max(left['bottom'], right['bottom'])
+        bounds = dict(left=left['left'], top=top, right=right['right'], bottom=bottom,
+                      width=right['right']-left['left'], height=bottom-top)
+        compare_rect('stage-interact + stage-jump', bounds, merged['rect'])
     for key in a:
+        if merging and key in ('stage-interact', 'stage-jump'):
+            continue
         assert a[key]['visible'] == b[key]['visible'] and a[key]['transform'] == b[key]['transform'], key+' presentation changed'
         compare_rect(key, a[key]['rect'], b[key]['rect'])
     return {'status': 'matched', 'toleranceCssPx': tolerance, 'checked': checked,
