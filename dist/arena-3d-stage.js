@@ -40,6 +40,52 @@ function drawArenaPart(r, mesh, color, material, x, y, z, rx, ry, rz, roll = 0, 
   s.pop();
 }
 
+// 杖头与四种飞升招式共用视觉符号。只跟随已有的动作时钟，不参与判定或生成战斗实体。
+function drawAscendedStaff(r, cycle, trim, age, windup, reduced) {
+  const s = r.stack;
+  const time = reduced ? 0 : age;
+  const charge = reduced ? 0 : windup;
+  const jewel = { roughness: .16, emissive: .6 + .32 * charge };
+  const core = { roughness: .12, emissive: .92 };
+  s.push().translate(0, 26, 0);
+  if (cycle === 0) {
+    // 三束炎柱由内向外抬升。
+    drawArenaPart(r, 'crystalSpire', '#ff7837', jewel, 0, 4, 0, 8, 18, 6);
+    for (const side of [-1, 1]) {
+      const lift = Math.sin(time * 4.5 + side) * 1.1 + charge * 2;
+      drawArenaPart(r, 'crystalSpire', trim, core, side * 7, lift, 0, 5, 15, 4, -side * .31);
+    }
+    drawArenaPart(r, 'crescent3d', '#ffdf75', core, 0, -1, 2, 6, 9, 3, -HALF_PI);
+  } else if (cycle === 1) {
+    // 四向星芒沿裁决轮顺时针转动。
+    s.rotateZ(.4 - time * .8);
+    drawArenaPart(r, 'gear3d', '#2386dc', jewel, 0, 0, 0, 8.2, 8.2, 5);
+    for (let i = 0; i < 4; i++) {
+      const a = i * HALF_PI;
+      const reach = 7 + charge * 1.5;
+      drawArenaPart(r, 'crystalSpire', i % 2 ? trim : '#baefff', jewel,
+        -Math.sin(a) * reach, Math.cos(a) * reach, 1, 4.8, 10, 3, a);
+    }
+    drawArenaPart(r, 'lowSphere', '#fff9d6', core, 0, 0, 2, 3.6, 3.6, 3.6);
+  } else if (cycle === 2) {
+    // 双镰一长一短，在深色裂隙两边张合。
+    const swing = Math.sin(time * 2.8) * .13 + .24 * charge;
+    drawArenaPart(r, 'crescent3d', trim, jewel, 0, 1, 0, 10, 14, 4, .52 + swing);
+    drawArenaPart(r, 'crescent3d', '#ffaae6', jewel, -2, 0, 1, 7, 9, 2.5, Math.PI - .22 - swing);
+    drawArenaPart(r, 'lowSphere', '#281844', { roughness: .16, rim: .9, rimColor: trim }, -1, 1, 1, 5, 5, 5);
+    drawArenaPart(r, 'crystalSpire', '#ffe4fd', core, -1, 1, 6, 1.8, 8, 1.4, -.18);
+  } else {
+    drawArenaPart(r, 'thinTorus', '#ffdc71', jewel, 0, 0, 0, 10.4, 8.6, 10.4, 0, HALF_PI);
+    drawArenaPart(r, 'star3d', '#fff0ba', core, 0, 0, 1, 6, 7, 3, -time * .45);
+    for (let i = 0; i < 3; i++) {
+      const a = time * .88 + i * TAU / 3;
+      const size = 2.7 + charge;
+      drawArenaPart(r, 'lowSphere', trim, jewel, 9.3 * Math.cos(a), 9.3 * Math.sin(a), 1.6, size, size, size);
+    }
+  }
+  s.pop();
+}
+
 /** 将共用渲染器的 XZ 阴影网格转到战场的 XY 地面。 */
 function drawArenaContactShadow(r, x, y, rx, ry, alpha) {
   r.stack.push().translate(x, -y, 0.25).rotateX(HALF_PI);
@@ -2215,9 +2261,9 @@ export function draw3DSurvivorHero(r, {
       s.pop();
       s.pop();
     }
-    for (const [si, sx] of [[-11.5, 0.55], [-6.8, 0.36]].entries()) {
+    for (const [si, [sx, tilt]] of [[-11.5, 0.55], [-6.8, 0.36]].entries()) {
       const scarfWave = Math.sin(t * 5.6 + si * 1.1) * (dashing ? 0.34 : 0.20);
-      s.push().translate(sx, -7.2, -6.5 - si * 2.2).rotateX(dashing ? 0.45 : 0.18).rotateZ(sx < -9 ? 0.55 + scarfWave : 0.34 - scarfWave)
+      s.push().translate(sx, -7.2, -6.5 - si * 2.2).rotateX(dashing ? 0.45 : 0.18).rotateZ(tilt + (si ? -scarfWave : scarfWave))
         .scale(4.0 - si * 0.5, 17.2 - si * 2.4, 4.0);
       r.draw('hairLock', si === 0 ? '#d69c73' : '#b58ecd', silkMat);
       s.pop();
@@ -3473,14 +3519,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       s.push().scale(2.4, 54, 2.4);
       r.draw('cylinder', '#ffd468', { roughness: 0.20, emissive: 0.35 });
       s.pop();
-      for (const hSide of [-1, 1]) {
-        s.push().translate(hSide * 5.6, 24, 0).rotateZ(hSide > 0 ? 0 : Math.PI).scale(9.6, 12.0, 3.0);
-        r.draw('crescent3d', trimCol, { roughness: 0.14, emissive: 0.88 });
-        s.pop();
-      }
-      s.push().translate(0, 31, 0).scale(3.6, 11.5, 3.6);
-      r.draw('crystalSpire', '#fff8e6', { roughness: 0.10, emissive: 0.95 });
-      s.pop();
+      drawAscendedStaff(r, sovCycle, trimCol, age, windup, reduced);
       s.pop();
       // 四脉飞升帝君专属 3D 冠冕圣徽与护法减伤/破防易伤光环（严格 0 extra head, 0 gem）
       if (sovCycle === 0) {
@@ -4428,7 +4467,13 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
   s.pop(); // yawOffset
 }
 
-/** Render a crisp 3D Stereoscopic Hero Portrait onto a character-selection <canvas> with a Starlight Astrolabe pedestal. */
+// 以完整动作的上下边界定镜头，避免星帽、发饰和蓄力时的雷晶在转身后越界。
+const HERO_FRAMING = Object.freeze({
+  witch: [33.8, 141], corsair: [32, 138], archon: [30, 138],
+  seraph: [36, 153], sovereign: [36, 153], xiyin: [28, 126], miaoxing: [28.6, 128],
+});
+const STANDARD_HERO_FRAMING = [27, 123];
+
 /** 在备战角色卡画布上渲染带星盘底座的 3D 立体英雄肖像。 */
 export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = '#fff7ea', time = 0.4, yawOffset = 0, customRenderer = null, showcaseBurst = 0, castProgress = 1) {
   const r = customRenderer || getArena3DRenderer();
@@ -4441,11 +4486,8 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
   const cssH = targetCanvas.height || 150;
   const pw = cssW, ph = cssH;
   r.resize(pw, ph);
-  const crowned = heroId === 'seraph' || heroId === 'sovereign';
-  // 常态与腾空的中点作为固定构图中心，施法时不需要拉远镜头。
-  const height = (crowned ? 36 : heroId === 'witch' || heroId === 'corsair' ? 32 : 27)
-    + castStance(heroId).lift * .68;
-  const distance = crowned ? 153 : ['witch', 'corsair', 'archon'].includes(heroId) ? 138 : 123;
+  const [center, distance] = Object.hasOwn(HERO_FRAMING, heroId) ? HERO_FRAMING[heroId] : STANDARD_HERO_FRAMING;
+  const height = center + castStance(heroId).lift * .68;
   buildShowcaseViewProj(r.viewProj, r.eyePos, {
     aspect: pw / Math.max(1, ph),
     fovY: 0.72,
@@ -4589,15 +4631,20 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
   return true;
 }
 
-// [视线中心高度, 相机距离]。固定构图给抬头、翼展、蓄力和兵器留量，避免随动作缩放。
+// [视线中心高度, 相机距离, 横向偏移]。右侧兵器较长的首领向右取景，给杖尖留空间。
+// 第八阶起沿用四种飞升形态的镜头。仅图鉴使用这些数值，场内尺寸与命中范围不变。
+const BOSS_FRAMING = Object.freeze([
+  [32, 128], [32, 136, 8], [38.5, 139],
+  [35, 144, 8], [35, 144, 7], [35, 144, 2], [36.5, 144, 4],
+]);
 const PORTRAIT_FRAMING = Object.freeze({
-  ghost: [18, 74], bat: [19, 87], mage: [24, 90], charger: [17, 81],
-  slime: [18, 78], sentinel: [18, 99], wraith: [25, 97], prism: [20, 86],
+  ghost: [18, 74], bat: [19, 91], mage: [25, 90], charger: [16, 81],
+  slime: [20, 78], sentinel: [18, 99], wraith: [25, 101], prism: [20, 86],
   valkyrie: [21, 89], colossus: [20, 85], leviathan: [18, 92],
   pikamouse: [15, 64], charwyvern: [16, 66], gengarghost: [16, 68],
   squirturtle: [14, 65], saiyangoku: [17, 71], ultrahero: [16, 67],
   snowking: [14, 62], bullking: [15, 65], nofaceghost: [15, 65],
-  tmallcat: [14, 68], foxspirit: [14, 68], psychicmew: [14, 76],
+  tmallcat: [14, 68], foxspirit: [14, 68], psychicmew: [14, 78], dragonkoron: [14, 69],
   strawpirate: [10, 74], baltanclaw: [10, 67], superqiang: [10, 74],
   ggbondpig: [11, 55], reindeerdoc: [11, 55], calciferflame: [11, 55],
   totorospirit: [14, 73], leafninja: [14, 74], sootsprite: [11, 54],
@@ -4616,14 +4663,15 @@ export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.
   r.resize(pw, ph);
 
   const isBoss = enemyId === 'boss';
-  const [height, distance] = isBoss
-    ? (stage >= 4 ? [35, 144] : stage === 3 ? [34, 139] : stage === 2 ? [32, 136] : [32, 128])
-    : PORTRAIT_FRAMING[enemyId] || [14, 63];
+  const frameIndex = stage >= 4 ? 3 + ((stage - 4) % 4) : stage - 1;
+  const [height, distance, focusX = 0] = isBoss
+    ? BOSS_FRAMING[frameIndex] || BOSS_FRAMING[0]
+    : Object.hasOwn(PORTRAIT_FRAMING, enemyId) ? PORTRAIT_FRAMING[enemyId] : [14, 63];
   buildShowcaseViewProj(r.viewProj, r.eyePos, {
     aspect: pw / Math.max(1, ph),
     fovY: 0.72,
-    eye: [0, height + distance * 0.105, distance],
-    target: [0, height, 0],
+    eye: [focusX, height + distance * 0.105, distance],
+    target: [focusX, height, 0],
   });
 
   const enemyElem = getEnemyElementProfile(enemyId);
