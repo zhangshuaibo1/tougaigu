@@ -16,7 +16,7 @@ import {
   mixRgb,
 } from './webgl-3d-core.js';
 import { BIOME_SCENIC_WONDERS, CHAMPION_TROPHY_SIGILS, evaluateComboTempoTier, getEnemyElementProfile, getHeroArsenalProfile, getHeroElementProfile, getHeroFamiliarSpirit, getInfiniteBossProfile } from './content.js';
-import { getPlayerOrbitState, getWorldBiome } from './engine.js';
+import { drawCombatLabels, getPlayerOrbitState, getWorldBiome } from './engine.js';
 import { castStance, castStrength } from './hero-cast.js';
 
 const TAU = Math.PI * 2;
@@ -8676,26 +8676,7 @@ export function attachArena3DStage(game, options = {}) {
         c.beginPath(); c.roundRect(pp[0] - bw * 0.5, pp[1], Math.max(0.5, bw * pod.hp / pod.maxHp), bh, 2); c.fill();
       }
     }
-    for (const q of this.labels) {
-      const rise = this.reducedMotion ? 0 : (0.65 - clamp(q.life, 0, 0.65)) * 34;
-      const lp = proj(q.x, q.y, 34 + rise);
-      if (!lp) continue;
-      const labelY = lp[1] - (q.row || 0) * 27;
-      c.globalAlpha = Math.min(1, q.life * 4);
-      c.font = `${q.big ? '800 19px' : '700 12px'} system-ui,sans-serif`;
-      c.textAlign = 'center';
-      if (q.big && typeof c.roundRect === 'function') {
-        const lw = (c.measureText?.(q.text)?.width || 64) + 18;
-        c.fillStyle = '#14193cd9';
-        c.beginPath(); c.roundRect(lp[0] - lw * 0.5, labelY - 17, lw, 23, 11); c.fill();
-        c.strokeStyle = '#ffe27a88'; c.lineWidth = 1.1; c.stroke();
-      }
-      c.fillStyle = q.color;
-      c.strokeStyle = '#0c122e';
-      c.lineWidth = 3.2;
-      c.strokeText(q.text, lp[0], labelY);
-      c.fillText(q.text, lp[0], labelY);
-    }
+    drawCombatLabels(c, this, proj);
     c.globalAlpha = 1;
     c.restore();
 

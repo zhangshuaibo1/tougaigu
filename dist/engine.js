@@ -58,6 +58,61 @@ function getBossArrivalTime(stage) {
   return BOSS_OPENING_TIMES[stage - 1] ?? (300 + (stage - 3) * 105);
 }
 
+/** 文字在投影后的屏幕坐标中排列，避免镜头旋转、缩放把不同世界位置的战技提示压在一起。 */
+export function drawCombatLabels(c, game, project) {
+  const { labels, width, height, reducedMotion } = game;
+  if (!labels.length) return;
+  const compact = width < 640 || height <= 540;
+  const size = compact ? 14 : 17;
+  const step = size + 10;
+  const limit = Math.max(48, Math.min(width - 20, compact ? 212 : 308));
+  const placed = [];
+  c.save();
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  // 先画普通伤害，只为较少的大字测量宽度。近处没有空位时优先保留最新的消息。
+  c.font = '700 12px system-ui,sans-serif';
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass) c.font = `800 ${size}px system-ui,sans-serif`;
+    for (let i = labels.length - 1; i >= 0; i--) {
+      const q = labels[i];
+      if (Boolean(q.big) !== Boolean(pass)) continue;
+      const rise = reducedMotion ? 0 : (0.65 - clamp(q.life, 0, 0.65)) * 34;
+      const point = project(q.x, q.y, 34 + rise);
+      if (!point || point[0] < -12 || point[0] > width + 12 || point[1] < -12 || point[1] > height + 12) continue;
+      let [x, y] = point;
+      c.globalAlpha = Math.min(1, q.life * 4);
+      if (q.big) {
+        const w = Math.min(limit, (c.measureText?.(q.text)?.width || 64) + 16);
+        const half = w / 2;
+        x = clamp(x, half + 8, width - half - 8);
+        const ceiling = height <= 540 ? 70 : 82;
+        const base = Math.min(y - 16, height - step);
+        y = Math.max(ceiling, base - (q.row || 0) * step);
+        // 搜索范围只限于锚点上方四行，不能把战果贴到不相干的敌人身上。
+        for (let row = 0; row < 4; row++) {
+          if (!placed.some(p => Math.abs(p.x - x) < p.half + half + 4 && Math.abs(p.y - y) < step)) break;
+          y -= step;
+        }
+        if (y < ceiling || y > base + step || y < base - step * 3) continue;
+        placed.push({ x, y, half });
+        if (typeof c.roundRect === 'function') {
+          c.fillStyle = '#0b1634e6';
+          c.beginPath(); c.roundRect(x - half, y - (size + 6) / 2, w, size + 6, 10); c.fill();
+          c.strokeStyle = q.color; c.lineWidth = .8; c.stroke();
+        }
+      }
+      c.strokeStyle = '#08122e';
+      c.lineWidth = q.big ? 2.4 : 3.2;
+      c.fillStyle = q.color;
+      c.strokeText(q.text, x, y, limit - 16);
+      c.fillText(q.text, x, y, limit - 16);
+    }
+  }
+  c.restore();
+}
+
 /** 返回环绕星灵的唯一世界轨道几何，碰撞、2D 与 3D 必须共享同一时间、速度和半径。 */
 export function getPlayerOrbitState(time = 0, rank = 0, evolved = false, hasBastionDuet = false) {
   const count = Math.max(0, Math.trunc(Number(rank) || 0));
@@ -3405,7 +3460,7 @@ export class ArenaGame {
   }
 
   /** 推进至新的无限星章，触发星门跃迁天象过场、新剧情播报、高阶遗物共鸣觉醒与战场星界圣物赐福。 */
-  advanceInfiniteChapter(nextChapter, biomeId = 'sanctuary') {
+  advanceInfiniteChapter(nextChapter, biomeId = 'sanctuary', victory = '') {
     this.chapter = Math.max(1, Math.floor(Number(nextChapter) || 1));
     this.stageWarpTimer = Math.max(this.stageWarpTimer || 0, 3.2);
     this.syncRelicResonance(this.mode !== 'daily');
@@ -3421,7 +3476,6 @@ export class ArenaGame {
     this.currentStory = story;
     if (this.player) {
       this.rings.push({ x: this.player.x, y: this.player.y, r: 24, max: 280, life: .95, color: '#7ee8ff' });
-      this.float(this.player.x, this.player.y - 44, story.title, '#ffe694', true);
       if (this.mode !== 'daily') {
         const heal = Math.max(12, Math.round(this.stats.maxHp * .12));
         this.player.hp = Math.min(this.stats.maxHp, this.player.hp + heal);
@@ -3432,7 +3486,7 @@ export class ArenaGame {
       }
     }
     this.chord([523.25, 659.25, 783.99, 1046.5], .3, 'triangle', .030);
-    this.cb.onEvent?.({ type: 'story', chapter: this.chapter, title: story.title, text: story.line });
+    this.cb.onEvent?.({ type: 'story', chapter: this.chapter, title: story.title, text: story.line, victory });
     this.emitHud();
   }
 
@@ -5191,14 +5245,14 @@ export class ArenaGame {
         this.dawnCleared = true;
         this.float(this.player.x, this.player.y - 46, '☀ 破晓达成 · 无尽星章开启!', '#ffe278', true);
       }
+      const victory = e.stage === 3 ? '破晓里程碑达成 · 远征继续' : `${e.name} 已击败`;
       this.cb.onEvent?.({
-        type: 'bossDefeated',
-        title: e.stage === 3 ? '破晓里程碑达成 · 远征继续' : `${e.name} 已击败`,
+        type: 'bossDefeated', title: victory,
         text: getInfiniteBossNarrative(e.stage, 'defeat'),
       });
       const nextChapter = Math.max((this.chapter || 1) + 1, 1 + this.bosses);
       const biomeNow = getWorldBiome(this.player.x, this.player.y);
-      this.advanceInfiniteChapter(nextChapter, biomeNow.id);
+      this.advanceInfiniteChapter(nextChapter, biomeNow.id, victory);
       this.emitHud();
     }
   }
@@ -5934,11 +5988,11 @@ export class ArenaGame {
     c.globalAlpha = 1;
     for (const r of this.rings) { c.globalAlpha = Math.min(.65, r.life * 1.4); c.strokeStyle = r.color; c.lineWidth = 3; c.beginPath(); c.arc(r.x, r.y, r.r, 0, TAU); c.stroke(); }
     for (const q of this.particles) { c.globalAlpha = Math.min(1, q.life * 3); ellipse(c, q.x, q.y, q.size, q.size, q.color); }
-    for (const q of this.labels) {
-      c.globalAlpha = Math.min(1, q.life * 4); c.font = `${q.big ? '800 19px' : '700 12px'} system-ui,sans-serif`; c.textAlign = 'center'; c.fillStyle = q.color; c.strokeStyle = '#0c122e'; c.lineWidth = 3.2; const labelY = q.y - (q.row || 0) * 27;
-      c.strokeText(q.text, q.x, labelY); c.fillText(q.text, q.x, labelY);
-    }
     c.globalAlpha = 1; c.restore();
+    drawCombatLabels(c, this, (x, y) => [
+      w / 2 + shakeX + (x - this.camera.x) * this.zoom,
+      h / 2 + shakeY + (y - this.camera.y) * this.zoom,
+    ]);
     const cosmicEdge = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .34, w / 2, h / 2, Math.max(w, h) * .78);
     cosmicEdge.addColorStop(0, '#00000000'); cosmicEdge.addColorStop(1, '#02041066'); c.fillStyle = cosmicEdge; c.fillRect(0, 0, w, h);
     if (this.player.hp / this.stats.maxHp < .25) { c.strokeStyle = '#ff4d6d66'; c.lineWidth = 12; c.strokeRect(0, 0, w, h); }

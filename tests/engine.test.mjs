@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ArenaGame, ASTRAL_SHRINES, createRng, getPlayerOrbitState, getPlayerStats, makeUpgradeChoices, UPGRADE_CAPS } from '../dist/engine.js';
+import { ArenaGame, ASTRAL_SHRINES, createRng, drawCombatLabels, getPlayerOrbitState, getPlayerStats, makeUpgradeChoices, UPGRADE_CAPS } from '../dist/engine.js';
 
 // A canvas sink tests the actual simulation without adding controls to the shipped game.
 const noop = () => {};
@@ -97,6 +97,46 @@ test('同位置战技与合击提示在四行内替换，减动时不漂移', ()
   assert.equal(new Set(g.labels.map(q => q.row)).size, 4);
   g.update(.02);
   assert.equal(g.labels[0].y, -42);
+  g.destroy();
+});
+
+test('战技投影到同一位置时不会重叠或飞出屏幕，普通伤害与战技分别绘制', () => {
+  for (const [width, height] of [[320,568],[568,320],[667,375],[1280,800]]) {
+    const drawn = [], boxes = [], projected = [];
+    const labels = Array.from({ length: 5 }, (_, i) => ({
+      x: i * 150, y: 0, big: true, text: '星灵合击' + i, life: .5, color: '#ff0',
+    }));
+    labels.push({ x: 40, y: 0, big: false, text: '98', life: .6, color: '#fff' });
+    const c = { save:noop, restore:noop, beginPath:noop, stroke:noop, fill:noop, strokeText:noop,
+      fillText: text => drawn.push(text), measureText: () => ({width:400}),
+      roundRect: (x,y,w,h) => boxes.push({x,y,w,h}) };
+    drawCombatLabels(c, {labels, width, height, reducedMotion:true}, (x,y,z) => {
+      projected.push(z);
+      if (x === 0) return null;
+      return [width - 2, height / 2];
+    });
+    assert.ok(projected.every(z => z === 34));
+    assert.equal(drawn[0], '98');
+    assert.equal(drawn[1], '星灵合击4');
+    assert.ok(!drawn.includes('星灵合击0'));
+    assert.equal(boxes.length, 4);
+    for (const [i, rect] of boxes.entries()) {
+      assert.ok(rect.x > 0 && rect.y > 0 && rect.x + rect.w <= width && rect.y + rect.h <= height);
+      if (i) assert.ok(rect.y + rect.h < boxes[i - 1].y);
+    }
+  }
+});
+
+test('击败首领与换章共享一条战报，画面中央不再重复播报星章标题', () => {
+  const events = [];
+  const g = makeGame({}, { onEvent: event => events.push(event) });
+  const boss = g.spawnBoss();
+  g.hit(boss, boss.maxHp * 100);
+  const defeated = events.find(e => e.type === 'bossDefeated');
+  const next = events.find(e => e.type === 'story' && e.chapter === 2);
+  assert.ok(defeated?.title.includes(boss.name));
+  assert.equal(next?.victory, defeated.title);
+  assert.ok(!g.labels.some(q => q.text === next.title));
   g.destroy();
 });
 

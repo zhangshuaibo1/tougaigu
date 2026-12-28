@@ -4686,8 +4686,9 @@ function renderDream3DPass(game, r, c2d, t, {
       const moonX = pixelW * (0.30 - progress * 0.06);
       const moonY = pixelH * 0.22;
       const moonGlow = c2d.createRadialGradient(moonX, moonY, 0, moonX, moonY, pixelW * 0.46);
-      moonGlow.addColorStop(0, game.mode === 'festival' && /^#[0-9a-f]{6}$/i.test(theme.spirit)
-        ? theme.spirit + '4d' : 'rgba(158, 207, 255, 0.20)');
+      const skyTint = game.mode === 'festival' ? theme.spirit : theme.mist;
+      moonGlow.addColorStop(0, /^#[0-9a-f]{6}$/i.test(skyTint)
+        ? skyTint + (game.mode === 'festival' ? '4d' : '38') : 'rgba(158, 207, 255, 0.20)');
       moonGlow.addColorStop(0.55, 'rgba(142, 200, 255, 0.07)');
       moonGlow.addColorStop(1, 'rgba(11, 17, 40, 0)');
       c2d.fillStyle = moonGlow;

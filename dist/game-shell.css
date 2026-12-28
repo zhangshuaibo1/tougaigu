@@ -8,6 +8,39 @@
 .game-shell button:focus-visible,.game-shell a:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
 .game-shell svg{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
+/* 没有入口脚本时也能重新访问当前地址。正常加载不等待过场，慢连接才显示重试。 */
+#game-launch {
+  position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:safe center;
+  gap:clamp(12px,3dvh,24px);padding:20px;box-sizing:border-box;overflow:auto;
+  color:#fdf1cb;background:
+    radial-gradient(ellipse at 53% 105%,#7e57895e,transparent 55%),
+    radial-gradient(circle at 50% 45%,#235d9366,transparent 52%),#08132d;
+}
+#game-launch~:is(.skip-link,.dream-skip,.corporate-footer),body:has(>#game-launch)>.game-shell{visibility:hidden}
+.launch-orbit{display:grid;place-items:center;inline-size:clamp(88px,25dvmin,132px);aspect-ratio:1}
+.launch-orbit>*{grid-area:1/1}
+.launch-orbit img{inline-size:78%;block-size:auto;filter:drop-shadow(0 0 14px #78b8ff47)}
+.launch-orbit progress{
+  appearance:none;inline-size:100%;block-size:100%;border-radius:50%;border:none;
+  background:conic-gradient(#ffe4a1 3%,#91dfff 20%,#83b8ff26 65%,#83b8ff26);
+  mask-image:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+}
+.launch-orbit progress::-webkit-progress-bar{background:transparent}
+.launch-orbit progress::-webkit-progress-value{background:transparent}
+.launch-orbit progress::-moz-progress-bar{background:transparent}
+#launch-status{font-size:1rem;line-height:1.5;letter-spacing:.12em;font-weight:700}
+#game-launch a{
+  display:inline-flex;align-items:center;justify-content:center;min-block-size:46px;padding-inline:24px;
+  border-radius:14px;border:1px solid #9fdfff7a;color:#deefff;background:#183666;
+  font-size:.9rem;text-decoration:none;animation:launch-retry 5s step-end backwards;
+}
+#game-launch a:is(:hover,:focus-visible){outline:2px solid #ffde96;outline-offset:3px;color:#fff}
+@keyframes launch-retry{from{visibility:hidden}to{visibility:visible}}
+@keyframes launch-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){.launch-orbit progress{animation:launch-spin 1.8s linear infinite}}
+@media(forced-colors:active){.launch-orbit progress{mask-image:none;border:3px solid CanvasText;border-block-start-color:Highlight}}
+@media(scripting:none){#game-launch{display:none}}
+
 /* 项目徽记 */
 .shell-brand{display:inline-flex;align-items:center;gap:8px;padding:3px 7px 3px 3px;border-radius:12px;text-decoration:none;color:#fff6e2;background:linear-gradient(180deg,#24387acc,#142254d9);border:1px solid #ffd86b52;box-shadow:0 3px 10px #04061266,inset 0 1px 0 #fff4cf29;flex:none;transition:transform .15s,border-color .16s,box-shadow .16s}
 .shell-brand:hover{border-color:#ffd98299;box-shadow:0 4px 14px #04061280,0 0 12px #ffd87533}

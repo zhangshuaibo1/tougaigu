@@ -1,12 +1,13 @@
 // Authored stages for 掀起你的头盖骨. Coordinates are logical pixels, feet down.
 // Geometry and mechanics are data, so the same physics serves every chapter.
+// 远景未解码或丢失时仍保留章节自己的天光，前景的暖色灯火与夜空保持明度差。
 const themes = [
-  { sky:['#070e28','#14285c'], horizon:'#23428c', mist:'#a8c8f8', ground:'#0d1838', edge:'#8ebeff', light:'#ffe294', spirit:'#a6e2ff', accent:'#ff6e96', motif:'station' },
-  { sky:['#08102c','#173068'], horizon:'#264b98', mist:'#b2cffc', ground:'#0e1b3e', edge:'#98c6ff', light:'#ffe498', spirit:'#ace6ff', accent:'#ff789e', motif:'garden' },
-  { sky:['#0a1030','#1b2b66'], horizon:'#2c4694', mist:'#c2cef8', ground:'#111a40', edge:'#a8c2fa', light:'#ffe49a', spirit:'#c8dcff', accent:'#ff729a', motif:'theatre' },
-  { sky:['#06112c','#123066'], horizon:'#214c96', mist:'#9ecbfa', ground:'#0c1d42', edge:'#92c8fc', light:'#ffe296', spirit:'#a4e8ff', accent:'#b8c6ff', motif:'library' },
-  { sky:['#091130','#192e68'], horizon:'#2b4c9a', mist:'#b4ccf8', ground:'#0f1c42', edge:'#a2c4fc', light:'#ffe49a', spirit:'#b6e6ff', accent:'#ffa488', motif:'coast' },
-  { sky:['#0b1232','#1e326c'], horizon:'#3254a4', mist:'#c6d4fc', ground:'#121e46', edge:'#b4ceff', light:'#ffe8a6', spirit:'#ffe8c8', accent:'#ff88a8', motif:'post' },
+  { sky:['#070e28','#192f62'], horizon:'#4b588f', mist:'#b6d4ff', ground:'#0d1838', edge:'#8ebeff', light:'#ffe294', spirit:'#a6e2ff', accent:'#ff6e96', motif:'station' },
+  { sky:['#08192e','#133e57'], horizon:'#327091', mist:'#9be6f5', ground:'#0e1b3e', edge:'#98c6ff', light:'#ffe498', spirit:'#ace6ff', accent:'#ff789e', motif:'garden' },
+  { sky:['#180f35','#392353'], horizon:'#80527b', mist:'#e0befc', ground:'#111a40', edge:'#a8c2fa', light:'#ffe49a', spirit:'#c8dcff', accent:'#ff729a', motif:'theatre' },
+  { sky:['#040e27','#102d58'], horizon:'#175987', mist:'#85ceff', ground:'#0c1d42', edge:'#92c8fc', light:'#ffe296', spirit:'#a4e8ff', accent:'#b8c6ff', motif:'library' },
+  { sky:['#101231','#252f62'], horizon:'#785d73', mist:'#d5cefc', ground:'#0f1c42', edge:'#a2c4fc', light:'#ffe49a', spirit:'#b6e6ff', accent:'#ffa488', motif:'coast' },
+  { sky:['#1b193a','#3a3161'], horizon:'#a15e77', mist:'#ffe3e5', ground:'#121e46', edge:'#b4ceff', light:'#ffe8a6', spirit:'#ffe8c8', accent:'#ff88a8', motif:'post' },
 ];
 
 const floor = (width, gaps = []) => {

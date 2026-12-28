@@ -11,8 +11,9 @@ const ICONS = {
 };
 const icon = name => `<svg viewBox="0 0 ${name === 'cap' ? '28 28' : '24 24'}" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 
-/** mountGameShell：封装当前模块的子流程逻辑并维护边界安全。 */
+/** 工具面板样式先以非阻塞方式获取，脚本启动时启用，不依赖内联事件。 */
 export function mountGameShell({ gameId, onAction = () => {}, onOverlayChange = () => {} }) {
+  for (const sheet of document.querySelectorAll('link[data-game-style]')) sheet.media = 'all';
   const dream = gameId !== 'survivor';
   const header = document.createElement('header');
   header.className = 'game-shell';

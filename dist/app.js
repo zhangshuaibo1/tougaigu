@@ -547,7 +547,10 @@ function setHudDrawerExpanded(next) {
   hudDrawerExpanded = Boolean(next);
   $('#hud-corner-left')?.classList.toggle('is-expanded', hudDrawerExpanded);
   const drawer = $('#hud-fold-drawer');
-  if (drawer) drawer.hidden = !hudDrawerExpanded;
+  if (drawer) {
+    drawer.hidden = !hudDrawerExpanded;
+    if (hudDrawerExpanded) drawer.scrollTop = 0;
+  }
   renderShrinePills(currentShrinePills);
   const btn = $('#hud-fold-btn');
   if (btn) {
@@ -1109,6 +1112,9 @@ function resetArenaCameraView() {
   syncCameraControlBar();
 }
 
+// 战场用三字简称，读屏和商城保留完整名称与效果。商品和计费共用的目录不存界面文案。
+const tacticalLabels = { revive_ankh: '复活章', star_magnet: '星吸仪', cosmic_nova: '清屏弹', aegis_tonic: '圣盾饮' };
+
 /** 渲染右下角战术道具快捷栏（仅展示持有数量 > 0 的道具，避免空槽遮挡战场）。 */
 function renderTacticalBar() {
   const bar = $('#battle-tactical-bar');
@@ -1129,7 +1135,7 @@ function renderTacticalBar() {
   bar.innerHTML = ownedItems.map((item) => {
     const count = cSave.survivorItems[item.id] || 0;
     const passive = item.id === 'revive_ankh';
-    const shortName = passive ? '复活章' : item.name;
+    const shortName = tacticalLabels[item.id] || item.name;
     const label = `${item.name}（持有 ${count}）：${item.desc}`;
     return `<button type="button" class="tactical-slot ${passive ? 'is-passive' : ''}" ${passive ? 'disabled' : ''} data-tactical-slot="${item.id}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${passive ? '' : `<kbd>${item.keyHint}</kbd>`}<b style="color:${item.color}">${item.icon}</b><span>${shortName}</span><em>${count}</em></button>`;
   }).join('');
@@ -1888,7 +1894,13 @@ function onHud(hud) {
   if (hud.boss) {
     const bossHud = $('#boss-hud');
     $('#boss-name').textContent = hud.boss.name;
-    $('#boss-fill').style.width = `${(hud.boss.hp / Math.max(1, hud.boss.maxHp)) * 100}%`;
+    const health = clampNum(100 * hud.boss.hp / Math.max(1, hud.boss.maxHp), 0, 100);
+    const bossFill = $('#boss-fill');
+    bossFill.style.width = `${health}%`;
+    const healthLabel = String(Math.ceil(health));
+    if (bossFill.parentElement.getAttribute('aria-valuenow') !== healthLabel) {
+      bossFill.parentElement.setAttribute('aria-valuenow', healthLabel);
+    }
     const bossPhase = $('#boss-phase');
     if (bossPhase) {
       const enraged = Boolean(hud.boss.enraged);
@@ -1912,9 +1924,7 @@ function onHud(hud) {
     if (bossMechEl) {
       const isVuln = hud.boss.vulnerableTimer > 0.05;
       const isEnraged = Boolean(hud.boss.enraged);
-      let mechText = hud.boss.mechanicName
-        ? `${isEnraged ? '✹ 二阶狂暴 · ' : '绝技：'}${hud.boss.mechanicName}`
-        : (isEnraged ? '✹ 二阶蚀日狂暴' : '');
+      let mechText = hud.boss.mechanicName ? `绝技 · ${hud.boss.mechanicName}` : '';
       if (isVuln) mechText = `✦ 破防易伤 ${hud.boss.vulnerableTimer.toFixed(1)}s`;
       else if (hasWard) mechText = `${hud.boss.wardGlyph || '❖'} ${hud.boss.wardShortTag || hud.boss.wardName} · ${hud.boss.wardWeakLabel || '元素破幕'}`;
       else if (hud.boss.orbShieldActive) mechText = `${isEnraged ? '✹ ' : ''}❖ 护法星核 ×${hud.boss.orbCount || 1} 减伤中`;
@@ -2044,9 +2054,15 @@ function showStoryBanner(title, line, duration = 3400) {
 /** 展示超薄半透明事件微胶囊或非阻断无限星章剧情条带，短时渐隐不挡核心视线。 */
 function announce(event) {
   if (!event) return;
-  if (event.type === 'start' || event.type === 'story' || event.type === 'celestial' || event.type === 'bossDefeated' || event.type === 'relic' || (event.type === 'boss' && event.title)) {
+  if (event.type === 'story' && event.victory) {
+    // 击破、圣物与换章可在同一帧触发。将胜利和去向一起保留在画面上。
+    showStoryBanner(event.victory, `${event.title} · ${event.text}`, 4200);
+    return;
+  }
+  if (event.type === 'start' || event.type === 'story' || event.type === 'celestial' || event.type === 'bossDefeated' || event.type === 'relic' || event.type === 'boss-enrage' || (event.type === 'boss' && event.title)) {
     showStoryBanner(event.title || '星海纪事', event.text || '', event.type === 'bossDefeated' ? 4200 : 3400);
-    if (event.type === 'start' || event.type === 'story' || event.type === 'celestial') return;
+    // 同一事件只播报一次，避免首领出场与圣物故事再挤进战斗提示。
+    return;
   }
   clearTimeout(announcementTimer);
   const el = $('#battle-announcement');
@@ -2220,9 +2236,13 @@ function startRun() {
     updateShell();
     renderTacticalBar();
     syncCameraControlBar();
+    $('#game-launch')?.remove();
+    $('#arena').inert = false;
     $('#game-canvas')?.focus({ preventScroll: true });
   } catch (error) {
     console.error('Unable to start game', error);
+    $('#game-launch')?.remove();
+    $('#arena').inert = false;
     returnLobby();
     toast('游戏启动遇到问题，请刷新或升级浏览器后重试。');
   }
@@ -3051,8 +3071,10 @@ document.addEventListener('keydown', (event) => {
   }
   if ($$('dialog[open]').length || shellExpanded) return;
   if (event.target instanceof Element && event.target.closest('button,a,input,select,textarea,[contenteditable]')) return;
+  if (hudDrawerExpanded && !event.repeat && ['Space', 'KeyF'].includes(event.code)) setHudDrawerExpanded(false);
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
     event.preventDefault();
+    if (hudDrawerExpanded && !event.repeat) setHudDrawerExpanded(false);
     $('#battle-tutorial').hidden = true;
     keys.add(event.code);
     syncKeys();
@@ -3095,7 +3117,10 @@ window.addEventListener('blur', () => {
 });
 
 $('#arena').addEventListener('pointerdown', (event) => {
-  if (joystickPointer !== null || $$('dialog[open]').length || shellExpanded) return;
+  // 点回战场即收起详情。首个触点仍交给摇杆或战技，多指操作时不释放原来的指针。
+  if (shellExpanded || $('dialog[open]')) return;
+  if (hudDrawerExpanded && !event.target.closest?.('.hud-status-card')) setHudDrawerExpanded(false);
+  if (joystickPointer !== null) return;
   if (event.target instanceof Element && event.target.closest('button,a,input,.hud-status-card,.battle-bottom,.game-shell')) return;
   const onStick = event.target instanceof Element && Boolean(event.target.closest('#joystick'));
   const inLeftTouchZone = event.pointerType === 'touch' && event.clientX <= window.innerWidth * 0.56;

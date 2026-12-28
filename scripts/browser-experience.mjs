@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { CHAPTERS, DREAM_SAVE_KEY, createDreamSave } from '../dist/dream-story.js';
 import { FESTIVALS } from '../dist/dream-festivals.js';
 import { createDefaultSave, SAVE_KEY } from '../dist/content.js';
-import { createCommerceSave, COMMERCE_SAVE_KEY } from '../dist/commerce.js';
+import { createCommerceSave, COMMERCE_SAVE_KEY, SURVIVOR_TACTICAL_ITEMS } from '../dist/commerce.js';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve(process.env.BUILD_STATIC || 'dist');
@@ -23,15 +23,17 @@ try {
     won: true, time: 8666, kills: 1000000, score: 1000000000, earned: 100000,
   }];
   const stock = createCommerceSave();
+  for (const item of SURVIVOR_TACTICAL_ITEMS) stock.survivorItems[item.id] = 12;
   stock.survivorItems.star_magnet = 1;
   await page.addInitScript(entries => {
     if (location.origin !== 'https://game.test') return;
     for (const [key, value] of entries) localStorage.setItem(key, JSON.stringify(value));
   }, [[SAVE_KEY, save], [COMMERCE_SAVE_KEY, stock]]);
-  let pending;
+  let pending, blockedEntry;
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== 'https://game.test') return route.abort();
+    if (url.pathname === blockedEntry) return route.abort('failed');
     if (url.pathname.endsWith('/leaderboard')) {
       const mode = url.searchParams.get('mode');
       if (mode === 'standard') await new Promise(resolve => { pending = resolve; });
@@ -53,6 +55,27 @@ try {
     await click('#shell-fold-btn');
     await click('[data-shell-action="' + action + '"]');
   };
+  // 即使入口模块本身未送达，用户也必须能从 HTML 回到同一玩法和节日。
+  for (const [entry, script, scene] of [
+    ['survivor.html', '/app.js', '#arena'],
+    ['dream.html?festival=newyear', '/dream-app.js', '#dream-stage'],
+  ]) {
+    const url = 'https://game.test/' + entry;
+    blockedEntry = script;
+    await page.goto(url);
+    const launch = page.locator('#game-launch');
+    assert.ok(await launch.getByRole('progressbar').isVisible());
+    assert.ok(await page.locator(scene).evaluate(node => node.inert));
+    await launch.getByRole('link', {name:'重新加载'}).waitFor({timeout:9000});
+    blockedEntry = undefined;
+    await click('#game-launch a');
+    await page.locator('.shell-pause').waitFor();
+    assert.equal(page.url(), url);
+    assert.equal(await launch.count(), 0);
+    assert.ok(!await page.locator(scene).evaluate(node => node.inert));
+    if (scene === '#dream-stage') assert.equal(await page.locator('#stage-chapter-title').innerText(), FESTIVALS.find(e=>e.id==='newyear').title);
+  }
+  console.log('两个入口模块中断后均能重新加载并返回原玩法');
   await page.goto('https://game.test/index.html', { timeout: 90000 });
   await page.locator('#roster-button').waitFor();
   await page.keyboard.press('ArrowLeft');
@@ -159,13 +182,13 @@ try {
   await click('#again-button');
   await page.locator('#game-canvas').waitFor();
   console.log('角色、试炼、档案、乱序响应、减动、商城道具、节日与礼物、帮助、账号键盘、结算与重开通过');
-  for (const [width, height] of [[320,568], [390,844], [667,375], [844,390], [1280,800]]) {
+  for (const [width, height] of [[320,568], [390,844], [568,320], [667,375], [844,390], [1280,800]]) {
     await page.setViewportSize({ width, height });
     for (const entry of ['survivor', 'dream']) {
       await page.goto('https://game.test/' + entry + '.html', { timeout: 90000 });
       await page.locator('.shell-pause').waitFor();
       const invalid = await page.evaluate(() => {
-        const targets = document.querySelectorAll('.game-shell button,.game-shell a,#roster-button,#hud-fold-btn,#dash-button,#skill-button');
+        const targets = document.querySelectorAll('.game-shell button,.game-shell a,#roster-button,#hud-fold-btn,#dash-button,#skill-button,.tactical-slot,.cam-pill-btn');
         return [...targets].filter(node => {
           const r = node.getBoundingClientRect();
           if (!r.width || !r.height) return false;
@@ -175,6 +198,63 @@ try {
       });
       assert.deepEqual(invalid, [], entry + ' ' + width + '×' + height + ' 有控件遮挡或越界 ' + invalid);
       if (entry === 'survivor') {
+        assert.equal(await page.locator('.tactical-slot:visible').count(), SURVIVOR_TACTICAL_ITEMS.length);
+        const spacing = await page.evaluate(() => {
+          const rect = id => document.getElementById(id).getBoundingClientRect();
+          const gap = rect('dash-button').left - rect('skill-button').right;
+          const items = [...document.querySelectorAll('.tactical-slot')].map(el => el.getBoundingClientRect());
+          return gap >= 4 && gap <= 16 && items.every(r => r.width >= 44 && r.height >= 44);
+        });
+        assert.ok(spacing, width + ' 持有全套道具时战技、冲刺或道具间距异常');
+        await click('#hud-fold-btn');
+        // 只在本地隔离页面替换一帧 HUD，复现后期狂暴、长招式、多增益并存的状态。
+        const clipped = await page.locator('#hud-corner-left').evaluate(hud => {
+          const demo = hud.cloneNode(true);
+          const find = selector => demo.querySelector(selector);
+          hud.replaceWith(demo);
+          try {
+            for (const sel of ['#boss-hud', '#boss-phase', '#boss-mechanic', '#boss-ward-progress', '#combo-tempo-hud', '#shrine-detail-list']) {
+              find(sel).hidden = false;
+            }
+            find('#boss-name').textContent = '破晓神罚天尊';
+            find('#boss-phase').textContent = '飞升 7 · 狂暴';
+            find('#boss-mechanic').textContent = '绝技 · 神罚护法星核阵';
+            find('#combo-tempo-label').textContent = '星界 ×1024';
+            find('#combo-tempo-next').textContent = '最高阶';
+            for (let i = 0; i < 15; i++) {
+              const item = document.createElement('span');
+              item.textContent = '星灵合击 ' + i;
+              item.className = 'shrine-pill';
+              find('#shrine-detail-list').append(item);
+            }
+            const rect = selector => find(selector).getBoundingClientRect();
+            const head = rect('.boss-hud-head');
+            const track = rect('.boss-health-track');
+            const problems = ['#boss-name', '#boss-phase', '#boss-mechanic'].filter(sel => {
+              const r = rect(sel);
+              return r.height < 10 || r.top < head.top-1 || r.bottom > head.bottom+1 ||
+                r.bottom > track.top || r.left < head.left-1 || r.right > head.right+1;
+            });
+            const drawer = find('#hud-fold-drawer');
+            drawer.scrollTop = drawer.scrollHeight;
+            if (drawer.scrollHeight > drawer.clientHeight+1 && !drawer.scrollTop) problems.push('详情滚动');
+            for (const sel of ['#hud-fold-drawer','#boss-hud','#combo-tempo-hud']) {
+              const r = rect(sel);
+              if (r.x < 0 || r.right > innerWidth+1 || r.bottom > innerHeight+1 ||
+                 find(sel).scrollWidth > find(sel).clientWidth+1 ||
+                 (r.left < innerWidth*.56 && r.right > innerWidth*.44 && r.top < innerHeight*.55 && r.bottom > innerHeight*.4)) {
+                problems.push([sel, r.x, r.y, r.width, r.height, find(sel).scrollWidth, find(sel).clientWidth]);
+              }
+            }
+            const auto = find('#hud-auto-btn'), a = rect('#hud-auto-btn');
+            if (!auto.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))) problems.push('自动升级');
+            return problems;
+          } finally {
+            demo.replaceWith(hud);
+          }
+        });
+        assert.deepEqual(clipped, [], width + '×' + height + ' 首领战面板异常 ' + clipped);
+        await click('#hud-fold-btn');
         await click('#shell-fold-btn');
         await click('[data-shell-action="map"]');
         await click('#auto-upgrade-open');

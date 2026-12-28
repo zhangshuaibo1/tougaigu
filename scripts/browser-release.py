@@ -11,6 +11,8 @@ VERSION = json.loads((ROOT / "package.json").read_text())["version"]
 SIZES = [(1280, 800), (390, 844), (320, 640), (667, 375), (900, 520)]
 MODES = {"standard": "星海突围", "endless": "无尽星潮", "daily": "每日试炼"}
 CHAPTERS = ["苔灯站台", "倒流温室", "借月剧场", "鲸落图书馆", "钟摆海岸", "黎明邮局"]
+ART_PREFIXES = ["station-daylight-", "greenhouse-painted-", "theatre-painted-",
+                "library-painted-", "coast-painted-", "post-painted-"]
 
 
 def verify_size(browser, origin, width, height, output):
@@ -34,6 +36,7 @@ def verify_size(browser, origin, width, height, output):
         response = page.goto(urljoin(origin, path), wait_until="load", timeout=45000)
         assert response and response.status == 200 and page.title()
         expect(find('meta[name="application-version"]')).to_have_attribute("content", VERSION)
+        expect(find("#game-launch")).to_have_count(0)
         expect(find(selector)).to_be_visible()
         expect(find(".shell-pause")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
@@ -61,6 +64,27 @@ def verify_size(browser, origin, width, height, output):
         expect(find("#shrine-combo-hud")).to_be_hidden()
         expect(find("#shrine-detail-list")).to_be_visible()
         visible_controls("#hud-auto-btn,#drawer-auto-cfg-btn,#hud-fold-btn")
+        check_battle_space(page)
+        # 首次冲刺与战技能击败近身敌人。用游客的自动升级保持后续输入连续，避免升级弹窗截获点击。
+        if find("#hud-auto-btn").get_attribute("aria-pressed") != "true":
+            click("#hud-auto-btn")
+        expect(find("#hud-auto-btn")).to_have_attribute("aria-pressed", "true")
+        visible_controls("#hud-auto-btn,#drawer-auto-cfg-btn,#hud-fold-btn")
+        capture("battle-details")
+        click("#dash-button")
+        expect(find("#hud-fold-drawer")).to_be_hidden()
+        expect(find("#dash-label")).to_contain_text("s")
+        click("#hud-fold-btn")
+        click("#skill-button")
+        expect(find("#hud-fold-drawer")).to_be_hidden()
+        expect(find("#skill-label")).to_contain_text("s")
+        click("#hud-fold-btn")
+        if mobile:
+            page.touchscreen.tap(width * .46, height * .66)
+        else:
+            page.keyboard.press("ArrowRight")
+        expect(find("#hud-fold-drawer")).to_be_hidden()
+        click("#hud-fold-btn")
         click("#hud-fold-btn")
         expect(find("#shrine-detail-list")).to_be_hidden()
         expect(find("#shrine-combo-hud")).to_be_visible()
@@ -186,6 +210,83 @@ def verify_size(browser, origin, width, height, output):
         context.close()
 
 
+def check_battle_space(page):
+    """面板的按钮能点到，仍可能遮住角色。另验战场中心、摇杆和右下方技能区。"""
+    issues = page.evaluate("""() => {
+      const collides = (a,b) => a.width && a.height && a.left < b.right && a.right > b.left &&
+        a.top < b.bottom && a.bottom > b.top;
+      const rect = s => document.querySelector(s).getBoundingClientRect();
+      const mid = rect('#game-canvas');
+      const clear = {left:mid.width*.43, right:mid.width*.57, top:mid.height*.4, bottom:mid.height*.6};
+      const avoid = [clear, rect('#joystick'), rect('.battle-bottom')];
+      return [...document.querySelectorAll('#hud-fold-drawer,.hud-signals>*')].filter(el => {
+        const r=el.getBoundingClientRect();
+        return r.width && r.height && (el.scrollWidth > el.clientWidth+2 ||
+          avoid.some(b => collides(r,b)));
+      }).map(el => el.id);
+    }""")
+    assert not issues, ("战局信息遮挡或溢出", issues)
+
+
+def verify_boss(browser, origin, output):
+    """在新的横屏游客窗口用英雄试玩和自动升级挑战首领，不写入账号或修改游戏时钟。"""
+    context = browser.new_context(viewport={"width": 667, "height": 375},
+                                  has_touch=True, is_mobile=True, locale="zh-CN")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("response", lambda res: errors.append(f"{res.status} {urlsplit(res.url).path}")
+            if res.status >= 400 else None)
+    find = page.locator
+    try:
+        page.goto(urljoin(origin, "index.html"), wait_until="load", timeout=45000)
+        expect(find('meta[name="application-version"]')).to_have_attribute("content", VERSION)
+        find("#roster-button").tap()
+        find('[data-mode="standard"]').tap()
+        find('[data-hero="yaohua"]').tap()
+        find("#play-button").tap()
+        expect(find("#roster-button")).to_have_accessible_name("金葵姬·曜华 · 备战，选择角色与模式")
+        expect(find("#camera-preset-btn")).to_be_visible()
+        if find("#hud-auto-btn").get_attribute("aria-pressed") != "true":
+            find("#hud-auto-btn").tap()
+        expect(find("#hud-auto-btn")).to_have_attribute("aria-pressed", "true")
+        for mark in range(10, 90, 10):
+            page.wait_for_function("""target => {
+              const [m,s] = document.querySelector('#time-label').textContent.split(':').map(Number);
+              return m*60+s>=target || document.querySelector('dialog[open]');
+            }""", arg=mark, timeout=60000)
+            expect(find('dialog[open]')).to_have_count(0)
+            if mark < 80 and find("#skill-button").evaluate("e => e.classList.contains('is-ready')"):
+                find("#skill-button").tap()
+            print("battle", find("#time-label").inner_text(), "HP", find("#health-label").inner_text(), flush=True)
+        find("#hud-fold-btn").tap()
+        find("#boss-hud").wait_for(timeout=60000)
+        stats = page.evaluate("""() => {
+          const hud = document.querySelector('#boss-hud');
+          const head = hud.querySelector('.boss-hud-head').getBoundingClientRect();
+          const bar = hud.querySelector('.boss-health-track');
+          const labels = [...hud.querySelectorAll('#boss-name,#boss-phase,#boss-mechanic')];
+          return {labels:labels.map(n=>n.innerText), value:Number(bar.getAttribute('aria-valuenow')),
+            clear:labels.every(n=>{const r=n.getBoundingClientRect();
+              return r.height>=10 && r.width>10 && r.top>=head.top-1 && r.bottom<=head.bottom+1 &&
+                r.left>=head.left-1 && r.right<=head.right+1}) && head.bottom<=bar.getBoundingClientRect().top};
+        }""")
+        if output:
+            page.screenshot(path=output / "667x375-boss.png")
+        assert stats["clear"] and all(stats["labels"]) and 0 < stats["value"] <= 100, stats
+        check_battle_space(page)
+        find("#skill-button").tap()
+        expect(find("#hud-fold-drawer")).to_be_hidden()
+        expect(find("#skill-label")).to_contain_text("s")
+        if output:
+            page.screenshot(path=output / "667x375-boss-skill.png")
+        assert not errors, errors
+        print("PASS 667x375 first boss", stats, "open stats and cast", flush=True)
+    finally:
+        context.close()
+
+
 def verify_earned_journey(browser, origin, journey, output, width, height):
     """只用游戏的导入和导出功能。验证取消导入、实际存档、读档、重访和结局回看。"""
     save = json.loads(journey.read_text(encoding="utf-8"))
@@ -245,6 +346,12 @@ def verify_earned_journey(browser, origin, journey, output, width, height):
             expect(find("#stage-chapter-title")).to_have_text(name)
             expect(find("#map-dialog")).to_be_hidden()
             expect(find("#dream-stage.has-stereo-camera")).to_be_visible()
+            # 在插画实际传输完成和淡入后采样。快速切章时应避免把第一帧的过渡底色误报为完成画面。
+            page.wait_for_function("""prefix => performance.getEntriesByType('resource').some(r =>
+              new URL(r.name).pathname.includes('/assets/' + prefix) &&
+              performance.now() - r.responseEnd > 550) &&
+              document.querySelector('#stage-time').textContent !== '00:00'
+            """, arg=ART_PREFIXES[index], timeout=18000)
             stats = find("#dream-canvas").evaluate("""async canvas => {
               const sample = document.createElement('canvas');
               sample.width=72; sample.height=45;
@@ -306,6 +413,7 @@ def main():
     parser.add_argument("--url", default="https://biu.tougaigu.cn/")
     parser.add_argument("--chromium")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--boss", action="store_true", help="增加横屏实战到首领登场的验收")
     parser.add_argument("--journey", type=Path, help="本地回归自然通关后导出的 completed-journey.json")
     args = parser.parse_args()
     origin = urlsplit(args.url)
@@ -319,6 +427,8 @@ def main():
         try:
             for width, height in SIZES:
                 verify_size(browser, args.url, width, height, args.output)
+            if args.boss:
+                verify_boss(browser, args.url, args.output)
             if args.journey:
                 for width, height in SIZES[:2]:
                     verify_earned_journey(browser, args.url, args.journey, args.output, width, height)

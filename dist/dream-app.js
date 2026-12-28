@@ -1289,6 +1289,8 @@ function launchScene(index, festival) {
   if (stereo3DEnabled) ensureDream3DStage(game);
   game.start({ chapterIndex: index, festival, capScene, letterChoice: save.choices.letter, clockChoice: save.choices.clock, firstTicketCollected: capBook?.getRecord('story-0')?.memories.includes(0) === true, greenhouseRecord: capBook?.getRecord('story-1'), capActivityRecord: getCapActivityRecord(capActivitySave, capScene.id), capActivityRevision: capActivityRevision(capActivitySave), lostCaseRecord: lost ? getLostRecord(lostSave, lost.id) : null, lostCaseRevision: lostRevision(lostSave), season: hub?.getSeason(), outfit: hub?.getOutfit() || 'auto', sound: save.settings.sound, reducedMotion: reduceMotion() });
   updateSeasonLabel();
+  $('#game-launch')?.remove();
+  $('#dream-stage').inert = false;
   $('#dream-canvas').focus({ preventScroll: true });
 }
 
