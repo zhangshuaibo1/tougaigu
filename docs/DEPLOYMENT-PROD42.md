@@ -75,7 +75,7 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
 
 ## 5. 零明文生产构建与发布
 
-运行 `npm run build:prod42` 调用 [构建脚本](../scripts/build-prod42.mjs)。`PROD42_OUT_DIR` 指向本次专用空目录，未设置时脚本创建私有临时目录。只交付输出中的 `artifacts/tougaigu/` 与 `artifacts/sidecar/`。构建不执行上传。按 [逐文件校验脚本](../scripts/verify-manifest.py) 核对两个目录和各自的 SHA-256 清单。
+基于已核验的 `main`，执行 `npm ci` 和 `npm --prefix payments ci` 后运行 `npm run build:prod42`。 [构建脚本](../scripts/build-prod42.mjs) 使用本仓锁文件核对 esbuild 版本。`PROD42_OUT_DIR` 指向本次专用空目录，未设置时脚本创建私有临时目录。只交付输出中的 `artifacts/tougaigu/` 与 `artifacts/sidecar/`。构建不执行上传。按 [逐文件校验脚本](../scripts/verify-manifest.py) 核对两个目录和各自的 SHA-256 清单。
 
 1. **静态前端**使用 esbuild 的 `--bundle --splitting --tree-shaking=true --minify --format=esm --target=es2022 --platform=browser`。以两款游戏和商城为入口，共享分块使用内容哈希。按每个 HTML 的实际依赖重建预加载，商城保持按需加载。`dist/` 是可读源码，不能直接发布。HTML 去注释压缩，CSS 批量压缩。
 2. **Node 服务端**：`--bundle --minify --format=esm --target=node22 --platform=node --legal-comments=none`；ESM bundle 需注入
@@ -83,8 +83,8 @@ unit 模板：`User`/`Group` 为各自账号、`EnvironmentFile=/etc/olmi42/<app
    以兼容第三方 CommonJS 内部动态 `require`。脚本将实际内联依赖逐项与锁文件核对，随包交付 `licenses/inventory.json` 和每个组件的许可正文，缺失或未识别时构建失败。bomberman 的 `dist/server/index.js` 必须二次 bundle 内联 `pg` / `ioredis`。
 3. **域名改写**：`payment-config.json` 的 `apiOrigin`、zoo 首页 OG 图片绝对地址在**构建阶段**改写，不动本地源码与既有测试。
 4. **产物门禁**：零 `.map`、零 `._*` / `_*` 元数据、零空文件、零 `/**` 与 `<!--` 明文注释；字符串内的 `//` 仅作 warning。
-5. **打包上传**：`COPYFILE_DISABLE=1` + `tar --no-xattrs --no-mac-metadata`；对本地目录、tar 包、远端解压目录做三方逐文件 SHA256 比对；完成后 `chown -R root:root /opt/olmi42; chmod -R a-w /opt/olmi42`。
-6. **上传后必做**：恢复 `/opt/olmi42/data` 的 `olmi42_bomber:olmi42_bomber 700`，否则 bomberman 本地回退存档不可写。
+5. **打包时只包含清单内的常规文件**，排除 macOS 扩展属性和元数据。对本地目录、tar 包和远端暂存目录逐文件比对 SHA-256。只对本次制品设置 `root:root` 和只读权限，目录使用 `0555`，文件使用 `0444`。保留其他游戏和数据目录的属主与权限。
+6. **切换前核对运行目录和历史 `releases/`**。若侧车清单无变化，仅在同一文件系统内加锁，复核线上原版本后用 `mv --exchange --no-copy -T` 交换本次静态目录与 `tougaigu`。验证三份 HTML、压缩资源、同源健康检查、登录状态查询与排行榜，运行 `python scripts/browser-release.py --url https://biu.tougaigu.cn/`。若验收失败，确认运行目录仍为本次版本后可原子换回。通过验收后确认没有活动引用，删除换出的旧目录和暂存文件，保留提交、校验值与正式回执。
 
 **每次推送前先逐文件对比本地与线上，有真实差异才部署**；不做真实收付款/退款测试。
 

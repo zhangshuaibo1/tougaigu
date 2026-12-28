@@ -23,7 +23,7 @@ export const DREAM_LEVELS = [
   {
     ...common, id:'moss-station', title:'苔灯站台', subtitle:'替迟到的旅人，留一盏灯。', width:2020, theme:themes[0], parTime:115,
     mechanic:'身体压住铜踏板，灵魂穿过帷幕。',
-    tutorial:'走到发光的铜踏板，按 E 掀开头盖骨。灵魂飞近灯笼后，按空格点亮它。',
+    tutorial:'踩住铜踏板，按 E 掀开头盖骨。拾光靠近诗灯后，按空格解谜。',
     platforms:[...floor(2020),{x:195,y:465,w:155,h:18},{x:810,y:445,w:170,h:18},{x:1090,y:365,w:150,h:18},{x:1590,y:465,w:175,h:18}],
     plates:[{id:'ticket',x:365,y:560,w:110,label:'身体留在这里'}],
     barriers:[{id:'ticket-veil',x:520,y:0,w:22,h:560,plateId:'ticket',latchedBy:0}],
@@ -79,7 +79,7 @@ export const DREAM_LEVELS = [
   {
     ...common, id:'pendulum-shore', title:'钟摆海岸', subtitle:'迟到的道歉，也能赶上黎明。', width:2260, theme:themes[4], parTime:150,
     mechanic:'灵魂共鸣能让钟摆暂停四秒。',
-    tutorial:'钟摆扫过的地方，身体会散架。让灵魂靠近钟摆，按空格把它暂时定住，再按 E 回来通过。',
+    tutorial:'让拾光靠近钟摆，按空格定住危险，再按 E 回到身体，趁钟摆停下时通过。',
     platforms:[...floor(2260),{x:280,y:460,w:150,h:18},{x:1450,y:445,w:185,h:18}],
     plates:[],barriers:[],
     lanterns:[lamp(680,220,'yesterday'),lamp(1750,250,'tomorrow')],

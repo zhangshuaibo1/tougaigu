@@ -18,6 +18,10 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const save = createDefaultSave();
   save.bones = 180;
+  save.history = [{
+    id: 'record-test', at: '2026-12-27T10:00:00Z', mode: 'standard', characterId: 'xiyin',
+    won: true, time: 8666, kills: 1000000, score: 1000000000, earned: 100000,
+  }];
   const stock = createCommerceSave();
   stock.survivorItems.star_magnet = 1;
   await page.addInitScript(entries => {
@@ -31,7 +35,11 @@ try {
     if (url.pathname.endsWith('/leaderboard')) {
       const mode = url.searchParams.get('mode');
       if (mode === 'standard') await new Promise(resolve => { pending = resolve; });
-      return route.fulfill({ json: { entries: [{ rank: 1, displayName: '排名-' + mode, characterId: 'bone', score: 100, kills: 1, time: 22 }] } });
+      return route.fulfill({ json: { entries: [
+        { rank: 1, displayName: '排名-' + mode, characterId: 'bone', score: 100, kills: 1, time: 22 },
+        { rank: 2, displayName: 'VoyagerOfTheNightSky<em>星</em>', characterId: 'xiyin',
+          score: 1000000000, kills: 1000000, time: 8666, won: true },
+      ] } });
     }
     if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 503, json: { message: '本地离线验收' } });
     const file = resolve(root, '.' + url.pathname);
@@ -101,6 +109,20 @@ try {
   const late = page.waitForResponse(res => res.url().includes('leaderboard?mode=standard'));
   pending();
   await late;
+  assert.equal(await page.locator('#journal-leaderboard tbody em').count(), 0);
+  assert.match(await page.textContent('#journal-leaderboard'), /<em>星<\/em>/);
+  assert.match(await page.textContent('#history-list'), /破晓统帅/);
+  for (const width of [320, 390, 667, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    const records = await page.locator('#page-journal .history-list').evaluateAll(lists => lists.map(box => ({
+      columns: box.querySelectorAll('thead th[scope="col"]').length,
+      fields: box.querySelectorAll('tbody tr:first-child td').length,
+      fits: box.scrollWidth <= box.clientWidth + 1 && [...box.querySelectorAll('td')].every(cell =>
+        cell.scrollWidth <= cell.clientWidth + 1 && cell.textContent.trim()),
+    })));
+    assert.deepEqual(records, Array(2).fill({ columns: 6, fields: 6, fits: true }), '长昵称、最高分和本地战绩 ' + width);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.locator('.enemy-card summary').first().click();
   assert.equal(await page.locator('.enemy-card details[open]').count(), 1);
   assert.match(await page.innerText('#journal-leaderboard'), /排名-daily/);

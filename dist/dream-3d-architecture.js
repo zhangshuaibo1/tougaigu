@@ -5,7 +5,7 @@
 // Mountain Panorama, 3 distinct Act I / Act II / Act III Far-Mid-Near landmarks per Story Chapter,
 // and 10 bespoke Seasonal Festival Horizon Skylines in pure Zero-Green Royal-Sapphire & Warm Gold/Ivory.
 
-import { parseHexColor, mixRgb } from './webgl-3d-core.js';
+import { parseHexColor } from './webgl-3d-core.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -24,6 +24,9 @@ function isLandmarkVisible(view, zPlane, cx, halfSpan = 420) {
 /** 绘制十六幕连绵不重复的远山层峦与月光云海天际长卷（彻底消除空洞断层与重复平铺）。 */
 export function draw3DPanoramicCloudSeaHorizon(r, v = {}) {
   if (!r?.stack) return;
+  // 六章插画有完整的天际线。加载期间以及节日场景用低矮的薄雾和远山衔接。
+  const density = 1 - clamp(finite(v.skyBlend, 0), 0, 1);
+  if (density < .02) return;
   const s = r.stack;
   const W = Math.max(1600, finite(v.worldWidth, 2200));
   const t = v.reduced ? 0 : finite(v.t, 0);
@@ -49,12 +52,12 @@ export function draw3DPanoramicCloudSeaHorizon(r, v = {}) {
     const [u, pw, ph, tall] = peaks[idx];
     const px = u * W;
     if (!isLandmarkVisible(v, -404, px, pw * 0.8)) continue;
-    s.push().translate(px, -548, -404);
-    s.push().translate(0, ph * 0.46, 0).scale(pw, ph, 95);
-    r.draw('cone', tall ? ridgeMid : ridgeDeep, { roughness: 0.72, rim: 0.36, rimColor: '#8ec8ff' });
+    s.push().translate(px, -582, -404);
+    s.push().translate(0, ph * .26, 0).scale(pw * .76, ph * .71, 68);
+    r.draw('cone', tall ? ridgeMid : ridgeDeep, { alpha:.48 * density, roughness: .72, rim: .36, rimColor: '#8ec8ff', depthWrite:false });
     s.pop();
-    s.push().translate(tall ? -pw * 0.14 : pw * 0.16, ph * 0.28, 16).scale(pw * 0.56, ph * 0.58, 76);
-    r.draw('lowSphere', ridgeRim, { roughness: 0.64, emissive: dawn ? 0.18 : 0.08 });
+    s.push().translate(tall ? -pw * .14 : pw * .16, ph * .25, 16).scale(pw * .50, ph * .24, 52);
+    r.draw('lowSphere', ridgeRim, { alpha:.21 * density, roughness:.64, emissive:dawn ? .18 : .08, depthWrite:false });
     s.pop();
     s.pop();
   }
@@ -76,24 +79,55 @@ export function draw3DPanoramicCloudSeaHorizon(r, v = {}) {
     const drift = v.reduced ? 0 : Math.sin(t * 0.28 + idx * 1.3) * 12;
     const cx = u * W + drift;
     if (!isLandmarkVisible(v, -278, cx, cw + 90)) continue;
-    s.push().translate(cx, cy, -278);
-    s.push().scale(cw, ch, 64);
-    r.draw('lowSphere', cloudShadow, { alpha: 0.82, roughness: 0.52, emissive: 0.18, depthWrite: false });
+    s.push().translate(cx, cy, -278).rotateZ(Math.sin(idx * 2.3) * .04);
+    s.push().scale(cw, ch * .40, 48);
+    r.draw('lowSphere', cloudShadow, { alpha: .21 * density, roughness: 0.52, emissive: 0.18, depthWrite: false });
     s.pop();
-    s.push().translate(-cw * 0.18, ch * 0.34, 10).scale(cw * 0.62, ch * 0.66, 48);
+    s.push().translate(-cw * .18, ch * .16, 10).scale(cw * .76, ch * .19, 28);
     r.draw('lowSphere', tone === 1 ? cloudLit : cloudAzure, {
-      alpha: 0.46,
+      alpha: .14 * density,
       emissive: dawn && tone === 1 ? 0.72 : 0.48,
       depthWrite: false,
     });
     s.pop();
     if (dawn && tone === 1) {
       s.push().translate(cw * 0.12, ch * 0.48, 14).scale(cw * 0.38, ch * 0.26, 24);
-      r.draw('lowSphere', '#ffd86b', { alpha: 0.36, emissive: 0.86, depthWrite: false });
+      r.draw('lowSphere', '#ffd86b', { alpha: .22 * density, emissive: 0.86, depthWrite: false });
       s.pop();
     }
     s.pop();
   }
+}
+
+// 每道拱按实际拱脚间距接上立柱。立柱伸到景深下方，转动视角时也不会露出断口。
+function drawArchSupports(r, halfSpan, springY, z, stone, bottom = -64) {
+  const s = r.stack;
+  const radius = Math.min(15, halfSpan * .09);
+  for (const side of [-1,1]) {
+    s.push().translate(side * halfSpan, (bottom + springY) / 2, z)
+      .scale(radius, springY - bottom + 3, radius);
+    r.draw('flutedPillar', stone, { roughness:.52, rim:.38 });
+    s.pop();
+    s.push().translate(side * halfSpan, springY - 4, z).scale(radius * 1.26,6,radius * 1.26);
+    r.draw('cylinder', '#d59860', { roughness:.39, emissive:.2 });
+    s.pop();
+  }
+}
+
+// 窗棂留出暖色与暗面的分界，远处房屋不再只有一整块发光面。
+function drawLitWindow(r, x, y, z, width, height, light, warmth) {
+  const s = r.stack;
+  s.push().translate(x, y, z);
+  s.push().scale(width, height, 2.4);
+  r.draw('softBox', light, { emissive: warmth, roughness:.3 });
+  s.pop();
+  s.push().translate(0, 0, 1.5).scale(Math.max(1.2, width * .10), height, 1.6);
+  r.draw('box', '#352d54', { roughness:.58 });
+  s.pop();
+  s.push().translate(0, height * .14, 1.5).scale(width, 1.6, 1.6);
+  r.draw('box', '#473955', { roughness:.58 });
+  s.pop();
+  s.pop();
 }
 
 /** 第一章（苔灯站台）非重复三幕全景长卷：起程水塔与售票亭 → 单跨长虹石桥与夜行快车 → 远方钟楼与信号灯门。 */
@@ -118,21 +152,25 @@ function drawStationArchitecture(r, v) {
     s.push().translate(0, 152, 0).scale(54, 68, 54);
     r.draw('cylinder', stone, { roughness: 0.46, rim: 0.42 });
     s.pop();
+    for (const band of [124,180]) {
+      s.push().translate(0, band, 0).scale(55, 5, 55);
+      r.draw('cylinder', trimIron, { roughness:.29, emissive:.22 });
+      s.pop();
+    }
+    drawLitWindow(r, 0, 152, 55, 21, 26, '#ffca77', .76);
     s.push().translate(0, 204, 0).scale(62, 44, 62);
     r.draw('cone', '#2c4ea8', { roughness: 0.40 });
     s.pop();
     s.push().translate(0, 232, 0).scale(3.4);
     r.draw('star3d', gold, { emissive: 0.90 });
     s.pop();
-    s.push().translate(108, 48, 14).scale(72, 96, 52);
+    s.push().translate(108, -14, 14).scale(72, 218, 52);
     r.draw('box', '#172b62', { roughness: 0.58 });
     s.pop();
     s.push().translate(108, 108, 14).scale(82, 36, 58);
     r.draw('gableRoof', '#28489c', { roughness: 0.44 });
     s.pop();
-    s.push().translate(108, 56, 41).scale(24, 22, 3);
-    r.draw('softBox', gold, { emissive: 0.84 });
-    s.pop();
+    drawLitWindow(r, 108, 56, 41, 24, 22, gold, .74);
     s.pop();
   }
 
@@ -140,12 +178,8 @@ function drawStationArchitecture(r, v) {
   const fx2 = W * 0.50;
   if (isLandmarkVisible(v, -318, fx2, 520)) {
     s.push().translate(fx2, -430, -318);
-    for (const side of [-1, 1]) {
-      s.push().translate(side * 245, 36, 0).scale(26, 220, 44);
-      r.draw('flutedPillar', stone, { roughness: 0.56, rim: 0.34 });
-      s.pop();
-    }
-    s.push().translate(0, 96, 0).scale(248, 118, 38);
+    drawArchSupports(r, 243, 76, 0, stone, -280);
+    s.push().translate(0, 76, 0).scale(282, 103, 38);
     r.draw('arch', '#294898', { roughness: 0.50, rim: 0.42 });
     s.pop();
     s.push().translate(0, 182, 0).scale(560, 14, 48);
@@ -157,16 +191,33 @@ function drawStationArchitecture(r, v) {
     s.pop();
   }
 
-  // 远景夜行快车沿中央高架桥徐徐驶过（保留 #fff4c4 车头暖灯契约）
-  const trainSpan = Math.max(1800, W - 120);
-  const trainX = v.reduced ? 560 : (((v.t * 46) % trainSpan) + 120);
-  s.push().translate(trainX, -234, -314);
+  // 铁轨和车轮都在桥面，等末节车厢驶出画面才从另一端重新出现。
+  s.push().translate(W / 2, -246, -314).scale(W + 1200, 5, 16);
+  r.draw('box', darkIron, { roughness:.39, rim:.58 });
+  s.pop();
+  s.push().translate(W / 2, -244, -305).scale(W + 1200, 1.8, 2);
+  r.draw('box', '#d9a966', { emissive:.44 });
+  s.pop();
+  const trainSpan = W + 1520;
+  const trainX = v.reduced ? 233 : ((v.t * 46 + 846) % trainSpan) - 616;
+  s.push().translate(trainX, -227, -314);
   for (let car = 0; car < 4; car++) {
     const cx = -car * 86;
+    if (!isLandmarkVisible(v,-314,trainX + cx,110)) continue;
     s.push().translate(cx, 0, 0);
     s.push().scale(74, 24, 24);
     r.draw('softBox', car === 0 ? '#182c68' : '#223c84', { roughness: 0.44, rim: 0.40 });
     s.pop();
+    if (car) {
+      s.push().translate(43, -6, 0).scale(14, 3.5, 5);
+      r.draw('box', trimIron, { roughness:.32 });
+      s.pop();
+    }
+    for (const wx of [-23,23]) {
+      s.push().translate(wx,-11,10).rotateX(Math.PI * .5).scale(5.5,2.4,5.5);
+      r.draw('cylinder', '#3a4871', { rim:.58, rimColor:gold });
+      s.pop();
+    }
     for (let w = -1; w <= 1; w++) {
       s.push().translate(w * 20, 2, 12.2).scale(12, 8, 2);
       r.draw('box', car === 0 ? gold : warmWin, { emissive: 0.90 });
@@ -207,7 +258,7 @@ function drawStationArchitecture(r, v) {
     s.push().translate(0, 228, 38).scale(24, 24, 4);
     r.draw('sphere', '#fffbf2', { emissive: 0.86, roughness: 0.18 });
     s.pop();
-    s.push().translate(0, 228, 39.5).rotateX(Math.PI * 0.5).scale(26, 3, 26);
+    s.push().translate(0, 228, 39.5).scale(26, 26, 3);
     r.draw('thinTorus', gold, { roughness: 0.16, emissive: 0.84 });
     s.pop();
     s.push().translate(0, 228, 41).rotateZ(v.reduced ? 0.5 : v.t * 0.35).translate(0, 7, 0).scale(1.8, 14, 1.2);
@@ -220,14 +271,18 @@ function drawStationArchitecture(r, v) {
   const mx1 = W * 0.16;
   if (isLandmarkVisible(v, -108, mx1, 320)) {
     s.push().translate(mx1, -556, -108);
+    s.push().translate(0, -27, -14).scale(108, 65, 41);
+    r.draw('box', '#192a50', { roughness:.58 });
+    s.pop();
     s.push().translate(0, 62, -14).scale(112, 124, 42);
     r.draw('softBox', '#162a62', { roughness: 0.50, rim: 0.38 });
     s.pop();
     s.push().translate(0, 138, -12).scale(132, 46, 52);
     r.draw('gableRoof', '#284a9e', { roughness: 0.40 });
     s.pop();
-    s.push().translate(0, 68, 8).scale(52, 44, 4);
-    r.draw('softBox', '#ffd86b', { emissive: 0.76, roughness: 0.20 });
+    drawLitWindow(r, 0, 68, 9, 52, 44, '#ffc778', .57);
+    s.push().translate(0, 44, 12).scale(66,5,14);
+    r.draw('softBox', '#c08468', { roughness:.48 });
     s.pop();
     s.push().translate(0, 94, 10).scale(32, 18, 6);
     r.draw('arch', '#fffbf2', { roughness: 0.24, emissive: 0.42 });
@@ -338,16 +393,37 @@ function drawGreenhouseArchitecture(r, v) {
   const fx1 = W * 0.16;
   if (isLandmarkVisible(v, -336, fx1, 340)) {
     s.push().translate(fx1, -505, -336);
-    s.push().translate(0, 118, 0).scale(52, 236, 48);
-    r.draw('taperCyl', deepIndigo, { roughness: 0.54, rim: 0.40 });
+    // 玻璃水塔以肋架支撑，逆流露珠在管内上升，照明随点灯进度增强。
+    s.push().translate(0, 118, 0).scale(40, 236, 40);
+    r.draw('cylinder', glassTint, { alpha:.20, roughness:.20, rim:.62, depthWrite:false });
     s.pop();
-    s.push().translate(0, 242, 0).scale(68, 22, 68);
+    for (const side of [-1,1]) {
+      s.push().translate(39 * side, 118, 0).scale(4,236,4);
+      r.draw('flutedPillar', deepIndigo, { rim:.46 });
+      s.pop();
+      for (let leaf=0; leaf<3; leaf++) {
+        const sway = v.reduced ? 0 : Math.sin(v.t * 1.4 + leaf) * .09;
+        s.push().translate(45 * side, 134 + 19 * leaf, 10)
+          .rotateZ(side * (.47 + leaf * .1 + sway)).scale(side * 15, 10, 4);
+        r.draw('wing', leaf % 2 ? '#8ec8ff' : '#98b7f6', { alpha:.83, emissive:.38 });
+        s.pop();
+      }
+    }
+    for (const y of [8, 116, 228]) {
+      s.push().translate(0,y,0).scale(43,5,43);
+      r.draw('cylinder', '#d8a66c', { emissive:.55 });
+      s.pop();
+    }
+    s.push().translate(0, 241, 0).scale(48, 12, 48);
     r.draw('cylinder', cobaltFrame, { roughness: 0.34 });
     s.pop();
-    for (let d = 0; d < 4; d++) {
-      const u = v.reduced ? (d + 1) * 0.22 : (((v.t * 0.34 + d * 0.25) % 1));
-      s.push().translate((d % 2 === 0 ? -14 : 14), 40 + u * 235, 28).scale(4.6);
-      r.draw('lowSphere', '#dbeeff', { alpha: 0.84, emissive: 0.92, depthWrite: false });
+    s.push().translate(0, 248, 0).scale(42,24,42);
+    r.draw('bellDome', glassTint, { alpha:.46, rim:.68, emissive:.33, depthWrite:false });
+    s.pop();
+    for (let d = 0; d < 6; d++) {
+      const u = (v.t * .25 + d / 6 + .1) % 1;
+      s.push().translate(Math.sin(u * 9 + d) * 23, 16 + u * 205, 24).scale(2.8 + d % 3);
+      r.draw('lowSphere', '#dbeeff', { alpha: .72 + v.seals * .1, emissive:.9, depthWrite:false });
       s.pop();
     }
     s.pop();
@@ -410,6 +486,7 @@ function drawGreenhouseArchitecture(r, v) {
   const mx2 = W * 0.49;
   if (isLandmarkVisible(v, -112, mx2, 380)) {
     s.push().translate(mx2, -558, -112);
+    drawArchSupports(r, 165, 185, -10, '#304880');
     s.push().translate(0, 185, -10).scale(196, 168, 28);
     r.draw('gothicArch', cobaltFrame, { roughness: 0.32, rim: 0.52 });
     s.pop();
@@ -485,7 +562,6 @@ function drawTheatreArchitecture(r, v) {
   const s = r.stack;
   const W = Math.max(2000, finite(v.worldWidth, 2260));
   const indigoStone = '#142454';
-  const velvet = '#ff2e55';
   const royalVelvet = '#203a86';
   const moonSilver = '#8ec8ff';
   const gold = '#ffd86b';
@@ -498,11 +574,22 @@ function drawTheatreArchitecture(r, v) {
     s.push().scale(58, 22, 34);
     r.draw('boatHull', '#24489e', { roughness: 0.38, rim: 0.48 });
     s.pop();
+    for (const side of [-1, 1]) {
+      s.push().translate(side * 32, 22, 16).rotateZ(-side * .12).scale(1.6,36,1.6);
+      r.draw('cylinder', gold, { emissive:.58 });
+      s.pop();
+      s.push().translate(side * 42, 7, 9).scale(4);
+      r.draw('lowSphere', '#ffd88e', { emissive:.8 });
+      s.pop();
+    }
     s.push().translate(0, 44, 0).scale(42, 32, 42);
     r.draw('sphere', '#fffbf2', { roughness: 0.28, emissive: 0.52 });
     s.pop();
-    s.push().translate(0, 44, 0).scale(46, 8, 46);
+    s.push().translate(0, 44, 0).rotateX(Math.PI * .5).scale(46, 46, 8);
     r.draw('thinTorus', gold, { roughness: 0.18, emissive: 0.82 });
+    s.pop();
+    s.push().translate(0, 46, 42).rotateZ(.66).scale(14,14,3);
+    r.draw('crescent3d', '#c68552', { roughness:.4, emissive:.24 });
     s.pop();
     s.pop();
   }
@@ -511,6 +598,7 @@ function drawTheatreArchitecture(r, v) {
   const fx2 = W * 0.50;
   if (isLandmarkVisible(v, -352, fx2, 500)) {
     s.push().translate(fx2, -520, -352);
+    drawArchSupports(r, 211, 175, -12, indigoStone, -195);
     s.push().translate(0, 175, -12).scale(245, 195, 42);
     r.draw('arch', indigoStone, { roughness: 0.48, rim: 0.44, rimColor: '#8ec8ff' });
     s.pop();
@@ -553,9 +641,16 @@ function drawTheatreArchitecture(r, v) {
   const mx1 = W * 0.15;
   if (isLandmarkVisible(v, -112, mx1, 320)) {
     s.push().translate(mx1, -556, -112);
-    s.push().translate(-44, 68, -14).rotateY(0.24).scale(58, 136, 8);
-    r.draw('softBox', royalVelvet, { roughness: 0.42, rim: 0.44 });
-    s.pop();
+    for (const side of [-1,0,1]) {
+      s.push().translate(-42 + side * 22, 63, -14 + Math.abs(side) * 3).rotateY(-side * .32);
+      s.push().scale(23, 126 - Math.abs(side) * 14, 5);
+      r.draw('softBox', side ? '#382d67' : royalVelvet, { roughness: .42, rim: .44 });
+      s.pop();
+      s.push().translate(0, 14 - Math.abs(side) * 10, 3).rotateZ(side * .38).scale(5);
+      r.draw(side ? 'star3d' : 'crescent3d', '#ffe19c', { emissive:.64 });
+      s.pop();
+      s.pop();
+    }
     s.push().translate(36, 36, 8).rotateY(-0.22);
     s.push().translate(0, -18, 0).scale(22, 6, 16);
     r.draw('softBox', '#182c68', { roughness: 0.44 });
@@ -580,12 +675,20 @@ function drawTheatreArchitecture(r, v) {
   if (isLandmarkVisible(v, -114, mx2, 380)) {
     const sway = v.reduced ? 0 : Math.sin(v.t * 0.85) * 0.04;
     s.push().translate(mx2, -558, -114);
+    s.push().translate(0, 294, -8).scale(190, 60, 18);
+    r.draw('arch', '#6d365d', { roughness:.55, rim:.48 });
+    s.pop();
     for (const side of [-1, 1]) {
-      s.push().translate(side * 158, 152, 4).rotateZ(side * (0.08 + sway)).scale(28, 296, 20);
-      r.draw('coat', side < 0 ? velvet : royalVelvet, { roughness: 0.38, emissive: 0.24, rim: 0.56, rimColor: '#fffbf2' });
-      s.pop();
-      s.push().translate(side * 154, 108, 10).scale(15, 4.2, 14);
-      r.draw('torus', gold, { roughness: 0.18, emissive: 0.74 });
+      // 三道绒幕从同一吊点垂下，较深的褶缝保留在亮面之间。
+      for (const fold of [-1,0,1]) {
+        s.push().translate(side * (162 + fold * 14), 296, 3 + fold * 3)
+          .rotateZ(side * (.024 + sway + fold * .018)).translate(0,-144,0).scale(10,288,9);
+        r.draw('coat', fold ? (side < 0 ? '#8d2555' : '#312464') : (side < 0 ? '#c04066' : royalVelvet),
+          { roughness:.55, rim:.35, rimColor:'#ffbb99' });
+        s.pop();
+      }
+      s.push().translate(side * (166 + sway * 184), 110, 8).rotateX(Math.PI * .5).scale(30, 16, 12);
+      r.draw('torus', gold, { roughness:.18, emissive:.56 });
       s.pop();
       s.push().translate(side * 142, 246, 10).scale(6.8, 7.6, 6.8);
       r.draw('bellDome', '#f4cf7e', { roughness: 0.18, emissive: 0.76 });
@@ -687,10 +790,11 @@ function drawLibraryArchitecture(r, v) {
   const fx1 = W * 0.16;
   if (isLandmarkVisible(v, -356, fx1, 360)) {
     s.push().translate(fx1, -528, -356);
+    drawArchSupports(r, 97, 165, 0, slateBlue, -190);
     s.push().translate(0, 165, 0).scale(116, 220, 38);
     r.draw('gothicArch', slateBlue, { roughness: 0.52, rim: 0.42 });
     s.pop();
-    s.push().translate(0, 215, 8).rotateX(Math.PI * 0.5).scale(38, 6, 38);
+    s.push().translate(0, 215, 8).scale(38, 38, 6);
     r.draw('torus', '#2c54b4', { roughness: 0.36 });
     s.pop();
     s.push().translate(0, 215, 6).scale(32, 32, 4);
@@ -703,26 +807,36 @@ function drawLibraryArchitecture(r, v) {
   const whaleX = v.left + v.width * 0.52 - v.camera * 0.16 + (v.reduced ? 0 : Math.sin(v.t * 0.25) * 52);
   const whaleY = -212 + (v.reduced ? 0 : Math.sin(v.t * 0.6) * 11);
   const finFlap = v.reduced ? 0.2 : Math.sin(v.t * 1.1) * 0.24;
-  s.push().translate(whaleX, whaleY, -305).rotateY(-0.28).rotateZ(v.reduced ? 0.03 : Math.sin(v.t * 0.5) * 0.05);
-  s.push().scale(116, 45, 54);
-  r.draw('sphere', '#3c78d8', { roughness: 0.38, subsurface: 0.46, rim: 0.68, rimColor: '#dbeeff' });
+  s.push().translate(whaleX, whaleY, -305).rotateY(-.12).rotateZ(v.reduced ? .03 : Math.sin(v.t * .5) * .055);
+  s.push().translate(-19, 0, 0).scale(91, 41, 48);
+  r.draw('sphere', '#427cd9', { roughness: .5, subsurface:.38, rim:.52, rimColor:'#dbeeff' });
   s.pop();
-  s.push().translate(-12, -16, 8).scale(88, 26, 40);
-  r.draw('sphere', '#dbeeff', { roughness: 0.46, subsurface: 0.36 });
+  s.push().translate(-28, -15, 7).scale(76, 29, 44);
+  r.draw('sphere', '#dbeeff', { roughness:.46, subsurface:.36, emissive:.21 });
   s.pop();
-  for (const side of [-1, 1]) {
-    s.push().translate(-10, -20, side * 38).rotateX(side * (0.55 + finFlap)).scale(44, 6, 20);
-    r.draw('wing', '#6aa8f4', { roughness: 0.38, rim: 0.52 });
-    s.pop();
-    s.push().translate(120, 10, side * 22).rotateY(side * 0.35).rotateZ(0.35).scale(34, 6, 22);
-    r.draw('wing', '#8ec8ff', { roughness: 0.38 });
+  // 尾柄先摆动，尾鳍滞后半拍，近侧胸鳍从腹部向外划水。
+  const tail = v.reduced ? .1 : Math.sin(v.t * 1.1 - .7) * .19;
+  s.push().translate(42, 1, 0).rotateZ(tail + .12);
+  s.push().translate(29, 0, 0).rotateZ(-Math.PI * .5).scale(20,79,21);
+  r.draw('taperCyl', '#427cd9', { roughness:.46 });
+  s.pop();
+  for(const side of [-1,1]) {
+    s.push().translate(78, side * 13, 0).rotateZ(side * .87 + finFlap).scale(24,17,22);
+    r.draw('wing', '#9acbff', { roughness:.32, rim:.54, emissive:.28 });
     s.pop();
   }
-  s.push().translate(-86, 6, 36).scale(4.6);
-  r.draw('sphere', '#fffbf2', { emissive: 0.95 });
   s.pop();
-  s.push().translate(-72, 29, 0).rotateZ(Math.PI * 0.5).scale(11.5, 11.5, 2.6);
-  r.draw('crescent3d', '#ffe6a2', { roughness: 0.18, emissive: 0.86 });
+  s.push().translate(4,-16,44).rotateZ(-.57 + finFlap).scale(33,21,19);
+  r.draw('wing', '#6aa8f4', { roughness:.38, rim:.52 });
+  s.pop();
+  s.push().translate(-76, 3, 42).scale(6.7);
+  r.draw('lowSphere', '#0b1440', { roughness:.14 });
+  s.pop();
+  s.push().translate(-78, 5, 47).scale(2.9);
+  r.draw('lowSphere', '#fffbf2', { emissive:.95 });
+  s.pop();
+  s.push().translate(-29, 22, 44).rotateZ(.65).scale(9.5,9.5,1.4);
+  r.draw('crescent3d', '#ffe6a2', { roughness:.18, emissive:.86 });
   s.pop();
   for (let sf = 0; sf < 3; sf++) {
     const sx = 148 + sf * 34;
@@ -776,6 +890,7 @@ function drawLibraryArchitecture(r, v) {
   if (isLandmarkVisible(v, -110, mx2, 380)) {
     const spin = v.reduced ? 0.4 : v.t * 0.45;
     s.push().translate(mx2, -558, -110);
+    drawArchSupports(r, 156, 192, -12, '#283d84');
     s.push().translate(0, 192, -12).scale(186, 174, 24);
     r.draw('gothicArch', '#2c54b4', { roughness: 0.36, rim: 0.50 });
     s.pop();
@@ -873,9 +988,20 @@ function drawCoastArchitecture(r, v) {
   const fx1 = W * 0.16;
   if (isLandmarkVisible(v, -362, fx1, 360)) {
     s.push().translate(fx1, -532, -362);
-    s.push().translate(0, 96, 0).scale(168, 132, 54);
+    s.push().translate(0, 14, 0).scale(152, 135, 54);
     r.draw('arch', basalt, { roughness: 0.64, rim: 0.38, rimColor: '#8ec8ff' });
     s.pop();
+    for (const side of [-1,1]) {
+      s.push().translate(side * 131, 4, 0).scale(46, 25, 30);
+      r.draw('lowSphere', slateSapphire, { roughness:.68 });
+      s.pop();
+      for (const distance of [0, 1]) {
+        const tide = v.reduced || anyFrozen ? .35 : (v.t * .36 + distance * .5) % 1;
+        s.push().translate(side * 131, 10 + tide * 5, 17).rotateX(Math.PI * .5).scale(38 + tide * 31, 21 + tide * 18, 3);
+        r.draw('thinTorus', '#aedfff', {alpha:.63 * (1 - tide),emissive:.74,depthWrite:false});
+        s.pop();
+      }
+    }
     for (let b = 0; b < 2; b++) {
       const flap = v.reduced ? 0.25 : Math.sin(v.t * 4.4 + b * 1.5) * 0.32;
       s.push().translate(-38 + b * 76, 198 + b * 18, 12);
@@ -900,7 +1026,7 @@ function drawCoastArchitecture(r, v) {
     s.push().translate(0, 342, 0).scale(122, 82, 102);
     r.draw('gableRoof', slateSapphire, { roughness: 0.44, rim: 0.44 });
     s.pop();
-    s.push().translate(0, 236, 48).rotateX(Math.PI * 0.5).scale(44, 6, 44);
+    s.push().translate(0, 236, 48).scale(44, 44, 6);
     r.draw('thinTorus', gold, { roughness: 0.20, emissive: 0.76 });
     s.pop();
     s.push().translate(66, 204, 24).rotateZ(rot).scale(46, 46, 14);
@@ -964,6 +1090,7 @@ function drawCoastArchitecture(r, v) {
   const mx2 = W * 0.49;
   if (isLandmarkVisible(v, -106, mx2, 360)) {
     s.push().translate(mx2, -558, -106);
+    drawArchSupports(r, 139, 178, -6, slateSapphire);
     s.push().translate(0, 178, -6).scale(162, 132, 24);
     r.draw('arch', slateSapphire, { roughness: 0.38, rim: 0.46 });
     s.pop();
@@ -1060,6 +1187,9 @@ function drawPostOfficeArchitecture(r, v) {
   const fx1 = W * 0.15;
   if (isLandmarkVisible(v, -352, fx1, 380)) {
     s.push().translate(fx1, -532, -352);
+    s.push().translate(0,-42,0).scale(220,64,104);
+    r.draw('lowSphere', '#263967', { roughness:.66 });
+    s.pop();
     for (const [tx, th, tw, winCol] of [[-86, 132, 76, '#8ec8ff'], [0, 178, 92, gold], [88, 118, 72, '#ffaa5c']]) {
       s.push().translate(tx, th * 0.5, 0);
       s.push().scale(tw, th, 68);
@@ -1068,8 +1198,19 @@ function drawPostOfficeArchitecture(r, v) {
       s.push().translate(0, th * 0.5 + 24, 0).scale(tw + 10, 48, 74);
       r.draw('gableRoof', cobaltRoof, { roughness: 0.44 });
       s.pop();
-      s.push().translate(0, 16, 35).scale(18, 24, 3);
-      r.draw('softBox', winCol, { emissive: 0.82 });
+      const light = .38 + v.seals * .16;
+      drawLitWindow(r,-tw * .20,14,35,14,23,winCol,light);
+      drawLitWindow(r,tw * .20,14,35,14,23,winCol,light + .14);
+      s.push().translate(0, -th * .5 + 22, 35).scale(21,44,4);
+      r.draw('softBox', '#584366', { roughness:.42 });
+      s.pop();
+      s.push().translate(-tw * .27, th * .5 + 26, -6).scale(11,44,12);
+      r.draw('box', '#462e57', { roughness:.55 });
+      s.pop();
+      const smoke = v.reduced ? .25 : (v.t * .22 + (tx + 90) / 222) % 1;
+      s.push().translate(-tw * .27 + smoke * 21,th * .5 + 48 + smoke * 43,-6)
+        .scale(6 + smoke * 10,9 + smoke * 8,7);
+      r.draw('lowSphere', '#ffdcce', { alpha:.42 * (1 - smoke), depthWrite:false });
       s.pop();
       s.pop();
     }
@@ -1127,7 +1268,7 @@ function drawPostOfficeArchitecture(r, v) {
     s.push().scale(68, 28, 30);
     r.draw('sphere', '#fffbf2', { roughness: 0.28, emissive: 0.46 });
     s.pop();
-    s.push().scale(70, 8, 32);
+    s.push().rotateX(Math.PI * .5).scale(70, 32, 8);
     r.draw('thinTorus', '#ff2e55', { roughness: 0.22, emissive: 0.68 });
     s.pop();
     s.push().translate(0, -24, 0).scale(32, 12, 16);
@@ -1181,6 +1322,7 @@ function drawPostOfficeArchitecture(r, v) {
   const mx2 = W * 0.49;
   if (isLandmarkVisible(v, -110, mx2, 380)) {
     s.push().translate(mx2, -558, -110);
+    drawArchSupports(r, 153, 184, -8, '#313d7a');
     s.push().translate(0, 184, -8).scale(178, 158, 26);
     r.draw('arch', '#294ca4', { roughness: 0.38, rim: 0.48 });
     s.pop();
@@ -1411,12 +1553,33 @@ function drawFestivalArchitecture(r, v) {
       s.push().translate(side * 118, 122, 0).scale(9.2, 244, 9.2);
       r.draw('flutedPillar', indigoPillar, { roughness: 0.42 });
       s.pop();
+      s.push().translate(side * 118, 244, 0).scale(14, 10, 14);
+      r.draw('cylinder', gold, { emissive:.38, roughness:.35 });
+      s.pop();
+      const sway = v.reduced ? 0 : Math.sin(v.t * 1.6 + side * .7) * .13;
+      s.push().translate(side * 76, 288, 3).rotateZ(sway);
+      s.push().translate(0,-21,0).scale(1.2,42,1.2);
+      r.draw('cylinder', gold, {emissive:.48});
+      s.pop();
+      s.push().translate(0,-44,0).scale(10,14,10);
+      r.draw('sphere', v.accentHex, {emissive:.76, roughness:.42});
+      s.pop();
+      for (const y of [-56,-32]) {
+        s.push().translate(0,y,0).scale(6,3,6);
+        r.draw('cylinder', gold, {emissive:.58});
+        s.pop();
+      }
+      s.push().translate(0,-64,0).rotateZ(sway * .5).scale(3,15,3);
+      r.draw('twistedRibbon', v.lightHex, {emissive:.62, doubleSided:true});
+      s.pop();
+      s.pop();
     }
     s.push().translate(0, 248, 0).scale(136, 64, 24);
     r.draw('arch', '#3862b4', { roughness: 0.28, rim: 0.50 });
     s.pop();
-    s.push().translate(0, 226, 8).scale(10, 13, 10);
-    r.draw('sphere', v.accentHex || '#ff3860', { emissive: 0.84 });
+    // 竖屏入场即可看到本节日的标志，牌坊内侧正中留给角色与指引。
+    s.push().translate(0, 272, 10).rotateY(v.reduced ? .16 : Math.sin(v.t * .72) * .39).scale(1.78);
+    draw3DFestivalLandmark(r, v.festivalId, v.accentHex, v.t, v.reduced);
     s.pop();
     s.pop();
   }
@@ -1855,6 +2018,49 @@ const CHAPTER_BUILDERS = [
 ];
 
 // 利用场景自己的现有地标组织远景。每幕有一组固定剪影，镜头移动时不会整组替换。
+// 站台、温室、剧场、图书馆、海岸、邮局，按章节复用已建模的远景。
+const DISTANT_LANDMARKS = [
+  [
+    draw3DPanoramicCloudSeaSundialHarborJetty,
+    draw3DPanoramicSkywayZeppelinCourierAirship,
+    draw3DPanoramicSkywayPaperSwallowKitePair,
+    draw3DPanoramicCloudSeaSundialColonnade,
+  ],
+  [
+    draw3DPanoramicCloudSeaWaterwheelMill,
+    draw3DPanoramicSkywayClockworkSwanGlider,
+    draw3DPanoramicCloudSeaGlassConservatoryBelvedere,
+    draw3DPanoramicCloudSeaTripleArchAqueduct,
+  ],
+  [
+    draw3DPanoramicHorizonCelestialCarillonPavilion,
+    draw3DPanoramicCloudSeaMusicboxGazebo,
+    draw3DPanoramicSkywayTwinRingMirrorBeacon,
+    draw3DPanoramicSkywayCelestialHarpBridge,
+    draw3DPanoramicCloudSeaStarlightAmphitheaterShell,
+  ],
+  [
+    draw3DPanoramicCloudSeaAstralObservatory,
+    draw3DPanoramicHorizonCelestialOrreryRotunda,
+    draw3DPanoramicSkywayCarillonChimeBarge,
+    draw3DPanoramicCloudSeaCelestialPlanetariumDome,
+  ],
+  [
+    draw3DPanoramicHorizonHourglassClepsydraTower,
+    draw3DPanoramicCloudSeaLightshipBuoy,
+    draw3DPanoramicCloudSeaTideBellArchway,
+    draw3DPanoramicSkywayStarlightSailingGalleon,
+    draw3DPanoramicCloudSeaTwinLighthouseHarborGate,
+    draw3DPanoramicSkywayObservatoryPendulumTower,
+  ],
+  [
+    draw3DPanoramicCloudSeaPosthousePagoda,
+    draw3DPanoramicCloudSeaCelestialWindchimeRotunda,
+    draw3DPanoramicSkywayAstrolabePostalAirship,
+    draw3DPanoramicSkywayCelestialHourglassBelfry,
+  ],
+];
+
 const CHAPTER_SKYLINE = {
   'story-0': (r, view) => {
     draw3DPanoramicSkywayCelestialSextantArchway(r, view);
@@ -2033,6 +2239,7 @@ export function draw3DChapterArchitecture(r, game, time = 0, cameraState = {}) {
     camDist: Math.max(260, finite(cameraState.camDist, 760)),
     yawBias: finite(cameraState.yawBias, 0),
     pitchBias: finite(cameraState.pitchBias, 24),
+    skyBlend: finite(cameraState.skyBlend, 0),
     t: reduced ? 0 : finite(time, 0),
     reduced,
     mode: game.mode || 'story',
@@ -2054,33 +2261,9 @@ export function draw3DChapterArchitecture(r, game, time = 0, cameraState = {}) {
   draw3DPanoramicBicentennialCelestialAstrolabe(r, view);
   draw3DPanoramicCloudSeaHorizon(r, view);
   draw3DPanoramicHorizonStarfallCascade(r, view);
-  draw3DPanoramicCloudSeaAstralObservatory(r, view);
-  draw3DPanoramicHorizonCelestialCarillonPavilion(r, view);
-  draw3DPanoramicCloudSeaSundialHarborJetty(r, view);
-  draw3DPanoramicSkywayZeppelinCourierAirship(r, view);
-  draw3DPanoramicHorizonHourglassClepsydraTower(r, view);
-  draw3DPanoramicSkywayPaperSwallowKitePair(r, view);
-  draw3DPanoramicCloudSeaWaterwheelMill(r, view);
-  draw3DPanoramicCloudSeaLightshipBuoy(r, view);
-  draw3DPanoramicHorizonCelestialOrreryRotunda(r, view);
-  draw3DPanoramicSkywayClockworkSwanGlider(r, view);
-  draw3DPanoramicCloudSeaMusicboxGazebo(r, view);
-  draw3DPanoramicCloudSeaTideBellArchway(r, view);
-  draw3DPanoramicCloudSeaPosthousePagoda(r, view);
-  draw3DPanoramicSkywayStarlightSailingGalleon(r, view);
-  draw3DPanoramicCloudSeaTripleArchAqueduct(r, view);
-  draw3DPanoramicSkywayTwinRingMirrorBeacon(r, view);
-  draw3DPanoramicCloudSeaGlassConservatoryBelvedere(r, view);
-  draw3DPanoramicSkywayCarillonChimeBarge(r, view);
-  draw3DPanoramicCloudSeaSundialColonnade(r, view);
-  draw3DPanoramicSkywayCelestialHarpBridge(r, view);
-  draw3DPanoramicCloudSeaTwinLighthouseHarborGate(r, view);
-  draw3DPanoramicSkywayObservatoryPendulumTower(r, view);
-  draw3DPanoramicCloudSeaCelestialWindchimeRotunda(r, view);
-  draw3DPanoramicSkywayAstrolabePostalAirship(r, view);
-  draw3DPanoramicCloudSeaStarlightAmphitheaterShell(r, view);
-  draw3DPanoramicSkywayCelestialHourglassBelfry(r, view);
-  draw3DPanoramicCloudSeaCelestialPlanetariumDome(r, view);
+  // 每一幕只调度自己的天际线，留出角色和谜灯的轮廓。节日沿用关卡主题索引。
+  const scenery = DISTANT_LANDMARKS[game.level.sceneryIndex] || DISTANT_LANDMARKS[view.chapterIndex];
+  for (const landmark of scenery) landmark(r, view);
   const skylineId = view.mode === 'festival' ? 'festival-' + view.festivalId : 'story-' + view.chapterIndex;
   CHAPTER_SKYLINE[skylineId]?.(r, view);
   draw3DPanoramicStarlakeShimmerBand(r, view);
@@ -3243,7 +3426,7 @@ export function draw3DPanoramicSkywayZeppelinCourierAirship(r, v = {}) {
   s.push().scale(22.5, 7.6, 7.6);
   r.draw('sphere', '#fffbf2', { alpha: 0.92, emissive: fullDawn ? 0.84 : 0.70, depthWrite: false });
   s.pop();
-  s.push().rotateZ(Math.PI * 0.5).scale(7.85, 1.2, 7.85);
+  s.push().rotateZ(Math.PI * 0.5).rotateX(Math.PI * .5).scale(7.85, 7.85, 1.2);
   r.draw('torus', '#1c3882', { alpha: 0.88, emissive: 0.42, depthWrite: false });
   s.pop();
   s.push().translate(23.2, 0, 0).rotateZ(-Math.PI * 0.5).scale(2.8, 4.6, 2.8);
@@ -3327,7 +3510,7 @@ export function draw3DPanoramicHorizonHourglassClepsydraTower(r, v = {}) {
   s.push().translate(0, 4.2, 0.6).scale(5.4, 11.6, 5.4);
   r.draw('cone', bulbCol, { alpha: 0.78, emissive: fullDawn ? 0.90 : 0.78, depthWrite: false });
   s.pop();
-  s.push().translate(0, 10.5, 0.8).scale(2.6, 0.85, 2.6);
+  s.push().translate(0, 10.5, 0.8).rotateX(Math.PI * .5).scale(2.6, 2.6, 0.85);
   r.draw('torus', '#ffd86b', { alpha: 0.92, emissive: 0.92, depthWrite: false });
   s.pop();
   const pulse = reduced ? 1 : (0.86 + Math.sin(t * 3.2) * 0.14);

@@ -15,8 +15,9 @@ import {
   parseHexColor,
   mixRgb,
 } from './webgl-3d-core.js';
-import { BIOME_SCENIC_WONDERS, CHAMPION_TROPHY_SIGILS, evaluateComboTempoTier, getEnemyElementProfile, getHeroArsenalProfile, getHeroElementProfile, getHeroFamiliarSpirit } from './content.js';
+import { BIOME_SCENIC_WONDERS, CHAMPION_TROPHY_SIGILS, evaluateComboTempoTier, getEnemyElementProfile, getHeroArsenalProfile, getHeroElementProfile, getHeroFamiliarSpirit, getInfiniteBossProfile } from './content.js';
 import { getPlayerOrbitState, getWorldBiome } from './engine.js';
+import { castStance, castStrength } from './hero-cast.js';
 
 const TAU = Math.PI * 2;
 const HALF_PI = Math.PI * 0.5;
@@ -312,10 +313,15 @@ export function draw3DArenaEnemyShot(r, b, animT = 0, reduced = false) {
   }
 }
 
-/**
- * Draw +Z-Upright 3D Interactive Astral Shrine standing perpendicular to the XY cosmic plane.
- * Strictly uses ZERO `gem` and ZERO `head` meshes!
- */
+// 圆环网格位于 XZ 平面。以物件的局部轴为准，战场 XY 平面须额外旋转九十度。
+// 略过淡出末尾的微弱图元，透明特效不写深度，避免挡住后绘制的弹幕。
+function drawLightBand(r, mesh, color, x, y, z, radius, alpha, tilt = 0) {
+  if (!(radius >= 1 && alpha >= .035)) return;
+  r.stack.push().translate(x, y, z).rotateX(tilt).scale(radius, Math.min(2.6, radius * .21), radius);
+  r.draw(mesh, color, { alpha, emissive: .74, doubleSided: mesh === 'ringedDisc', depthWrite: false });
+  r.stack.pop();
+}
+
 /** 绘制战场中的 3D 星界祭坛底座、悬浮符文环与充能光柱。 */
 export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   const s = r.stack;
@@ -332,18 +338,12 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   }
 
   s.push().translate(shrine.x, -shrine.y, 1.2);
-  // 隐藏底座内核锚点并改用 6 枚悬浮立体星芒标示交互范围（零地面扁平同心圆盘）
-  s.push().translate(0, 0, 6).scale(0.05, 0.05, 0.05);
-  r.draw('cylinder', '#050818', { alpha: 0.01, roughness: 0.92, depthWrite: false });
+  // 六枚悬浮星芒标示交互范围。
+  s.push().translate(0, 0, 1).rotateX(HALF_PI).scale(16, .55, 16);
+  r.draw('cylinder', '#050818', { alpha: .52, roughness: .92, depthWrite: false });
   s.pop();
-  s.push().translate(0, 0, 6).scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', coreCol, { alpha: 0.01, emissive: 0.88, doubleSided: true, depthWrite: false });
-  s.pop();
-  s.push().translate(0, 0, 6).scale(0.05, 0.05, 0.05);
-  r.draw('gear3d', accentCol, { alpha: 0.01, emissive: 0.86, depthWrite: false });
-  s.pop();
-  s.push().translate(0, 0, 6).scale(0.05, 0.05, 0.05);
-  r.draw('thinTorus', coreCol, { alpha: 0.01, emissive: 0.88, depthWrite: false });
+  s.push().translate(0, 0, 3.5).rotateZ(spin * .45).scale(15.6, 15.6, 1.2);
+  r.draw('gear3d', accentCol, { alpha: .68, emissive: .55, depthWrite: false });
   s.pop();
   for (let sm = 0; sm < 6; sm++) {
     const sa = (sm / 6) * TAU + spin * 0.35;
@@ -352,12 +352,7 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
     s.pop();
   }
   if (charge > 0.02) {
-    s.push().translate(0, 0, 14).scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#ffffff', { alpha: 0.01, emissive: 0.98, depthWrite: false });
-    s.pop();
-    s.push().translate(0, 0, 14).scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffffff', { alpha: 0.01, emissive: 0.96, doubleSided: true, depthWrite: false });
-    s.pop();
+    drawLightBand(r, 'ringedDisc', '#ffffff', 0, 0, 10 + charge * 24, 9 + charge * 9, .18 + .38 * charge);
     s.push().translate(0, 0, 22 + charge * 18).rotateX(HALF_PI).scale(7 + charge * 8, 24 + charge * 32, 7 + charge * 8);
     r.draw('cone', coreCol, { alpha: 0.14 + charge * 0.22, emissive: 0.92, depthWrite: false });
     s.pop();
@@ -370,9 +365,6 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
   s.pop();
   s.push().translate(0, -2.2, 0).scale(12.8, 1.6, 12.8);
   r.draw('torus', '#f5c96b', { roughness: 0.20, emissive: 0.35 });
-  s.pop();
-  s.push().scale(0.05, 0.05, 0.05);
-  r.draw('thinTorus', coreCol, { alpha: 0.01, emissive: 0.88, depthWrite: false });
   s.pop();
   for (let cb = 0; cb < 4; cb++) {
     const ca = (cb / 4) * TAU;
@@ -396,9 +388,7 @@ export function draw3DAstralShrine(r, shrine, animT = 0, reduced = false) {
     r.draw('gothicArch', accentCol, { alpha: 0.78, roughness: 0.20, emissive: 0.58 });
     s.pop();
   }
-  s.push().translate(0, 12.8, 0).scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', '#ffe8a8', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-  s.pop();
+  drawLightBand(r, 'ringedDisc', '#ffe8a8', 0, 12.8, 0, 9.6, .46, .22);
   // R026: 4 Orbiting Hexagonal `crystalSpire` Obelisk Pylons + Lunar Crescent & Apex Star Finials around Astral Shrine
   for (let pk = 0; pk < 4; pk++) {
     const pa = (pk / 4) * TAU + spin * 0.45;
@@ -490,27 +480,20 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
   }
 
   s.push().translate(pod.x, -pod.y, 1.2);
-  s.push().translate(0, 0, 10).scale(0.05, 0.05, 0.05);
-  r.draw('cylinder', '#050818', { alpha: 0.01, roughness: 0.92, depthWrite: false });
+  s.push().translate(0, 0, .7).rotateX(HALF_PI).scale(19.2, .6, 19.2);
+  r.draw('cylinder', '#050818', { alpha: .58, roughness: .88, depthWrite: false });
   s.pop();
   if (flash && !reduced) {
-    s.push().translate(0, 0, 10 + bob).scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffe699', { alpha: 0.01, emissive: 0.98, doubleSided: true, depthWrite: false });
-    s.pop();
+    const impact = Math.min(1, pod.flash * 5);
+    drawLightBand(r, 'ringedDisc', '#ffe699', 0, 0, 11 + bob, 30 - 13 * impact, .62 * impact, HALF_PI);
     for (const fSide of [-1, 1]) {
       s.push().translate(fSide * 18.5, 0, 18 + bob).rotateX(HALF_PI).rotateZ(fSide * -0.28).scale(fSide * 6.4, 3.2, 1.4);
       r.draw('wing', '#fff6de', { alpha: 0.88, emissive: 0.96, depthWrite: false });
       s.pop();
     }
   }
-  s.push().translate(0, 0, 10).scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', '#ffb8dc', { alpha: 0.01, emissive: 0.82, doubleSided: true, depthWrite: false });
-  s.pop();
-  s.push().translate(0, 0, 10).scale(0.05, 0.05, 0.05);
-  r.draw('gear3d', '#ffe082', { alpha: 0.01, emissive: 0.86, depthWrite: false });
-  s.pop();
-  s.push().translate(0, 0, 10).scale(0.05, 0.05, 0.05);
-  r.draw('thinTorus', '#ff94c8', { alpha: 0.01, emissive: 0.88, depthWrite: false });
+  s.push().translate(0, 0, 5).rotateZ(-spin * .4).scale(18, 18, 1.8);
+  r.draw('gear3d', '#ffe082', { alpha: .69, emissive: .5, depthWrite: false });
   s.pop();
   for (let ps = 0; ps < 4; ps++) {
     const pa = (ps / 4) * TAU - spin * 0.5;
@@ -568,9 +551,7 @@ export function draw3DMeteorPod(r, pod, animT = 0, reduced = false) {
     r.draw('bellDome', '#ffe8a4', { roughness: 0.18, emissive: 0.84 });
     s.pop();
   }
-  s.push().translate(0, 14.2, 0).scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', '#9ef6ff', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-  s.pop();
+  drawLightBand(r, 'ringedDisc', '#9ef6ff', 0, 14, 0, 7.2, .54, .24);
   s.push().translate(0, 15.6, 0).rotateY(spin * 1.8).scale(5.4);
   r.draw('star3d', '#7ee8ff', { emissive: 0.96, roughness: 0.12 });
   s.pop();
@@ -608,13 +589,11 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   const tailWag = reducedMotion ? 0.25 : Math.sin(t * (celebrating ? 9.5 : 6.2)) * (celebrating ? 0.52 : 0.35);
 
   s.push().translate(0, bob, 0).rotateY(joySpin).rotateZ(tilt);
-  s.push().scale(0.05, 0.05, 0.05);
-  r.draw('cylinder', '#050818', { alpha: 0.01, roughness: 0.92, depthWrite: false });
+  s.push().translate(0, -6.2, 0).scale(8.5, .75, 8.5);
+  r.draw('cylinder', '#050818', { alpha: .68, roughness: .9, depthWrite: false });
   s.pop();
   if (royal) {
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#ffd86b', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-    s.pop();
+    drawLightBand(r, 'thinTorus', '#ffd86b', 0, -5.8, 0, 8.8, .62, .18);
   }
   if (celebrating) {
     for (const cSide of [-1, 1]) {
@@ -633,9 +612,7 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   s.push().translate(-7.6, -1.4, -0.8).rotateY(-HALF_PI).scale(0.85);
   r.draw('star3d', '#ffe888', { emissive: 0.92 });
   s.pop();
-  s.push().scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', '#ffe89c', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-  s.pop();
+  drawLightBand(r, 'ringedDisc', '#ffe89c', 0, -3.8, 0, 8.1, .58, .22);
   s.push().translate(0, -3.8, 0).scale(6.2, 1.6, 6.2);
   r.draw('torus', royal ? '#ffc857' : '#ff9468', { roughness: 0.22, emissive: 0.44 });
   s.pop();
@@ -724,9 +701,7 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
     s.pop();
   }
   if (celebrating) {
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#9ef6ff', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-    s.pop();
+    drawLightBand(r, 'ringedDisc', '#9ef6ff', 0, 11.4, 0, 7.8, .62, .36);
     s.push().translate(0, 12.6, 0).scale(2.1, 1.65, 2.1);
     r.draw('bellDome', '#ffd86b', { alpha: 0.88, emissive: 0.88, depthWrite: false });
     s.pop();
@@ -743,9 +718,7 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
       }
     }
   }
-  s.push().scale(0.05, 0.05, 0.05);
-  r.draw('ringedDisc', royal ? '#ffe278' : '#7ee8ff', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-  s.pop();
+  drawLightBand(r, 'ringedDisc', royal ? '#ffe278' : '#7ee8ff', 0, -.4, -8.1, 6.2, .44, HALF_PI);
   s.push().translate(0, -0.4, -8.1).rotateZ(reducedMotion ? 0.2 : -t * 1.9).scale(4.8, 4.8, 0.55);
   r.draw('gear3d', royal ? '#ffd970' : '#96ecff', { alpha: 0.80, emissive: 0.86, roughness: 0.18, depthWrite: false });
   s.pop();
@@ -774,9 +747,6 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
   // Pearlescent thin-film astronaut bubble helmet + Visor Rim Collar, Commlink Chime Bells, Dorsal Lunar Crest & Stabilizer Wings
   s.push().scale(9.4, 9.2, 9.4);
   r.draw('sphere', '#9ee8ff', { alpha: 0.24, emissive: 0.42, roughness: 0.08, rim: 0.82, aniso: 1.15, depthWrite: false });
-  s.pop();
-  s.push().scale(0.05, 0.05, 0.05);
-  r.draw('thinTorus', royal ? '#ffe484' : '#9eeeff', { alpha: 0.01, emissive: 0.88, depthWrite: false });
   s.pop();
   s.push().translate(0, 9.6, 1.8).rotateZ(HALF_PI).scale(1.85, 1.85, 0.72);
   r.draw('crescent3d', '#ffe8a2', { emissive: 0.90, roughness: 0.16 });
@@ -823,9 +793,7 @@ export function draw3DStarMewPet(r, { royal = false, celebrating = false, time =
     s.push().translate(0, 1.8, 0).scale(1.9, 1.6, 1.9);
     r.draw('bellDome', '#ffd86b', { roughness: 0.16, emissive: 0.76 });
     s.pop();
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffe688', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-    s.pop();
+    drawLightBand(r, 'ringedDisc', '#ffe688', 0, 2.4, 0, 5.6, .63, .18);
     for (const rSide of [-1, 1]) {
       s.push().translate(rSide * 3.2, 0.9, 0.2).rotateZ(rSide * -0.28).scale(rSide * 2.5, 1.35, 0.75);
       r.draw('wing', '#fff6de', { roughness: 0.18, emissive: 0.86 });
@@ -990,7 +958,6 @@ export function draw3DSurvivorHero(r, {
 
   // 以真实发射时点触发挥击。后坐立即达到峰值，恢复时再给武器一个轻微的反摆。
   const strideSin = Math.sin(phase);
-  const strideCos = Math.cos(phase);
   const hopPhase = Math.abs(strideSin) * move;
   const breathe = Math.sin(t * 2.9);
   const idleSway = Math.sin(t * 1.9) * (1 - move);
@@ -998,7 +965,8 @@ export function draw3DSurvivorHero(r, {
   const atkRebound = -atk * (1 - atk) * 0.96;
   const bob = hopPhase * 2.6 + breathe * (0.85 - move * 0.5);
   const celJump = cel > 0.02 ? Math.abs(Math.sin(cel * Math.PI * 3)) * 6.8 : 0;
-  const burstLift = burst > 0.02 ? Math.sin(burst * Math.PI) * 4.8 : 0;
+  const stance = castStance(variant);
+  const burstLift = burst * stance.lift;
   const atkHop = atkWave * 1.85;
   const hurtLift = hurt > 0.05 ? Math.sin(hurt * Math.PI) * 2.0 : 0;
   const stride = strideSin * 6.2 * move;
@@ -1007,8 +975,9 @@ export function draw3DSurvivorHero(r, {
   const waddleRoll = strideSin * 0.068 * move + idleSway * 0.024 + (cel > 0.02 ? Math.sin(cel * TAU * 2) * 0.12 : 0) - bank * 1.15;
 
   // 骨盆-躯干反向扭转（跑步与挥砍时肩胯自然对旋，彻底告别僵尸僵直感）
-  const hipYaw = strideSin * 0.13 * move + atkWave * 0.15 * comboDir;
-  const torsoCounterYaw = -strideSin * 0.18 * move + atkWave * 0.34 * comboDir + atkRebound * 0.36 * comboDir + idleSway * 0.045;
+  const hipYaw = strideSin * 0.13 * move + atkWave * 0.15 * comboDir * (1 - burst) - stance.twist * burst * .24;
+  const torsoCounterYaw = -strideSin * 0.18 * move + (atkWave * 0.34 + atkRebound * 0.36) * comboDir * (1 - burst)
+    + idleSway * 0.045 + stance.twist * burst;
   const headStabYaw = -torsoCounterYaw * 0.48 - hipYaw * 0.25;
 
   // 体积守恒的弹性伸缩（冲刺前倾压低、迈步腾空拉长、受击微缩回弹）
@@ -1654,38 +1623,24 @@ export function draw3DSurvivorHero(r, {
   const isBowHero = variant === 'linxue';
   for (const side of [-1, 1]) {
     const activeDual = isDualWield && ((comboDir > 0 && side === 1) || (comboDir < 0 && side === -1));
-    const isCastArm = atk > 0.02 && (isDualWield ? activeDual : (isBowHero ? side === -1 : side === 1));
-    const isBowDrawArm = isBowHero && side === 1 && atk > 0.02;
-    const isCounterArm = atk > 0.02 && !isCastArm && !isBowDrawArm;
+    const isCastArm = isDualWield ? activeDual : (isBowHero ? side === -1 : side === 1);
+    const isBowDrawArm = isBowHero && side === 1;
     const armWalkZ = side < 0 ? -stride * 0.78 : stride * 0.78;
-    const armSwingZ = isCastArm
-      ? (atkWave * 6.8 + atkRebound * 4.2)
-      : isBowDrawArm
-        ? (-2.8 - atkWave * 4.4)
-        : isCounterArm
-          ? -atkWave * 2.8
-          : armWalkZ;
-    const armPitchX = (cel > 0.04 || burst > 0.08)
-      ? (-2.25 - burst * 0.25)
-      : isCastArm
-        ? (-1.08 * atkWave + atkRebound * 0.65)
-        : isBowDrawArm
-          ? (-0.68 - atkWave * 0.42)
-          : isCounterArm
-            ? 0.36 * atkWave
-            : (dashing ? 0.58 : -armWalkZ * 0.075);
-    const armRollZ = (cel > 0.04 || burst > 0.08)
-      ? side * -0.52
-      : isCastArm
-        ? side * (-0.30 - 0.22 * atkWave)
-        : isBowDrawArm
-          ? -0.45 - 0.16 * atkWave
-          : isCounterArm
-            ? side * (-0.42 - 0.24 * atkWave)
-            : side * (-0.30 - move * 0.06);
-    const shoulderX = isSupremeAnime ? side * 10.2 : side * 11.6;
+    const restPitch = dashing ? .58 : -armWalkZ * .075;
+    const firingPitch = isCastArm ? -1.04 * atkWave + atkRebound * .65
+      : isBowDrawArm ? -.72 * atk - .42 * atkWave : .36 * atkWave;
+    const [castPitch, spread] = side === 1 ? stance.right : stance.left;
+    const cheer = Math.min(1, cel * 3) * (1 - burst);
+    const ordinary = 1 - burst - cheer;
+    const armPitchX = ordinary * (restPitch * (1 - atk) + firingPitch) + burst * castPitch - 2.12 * cheer;
+    const armRollZ = side * (ordinary * (.36 + move * .09 + atkWave * (isCastArm ? .26 : .16)) + burst * spread + cheer * .88);
+    const shoulderX = side * (isSupremeAnime ? 9.6 : 10.7);
+    const shoulderZ = (isCastArm ? 1.6 : isBowDrawArm ? -2.4 : -.85) * atkWave * (1 - burst)
+      + (isBowDrawArm ? -2.8 : 1.2) * burst;
 
-    s.push().translate(shoulderX, 16.4 + (cel > 0.04 || burst > 0.08 ? 2.8 : 0), armSwingZ).rotateX(armPitchX).rotateZ(armRollZ);
+    // 肩部是固定支点。由上臂中心转动会把武器卷入躯干，并在临界值附近跳帧。
+    s.push().translate(shoulderX, 20.5 + (burst + cheer) * .9, shoulderZ)
+      .rotateX(armPitchX).rotateZ(armRollZ).translate(0, -4.1, 0);
     s.push().scale(isSupremeAnime ? 2.9 : 3.4, 8.6, isSupremeAnime ? 2.9 : 3.4);
     r.draw('taperCyl', cloakCol, isSupremeAnime ? silkMat : cloakMat);
     s.pop();
@@ -1704,6 +1659,9 @@ export function draw3DSurvivorHero(r, {
     r.draw('sphere', faceCream, skinMat);
     s.pop();
 
+    // 腕部反向补偿，把原来的握柄锚点固定在掌心。
+    s.translate(side * .7, -4.9, 1.3).rotateZ(-armRollZ * .82).rotateX(-armPitchX * .42)
+      .translate(-side * .7, 4.9, -1.3);
     if (variant === 'bone' && side === 1) {
       // R029: 3D Winged Star-Bone Royal Scepter with Sculpted `crescent3d` Moon-Cradle & Astrolabe Halo
       s.push().translate(1.8, -5.0, 4.6).rotateX(0.95 + atk * 0.35);
@@ -2032,9 +1990,6 @@ export function draw3DSurvivorHero(r, {
   if (cel > 0.02) {
     // Hero Level-Up Celebration Triumph Crown (strictly 0 `gem` and 0 extra `head`)
     s.push().translate(0, 52.5 + cel * 3.2, 1.4);
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffe688', { alpha: 0.01, emissive: 0.96, doubleSided: true, depthWrite: false });
-    s.pop();
     s.push().scale(2.8, 2.4, 2.8);
     r.draw('bellDome', '#ffd86b', { alpha: opacity, roughness: 0.16, emissive: 0.88 });
     s.pop();
@@ -2110,7 +2065,7 @@ export function draw3DSurvivorHero(r, {
     } else if (cel > 0.05 || dashing || isBlinking) {
       // Joyful `^ ^` curved cheer eyes or peaceful natural single/double blink!
       const happyArch = cel > 0.05 || dashing;
-      s.push().translate(0, happyArch ? 0.8 : -0.2, 1.35).rotateZ(happyArch ? 0 : Math.PI).rotateX(-HALF_PI).scale(3.8, 1.2, happyArch ? 2.1 : 1.1);
+      s.push().translate(0, happyArch ? .8 : -.2, 1.35).rotateZ(happyArch ? 0 : Math.PI).scale(3.8, happyArch ? 2.1 : 1.1, 1.2);
       r.draw('arch', '#2b2038', { alpha: opacity, roughness: 0.3 });
       s.pop();
     } else {
@@ -2775,12 +2730,23 @@ const STARPORT_CREATURES = Object.freeze({
   dragonkoron: ['eel', '#3e706e', '#67d9bb'],
 });
 
+// 眼睛贴合各类头部的正面弧度，避免沉进外壳或与发光冠重叠。
+const CREATURE_EYES = Object.freeze({
+  crab: [2, 6.9, 3.9], snail: [0, 12, 2.75], jelly: [1.4, 10.3, 3.6],
+  moth: [.7, 9.6, 2.8], sail: [.85, 9.6, 2.9], shuttle: [.9, 9.6, 2.9],
+  firefly: [.7, 11.3, 2.8], beacon: [-.9, 8.2, 3.9], kettle: [.4, 12.3, 4.3],
+  eel: [.5, 9.8, 3.8],
+});
+
 /** 星港精怪共用低面数关节与材质。用翅、触手、甲钳、螺壳等大形区别远距离轮廓。 */
 function drawStarportCreature(r, enemy, profile, age, reduced, move, gait, windup, tint) {
   const [shape, shell, accent] = profile;
   const s = r.stack;
   const phase = reduced ? 0 : age * 6.2;
   const groundBased = shape === 'crab' || shape === 'snail' || shape === 'sugar';
+  // 眨眼随种族错峰，蓄力时睁眼。每只怪物替换原有两块镜片，保持开场绘制预算。
+  const blink = !reduced && windup < 0.05 && (age + enemy.kind.length * .37) % 3.8 < .12;
+  const lid = blink ? .18 : 1 - windup * .24;
   const footfall = reduced ? 0 : Math.sin(gait) * move;
   const altitude = groundBased ? 8.5 + Math.abs(footfall) * 1.6 : 14.5 + Math.sin(phase * 0.48) * 2;
   const size = clamp(finite(enemy.r, 16) / 16, 0.74, 1.26);
@@ -2800,13 +2766,14 @@ function drawStarportCreature(r, enemy, profile, age, reduced, move, gait, windu
     add('lowSphere', tint(shell), plating, 0, -1.4, 0, 9.8, 7.8, 10.2);
     add('head', tint(shell), plating, 0, 3.5, 5.8, 7.5, 6.4, 7.4);
     for (const side of [-1, 1]) {
-      add('cone', accent, bright, side * 5.2, 11.0, 3.8, 2.2, 8.2, 2.2, side * (-0.22 + earPulse), -0.18);
+      add('lowSphere', accent, bright, side * 6.5, 10.4, 3.8, 3.2, 6.6, 1.8, side * (-0.45 + earPulse), -0.18);
+      add('lowSphere', '#427869', plating, side * 6.4, 10.4, 5.2, 1.85, 4.9, 1, side * (-0.45 + earPulse), -0.18);
       add('lowSphere', '#ff7891', { ...bright, emissive: 0.78 }, side * 5.0, 2.0, 11.6, 1.8, 1.5, 1.0);
-      add('lowSphere', '#fff1b2', aperture, side * 3.0, 4.2, 11.9, 2.2, 2.4, 0.9);
+      add('lowSphere', '#fff1b2', aperture, side * 3, 4.5, 12.3, 1.95, 2.45 * lid, 1);
+      add('lowSphere', '#16263d', plating, side * 2.9, 4.55, 13.05, 1.1, 1.65 * lid, .52);
     }
     add('twistedRibbon', accent, membrane, -10.2, -1.4, -4.8, 2.2, 9.0, 2.2, 0.24, -0.28, phase * 0.14);
-    add('star3d', '#fff6c4', { ...bright, emissive: 0.96 }, 0, 0.0, 11.8, 2.0, 2.0, 1.2);
-    add('thinTorus', accent, { ...bright, emissive: 0.92 }, 0, 4.4, 8.2, 9.0, 0.8, 9.0, 0, HALF_PI, phase * 0.15);
+    add('star3d', '#fff6c4', aperture, 0, -3.5, 10.2, 2.8, 2.8, 1.2);
   } else if (enemy.kind === 'squirturtle') {
     // 水龟方向的原创循环管路生物：鼓腹壳、侧鳍、双泡炮口和背部液压环。
     const shellWobble = reduced ? 0 : Math.sin(phase * 0.9) * 0.08 + windup * 0.13;
@@ -2815,10 +2782,14 @@ function drawStarportCreature(r, enemy, profile, age, reduced, move, gait, windu
     add('head', tint(shell), plating, 0, 1.5, 7.0, 7.4, 6.3, 7.2);
     for (const side of [-1, 1]) {
       add('wing', accent, membrane, side * 10.8, -1.6, 1.6, 4.2, 8.0, 1.7, side * (0.55 + windup * 0.2), 0.18);
-      add('lowSphere', '#ffe8a6', bright, side * 3.0, 2.5, 12.5, 1.6, 1.8, 0.8);
+      add('lowSphere', '#ffe8a6', bright, side * 3.2, 2.8, 13.2, 1.9, 2.15 * lid, 1.2);
+      add('lowSphere', '#122a4f', plating, side * 3.1, 2.9, 14, 1.08, 1.38 * lid, .55);
+      const recoil = 1.6 * windup + Math.sin(phase + side) * .6;
+      add('cylinder', '#55aacb', plating, side * 8, 5.3, 2 + recoil, 2.9, 6, 2.9, 0, HALF_PI - .28);
+      add('thinTorus', '#c2f7ff', aperture, side * 8, 6.7, 7.1 + recoil, 3.2, .8, 3.2, 0, HALF_PI - .28);
     }
-    add('cone', '#b6f6ff', aperture, 0, 0.0, 14.2, 3.3, 8.2, 3.3, 0, HALF_PI);
-    add('thinTorus', '#d8ffff', { ...bright, emissive: 0.88 }, 0, 0.4, 18.1, 4.1, 0.8, 4.1, 0, HALF_PI, phase * 0.3);
+    add('arch', '#bcfaff', bright, 0, -.4, 13.9, 2.8, 1.2, 1, Math.PI);
+    add('lowSphere', '#85eff7', bright, 0, -3.1, 10, 5.4, 2.8, 3.1);
     add('lowSphere', '#8cecff', { ...bright, emissive: 0.94 }, 0, 6.4, -9.4, 2.2, 2.2, 2.2);
   } else if (enemy.kind === 'charwyvern') {
     // 火蜥蜴方向的原创熔灯飞蜥：火冠、翼膜、分叉尾焰和蓄力胸腔形成独立剪影。
@@ -2828,23 +2799,29 @@ function drawStarportCreature(r, enemy, profile, age, reduced, move, gait, windu
     add('crystalSpire', '#ffd66e', bright, 0, 11.0, 5.8, 2.4, 7.2, 2.4, 0.2);
     for (const side of [-1, 1]) {
       add('wing', accent, membrane, side * 11.4, 2.0, -1.8, 5.0, 13.0, 2.0, side * (-0.65 + flap), -0.15);
-      add('lowSphere', '#fff0b1', aperture, side * 3.1, 4.1, 13.0, 1.8, 2.0, 0.8);
+      add('lowSphere', '#fff0b1', aperture, side * 3.1, 4.4, 13.6, 1.95, 2.2 * lid, 1, side * .21);
+      add('lowSphere', '#512843', plating, side * 3.0, 4.5, 14.4, 1, 1.65 * lid, .6);
+      add('cone', '#ffe2a2', bright, side * 4.7, 8.1, 4.3, 2.6, 5.8, 2.1, side * -.53, -.33);
     }
     add('twistedRibbon', '#ffb347', membrane, 0, -1.8, -12.8, 2.8, 13.4, 2.4, 0.08, -0.4, phase * 0.16);
     add('bellDome', '#ffd86b', bright, 0, -2.8, 14.0, 3.6, 3.0, 3.6);
-    add('thinTorus', '#ff8c42', { ...bright, emissive: 0.96 }, 0, 1.2, 13.8, 7.2, 0.8, 7.2, 0, HALF_PI, phase * 0.22);
+    add('lowSphere', '#ff8643', bright, 0, .6, 13.9, 3.6, 1.7 + windup * .55, 1.4);
   } else if (enemy.kind === 'gengarghost') {
     // 幽灵猫方向的原创暗影猫灵：尖耳、微笑眼、蓬尾和漂浮暗环，保持独立的猫灵轮廓。
     const float = reduced ? 0 : Math.sin(phase * 0.75) * 1.8 + windup * 2.4;
     add('head', tint(shell), plating, 0, 0.2 + float, 0.4, 10.6, 10.0, 9.8);
-    add('cone', accent, bright, -5.6, 10.0 + float, 1.4, 3.6, 7.6, 3.6, -0.28);
-    add('cone', accent, bright, 5.6, 10.0 + float, 1.4, 3.6, 7.6, 3.6, 0.28);
-    add('lowSphere', '#ff7edb', { ...bright, emissive: 0.96 }, -3.4, 2.5 + float, 10.0, 2.0, 1.8, 0.8);
-    add('lowSphere', '#ff7edb', { ...bright, emissive: 0.96 }, 3.4, 2.5 + float, 10.0, 2.0, 1.8, 0.8);
-    add('softBox', '#f4c5e8', aperture, 0, -3.2 + float, 10.8, 5.0, 1.0, 0.9, 0, 0.12);
+    for (const side of [-1, 1]) {
+      const twitch = side * (-.38 + .09 * Math.sin(phase + side));
+      add('cone', '#bd87ef', bright, side * 6.7, 9.6 + float, 1.5, 4.6, 10.5, 3.9, twitch);
+      add('cone', '#ff99df', bright, side * 6.7, 9.8 + float, 3.1, 2.8, 8, 3.2, twitch);
+      add('lowSphere', '#facbfa', aperture, side * 4, 1.8 + float, 9.4, 2.25, 2.55 * lid, 1, side * .2);
+      add('lowSphere', '#382545', plating, side * 3.95, 1.9 + float, 10.3, .9, 1.98 * lid, .5);
+      add('lowSphere', '#d789dd', plating, side * 6.4, -1.3 + float, 8, 1.7, .7, .8);
+    }
+    add('arch', '#f4c5e8', aperture, 0, -1.8 + float, 9.8, 3.1, 1.5, 1, Math.PI);
     add('twistedRibbon', accent, membrane, 10.0, -1.4 + float, -3.6, 2.4, 12.0, 2.4, -0.35, 0.25, phase * 0.18);
     add('thinTorus', '#e3a2ff', { ...bright, emissive: 0.88 }, 0, 0.8 + float, 0, 14.5, 1.0, 14.5, 0, HALF_PI, -phase * 0.2);
-    add('star3d', '#fff0ff', { ...bright, emissive: 0.98 }, 0, 0.5 + float, 11.0, 1.8, 1.8, 1.2);
+    add('star3d', '#fff0ff', aperture, 0, 6 + float, 8.6, 1.65, 1.65, .95);
   } else if (shape === 'crab') {
     const ice = enemy.kind === 'baltanclaw';
     const iron = enemy.kind === 'superqiang';
@@ -3018,10 +2995,12 @@ function drawStarportCreature(r, enemy, profile, age, reduced, move, gait, windu
     add('ringedDisc', '#67d9bb', bright, 0, 3.3, -1, 12.4, .9, 12.4, 0, HALF_PI, phase * .18);
   }
 
-  const lensZ = shape === 'sail' || shape === 'moth' || shape === 'firefly' ? 10.8 : 9.5;
-  const lensY = shape === 'snail' ? 0 : shape === 'jelly' ? 1.2 : 2.0;
-  add('softBox', '#1a1d35', plating, 0, lensY, lensZ, 4.5, 2.7, 2.8);
-  add('softBox', '#ffd4bf', aperture, 0, lensY + 0.38, lensZ + 1.6, 3.4, 0.7 + windup * 0.6, 0.65);
+  if (!['pikamouse', 'squirturtle', 'charwyvern', 'gengarghost'].includes(signature)) {
+    const [eyeY, eyeZ, spread] = CREATURE_EYES[shape] || [1.4, 8.1, 3];
+    for (const side of [-1, 1]) {
+      add('lowSphere', '#fff4d7', aperture, side * spread, eyeY, eyeZ, 1.32, 1.85 * lid, .92, side * windup * .25);
+    }
+  }
   s.pop();
 }
 
@@ -3050,8 +3029,24 @@ function draw3DEnemyAttackTelegraph(r, enemy, windup, age, reduced, rimColor) {
   }
 }
 
+// 深色眼窝在逆光与受击闪白时也能辨认。蓄力时瞳孔收窄，颜色跟随本阶绝技。
+function drawBossEye(r, side, x, y, z, w, h, color, windup) {
+  const s = r.stack;
+  s.push().translate(side * x, y, z).rotateZ(side * (.08 + windup * .14));
+  s.push().scale(w + .65, h + .4, 1.65);
+  r.draw('lowSphere', '#24132e', { roughness: .36, rim: .2 });
+  s.pop();
+  s.push().translate(-side * .35, 0, 1.18).scale(w * (.68 - windup * .27), h * .85, 1);
+  r.draw('lowSphere', color, { emissive: .54 + .38 * windup, roughness: .22 });
+  s.pop();
+  s.push().translate(-.75, 1.05, 2.04).scale(.78);
+  r.draw('lowSphere', '#fff7db', { emissive: .75 });
+  s.pop();
+  s.pop();
+}
+
 /**
- * 根据怪物种族、精英词缀、连续位移步态与元素异常状态绘制全 36 怪物及 6 阶首领的立体关节化 3D 模型（严格 0 gem；有头种族严格 1 head）。
+ * 根据种族、步态和异常状态绘制 36 种怪物。首领从第四阶起依次循环四条血脉。
  * @param {object} r WebGL 立体渲染器
  * @param {object} e 怪物实体状态
  * @param {number} time 当前动画时间（秒）
@@ -3064,7 +3059,6 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
   const age = Number.isFinite(e.age) ? e.age : time;
   const move = reduced ? 0 : clamp(motion?.moveBlend ?? 0.72, 0, 1);
   const gait = reduced ? 0 : (Number.isFinite(motion?.gaitPhase) ? motion.gaitPhase : (age * 6.8));
-  const stepSin = Math.sin(gait);
   const bob = reduced ? 0 : Math.sin(age * 4.8) * 2.3;
   const flashVal = clamp(finite(e.flash, 0) * 6.5, 0, 1);
   const flash = e.flash > 0;
@@ -3083,21 +3077,15 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
   const elemRim = elemProf?.color || '#9ee8ff';
   // 怪物与英雄共用深空投影，普通敌人的可读性比例固定提高，碰撞半径和玩法数据保持不变。
   const readabilityScale = e.boss || e.bossOrb ? 1 : (e.elite ? 1.34 : 1.5);
+  // 图鉴的镜头按种族轮廓取景，不沿用战场放大系数或范围预警圈。
+  const modelScale = motion?.showcase ? 1 : readabilityScale;
 
-  s.push().rotateY(yawOffset).rotateX(hitPitch).rotateZ(hitRoll).scale(hitPopX * readabilityScale, hitPopY * readabilityScale, hitPopX * readabilityScale);
-  if (e.boss || windup > 0.08) {
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#ff4d6a', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-    s.pop();
-  }
-
+  s.push().rotateY(yawOffset).rotateX(hitPitch).rotateZ(hitRoll).scale(hitPopX * modelScale, hitPopY * modelScale, hitPopX * modelScale);
   if (flash && !reduced) {
-    s.push().translate(0, 12, 0).scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#fff0a8', { alpha: 0.01, emissive: 0.96, doubleSided: true, depthWrite: false });
-    s.pop();
+    const radius = (e.boss ? 24 : 13) * (1.5 - .56 * flashVal);
+    drawLightBand(r, 'ringedDisc', '#fff0a8', 0, e.boss ? 24 : 12, 0, radius, flashVal * .59, .45);
   }
-
-  draw3DEnemyAttackTelegraph(r, e, windup, age, reduced, elemRim);
+  if (!motion?.showcase) draw3DEnemyAttackTelegraph(r, e, windup, age, reduced, elemRim);
 
   // 全元素 3D 异常状态立体特效（感电、潮湿、冰冻、灼烧）
   if ((e.shockTimer || 0) > 0 || (e.drenchedTimer || 0) > 0 || (e.chillTimer || 0) > 0 || (e.burnTimer || 0) > 0 || slow) {
@@ -3250,9 +3238,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       r.draw('bellDome', '#f4cb72', { roughness: 0.18, emissive: 0.68 });
       s.pop();
       for (const side of [-1, 1]) {
-        s.push().translate(side * 6.0, 36.8, 17.0).scale(3.8 + windup * 0.6, 3.8 + windup * 0.6, 1.8);
-        r.draw('lowSphere', '#ff2947', { emissive: 0.99 });
-        s.pop();
+        drawBossEye(r, side, 6, 36.8, 17, 3.8, 3.8, '#ff2947', windup);
         s.push().translate(side * 5.8, 41.2, 16.8).rotateZ(side * (-0.32 - windup * 0.14)).scale(4.2, 1.2, 1.2);
         r.draw('softBox', '#3b1d2e', { roughness: 0.4 });
         s.pop();
@@ -3313,7 +3299,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       s.push().translate(0, 18, -2).scale(21, 31, 17.5);
       r.draw('coat', tint('#c92862'), { roughness: 0.34, emissive: 0.20, rim: 0.66, rimColor: '#ff8cb4' });
       s.pop();
-      s.push().translate(0, 23, 14.2).rotateZ(Math.PI).rotateX(-HALF_PI).scale(10.5, 2.8, 8.2);
+      s.push().translate(0, 23, 14.2).rotateZ(Math.PI).scale(10.5, 8.2, 2.8);
       r.draw('arch', '#ff5277', { roughness: 0.24, emissive: 0.44 });
       s.pop();
       s.push().translate(-19.5, 20.5, 8.0).rotateZ(0.35).rotateX(HALF_PI);
@@ -3386,9 +3372,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
         s.push().translate(side * 13.5, 45.5, 0).rotateZ(side * -0.52).scale(3.8, 13.5, 3.8);
         r.draw('cone', '#ff5263', { roughness: 0.26, emissive: 0.35 });
         s.pop();
-        s.push().translate(side * 6.0, 39.2, 17.0).scale(4.0 + windup * 0.6, 2.8 + windup * 0.6, 1.6);
-        r.draw('lowSphere', '#ff1f3d', { emissive: 0.99 });
-        s.pop();
+        drawBossEye(r, side, 6, 39.2, 17, 4, 2.8, '#ff1f3d', windup);
       }
       const maceSwing = (reduced ? 0 : Math.sin(age * 3.4) * 0.14) - windup * 0.36;
       s.push().translate(24, 28 + windup * 4, 5).rotateZ(-0.08 + maceSwing);
@@ -3461,9 +3445,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       r.draw('softBox', tint('#fffaf2'), { roughness: 0.28 });
       s.pop();
       for (const side of [-1, 1]) {
-        s.push().translate(side * 6.2, 42.0, 16.5).scale(3.8 + windup * 0.6, 3.2 + windup * 0.6, 1.6);
-        r.draw('lowSphere', trimCol, { emissive: 0.99 });
-        s.pop();
+        drawBossEye(r, side, 6.2, 42, 16.5, 3.8, 3.2, trimCol, windup);
       }
       s.push().translate(0, 52.5, -10).rotateZ(reduced ? 0.2 : age * 1.8).rotateX(HALF_PI).scale(25, 2.6, 25);
       r.draw('thinTorus', trimCol, { alpha: 0.86, emissive: 0.95, depthWrite: false });
@@ -3475,9 +3457,11 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       s.push().scale(14.4, 8.2, 14.4);
       r.draw('taperCyl', '#ffd452', { roughness: 0.16, rim: 0.68 });
       s.pop();
-      for (let i = 0; i < 7; i++) {
-        const ca = (i / 7) * TAU;
-        s.push().translate(Math.sin(ca) * 12.0, 7.4, Math.cos(ca) * 12.0).scale(3.0, 9.2, 3.0);
+      const peaks = [3, 4, 7, 6][sovCycle];
+      for (let i = 0; i < peaks; i++) {
+        const ca = (i / peaks) * TAU;
+        s.push().rotateY(ca).translate(0, 7.4, 12).rotateX(sovCycle === 0 ? .64 : .22)
+          .scale(sovCycle === 0 ? 4.6 : 3, i % 2 ? 7.4 : 10.6, 3);
         r.draw('crystalSpire', i % 2 === 0 ? trimCol : '#ffe694', { roughness: 0.12, emissive: 0.72 });
         s.pop();
       }
@@ -3501,24 +3485,43 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
       // 四脉飞升帝君专属 3D 冠冕圣徽与护法减伤/破防易伤光环（严格 0 extra head, 0 gem）
       if (sovCycle === 0) {
         for (const dSide of [-1, 1]) {
-          s.push().translate(dSide * 15.5, 52.0, 4.0).rotateZ(dSide * -0.42).scale(6.8, 8.8, 2.4);
+          s.push().translate(dSide * 17.5, 55, 4).rotateZ(dSide * -.46).scale(8.8, 13 + windup * 2, 3);
           r.draw('crescent3d', '#ff9f43', { roughness: 0.14, emissive: 0.90 });
           s.pop();
         }
       } else if (sovCycle === 1) {
-        s.push().translate(0, 36.0, -13.5).rotateZ(reduced ? 0.3 : -age * 2.2).scale(22.5, 22.5, 1.6);
+        s.push().translate(0, 40, -13.5).rotateZ(reduced ? .3 : -age * .62).scale(31, 31, 1.6);
         r.draw('gear3d', '#52b8ff', { alpha: 0.84, roughness: 0.16, emissive: 0.90 });
         s.pop();
+        for (let i = 0; i < 4; i++) {
+          const angle = i * HALF_PI + (reduced ? .35 : -age * .62);
+          s.push().translate(0, 40, -10).rotateZ(angle).translate(0, 29, 0).scale(3.8, 12, 2.4);
+          r.draw('crystalSpire', '#aaeaff', { emissive: .68, roughness: .16 });
+          s.pop();
+        }
       } else if (sovCycle === 2) {
         for (const vSide of [-1, 1]) {
-          s.push().translate(vSide * 24.5, 42.0, -6.5).rotateZ(vSide > 0 ? 0.25 : Math.PI - 0.25).scale(9.2, 11.4, 2.2);
+          const reach = 26 + (reduced ? 0 : 2 * Math.sin(age * 3)) + windup * 3;
+          s.push().translate(vSide * reach, 42, -6.5).rotateZ(vSide > 0 ? .25 : Math.PI - .25).scale(12, 17, 2.2);
           r.draw('crescent3d', '#e854b8', { roughness: 0.14, emissive: 0.92 });
           s.pop();
         }
       } else {
-        s.push().translate(0, 48.0, -12.5).scale(16.5, 22.0, 2.6);
+        s.push().translate(0, 45, -12.5).scale(23, 28, 2.6);
         r.draw('gothicArch', '#5ce8c2', { alpha: 0.82, roughness: 0.16, emissive: 0.88 });
         s.pop();
+        // 战斗中星核是能被击碎的独立实体，图鉴中才在同一模型上演示三核护阵。
+        if (motion?.showcase) {
+          for (let i = 0; i < 3; i++) {
+            const a = i * TAU / 3 + (reduced ? .2 : age * .88);
+            s.push().translate(35 * Math.cos(a), 21 + Math.sin(a) * 7, 14 * Math.sin(a));
+            s.push().scale(4.8);
+            r.draw('lowSphere', '#77f7d1', { emissive: .7 });
+            s.pop();
+            drawLightBand(r, 'thinTorus', '#ffe7a8', 0, 0, 0, 6.5, .84, .74);
+            s.pop();
+          }
+        }
       }
       if (e.orbShieldActive) {
         s.push().translate(0, 26.0, 0).rotateY(reduced ? 0.2 : age * 2.0).scale(32.5, 2.2, 32.5);
@@ -3560,9 +3563,7 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
         s.pop();
       }
       for (const side of [-1, 1]) {
-        s.push().translate(side * 6.5, 39.5, 18.0).scale(4.2 + windup * 0.7, 3.8 + windup * 0.7, 2.0);
-        r.draw('lowSphere', '#ff1f3d', { emissive: 0.99 });
-        s.pop();
+        drawBossEye(r, side, 6.5, 39.5, 18, 4.2, 3.8, '#ff1f3d', windup);
       }
       s.push().translate(0, 50.5, -9).rotateX(HALF_PI).rotateY(reduced ? 0 : age * 1.4).scale(25, 2.4, 25);
       r.draw('ringedDisc', '#ff3b4e', { alpha: 0.44, emissive: 0.92, doubleSided: true, depthWrite: false });
@@ -4429,22 +4430,27 @@ export function draw3DArenaEnemy(r, e, time = 0, reduced = false, yawOffset = 0,
 
 /** Render a crisp 3D Stereoscopic Hero Portrait onto a character-selection <canvas> with a Starlight Astrolabe pedestal. */
 /** 在备战角色卡画布上渲染带星盘底座的 3D 立体英雄肖像。 */
-export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = '#fff7ea', time = 0.4, yawOffset = 0, customRenderer = null, showcaseBurst = 0) {
+export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = '#fff7ea', time = 0.4, yawOffset = 0, customRenderer = null, showcaseBurst = 0, castProgress = 1) {
   const r = customRenderer || getArena3DRenderer();
   if (!r || !targetCanvas) return false;
   const ctx = targetCanvas.getContext('2d');
   if (!ctx) return false;
 
-  const dpr = Math.min(2, typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1);
+  // 画布属性已经是目标像素，重复乘设备像素比只会生成随后被缩小的中间纹理。
   const cssW = targetCanvas.width || 116;
   const cssH = targetCanvas.height || 150;
-  const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+  const pw = cssW, ph = cssH;
   r.resize(pw, ph);
+  const crowned = heroId === 'seraph' || heroId === 'sovereign';
+  // 常态与腾空的中点作为固定构图中心，施法时不需要拉远镜头。
+  const height = (crowned ? 36 : heroId === 'witch' || heroId === 'corsair' ? 32 : 27)
+    + castStance(heroId).lift * .68;
+  const distance = crowned ? 153 : ['witch', 'corsair', 'archon'].includes(heroId) ? 138 : 123;
   buildShowcaseViewProj(r.viewProj, r.eyePos, {
     aspect: pw / Math.max(1, ph),
     fovY: 0.72,
-    eye: [0, 30, 112],
-    target: [0, 22, 0],
+    eye: [0, height + 12, distance],
+    target: [0, height, 0],
   });
 
   const heroElem = getHeroElementProfile(heroId);
@@ -4518,7 +4524,8 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
     s.pop();
   }
   r.drawShadow(0, 0.1, 0, 17, 12, 0.44);
-  const previewCast = Math.max(0, Math.sin(time * 1.45) - 0.62) * 2.4;
+  const progress = clamp(finite(castProgress, 1), 0, 1);
+  const previewCast = Math.max(0, Math.sin(time * 1.45) - 0.74) * 1.6;
   draw3DSurvivorHero(r, {
     variant: heroId,
     boneColor: '#fff7eb',
@@ -4531,26 +4538,40 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
     headingYaw: 0.24 + yawOffset,
     attackPulse: Math.max(previewCast, burst),
     skillBurst: burst,
-    celebrate: burst * 0.18,
+    celebrate: 0,
   });
-  if (burst > 0.02) {
+  if (progress < 1) {
+    // 战场用 XY 作地面，展台用 XZ。把同一圈波纹放在底座上，半径单向扩张。
+    const radius = (14 + 14 * progress) / (28 + 145 * progress);
+    s.push().translate(0, 1, 0).rotateX(-HALF_PI).scale(radius, radius, 0.72);
     draw3DSkillBurst(r, {
       x: 0,
       y: 0,
-      age: (1 - burst) * 0.95,
+      age: progress * 0.95,
       duration: 0.95,
       color: heroArsenal?.accentColor || heroElem?.color || color,
       kind: heroId,
       awakened: false,
+      markScale: Math.min(2.6, .56 / radius),
     }, time, false);
+    s.pop();
+    // 星芒从底座向上托起，始终留在主角脸部两侧。
+    for (const side of [-1, 1]) {
+      const x = side * (18 + 6 * Math.sin(Math.PI * progress));
+      s.push().translate(x, 9 + progress * 42, 4).rotateZ(side * progress * 3.6).scale(1.6 + burst * 1.8);
+      r.draw('star3d', elemRingCol, { alpha: burst, emissive: .95, depthWrite: false });
+      s.pop();
+    }
   }
   if (cssW >= 240) {
     const famSpec = getHeroFamiliarSpirit(heroId);
     if (famSpec) {
-      const famAng = yawOffset + 0.62;
-      const fx = Math.cos(famAng) * 20.5;
-      const fz = Math.sin(famAng) * 14.5;
-      s.push().translate(fx, 31.5 + Math.sin(time * 2.3) * 1.8, fz).rotateY(0.18 + yawOffset * 0.75).scale(0.76);
+      // 星灵跟随展台视角在肩外飞行。转身只改变纵深，施法时向外抬升，避开眼睛和冠饰。
+      const side = heroId === 'linxue' ? 1 : -1;
+      const fx = side * (21.6 + .7 * Math.cos(time * 1.8) + burst * 1.35);
+      const fz = Math.sin(yawOffset + time * .8) * 3.2 + burst * 1.5;
+      s.push().translate(fx, 24.8 + Math.sin(time * 2.3) * 1.3 + burst * 4, fz)
+        .rotateY(-side * .30 + Math.sin(yawOffset) * .42).scale(.72);
       draw3DFamiliarSpirit(r, {
         motif: famSpec.motif,
         color: famSpec.color,
@@ -4568,7 +4589,19 @@ export function render3DSurvivorPortrait(targetCanvas, heroId = 'bone', color = 
   return true;
 }
 
-/** Render a 3D Stereoscopic Bestiary Hazard / Boss Portrait onto an enemy card <canvas>. */
+// [视线中心高度, 相机距离]。固定构图给抬头、翼展、蓄力和兵器留量，避免随动作缩放。
+const PORTRAIT_FRAMING = Object.freeze({
+  ghost: [18, 74], bat: [19, 87], mage: [24, 90], charger: [17, 81],
+  slime: [18, 78], sentinel: [18, 99], wraith: [25, 97], prism: [20, 86],
+  valkyrie: [21, 89], colossus: [20, 85], leviathan: [18, 92],
+  pikamouse: [15, 64], charwyvern: [16, 66], gengarghost: [16, 68],
+  squirturtle: [14, 65], saiyangoku: [17, 71], ultrahero: [16, 67],
+  snowking: [14, 62], bullking: [15, 65], nofaceghost: [15, 65],
+  tmallcat: [14, 68], foxspirit: [14, 68], psychicmew: [14, 76],
+  strawpirate: [10, 74], baltanclaw: [10, 67], superqiang: [10, 74],
+  ggbondpig: [11, 55], reindeerdoc: [11, 55], calciferflame: [11, 55],
+  totorospirit: [14, 73], leafninja: [14, 74], sootsprite: [11, 54],
+});
 /** 在怪物图鉴卡片画布上渲染带九系元素星盘底座与交互偏航角的 3D 立体怪物与首领肖像。 */
 export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.6, stage = 3, customRenderer = null, yawOffset = 0) {
   const r = customRenderer || getArena3DRenderer();
@@ -4576,36 +4609,40 @@ export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.
   const ctx = targetCanvas.getContext('2d');
   if (!ctx) return false;
 
-  const dpr = Math.min(2, typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1);
+  // 画布属性已经是目标像素，重复乘设备像素比只会生成随后被缩小的中间纹理。
   const cssW = targetCanvas.width || 64;
   const cssH = targetCanvas.height || 64;
-  const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+  const pw = cssW, ph = cssH;
   r.resize(pw, ph);
 
   const isBoss = enemyId === 'boss';
+  const [height, distance] = isBoss
+    ? (stage >= 4 ? [35, 144] : stage === 3 ? [34, 139] : stage === 2 ? [32, 136] : [32, 128])
+    : PORTRAIT_FRAMING[enemyId] || [14, 63];
   buildShowcaseViewProj(r.viewProj, r.eyePos, {
     aspect: pw / Math.max(1, ph),
     fovY: 0.72,
-    eye: isBoss ? [0, 38, 122] : [0, 24, 78],
-    target: isBoss ? [0, 31, 0] : [0, 15, 0],
+    eye: [0, height + distance * 0.105, distance],
+    target: [0, height, 0],
   });
 
   const enemyElem = getEnemyElementProfile(enemyId);
+  const bossColor = isBoss ? getInfiniteBossProfile(stage).color : null;
   r.clearLights();
-  r.addPointLight(30, 48, 46, 175, '#ffdfa8', 0.78);
-  r.addPointLight(-28, 22, 34, 150, enemyElem?.color || '#ff8e72', 0.66);
+  r.addPointLight(30, 48, 46, 175, '#ffdfa8', 0.42);
+  r.addPointLight(-28, 22, 34, 150, bossColor || enemyElem?.color || '#ff8e72', 0.36);
   if (!r.beginFrame({
     upDir: [0, 1, 0],
     keyDir: [-0.38, 0.68, 0.64],
-    keyColor: [1.08, 1.00, 0.92],
-    skyAmb: [0.38, 0.48, 0.72],
+    keyColor: [.88, .83, .78],
+    skyAmb: [.32, .39, .54],
     groundAmb: [0.10, 0.14, 0.28],
     rimColor: [0.94, 0.92, 1.00],
   })) return false;
 
   const s = r.stack;
-  const ringR = isBoss ? 24 : 15;
-  const pedestalCol = isBoss ? '#ff3b4e' : (enemyElem?.color || '#ff5978');
+  const ringR = isBoss ? 24 : Math.min(15, distance * 0.20);
+  const pedestalCol = bossColor || enemyElem?.color || '#ff5978';
   // Dark-Obsidian Contrast Cushion + Nine-Element Signature Bestiary 3D Turntable
   s.push().translate(0, -0.1, 0).scale(ringR * 1.18, 0.45, ringR * 1.18);
   r.draw('cylinder', '#050818', { alpha: 0.62, roughness: 0.92, depthWrite: false });
@@ -4651,13 +4688,14 @@ export function render3DEnemyPortrait(targetCanvas, enemyId = 'ghost', time = 0.
   draw3DArenaEnemy(r, {
     kind: enemyId,
     boss: isBoss,
+    crestColor: bossColor || undefined,
     stage: isBoss ? stage : 1,
     r: isBoss ? 24 : 16,
     age: time,
     flash: 0,
     slow: 0,
     telegraph: Math.max(0, Math.sin(time * 1.4) - 0.66) * 1.1,
-  }, time, false, 0, { gaitPhase: time * 5.4, moveBlend: 0.62 });
+  }, time, false, 0, { gaitPhase: time * 5.4, moveBlend: 0.62, showcase: true });
   s.pop();
 
   ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
@@ -4783,7 +4821,7 @@ export function draw3DAstralRelic(r, relic, animT = 0, reduced = false) {
     s.pop();
   }
   if (relic.ascended) {
-    s.push().rotateX(0.45).rotateY(-spin * 1.4).scale(14.5, 1.8, 14.5);
+    s.push().rotateX(.45).rotateY(-spin * 1.4).rotateX(HALF_PI).scale(14.5, 14.5, 1.8);
     r.draw('arch', '#ffe278', { alpha: 0.88, emissive: 0.98, depthWrite: false });
     s.pop();
   }
@@ -4834,17 +4872,12 @@ export function draw3DHeroWeaponShot(r, b, heroId = 'bone', animT = 0, reducedMo
   if (cid === 'witch') {
     const wCol = b.crit ? '#ffe268' : '#7ef5dc';
     s.push().translate(b.x, -b.y, 18);
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#7ef5dc', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-    s.pop();
+    drawLightBand(r, 'ringedDisc', '#7ef5dc', 0, 0, -.4, b.r * 1.68, .46, HALF_PI);
     s.push().rotateX(HALF_PI).rotateY(animT * 8.5).scale(b.r * 1.45);
     r.draw('star3d', wCol, { emissive: 0.96, roughness: 0.12 });
     s.pop();
     s.push().rotateZ(-b.angle - HALF_PI).scale(b.r * 0.55, b.r * 2.1, b.r * 0.55);
     r.draw('crystalSpire', '#e8ffff', { emissive: 0.98, roughness: 0.08 });
-    s.pop();
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#bffaff', { alpha: 0.01, emissive: 0.92, depthWrite: false });
     s.pop();
     s.push().rotateZ(-b.angle).scale(b.r * 1.15, b.r * 1.15, 1.1);
     r.draw('crescent3d', '#bffaff', { alpha: 0.86, emissive: 0.94, depthWrite: false });
@@ -4866,9 +4899,6 @@ export function draw3DHeroWeaponShot(r, b, heroId = 'bone', animT = 0, reducedMo
   } else if (cid === 'rogue') {
     const dCol = b.crit ? '#ffe066' : '#a4f2ff';
     s.push().translate(b.x, -b.y, 18).rotateZ(-b.angle - HALF_PI);
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#9ef6ff', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-    s.pop();
     s.push().translate(0, 3.8, 0).scale(b.r * 0.65, 11.8, b.r * 0.52);
     r.draw('crystalSpire', dCol, { emissive: 0.90, roughness: 0.10 });
     s.pop();
@@ -5040,12 +5070,6 @@ export function draw3DHeroWeaponShot(r, b, heroId = 'bone', animT = 0, reducedMo
     const bCol = b.crit ? '#ffe066' : '#fff8eb';
     const bMat = { emissive: b.crit ? 0.88 : 0.52, roughness: 0.22 };
     s.push().translate(b.x, -b.y, 18).rotateZ(-b.angle + animT * 12);
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffe484', { alpha: 0.01, emissive: 0.88, doubleSided: true, depthWrite: false });
-    s.pop();
-    s.push().scale(0.05, 0.05, 0.05);
-    r.draw('thinTorus', '#ffe898', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-    s.pop();
     s.push().scale(b.r * 0.60, 9.6, b.r * 0.60);
     r.draw('cylinder', bCol, bMat);
     s.pop();
@@ -5074,9 +5098,6 @@ export function draw3DHeroWeaponShot(r, b, heroId = 'bone', animT = 0, reducedMo
     s.pop();
   }
   if (b.crit) {
-    s.push().translate(b.x, -b.y, 18).scale(0.05, 0.05, 0.05);
-    r.draw('ringedDisc', '#ffe68a', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-    s.pop();
     s.push().translate(b.x, -b.y, 18.6).rotateZ(-b.angle).scale(b.r * 1.35, b.r * 1.35, 1.2);
     r.draw('crescent3d', '#ffe278', { alpha: 0.90, emissive: 0.96, depthWrite: false });
     s.pop();
@@ -5116,10 +5137,14 @@ export function draw3DSkillBurst(r, burst, animT = 0, reduced = false) {
   s.push().translate(0, 0, 12 + prog * 14).rotateX(HALF_PI).scale(rad * 0.88, 1.8, rad * 0.88);
   r.draw('thinTorus', col, { alpha, emissive: 0.96, depthWrite: false });
   s.pop();
-  const count = kind === 'seraph' || kind === 'sovereign' ? 8 : 6;
+  const count = castStance(kind).marks;
+  const { coreColor, trailColor } = getHeroArsenalProfile(kind);
+  const markScale = clamp(finite(burst.markScale, 1), .5, 2.6);
+  const flare = { alpha, emissive: .91, depthWrite: false };
   for (let i = 0; i < count; i++) {
-    const a = (i / count) * TAU + (reduced ? 0 : animT * 3.8);
-    s.push().translate(Math.cos(a) * rad * 0.86, Math.sin(a) * rad * 0.86, 14 + prog * 18).rotateZ(a + HALF_PI);
+    const a = (i / count) * TAU + (reduced ? 0 : prog * (kind === 'rogue' ? 4.6 : 2.2));
+    const height = 14 + prog * 18 + (kind === 'xiyin' && !reduced ? Math.sin(i * 2 + prog * TAU) * 6 : 0);
+    s.push().translate(Math.cos(a) * rad * .86, Math.sin(a) * rad * .86, height).rotateZ(a + HALF_PI).scale(markScale);
     if (kind === 'witch') {
       s.push().rotateX(HALF_PI).scale(3.6, 12.5, 3.6);
       r.draw('crystalSpire', '#9ef8ee', { alpha, emissive: 0.96, depthWrite: false });
@@ -5128,16 +5153,80 @@ export function draw3DSkillBurst(r, burst, animT = 0, reduced = false) {
       s.push().scale(7.5, 7.5, 1.6);
       r.draw('crescent3d', '#9ef6ff', { alpha, emissive: 0.96, depthWrite: false });
       s.pop();
-    } else if (kind === 'seraph' || kind === 'sovereign') {
+    } else if (kind === 'seraph') {
       s.push().rotateX(HALF_PI).scale(3.4, 14.5, 3.4);
       r.draw('crystalSpire', '#fff4b8', { alpha, emissive: 0.98, depthWrite: false });
       s.pop();
       s.push().translate(0, 0, 2.0).scale(6.8, 3.2, 1.4);
       r.draw('wing', '#fff8ee', { alpha, emissive: 0.94, depthWrite: false });
       s.pop();
+    } else if (kind === 'sovereign') {
+      // 两股相向的龙形星流，尾端逐节收细，跟随本次施法自身的相位。
+      for (let j = 0; j < 5; j++) {
+        const width = 6.8 - j;
+        s.push().translate(-j * 5, j * j * .55, Math.sin(j + prog * 4) * 2)
+          .rotateZ(-j * .28).scale(width * 1.3, width, 1.8);
+        r.draw(j ? 'crescent3d' : 'star3d', i ? coreColor : col, flare);
+        s.pop();
+      }
+    } else if (kind === 'paladin') {
+      s.push().scale(1.65, 8.4, 1.65);
+      r.draw('box', coreColor, flare);
+      s.pop();
+      s.push().translate(0, -3, 0).scale(6.6, 2.9, 3);
+      r.draw('softBox', col, flare);
+      s.pop();
+      s.push().rotateZ(Math.PI).scale(9, 9, 1.5);
+      r.draw('arch', trailColor, flare);
+      s.pop();
+    } else if (kind === 'corsair') {
+      s.push().scale(5.6);
+      r.draw('lowSphere', col, flare);
+      s.pop();
+      s.push().rotateX(HALF_PI).scale(6.7, 2.6, 6.7);
+      r.draw('torus', coreColor, flare);
+      s.pop();
+    } else if (kind === 'archon') {
+      for (const side of [-1, 1]) {
+        s.push().translate(side * 1.2, side * 4.1, 1).rotateZ(-.54).scale(2.25, 7.8, 1.9);
+        r.draw('crystalSpire', side > 0 ? col : coreColor, flare);
+        s.pop();
+      }
+    } else if (kind === 'xiyin') {
+      for (const side of [-1, 1]) {
+        s.push().translate(side * 3.8, 0, 0).rotateZ(-side * .53).scale(side * 6.3, 4.2, 2.1);
+        r.draw('wing', i % 2 ? col : coreColor, flare);
+        s.pop();
+      }
+      s.push().translate(0, -6, 2).scale(2.3);
+      r.draw('lowSphere', '#a4efff', flare);
+      s.pop();
+    } else if (kind === 'linxue') {
+      s.push().scale(.9, 14, .9);
+      r.draw('cylinder', col, flare);
+      s.pop();
+      s.push().translate(0, -6, 0).rotateZ(Math.PI).scale(3.8, 6.4, 2.2);
+      r.draw('cone', coreColor, flare);
+      s.pop();
+    } else if (kind === 'miaoxing') {
+      s.push().scale(5, 3.7, 2.2);
+      r.draw('lowSphere', i % 2 ? trailColor : col, flare);
+      s.pop();
+      for (let toe = -1; toe <= 1; toe++) {
+        s.push().translate(toe * 4.6, -6 + Math.abs(toe), 0).scale(1.9, 2.5, 1.6);
+        r.draw('lowSphere', coreColor, flare);
+        s.pop();
+      }
+    } else if (kind === 'yaohua') {
+      s.push().rotateZ(.22).scale(3.4, 9.8, 1.9);
+      r.draw('lowSphere', i % 2 ? col : '#ff713e', flare);
+      s.pop();
     } else {
-      s.push().rotateX(HALF_PI).scale(4.2);
-      r.draw('star3d', col, { alpha, emissive: 0.98, depthWrite: false });
+      s.push().scale(5.7, 1.7, 1.6);
+      r.draw('limb', col, flare);
+      s.pop();
+      s.push().translate(0, 0, 1.4).scale(3.6);
+      r.draw('star3d', coreColor, flare);
       s.pop();
     }
     s.pop();
@@ -5148,7 +5237,7 @@ export function draw3DSkillBurst(r, burst, animT = 0, reduced = false) {
     s.push().translate(0, 0, 18 + prog * 18).rotateZ(revSpin).rotateX(HALF_PI).scale(outerR, 1.9, outerR);
     r.draw('thinTorus', '#ffe888', { alpha: alpha * 0.92, emissive: 0.98, depthWrite: false });
     s.pop();
-    s.push().translate(0, 0, 22 + prog * 16).rotateZ(-revSpin * 0.8).rotateX(HALF_PI + 0.38).scale(outerR * 0.94, 2.2, outerR * 0.94);
+    s.push().translate(0, 0, 22 + prog * 16).rotateZ(-revSpin * .8).rotateX(Math.PI + .38).scale(outerR * .94, outerR * .94, 2.2);
     r.draw('arch', col, { alpha: alpha * 0.82, emissive: 0.96, depthWrite: false });
     s.pop();
     for (let k = 0; k < 8; k++) {
@@ -6198,7 +6287,7 @@ export function draw3DRelicResonanceCrown(r, px, py, resonance, animT = 0, reduc
 
   if (br.chrono_tempest >= 1) {
     const chimes = br.chrono_tempest >= 2 ? 4 : 2;
-    s.push().translate(0, 0, 16).rotateZ(-spin * 0.9).rotateX(HALF_PI + 0.36).scale(40, 1.6, 40);
+    s.push().translate(0, 0, 16).rotateZ(-spin * .9).rotateX(Math.PI + .36).scale(40, 40, 1.6);
     r.draw('arch', '#7ee8ff', { alpha: 0.68, emissive: 0.94, depthWrite: false });
     s.pop();
     for (let i = 0; i < chimes; i++) {
@@ -6232,7 +6321,7 @@ export function draw3DRelicResonanceCrown(r, px, py, resonance, animT = 0, reduc
     s.push().rotateZ(spin * 1.4).rotateX(HALF_PI).scale(16, 1.5, 16);
     r.draw('thinTorus', '#ffe278', { alpha: 0.9, emissive: 0.98, depthWrite: false });
     s.pop();
-    s.push().rotateZ(-spin * 1.1).rotateX(HALF_PI + 0.42).scale(14, 1.8, 14);
+    s.push().rotateZ(-spin * 1.1).rotateX(Math.PI + .42).scale(14, 14, 1.8);
     r.draw('arch', '#9ef6ff', { alpha: 0.86, emissive: 0.96, depthWrite: false });
     s.pop();
     for (let pi = 0; pi < 6; pi++) {
@@ -6295,7 +6384,7 @@ export function draw3DAstralCovenantGate(r, gate, animT = 0, reduced = false) {
  * - Ultra-sparse 1850px sector spacing (~50% empty void; at most 0-1 distant astronomical landmark per screen)
  * - Zero toy ornaments in background (0 star3d, 0 wing, 0 crescent3d, 0 twistedRibbon, 0 box/softBox/gem/head, 0 shadows)
  */
-/** 绘制深空星云宇宙中的稀疏非周期远景星点与离子彗尾微光（零行星环、零圆盘、零网格点阵）。 */
+/** 在战场后方绘制稀疏分布的倾斜星系、星点与彗尾。 */
 export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT, reduced) {
   // Support legacy 5-arg test calls: draw3DCosmicSpaceProps(r, cam, halfW, halfH, animT, reduced) or 4-arg
   let cam = camera || { x: 0, y: 0 };
@@ -6355,8 +6444,9 @@ export function draw3DCosmicSpaceProps(r, camera, halfW, halfH, tiltBlend, animT
         s.push().scale(1.0, 1.0, 1.0);
         r.draw('sphere', '#e4f4ff', { alpha: 0.62, emissive: 0.90, depthWrite: false });
         s.pop();
-        s.push().scale(0.05, 0.05, 0.05);
-        r.draw('ringedDisc', '#9ecbff', { alpha: 0.01, emissive: 0.76, doubleSided: true, depthWrite: false });
+        // 稀疏远景的倾斜星系保持在战斗平面之后。
+        s.push().rotateZ((h % 9) * .37 + (isReduced ? 0 : t * .04)).rotateX(.43).scale(32, 2, 23);
+        r.draw('ringedDisc', '#9ecbff', { alpha: .24, emissive: .58, doubleSided: true, depthWrite: false });
         s.pop();
         for (let k = 1; k <= 3; k++) {
           const ang = (h % 17) + k * 2.399963;
@@ -7014,8 +7104,6 @@ export function attachArena3DStage(game, options = {}) {
   let heroMoveBlend = 0;
   let heroGaitPhase = 0;
   let heroSwingSign = 1;
-  let heroSkillBurst = 0;
-  let prevSkillCooldown = finite(game.skillCooldown, 0);
   let prevPlayerX = finite(game.player?.x, 0);
   let prevPlayerY = finite(game.player?.y, 0);
   const enemyMotionCache = new Map();
@@ -7190,7 +7278,6 @@ export function attachArena3DStage(game, options = {}) {
       } else if (finite(this.level, 1) < beforeLevel) {
         levelCelebrateTimer = 0;
         attackPulse = 0;
-        heroSkillBurst = 0;
         heroMoveBlend = 0;
         enemyMotionCache.clear();
       }
@@ -7228,13 +7315,6 @@ export function attachArena3DStage(game, options = {}) {
       } else if (attackPulse > 0) {
         attackPulse = Math.max(0, attackPulse - stepDt * 4.2);
       }
-      const curSkillCd = finite(this.skillCooldown, 0);
-      if (curSkillCd > prevSkillCooldown + 0.4) {
-        heroSkillBurst = 1.0;
-      } else if (heroSkillBurst > 0) {
-        heroSkillBurst = Math.max(0, heroSkillBurst - stepDt * 2.2);
-      }
-      prevSkillCooldown = curSkillCd;
       prevFireCount = curFireCount;
       if (levelCelebrateTimer > 0) levelCelebrateTimer = Math.max(0, levelCelebrateTimer - stepDt);
 
@@ -7536,9 +7616,7 @@ export function attachArena3DStage(game, options = {}) {
         r.draw('star3d', g.rare ? '#ff9c3d' : '#ffe04d', { emissive: 0.94, roughness: 0.12, rim: 0.5 });
         s.pop();
         if (g.rare) {
-          s.push().translate(g.x, -g.y, 12 + bob).scale(0.05, 0.05, 0.05);
-          r.draw('thinTorus', '#ffe484', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-          s.pop();
+          drawLightBand(r, 'thinTorus', '#ffe898', g.x, -g.y, 12 + bob, rad * 1.42, .62, HALF_PI - .29);
           s.push().translate(g.x, -g.y, 17.5 + bob).rotateX(HALF_PI).scale(rad * 0.28, rad * 0.22, rad * 0.28);
           r.draw('bellDome', '#ffd86b', { alpha: 0.90, emissive: 0.88, depthWrite: false });
           s.pop();
@@ -7553,19 +7631,7 @@ export function attachArena3DStage(game, options = {}) {
           s.push().translate(g.x, -g.y, 22.6 + bob).rotateZ(animT * 3.2).scale(rad * 0.44);
           r.draw('star3d', '#fff6d8', { alpha: 0.95, emissive: 0.98, depthWrite: false });
           s.pop();
-          s.push().translate(g.x, -g.y, 12 + bob).scale(0.05, 0.05, 0.05);
-          r.draw('cylinder', '#050818', { alpha: 0.01, roughness: 0.92, depthWrite: false });
-          s.pop();
-          s.push().translate(g.x, -g.y, 12 + bob).scale(0.05, 0.05, 0.05);
-          r.draw('gear3d', '#ffd86b', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-          s.pop();
-          s.push().translate(g.x, -g.y, 12 + bob).scale(0.05, 0.05, 0.05);
-          r.draw('ringedDisc', '#ffe694', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-          s.pop();
         } else {
-          s.push().translate(g.x, -g.y, 12 + bob).scale(0.05, 0.05, 0.05);
-          r.draw('thinTorus', '#ffe898', { alpha: 0.01, emissive: 0.88, depthWrite: false });
-          s.pop();
           s.push().translate(g.x, -g.y, 11.4 + bob).rotateX(HALF_PI).scale(rad * 0.34, rad * 0.28, rad * 0.34);
           r.draw('bellDome', '#ffd86b', { alpha: 0.88, emissive: 0.90, depthWrite: false });
           s.pop();
@@ -7585,12 +7651,8 @@ export function attachArena3DStage(game, options = {}) {
         const hBob = this.reducedMotion ? 0 : Math.sin(this.time * 4.0 + heart.x) * 2.5;
         const hFlap = this.reducedMotion ? 0.25 : Math.sin(this.time * 10 + heart.x) * 0.28;
         r.drawHalo?.(heart.x, -heart.y, 0.6, 14, 14, '#ff7aa2', 0.20);
-        s.push().translate(heart.x, -heart.y, 12).scale(0.05, 0.05, 0.05);
-        r.draw('ringedDisc', '#ffb8d2', { alpha: 0.01, emissive: 0.82, depthWrite: false });
-        s.pop();
-        s.push().translate(heart.x, -heart.y, 12).scale(0.05, 0.05, 0.05);
-        r.draw('thinTorus', '#ff9ec4', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-        s.pop();
+        drawLightBand(r, 'ringedDisc', '#ffb8d2', heart.x, -heart.y, 4, 13.5, .34, HALF_PI);
+        drawLightBand(r, 'thinTorus', '#ff9ec4', heart.x, -heart.y, 12, 12.6, .56, HALF_PI + .35);
         if (!this.reducedMotion) {
           for (const hSide of [-1, 1]) {
             s.push().translate(heart.x + hSide * 9.2, -heart.y, 9.5 + hBob * 0.5).rotateX(HALF_PI).rotateY(animT * 3.6 * hSide).scale(1.55, 7.8, 1.55);
@@ -7733,6 +7795,9 @@ export function attachArena3DStage(game, options = {}) {
             }
           }
 
+          // 绑定真实施法实例。冷却缩减、重置或暂停不会误触发姿势。
+          const cast = this.skillBursts?.at(-1);
+          const heroSkillBurst = cast ? castStrength(cast.age / (cast.duration * .63)) : 0;
           s.push().translate(p.x, -p.y, 0).rotateX(HALF_PI).scale(heroScale);
           draw3DSurvivorHero(r, {
             variant: this.characterId,
@@ -7822,9 +7887,7 @@ export function attachArena3DStage(game, options = {}) {
           if (heroHurt > 0.02) {
             // Invulnerability Sanctuary Ward (strictly 0 `gem` and 0 extra `head`)
             s.push().translate(p.x, -p.y, 18);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#9ef6ff', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'ringedDisc', '#9ef6ff', 0, 0, 1, 16 + heroHurt * 8, heroHurt * .37, HALF_PI);
             s.push().translate(0, 0, 12).rotateX(HALF_PI).scale(2.6, 2.2, 2.6);
             r.draw('bellDome', '#ffd86b', { alpha: heroHurt * 0.92, emissive: 0.90, depthWrite: false });
             s.pop();
@@ -7844,12 +7907,7 @@ export function attachArena3DStage(game, options = {}) {
 
           if (heroCelebrate > 0.02 && !this.reducedMotion) {
             const riseZ = (1 - heroCelebrate) * 24;
-            s.push().translate(p.x, -p.y, 24).scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe478', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().translate(p.x, -p.y, 34 + riseZ * 0.8).scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#9ef6ff', { alpha: 0.01, emissive: 0.96, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'thinTorus', '#9ef6ff', p.x, -p.y, 22 + riseZ, 12 + heroCelebrate * 6, .54 * heroCelebrate, HALF_PI);
             s.push().translate(p.x, -p.y, 44 + riseZ).rotateZ(animT * 4.4).scale(3.8 * heroCelebrate + 1.1);
             r.draw('star3d', '#fff6dc', { alpha: heroCelebrate * 0.96, emissive: 0.98, depthWrite: false });
             s.pop();
@@ -7882,9 +7940,6 @@ export function attachArena3DStage(game, options = {}) {
           }
 
           if ((this.frenzyTimer > 0 || (this.combo || 0) >= 15) && !this.reducedMotion) {
-            s.push().translate(p.x, -p.y, 26).scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#ffae42', { alpha: 0.01, emissive: 0.96, depthWrite: false });
-            s.pop();
             for (let fi = 0; fi < 3; fi++) {
               const fa = animT * 3.6 + (fi / 3) * TAU;
               s.push().translate(p.x + Math.cos(fa) * 24, -(p.y + Math.sin(fa) * 24), 26.5).rotateZ(fa).scale(2.15);
@@ -7892,20 +7947,10 @@ export function attachArena3DStage(game, options = {}) {
               s.pop();
             }
           }
-          if (this.xpBoostTimer > 0 && !this.reducedMotion) {
-            s.push().translate(p.x, -p.y, 12).scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#7ee4ff', { alpha: 0.01, emissive: 0.94, depthWrite: false });
-            s.pop();
-          }
 
           if (this.upgrades.shield && this.shieldCooldown <= 0) {
             s.push().translate(p.x, -p.y, 18);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#8ce8ff', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#8ce8ff', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'ringedDisc', '#8ce8ff', 0, 0, 1.5, 23.5, .29, HALF_PI - .12);
             for (const sSide of [-1, 1]) {
               const sa = animT * 1.6 + (sSide > 0 ? Math.PI : 0);
               s.push().translate(Math.cos(sa) * 29, Math.sin(sa) * 29, 2.0).rotateZ(sa + HALF_PI);
@@ -7929,14 +7974,8 @@ export function attachArena3DStage(game, options = {}) {
           if (this.aegisCharges > 0) {
             const count = Math.min(4, this.aegisCharges | 0);
             s.push().translate(p.x, -p.y, 18);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('bellDome', '#7ef2c8', { alpha: 0.01, emissive: 0.88, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#6ce8b8', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#7ef2c8', { alpha: 0.01, emissive: 0.92, depthWrite: false });
+            s.push().translate(0, 0, 7).rotateX(HALF_PI).scale(27, 21, 27);
+            r.draw('bellDome', '#7ef2c8', { alpha: .12, emissive: .45, doubleSided: true, depthWrite: false });
             s.pop();
             for (let ai = 0; ai < count; ai++) {
               const aa = animT * 2.6 + (ai / count) * TAU;
@@ -7960,9 +7999,6 @@ export function attachArena3DStage(game, options = {}) {
               s.pop();
               s.pop();
             }
-            s.push().translate(0, 0, 26.5).scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#9ef6df', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-            s.pop();
             s.push().translate(0, 0, 26.5).rotateZ(animT * 2.8).scale(3.4);
             r.draw('star3d', '#b8ffdf', { alpha: 0.92, emissive: 0.96, depthWrite: false });
             s.pop();
@@ -7972,18 +8008,6 @@ export function attachArena3DStage(game, options = {}) {
           if (this.xpBoostTimer > 0) {
             const boostAlpha = clamp(this.xpBoostTimer / 1.5, 0.25, 0.88);
             s.push().translate(p.x, -p.y, 4);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#7ee4ff', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe694', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#7ee4ff', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#ffe278', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-            s.pop();
             for (const mPole of [-1, 1]) {
               const pa = (this.reducedMotion ? 0.5 : animT * 3.6) + (mPole > 0 ? Math.PI : 0);
               const mx = Math.cos(pa) * 20;
@@ -8022,12 +8046,6 @@ export function attachArena3DStage(game, options = {}) {
 
           if (this.hasReviveAnkh && this.mode !== 'daily') {
             s.push().translate(p.x, -p.y, 54 + (this.reducedMotion ? 0 : Math.sin(animT * 2.8) * 1.8));
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe484', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#ffd86b', { alpha: 0.01, emissive: 0.90, depthWrite: false });
-            s.pop();
             s.push().translate(0, 0, 2.8).rotateX(HALF_PI).rotateZ(-HALF_PI).scale(5.2, 5.2, 1.8);
             r.draw('crescent3d', '#ffe278', { alpha: 0.86, emissive: 0.92, depthWrite: false });
             s.pop();
@@ -8052,9 +8070,6 @@ export function attachArena3DStage(game, options = {}) {
             const isFrenzy = this.frenzyTimer > 0;
             const auraAlpha = isFrenzy ? clamp(this.frenzyTimer / 1.2, 0.35, 0.92) : 0.72;
             if (isFrenzy) {
-              s.push().translate(p.x, -p.y, 18).scale(0.05, 0.05, 0.05);
-              r.draw('ringedDisc', '#ffbe58', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-              s.pop();
               if (!this.reducedMotion) {
                 for (const fSide of [-1, 1]) {
                   s.push().translate(p.x + fSide * 22, -p.y, 18).rotateX(HALF_PI).rotateY(animT * 5.2 * fSide).scale(3.4, 22, 3.4);
@@ -8065,9 +8080,7 @@ export function attachArena3DStage(game, options = {}) {
             }
             const crownZ = 50 + (this.reducedMotion ? 0 : Math.sin(animT * 4.4) * 1.8);
             s.push().translate(p.x, -p.y, crownZ);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe278', { alpha: 0.01, emissive: 0.96, doubleSided: true, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'ringedDisc', '#ffe278', 0, 0, -.8, 10.5, auraAlpha * .62, HALF_PI - .22);
             s.push().translate(0, 0, 1.8).rotateX(HALF_PI).scale(2.5, 2.0, 2.5);
             r.draw('bellDome', '#ffd452', { alpha: auraAlpha * 0.92, emissive: 0.94, depthWrite: false });
             s.pop();
@@ -8081,9 +8094,6 @@ export function attachArena3DStage(game, options = {}) {
             }
             s.pop();
             s.push().translate(p.x, -p.y, 12);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', isFrenzy ? '#ffb347' : '#ffe066', { alpha: 0.01, emissive: 0.95, depthWrite: false });
-            s.pop();
             const flareCount = isFrenzy ? 4 : 3;
             for (let fi = 0; fi < flareCount; fi++) {
               const fa = animT * (isFrenzy ? 6.2 : 4.2) + (fi / flareCount) * TAU;
@@ -8116,18 +8126,10 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
             s.pop();
             s.push().translate(p.x, -p.y, 14).rotateZ(animT * 5.2);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe388', { alpha: 0.01, emissive: 0.88, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#ffe388', { alpha: 0.01, emissive: 0.88, depthWrite: false });
-            s.pop();
             for (let bi = 0; bi < 6; bi++) {
               const ba = (bi / 6) * TAU;
               s.push().orbitXY(50, ba, 2);
-              s.push().scale(0.05, 0.05, 0.05);
-              r.draw('ringedDisc', '#ffe898', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-              s.pop();
+              drawLightBand(r, 'ringedDisc', '#ffe898', 0, 0, -1.8, 6.9, .44, HALF_PI);
               s.push().rotateZ(ba + HALF_PI).scale(6.8, 6.8, 2.6);
               r.draw('crescent3d', '#fff6dc', { emissive: 0.88, roughness: 0.14 });
               s.pop();
@@ -8160,18 +8162,10 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
             s.pop();
             s.push().translate(p.x, -p.y, 12).rotateZ(animT * 4.8);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffd878', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#9ef6ff', { alpha: 0.01, emissive: 0.94, depthWrite: false });
-            s.pop();
             for (let oi = 0; oi < 4; oi++) {
               const oa = (oi / 4) * TAU;
               s.push().orbitXY(56, oa, 2);
-              s.push().scale(0.05, 0.05, 0.05);
-              r.draw('ringedDisc', '#9ef6ff', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-              s.pop();
+              drawLightBand(r, 'ringedDisc', '#9ef6ff', 0, 0, -1.8, 7.6, .5, HALF_PI - .32);
               s.push().rotateZ(oa + HALF_PI).scale(7.2, 7.2, 2.2);
               r.draw('crescent3d', '#fff4d2', { emissive: 0.92, roughness: 0.14 });
               s.pop();
@@ -8204,18 +8198,11 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
             s.pop();
             s.push().translate(p.x, -p.y, 10).rotateZ(-animT * 3.6);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#7ee4ff', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#7ee4ff', { alpha: 0.01, emissive: 0.94, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'thinTorus', '#7ee4ff', 0, 0, 1, 45.8, .32, HALF_PI);
             for (let fi = 0; fi < 6; fi++) {
               const fa = (fi / 6) * TAU;
               s.push().orbitXY(46, fa, 2);
-              s.push().scale(0.05, 0.05, 0.05);
-              r.draw('ringedDisc', '#bff8ff', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-              s.pop();
+              drawLightBand(r, 'ringedDisc', '#bff8ff', 0, 0, -2, 6.8, .54, HALF_PI);
               s.push().rotateX(HALF_PI).scale(2.8, 7.6, 2.8);
               r.draw('crystalSpire', '#dffaff', { emissive: 0.94, roughness: 0.08, aniso: 1.1 });
               s.pop();
@@ -8253,18 +8240,10 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
             s.pop();
             s.push().translate(p.x, -p.y, 16).rotateZ(animT * 4.4);
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', '#ffe880', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-            s.pop();
-            s.push().scale(0.05, 0.05, 0.05);
-            r.draw('thinTorus', '#9eeeff', { alpha: 0.01, emissive: 0.96, depthWrite: false });
-            s.pop();
             for (let li = 0; li < 4; li++) {
               const la = (li / 4) * TAU;
               s.push().orbitXY(40, la, 3);
-              s.push().scale(0.05, 0.05, 0.05);
-              r.draw('ringedDisc', '#9ef6ff', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-              s.pop();
+              drawLightBand(r, 'ringedDisc', '#9ef6ff', 0, 0, -2, 6.2, .46, HALF_PI);
               s.push().rotateX(HALF_PI).scale(2.4, 8.2, 2.4);
               r.draw('crystalSpire', '#e6fbff', { emissive: 0.96, roughness: 0.08, aniso: 1.1 });
               s.pop();
@@ -8425,12 +8404,8 @@ export function attachArena3DStage(game, options = {}) {
           r.draw('twistedRibbon', isFam ? mainCol : '#ffe888', { alpha: 0.68, emissive: 0.94, doubleSided: true, depthWrite: false });
           s.pop();
         }
-        s.push().translate(ps.x, -ps.y, 21.8).scale(0.05, 0.05, 0.05);
-        r.draw('ringedDisc', isFam ? accCol : '#9ef6ff', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(ps.x, -ps.y, 22.0).scale(0.05, 0.05, 0.05);
-        r.draw('thinTorus', isFam ? mainCol : '#ffd86b', { alpha: 0.01, emissive: 0.94, depthWrite: false });
-        s.pop();
+        drawLightBand(r, 'ringedDisc', isFam ? accCol : '#9ef6ff', ps.x, -ps.y, 20, 7.8, .38, HALF_PI);
+        drawLightBand(r, 'thinTorus', isFam ? mainCol : '#ffd86b', ps.x, -ps.y, 21, 7.3, .66, HALF_PI + .44);
         for (const beanAng of [-0.65, 0, 0.65]) {
           const ba = pAng + beanAng;
           s.push().translate(ps.x + Math.cos(ba) * 5.4, -(ps.y + Math.sin(ba) * 5.4), 22.6).scale(1.35);
@@ -8465,18 +8440,9 @@ export function attachArena3DStage(game, options = {}) {
         draw3DArenaEnemyShot(r, b, animT, this.reducedMotion);
       }
 
-      // R044: +Z-Upright Pastel Winged Star-Guardians + Evolved `ringedDisc` Celestial Track for `orbit`
+      // 伴星和守卫沿用真实公转半径，避免进化后视觉轨道偏离命中范围。
       if (this.upgrades.orbit) {
         const evolved = this.evolutions?.has('orbit');
-        const rad = evolved ? 96 : 77;
-        if (evolved) {
-          s.push().translate(p.x, -p.y, 18).scale(0.05, 0.05, 0.05);
-          r.draw('ringedDisc', '#ffe688', { alpha: 0.01, emissive: 0.88, doubleSided: true, depthWrite: false });
-          s.pop();
-          s.push().translate(p.x, -p.y, 18.8).scale(0.05, 0.05, 0.05);
-          r.draw('thinTorus', '#9ee8ff', { alpha: 0.01, emissive: 0.94, depthWrite: false });
-          s.pop();
-        }
         const orbit = getPlayerOrbitState(this.time, this.upgrades.orbit, evolved, this.hyperDuets?.has('celestial_bastion'));
         for (let n = 0; n < orbit.count; n++) {
           const a = orbit.angle + (n / orbit.count) * TAU;
@@ -8484,9 +8450,7 @@ export function attachArena3DStage(game, options = {}) {
           const ox = p.x + Math.cos(a) * rad, oy = p.y + Math.sin(a) * rad;
           const gFlap = this.reducedMotion ? 0.24 : Math.sin(animT * 12 + n) * 0.32;
           s.push().translate(ox, -oy, 20).rotateX(HALF_PI).rotateY(-a);
-          s.push().scale(0.05, 0.05, 0.05);
-          r.draw('thinTorus', evolved ? '#ffe898' : '#9ef6ff', { alpha: 0.01, emissive: 0.92, depthWrite: false });
-          s.pop();
+          drawLightBand(r, 'thinTorus', evolved ? '#ffe898' : '#9ef6ff', 0, -2.4, 0, evolved ? 9.5 : 8, .66, .21);
           for (const wSide of [-1, 1]) {
             s.push().translate(wSide * 8.6, 1.5, -1).rotateZ(wSide * (0.26 + gFlap)).scale(wSide * 6.8, 3.6, 2.0);
             r.draw('wing', '#fff6fc', { emissive: 0.52, roughness: 0.26 });
@@ -8508,9 +8472,7 @@ export function attachArena3DStage(game, options = {}) {
             r.draw('twistedRibbon', evolved ? '#ffe898' : '#9ee8ff', { alpha: 0.56, emissive: 0.92, doubleSided: true, depthWrite: false });
             s.pop();
           }
-          s.push().scale(0.05, 0.05, 0.05);
-          r.draw('ringedDisc', evolved ? '#ffe688' : '#8cecff', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
+          drawLightBand(r, 'ringedDisc', evolved ? '#ffe688' : '#8cecff', 0, -6.9, 0, evolved ? 8.4 : 7.2, .52, .28);
           s.push().translate(0, -4.8, 0).rotateZ(-HALF_PI).scale(3.2, 3.2, 1.1);
           r.draw('crescent3d', '#ffe69c', { alpha: 0.86, emissive: 0.88 });
           s.pop();
@@ -8541,9 +8503,7 @@ export function attachArena3DStage(game, options = {}) {
             const jy = (u < 0.5 ? -1 : 1) * finite(a.offset, 0) * 0.7;
             const nx = a.ax + (a.bx - a.ax) * u + jx;
             const ny = a.ay + (a.by - a.ay) * u + jy;
-            s.push().translate(nx, -ny, 20).scale(0.05, 0.05, 0.05);
-            r.draw('ringedDisc', thunderEvolved ? '#ffe888' : '#8cecff', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-            s.pop();
+            drawLightBand(r, 'ringedDisc', thunderEvolved ? '#ffe888' : '#8cecff', nx, -ny, 20, thunderEvolved ? 7.2 : 5.6, la * .56, HALF_PI);
             s.push().translate(nx, -ny, 23.2).rotateX(HALF_PI).scale(thunderEvolved ? 2.4 : 1.85, 1.65, thunderEvolved ? 2.4 : 1.85);
             r.draw('bellDome', thunderEvolved ? '#ffd86b' : '#9ef6ff', { alpha: la * 0.88, emissive: 0.95, depthWrite: false });
             s.pop();
@@ -8560,12 +8520,8 @@ export function attachArena3DStage(game, options = {}) {
             s.pop();
           }
         }
-        s.push().translate(a.bx, -a.by, 18).scale(0.05, 0.05, 0.05);
-        r.draw('ringedDisc', thunderEvolved ? '#ffe888' : '#8cecff', { alpha: 0.01, emissive: 0.94, doubleSided: true, depthWrite: false });
-        s.pop();
-        s.push().translate(a.bx, -a.by, 18).scale(0.05, 0.05, 0.05);
-        r.draw('thinTorus', thunderEvolved ? '#ffe278' : '#7ee8ff', { alpha: 0.01, emissive: 0.96, depthWrite: false });
-        s.pop();
+        drawLightBand(r, 'ringedDisc', thunderEvolved ? '#ffe888' : '#8cecff', a.bx, -a.by, 8, thunderEvolved ? 14.5 : 10.8, la * .39, HALF_PI);
+        drawLightBand(r, 'thinTorus', thunderEvolved ? '#ffe278' : '#7ee8ff', a.bx, -a.by, 19, thunderEvolved ? 13 : 11, la * .68, HALF_PI);
         for (let si = 0; si < 4; si++) {
           const sa = animT * 8 + (si / 4) * TAU;
           const sr = thunderEvolved ? 8.2 : 6.2;
@@ -8590,67 +8546,54 @@ export function attachArena3DStage(game, options = {}) {
           r.draw('wing', thunderEvolved ? '#fff4b8' : '#bff8ff', { alpha: la * 0.84, emissive: 0.95, depthWrite: false });
           s.pop();
         }
-        s.push().translate(a.bx, -a.by, 18).scale(0.05, 0.05, 0.05);
-        r.draw('ringedDisc', '#fff2b2', { alpha: 0.01, emissive: 0.96, doubleSided: true, depthWrite: false });
-        s.pop();
         s.push().translate(a.bx, -a.by, 16).rotateX(HALF_PI).rotateY(animT * 6).scale(thunderEvolved ? 10.5 : 7.5);
         r.draw('star3d', '#ffe869', { alpha: la, emissive: 0.98, depthWrite: false });
         s.pop();
       }
 
-      // 立体星芒扩散粒子波（彻底移除地面扁平同心圆盘）
+      // 冲击波的光斑集中在命中点，边缘粒子标出实际扩散半径。
       for (const ring of this.rings) {
         const ra = clamp(ring.life * 1.4, 0, 0.76);
+        if (ra < .035 || ring.r <= 24 || Math.abs(ring.x - viewCam.x) > halfW + ring.r ||
+            Math.abs(ring.y - viewCam.y) > halfH + ring.r) continue;
         s.push().translate(ring.x, -ring.y, 6);
-        s.push().scale(0.05, 0.05, 0.05);
-        r.draw('thinTorus', ring.color, { alpha: 0.01, emissive: 0.88, depthWrite: false });
+        if (!this.reducedMotion) {
+          for (const vSide of [-1, 1]) {
+            const va = animT * 3.2 + (vSide > 0 ? Math.PI : 0);
+            s.push().translate(Math.cos(va) * ring.r * 0.72, Math.sin(va) * ring.r * 0.72, 9).rotateX(HALF_PI).rotateY(animT * 4 * vSide).scale(1.8, 9.5, 1.8);
+            r.draw('twistedRibbon', ring.color || '#ffe680', { alpha: ra * 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
+            s.pop();
+          }
+        }
+        drawLightBand(r, 'ringedDisc', '#fff4c8', 0, 0, 3, Math.min(15, ring.r * .32), ra * .36, HALF_PI);
+        drawLightBand(r, 'thinTorus', '#fff2c2', 0, 0, 5, Math.min(20, ring.r * .52), ra * .62, HALF_PI - .23);
+        s.push().translate(0, 0, 5.5).rotateZ(animT * 3.6).scale(Math.min(4.8, ring.r * 0.08));
+        r.draw('star3d', '#fff6d8', { alpha: ra * 0.92, emissive: 0.98, depthWrite: false });
         s.pop();
-        if (ring.r > 24) {
-          s.push().scale(0.05, 0.05, 0.05);
-          r.draw('ringedDisc', ring.color || '#ffe680', { alpha: 0.01, emissive: 0.90, doubleSided: true, depthWrite: false });
-          s.pop();
-          if (!this.reducedMotion) {
-            for (const vSide of [-1, 1]) {
-              const va = animT * 3.2 + (vSide > 0 ? Math.PI : 0);
-              s.push().translate(Math.cos(va) * ring.r * 0.72, Math.sin(va) * ring.r * 0.72, 9).rotateX(HALF_PI).rotateY(animT * 4 * vSide).scale(1.8, 9.5, 1.8);
-              r.draw('twistedRibbon', ring.color || '#ffe680', { alpha: ra * 0.54, emissive: 0.92, doubleSided: true, depthWrite: false });
-              s.pop();
-            }
+        const isFrostRing = ring.frostNova === true;
+        for (let rk = 0; rk < (isFrostRing ? 6 : 4); rk++) {
+          const ka = (rk / (isFrostRing ? 6 : 4)) * TAU + animT * 2.4;
+          s.push().translate(Math.cos(ka) * ring.r * 0.96, Math.sin(ka) * ring.r * 0.96, 4);
+          if (isFrostRing) {
+            s.rotateZ(ka - HALF_PI).scale(2.2, 6.8, 2.2);
+            r.draw('crystalSpire', '#e2fcff', { alpha: ra * 0.92, emissive: 0.96, aniso: 1.05, depthWrite: false });
+          } else {
+            s.rotateX(HALF_PI).rotateY(animT * 4).scale(3.2);
+            r.draw('star3d', ring.color || '#ffe680', { alpha: ra * 0.9, emissive: 0.96, depthWrite: false });
           }
-          s.push().scale(0.05, 0.05, 0.05);
-          r.draw('ringedDisc', '#fff4c8', { alpha: 0.01, emissive: 0.92, doubleSided: true, depthWrite: false });
           s.pop();
-          s.push().translate(0, 0, 5.5).rotateZ(animT * 3.6).scale(Math.min(4.8, ring.r * 0.08));
-          r.draw('star3d', '#fff6d8', { alpha: ra * 0.92, emissive: 0.98, depthWrite: false });
+          s.push().rotateZ(ka).translate(ring.r * 0.82, 0, 3.2).rotateX(HALF_PI).scale(2.8, 2.8, 0.95);
+          r.draw('crescent3d', '#fff2c2', { alpha: ra * 0.84, emissive: 0.94, depthWrite: false });
           s.pop();
-          s.push().scale(0.05, 0.05, 0.05);
-          r.draw('thinTorus', '#fff2c2', { alpha: 0.01, emissive: 0.92, depthWrite: false });
+          s.push().rotateZ(ka).translate(ring.r * 0.85, 0, 5.2).rotateX(HALF_PI).scale(2.2, 1.75, 2.2);
+          r.draw('bellDome', isFrostRing ? '#bff8ff' : '#ffd86b', { alpha: ra * 0.88, emissive: 0.92, depthWrite: false });
           s.pop();
-          const isFrostRing = this.evolutions?.has('frost') && String(ring.color || '').toLowerCase().includes('e');
-          for (let rk = 0; rk < (isFrostRing ? 6 : 4); rk++) {
-            const ka = (rk / (isFrostRing ? 6 : 4)) * TAU + animT * 2.4;
-            s.push().translate(Math.cos(ka) * ring.r * 0.96, Math.sin(ka) * ring.r * 0.96, 4);
-            if (isFrostRing) {
-              s.rotateZ(ka - HALF_PI).scale(2.2, 6.8, 2.2);
-              r.draw('crystalSpire', '#e2fcff', { alpha: ra * 0.92, emissive: 0.96, aniso: 1.05, depthWrite: false });
-            } else {
-              s.rotateX(HALF_PI).rotateY(animT * 4).scale(3.2);
-              r.draw('star3d', ring.color || '#ffe680', { alpha: ra * 0.9, emissive: 0.96, depthWrite: false });
-            }
-            s.pop();
-            s.push().rotateZ(ka).translate(ring.r * 0.82, 0, 3.2).rotateX(HALF_PI).scale(2.8, 2.8, 0.95);
-            r.draw('crescent3d', '#fff2c2', { alpha: ra * 0.84, emissive: 0.94, depthWrite: false });
-            s.pop();
-            s.push().rotateZ(ka).translate(ring.r * 0.85, 0, 5.2).rotateX(HALF_PI).scale(2.2, 1.75, 2.2);
-            r.draw('bellDome', isFrostRing ? '#bff8ff' : '#ffd86b', { alpha: ra * 0.88, emissive: 0.92, depthWrite: false });
-            s.pop();
-            s.push().rotateZ(ka).translate(ring.r * 0.85, 0, 7.6).rotateX(HALF_PI).rotateY(animT * 5).scale(1.85);
-            r.draw('star3d', isFrostRing ? '#bff8ff' : '#fff4be', { alpha: ra * 0.92, emissive: 0.96, depthWrite: false });
-            s.pop();
-            s.push().rotateZ(ka).translate(ring.r * 0.88, 0, 4.2).rotateX(HALF_PI).scale(3.8, 2.0, 1.1);
-            r.draw('wing', isFrostRing ? '#dffaff' : '#fff6de', { alpha: ra * 0.86, emissive: 0.92, depthWrite: false });
-            s.pop();
-          }
+          s.push().rotateZ(ka).translate(ring.r * 0.85, 0, 7.6).rotateX(HALF_PI).rotateY(animT * 5).scale(1.85);
+          r.draw('star3d', isFrostRing ? '#bff8ff' : '#fff4be', { alpha: ra * 0.92, emissive: 0.96, depthWrite: false });
+          s.pop();
+          s.push().rotateZ(ka).translate(ring.r * 0.88, 0, 4.2).rotateX(HALF_PI).scale(3.8, 2.0, 1.1);
+          r.draw('wing', isFrostRing ? '#dffaff' : '#fff6de', { alpha: ra * 0.86, emissive: 0.92, depthWrite: false });
+          s.pop();
         }
         s.pop();
       }

@@ -61,7 +61,7 @@ LETTER_LABELS = {'send': '信已寄出', 'keep': '信留窗边'}
 CLOCK_LABELS = {'release': '钟声向前', 'hold': '为想念留灯'}
 SKY_LABELS = {'dawn': '晨光正升起', 'tender': '晨光刚抵达窗沿',
               'lanterns': '长夜的窗灯亮着，太阳尚未升起'}
-ENDING_NOTE = '你可以重访章节、收集遗漏残页，或在记忆信箱里写下不同的回信。'
+ENDING_NOTE = '重访章节或在邮差档案改写回信，可遇见另一种破晓。'
 
 READ_PROGRESS = """()=>{
   const dream=JSON.parse(localStorage.getItem('tougaigu.dream.v1')||'null');

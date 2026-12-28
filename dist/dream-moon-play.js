@@ -216,10 +216,13 @@ export class DreamMoonPlay {
       : '借月追光 · E 掀盖，让拾光把月光送进镜子。';
     if (context.form !== 'soul') return '';
     if (this.complete) return '这一幕亮齐了 · E 归位，再按 Q 换一幕。';
-    if (point(context.soul) && length(context.soul, MOON_PLAY_CONFIG.mirror) <= MOON_PLAY_CONFIG.turnRadius) {
-      return 'Q / 空格 转月镜 · 飞动拾光，追光会跟着你转。';
-    }
-    return '飞动拾光，让反射的月光停在小景上 · 靠近月镜可用 Q / 空格转向。';
+    const charging = this.current.targets.findIndex(target => !target.lit && target.held > 0);
+    if (charging >= 0) return '已照到' + MOON_PLAY_CONFIG.variants[this.variant].targets[charging].label + ' · 停稳片刻';
+    const distance = point(context.soul) ? length(context.soul, MOON_PLAY_CONFIG.mirror) : Infinity;
+    if (distance <= MOON_PLAY_CONFIG.minSourceDistance) return 'Q / 空格 转月镜 · 退开一点接住月光';
+    if (distance <= MOON_PLAY_CONFIG.turnRadius) return 'Q / 空格 转月镜 · 让金色光束照住小景';
+    if (distance >= MOON_PLAY_CONFIG.maxSourceDistance) return '飞回月镜旁，重新接住月光';
+    return '移动拾光，让金色光束照住小景 · 靠近月镜可转向';
   }
 
   getView() {

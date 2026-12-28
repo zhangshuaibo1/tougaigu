@@ -1,3 +1,8 @@
+export const PORTRAIT_MOODS = Object.freeze({
+  ashi: Object.freeze(['curious', 'open', 'joy', 'tender']),
+  light: Object.freeze(['peek', 'joy', 'brave', 'sleep']),
+});
+
 // A story line must never display the previous speaker's image beside the
 // next speaker's words.  This controller only owns the image element; it
 // does not own dialogue, rewards, saves or the story sequence.

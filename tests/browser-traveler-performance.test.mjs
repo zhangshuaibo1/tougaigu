@@ -273,6 +273,7 @@ test('the jump driver focuses, observes before keydown and disposes on every exi
   const end=app.indexOf("document.addEventListener('keyup'",start);
   assert(start>=0&&end>start,'the production keyboard handler was not found');
   let keydown;
+  const pulses = [];
   class Element {
     constructor(tag){this.tag=tag;}
     closest(){return ['BUTTON','INPUT','SELECT','TEXTAREA','A'].includes(this.tag)?this:null;}
@@ -281,7 +282,7 @@ test('the jump driver focuses, observes before keydown and disposes on every exi
   try{
     runInNewContext(app.slice(start,end),{
       document:{addEventListener:(type,callback)=>{assert.equal(type,'keydown');keydown=callback;}},
-      Element,game,gameplayAvailable:()=>true,setControlSource:noop,resetInput:noop,
+      Element,game,gameplayAvailable:()=>true,setControlSource:noop,resetInput:noop,pulseStageAction:kind=>pulses.push(kind),
       heldKeys:new Set(),currentHud:{form:'body'},syncInput:noop,
     });
     const space=target=>({code:'Space',repeat:false,target,preventDefault:noop});
@@ -290,7 +291,9 @@ test('the jump driver focuses, observes before keydown and disposes on every exi
       assert.equal(game.body.grounded,true,'a focused UI control must keep its own Space behavior');
       assert.equal(game.body.vy,0);
     }
+    assert.deepEqual(pulses, []);
     keydown(space(new Element('CANVAS')));
+    assert.deepEqual(pulses, ['jump']);
     const rising=read();
     assert.equal(rising.travelerPerformance.phase,'rise','chapter one now uses the same real acting view');
     assert.equal(rising.body.grounded,false);assert.equal(rising.body.vy,-600);
@@ -425,7 +428,7 @@ test('pre-input frame observation preserves missed phases but rejects resets, re
       addEventListener(type,fn,options){listeners.push({type,fn,capture:options===true||options?.capture===true});},
       removeEventListener(type,fn,options){const capture=options===true||options?.capture===true;const i=listeners.findIndex(l=>l.type===type&&l.fn===fn&&l.capture===capture);if(i>=0)listeners.splice(i,1);}};
     runInNewContext(handler,{document,Element,game,gameplayAvailable:()=>game.state==='playing',
-      setControlSource:noop,resetInput:noop,heldKeys:new Set(),currentHud:{form:'body'},syncInput:noop});
+      setControlSource:noop,resetInput:noop,pulseStageAction:noop,heldKeys:new Set(),currentHud:{form:'body'},syncInput:noop});
     assert.equal(listeners.length,1,'register the real production listener before the observer');
     const window={__qaRead:read};
     const environment={window,document,performance:{now:()=>now},

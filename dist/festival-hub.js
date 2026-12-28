@@ -1,5 +1,5 @@
 import {
-  FESTIVALS, getFestival, getActiveFestivals, getCalendarDate,
+  FESTIVALS, getFestival, getActiveFestivals,
   loadFestivalSave, validateFestivalSave, persistFestivalSave,
   getFestivalStats, getFestivalRecord, recordFestivalComplete,
   recordFestivalChoice, recordFestivalPuzzle, isFestivalOutfitUnlocked,
@@ -71,17 +71,20 @@ let wardrobeRenderer = null;
 /** getWardrobeRenderer：根据查询条件与状态安全解析并返回目标数据。 */
 function getWardrobeRenderer() {
   if (wardrobeRenderer && !wardrobeRenderer.isLost()) return wardrobeRenderer;
-  wardrobeRenderer = createDioramaRenderer();
+  wardrobeRenderer = createDioramaRenderer(null, {ringPlane:'xy'});
   return wardrobeRenderer;
 }
 
 /** 创建双端共享的四季来信、时光礼物、3D 角色衣橱与节日纪念册弹窗控制器，由宿主游戏负责暂停与恢复。 */
-export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, onOutfit, onSeason, onUseItem, onSummary, onNotice, onOpenShop } = {}) {
+export function createFestivalHub({ gameId='dream', allow3D=()=>true, onOpen, onClose, onLaunch, onOutfit, onSeason, onUseItem, onSummary, onNotice, onOpenShop } = {}) {
   let save = loadFestivalSave();
   const tracker = createRewardTracker({gameId});
   let active = getActiveFestivals(new Date());
   let selectedId = active[0]?.id || 'halloween';
   let selectedTab = 'stories';
+  // 试穿只是本次弹窗的预览，不调用装备、解锁或存档路径。
+  let fitting = '';
+  let wardrobeMoved = false;
   let lastSummary = '';
   let lastRender = 0;
   let lastActivity = performance.now();
@@ -101,7 +104,12 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     <div id="hub-stories" class="hub-view"></div><div id="hub-rewards" class="hub-view" hidden></div><div id="hub-wardrobe" class="hub-view" hidden></div><div id="hub-collection" class="hub-view" hidden></div><p id="hub-status" class="hub-status" role="status" aria-live="polite"></p>`;
   document.body.append(dialog);
   const $ = selector => dialog.querySelector(selector);
-  const isReducedMotion = () => document.body.classList.contains('reduced-motion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const motionMedia = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const isReducedMotion = () => document.body.classList.contains('reduced-motion') || Boolean(motionMedia?.matches);
+  const syncWardrobeMotion = () => {
+    if (selectedTab === 'wardrobe' && dialog.open) startWardrobePreview();
+  };
+  motionMedia?.addEventListener?.('change', syncWardrobeMotion);
 
   /** stopWardrobePreview：管理界面弹窗或游戏会话生命周期状态切换。 */
   function stopWardrobePreview() {
@@ -110,13 +118,20 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     wardrobeLastTick = 0;
   }
 
-  /** drawWardrobe3D：执行当前视图或图元节点的纯表现层绘制渲染。 */
+  function showOutfitArt(canvas) {
+    canvas.hidden = true;
+    $('#wardrobe-art').hidden = false;
+    $('.wardrobe-twirl-btn').hidden = true;
+    stopWardrobePreview();
+  }
+
+  /** 无法使用 3D 时展示该装扮的原有插画，停止逐帧申请图形上下文。 */
   function drawWardrobe3D(time = 0) {
     const canvas = $('#wardrobe-3d-canvas');
-    if (!canvas) return;
+    if (!canvas || canvas.hidden) return;
     const ctx = canvas.getContext('2d');
-    const r = getWardrobeRenderer();
-    if (!ctx || !r) return;
+    const r = allow3D() && getWardrobeRenderer();
+    if (!ctx || !r) return showOutfitArt(canvas);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = 220, ch = 200;
     if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
@@ -126,12 +141,12 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     r.resize(canvas.width, canvas.height);
     buildShowcaseViewProj(r.viewProj, r.eyePos, {
       aspect: cw / ch,
-      fovY: 0.58,
-      eye: [0, 44, 128],
-      target: [0, 34, 0],
+      fovY: 0.61,
+      eye: [0, 56, 204],
+      target: [0, 40, 0],
     });
 
-    const eff = effectiveOutfit();
+    const eff = fitting || effectiveOutfit();
     const outfitKey = eff === 'default' ? null : eff;
     const dress = getOutfitPalette(outfitKey);
     const reduced = isReducedMotion();
@@ -148,7 +163,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
       skyAmb: [0.46, 0.50, 0.62],
       groundAmb: [0.24, 0.20, 0.28],
       rimColor: rimRgb,
-    })) return;
+    })) return showOutfitArt(canvas);
 
     const s = r.stack;
     const yaw = wardrobeYaw + (reduced || wardrobeDragId !== null ? 0 : Math.sin(t * 0.65) * 0.34);
@@ -158,7 +173,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     s.push().translate(0, -3, 0).scale(46, 5.5, 46);
     r.draw('cylinder', '#162a66', { roughness: 0.42, rim: 0.48, rimColor: '#9ec8ff' });
     s.pop();
-    s.push().translate(0, 2.8, 0).scale(48, 2.2, 48);
+    s.push().translate(0, 2.8, 0).rotateX(Math.PI * .5).scale(48, 48, 2.2);
     r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: 0.46, rim: 0.65 });
     s.pop();
     s.push().translate(0, 0.4, 0).rotateX(Math.PI * 0.5).rotateZ(reduced ? 0.25 : t * 0.65).scale(42, 42, 1.4);
@@ -182,7 +197,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     s.pop();
 
     draw3DAshi(r, {
-      body: { x: -6, y: 0, face: 1 },
+      body: { x: -10, y: 0, face: 1 },
       presentation: {
         scaleY: 1,
         hop: reduced ? 0 : Math.sin(t * 1.9) * 0.75,
@@ -207,9 +222,9 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
         ],
       },
       faceView: {
-        kind: 'joy',
-        blink: 1,
-        lookX: 0.35,
+        kind: 'neutral',
+        blink: !reduced && t % 4.3 > 4.16 ? .12 : 1,
+        lookX: reduced ? 0 : .35 + Math.sin(t * 1.4) * .5,
         lookY: -0.6,
         light: '#ffe4a8',
       },
@@ -227,8 +242,8 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
 
     draw3DShiguang(r, {
       soul: {
-        x: 28,
-        y: -46,
+        x: 33,
+        y: -52,
         vx: -12,
         vy: reduced ? 0 : Math.sin(t * 2.3) * 14,
         scale: 0.62,
@@ -239,7 +254,8 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
       game: { energy: 100, emoteTime: 1, level: { theme: { spirit: '#a8d4ff', light: '#ffe3a2' } } },
       time: t,
       reducedMotion: reduced,
-      joyful: true,
+      joyful: !reduced && (Math.cos(t * 1.3) < -0.72),
+      yaw: -0.46 + (yaw - 0.55) * 0.52,
       stageKey: outfitKey || 'postman',
     });
 
@@ -251,12 +267,12 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
       earLift: 0.55,
       lookX: -0.35,
       lookY: -0.5,
-      blink: 1,
+      blink: !reduced && t % 3.9 > 3.78 ? .12 : 1,
       attention: 0.8,
-      happy: true,
+      happy: !reduced && Math.sin(t * 1.65) > 0.76,
       time: t,
       stageKey: outfitKey || 'postman',
-    }, -1, (yaw - 0.55) * 0.5);
+    }, -1, .58 + (yaw - 0.55) * 0.5);
 
     r.stack.push().translate(-30, 0, -22).rotateY((yaw - 0.55) * 0.45);
     draw3DWardrobeAtelierProp(r, outfitKey, t, reduced);
@@ -271,7 +287,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
   function tickWardrobe(ts) {
     if (!dialog.open || selectedTab !== 'wardrobe' || isReducedMotion()) {
       stopWardrobePreview();
-      drawWardrobe3D(0);
+      if (dialog.open && selectedTab === 'wardrobe') drawWardrobe3D(0);
       return;
     }
     if (!wardrobeLastTick || ts - wardrobeLastTick >= 33) {
@@ -279,14 +295,14 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
       wardrobeLastTick = ts;
       drawWardrobe3D(wardrobeElapsed);
     }
-    wardrobeRaf = requestAnimationFrame(tickWardrobe);
+    if (!$('#wardrobe-3d-canvas')?.hidden) wardrobeRaf = requestAnimationFrame(tickWardrobe);
   }
 
   /** startWardrobePreview：管理界面弹窗或游戏会话生命周期状态切换。 */
   function startWardrobePreview() {
     stopWardrobePreview();
     drawWardrobe3D(wardrobeElapsed);
-    if (dialog.open && selectedTab === 'wardrobe' && !isReducedMotion() && typeof requestAnimationFrame === 'function') {
+    if (dialog.open && selectedTab === 'wardrobe' && !$('#wardrobe-3d-canvas')?.hidden && !isReducedMotion() && typeof requestAnimationFrame === 'function') {
       wardrobeRaf = requestAnimationFrame(tickWardrobe);
     }
   }
@@ -374,11 +390,13 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     syncUnlocked();
     const chosen=outfit(),season=active[0];
     const outfits=[{id:'auto',name:'跟随节日',caption:season?season.name+'期间自动换装':'平日邮差装扮',owned:true,src:season?picture('hero',season.id):'./assets/portrait-hero.svg'},...FESTIVALS.map(f=>({id:f.id,name:f.name+'装扮',caption:isFestivalOutfitUnlocked(save,f.id)?'已经收进衣橱':'完成故事或活动累计20分钟',owned:isFestivalOutfitUnlocked(save,f.id),src:picture('hero',f.id)})),{id:'starlight',name:'晨星披风',caption:isFestivalOutfitUnlocked(save,'starlight')?'已经收进衣橱':'累计游玩30分钟领取',owned:isFestivalOutfitUnlocked(save,'starlight'),src:picture('hero','starlight')}];
-    const currentItem = outfits.find(o => o.id === chosen) || outfits[0];
-    const tailorWhisper = getOutfitTailorWhisper(chosen);
-    const seamstressNote = getWardrobeSeamstressNote(chosen);
-    $('#hub-wardrobe').innerHTML=`<div class="wardrobe-showcase"><div class="wardrobe-3d-stage"><canvas id="wardrobe-3d-canvas" tabindex="0" role="img" data-wardrobe-turntable="${esc(chosen)}" data-wturntable-step="0" width="220" height="200" aria-label="阿拾、拾光与橘球当前装扮的可拖拽或左右方向键旋转3D试衣展台"></canvas><button type="button" class="wardrobe-twirl-btn" data-wardrobe-twirl="${esc(chosen)}" data-twirl-step="0" aria-label="轻转试衣展台欣赏新衣细节与裁缝附言">↻ 360° · 转身</button></div><div class="wardrobe-heading"><div><span class="festival-kicker" data-wardrobe-kicker="${esc(chosen)}" data-wkicker-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听展台百八十颂与星光工坊勋阶">3D 立体衣橱</span><h3 data-wardrobe-outfit-title="${esc(chosen)}" data-wtitle-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三旅伴同心领章誓词与星光工坊勋阶">${esc(currentItem.name)}</h3><p data-wardrobe-note="${esc(chosen)}" data-wnote-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星湖百九二咏与裁云巧匠勋阶">${esc(seamstressNote || tailorWhisper)}</p></div><span data-wardrobe-count="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听裁云勋阶箴言与阿拾行囊私语">${svg('coat')} ${outfits.filter(o=>o.owned&&o.id!=='auto').length} / 11</span></div></div><div class="wardrobe-grid">${outfits.map(o=>o.owned?`<button class="wardrobe-card ${chosen===o.id?'selected':''}" data-outfit="${o.id}" aria-pressed="${chosen===o.id}"><img src="${o.src}" alt="${esc(o.name)}" width="150" height="150" loading="lazy"><b>${esc(o.name)}</b><small>${chosen===o.id?'正在穿着':esc(o.caption)}</small></button>`:`<article class="wardrobe-card locked" data-locked-outfit="${esc(o.id)}" data-loutfit-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听佳节晶亭两百十二咏与裁云巧匠勋阶"><img src="${o.src}" alt="${esc(o.name)}" width="150" height="150" loading="lazy"><b>${esc(o.name)}</b><small>${esc(o.caption)}</small></article>`).join('')}</div>`;
-    startWardrobePreview();
+    const currentItem = outfits.find(o => o.id === (fitting || chosen)) || outfits[0];
+    const tailorWhisper = getOutfitTailorWhisper(currentItem.id);
+    const seamstressNote = getWardrobeSeamstressNote(currentItem.id);
+    wardrobeDragId = null;
+    wardrobeMoved = false;
+    $('#hub-wardrobe').innerHTML=`<div class="wardrobe-showcase"><div class="wardrobe-3d-stage"><canvas id="wardrobe-3d-canvas" tabindex="0" role="img" data-wardrobe-turntable="${esc(currentItem.id)}" data-wturntable-step="0" width="220" height="200" aria-label="阿拾、拾光与橘球的${esc(currentItem.name)}，拖动或左右方向键旋转，Home 复位"></canvas><img id="wardrobe-art" src="${esc(currentItem.src)}" width="180" height="180" alt="${esc(currentItem.name)}" hidden><button type="button" class="wardrobe-twirl-btn" data-wardrobe-twirl="${esc(currentItem.id)}" data-twirl-step="0" aria-label="轻转试衣展台欣赏新衣细节与裁缝附言">↻ 360° · 转身</button></div><div class="wardrobe-heading"><div><span class="festival-kicker" data-wardrobe-kicker="${esc(currentItem.id)}" data-wkicker-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听展台百八十颂与星光工坊勋阶">${fitting ? '试穿中' : '角色衣橱'}</span><h3 data-wardrobe-outfit-title="${esc(currentItem.id)}" data-wtitle-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听三旅伴同心领章誓词与星光工坊勋阶">${esc(currentItem.name)}</h3><p data-wardrobe-note="${esc(currentItem.id)}" data-wnote-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听星湖百九二咏与裁云巧匠勋阶">${esc(fitting ? currentItem.caption : seamstressNote || tailorWhisper)}</p>${fitting ? '<button class="wardrobe-return" type="button" data-return-outfit>返回当前装扮</button>' : ''}</div><span data-wardrobe-count="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听裁云勋阶箴言与阿拾行囊私语">${svg('coat')} ${outfits.filter(o=>o.owned&&o.id!=='auto').length} / 11</span></div></div><div class="wardrobe-grid">${outfits.map(o=>o.owned?`<button class="wardrobe-card ${chosen===o.id?'selected':''}" data-outfit="${o.id}" aria-pressed="${chosen===o.id}"><img src="${o.src}" alt="${esc(o.name)}" width="150" height="150" loading="lazy"><b>${esc(o.name)}</b><small>${chosen===o.id?'正在穿着':esc(o.caption)}</small></button>`:`<article class="wardrobe-card locked ${fitting===o.id?'is-fitting':''}" data-locked-outfit="${esc(o.id)}" tabindex="0" role="button" aria-label="试穿${esc(o.name)}，${esc(o.caption)}" aria-pressed="${fitting===o.id}" title="试穿${esc(o.name)}"><img src="${o.src}" alt="${esc(o.name)}" width="150" height="150" loading="lazy"><b>${esc(o.name)}</b><small>${fitting===o.id?'试穿中':'试穿'}</small></article>`).join('')}</div>`;
+    if (dialog.open) startWardrobePreview();
   }
   /** renderCollection：执行当前视图或图元节点的纯表现层绘制渲染。 */
   function renderCollection() {
@@ -416,7 +434,8 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
 
   dialog.addEventListener('pointerdown', event => {
     const canvas = event.target.closest?.('#wardrobe-3d-canvas');
-    if (!canvas) return;
+    if (!canvas || event.button !== 0 || wardrobeDragId !== null) return;
+    wardrobeMoved = false;
     wardrobeDragId = event.pointerId;
     wardrobeStartX = event.clientX;
     wardrobeStartYaw = wardrobeYaw;
@@ -424,6 +443,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
   });
   dialog.addEventListener('pointermove', event => {
     if (wardrobeDragId === null || event.pointerId !== wardrobeDragId) return;
+    wardrobeMoved ||= Math.abs(event.clientX - wardrobeStartX) > 5;
     wardrobeYaw = wardrobeStartYaw + (event.clientX - wardrobeStartX) * 0.016;
     drawWardrobe3D(wardrobeElapsed);
   });
@@ -432,6 +452,7 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
   };
   dialog.addEventListener('pointerup', endWardrobeDrag);
   dialog.addEventListener('pointercancel', endWardrobeDrag);
+  dialog.addEventListener('lostpointercapture', endWardrobeDrag);
   dialog.addEventListener('dblclick', event => {
     if (!event.target.closest?.('#wardrobe-3d-canvas')) return;
     wardrobeYaw = 0.55;
@@ -439,6 +460,10 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
   });
 
   dialog.addEventListener('click',event=>{
+    if (event.target.id === 'wardrobe-3d-canvas' && event.detail && wardrobeMoved) {
+      wardrobeMoved = false;
+      return;
+    }
     if(event.target.closest('[data-hub-topup]')){onOpenShop?.('items');return;}
     const twirl=event.target.closest('[data-wardrobe-twirl]');if(twirl){wardrobeYaw+=Math.PI*0.5;drawWardrobe3D(wardrobeElapsed);const oKey=twirl.dataset.wardrobeTwirl || outfit();const step=Number(twirl.dataset.twirlStep || 0);twirl.dataset.twirlStep=String((step+1)%2);const twirlNote=step%2===1?(getOutfitTailorWhisper(oKey) || getWardrobeMirrorTwirlWhisper(oKey)):(getWardrobeMirrorTwirlWhisper(oKey) || getOutfitTailorWhisper(oKey));if(twirlNote)announce(twirlNote);return;}
     const npcHost=event.target.closest('[data-festival-npc]');if(npcHost){const greet=getFestivalNpcGreetingWhisper(npcHost.dataset.festivalNpc);if(greet)announce(greet);return;}
@@ -488,21 +513,39 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     const sdNumEl=event.target.closest('#hub-stardust[data-hub-stardust-num]');if(sdNumEl){const step=Number(sdNumEl.dataset.hubStardustNum || 0)%2;sdNumEl.dataset.hubStardustNum=String((step+1)%2);const festKey=selectedId || active[0]?.id || FESTIVALS[0].id;const song=getSwanGliderCuffSong(festKey);const stats=getFestivalStats(save);const rObj=getJubileeDawnVoyagerRank({festivalCompleted:Number(stats.completed || 0)});const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || song):(song || primary);if(line)announce(line);return;}
     const sdUnitEl=event.target.closest('[data-hub-stardust-unit]');if(sdUnitEl){const step=Number(sdUnitEl.dataset.hubStardustUnit || 0)%2;sdUnitEl.dataset.hubStardustUnit=String((step+1)%2);const festKey=selectedId || active[0]?.id || FESTIVALS[0].id;const song=getSwanGliderCuffSong(festKey);const stats=getFestivalStats(save);const rObj=getFestivalRelicRank((stats.items || []).length,10);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || song):(song || primary);if(line)announce(line);return;}
     const cWelEl=event.target.closest('[data-claimed-welcome]');if(cWelEl){const step=Number(cWelEl.dataset.cwelStep || 0)%2;cWelEl.dataset.cwelStep=String((step+1)%2);const festKey=cWelEl.dataset.claimedWelcome || selectedId || active[0]?.id || FESTIVALS[0].id;const canticle=getMusicboxGazeboCanticle(festKey);const stats=getFestivalStats(save);const rObj=getSeasonalPilgrimRank(Number(stats.completed || 0),FESTIVALS.length);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || canticle):(canticle || primary);if(line)announce(line);return;}
-    const lOutEl=event.target.closest('[data-locked-outfit]');if(lOutEl){const step=Number(lOutEl.dataset.loutfitStep || 0)%2;lOutEl.dataset.loutfitStep=String((step+1)%2);const rawKey=lOutEl.dataset.lockedOutfit;const festKey=(rawKey && rawKey!=='auto' && rawKey!=='starlight')?rawKey:(selectedId || active[0]?.id || FESTIVALS[0].id);const canticle=getMusicboxGazeboCanticle(festKey);const outfitCount=FESTIVALS.filter(f=>isFestivalOutfitUnlocked(save,f.id)).length;const rObj=getWardrobeTailorRank(outfitCount,10);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || canticle):(canticle || primary);if(line)announce(line);return;}
+    const fittingCard = event.target.closest('[data-locked-outfit]');
+    if (fittingCard || event.target.closest('[data-return-outfit]')) {
+      const key = fittingCard?.dataset.lockedOutfit || '';
+      if (key && key !== 'starlight' && !getFestival(key)) return;
+      fitting = key;
+      wardrobeYaw = .55;
+      renderWardrobe();
+      $('#hub-wardrobe').scrollTop = 0;
+      const target = $('#wardrobe-3d-canvas');
+      (target.hidden ? $('[data-wardrobe-outfit-title]') : target).focus({preventScroll:true});
+      return;
+    }
     const cMileEl=event.target.closest('[data-claimed-milestone]');if(cMileEl){const step=Number(cMileEl.dataset.cmileStep || 0)%2;cMileEl.dataset.cmileStep=String((step+1)%2);const festKey=cMileEl.dataset.claimedMilestone || selectedId || active[0]?.id || FESTIVALS[0].id;const ballad=getTideArchwayHemsongBallad(festKey);const stats=getFestivalStats(save);const rObj=getJubileeDawnVoyagerRank({festivalCompleted:Number(stats.completed || 0)});const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || ballad):(ballad || primary);if(line)announce(line);return;}
     const pMileEl=event.target.closest('[data-pending-milestone]');if(pMileEl){const step=Number(pMileEl.dataset.pmileStep || 0)%2;pMileEl.dataset.pmileStep=String((step+1)%2);const festKey=pMileEl.dataset.pendingMilestone || selectedId || active[0]?.id || FESTIVALS[0].id;const ballad=getTideArchwayHemsongBallad(festKey);const stats=getFestivalStats(save);const rObj=getSeasonalPilgrimRank(Number(stats.completed || 0),FESTIVALS.length);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || ballad):(ballad || primary);if(line)announce(line);return;}
     const pSupEl=event.target.closest('[data-pending-supply]');if(pSupEl){const step=Number(pSupEl.dataset.psupStep || 0)%2;pSupEl.dataset.psupStep=String((step+1)%2);const festKey=selectedId || active[0]?.id || FESTIVALS[0].id;const ballad=getTideArchwayHemsongBallad(festKey);const stats=getFestivalStats(save);const rObj=getFestivalRelicRank((stats.items || []).length,10);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || ballad):(ballad || primary);if(line)announce(line);return;}
     const uUseEl=event.target.closest('[data-unusable-reward]');if(uUseEl){const step=Number(uUseEl.dataset.uunuseStep || 0)%2;uUseEl.dataset.uunuseStep=String((step+1)%2);const festKey=selectedId || active[0]?.id || FESTIVALS[0].id;const ode=getPosthousePagodaSwivelOde(festKey);const stats=getFestivalStats(save);const rObj=getFestivalRelicRank((stats.items || []).length,10);const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || ode):(ode || primary);if(line)announce(line);return;}
     const uBuyEl=event.target.closest('[data-unaffordable-reward]');if(uBuyEl){const step=Number(uBuyEl.dataset.uunbuyStep || 0)%2;uBuyEl.dataset.uunbuyStep=String((step+1)%2);const festKey=selectedId || active[0]?.id || FESTIVALS[0].id;const ode=getPosthousePagodaSwivelOde(festKey);const stats=getFestivalStats(save);const rObj=getJubileeDawnVoyagerRank({festivalCompleted:Number(stats.completed || 0)});const primary=rObj?.motto?('✦ '+rObj.rank+' · '+rObj.motto):'';const line=step===1?(primary || ode):(ode || primary);if(line)announce(line);return;}
-    const tab=event.target.closest('[data-hub-tab]');if(tab){selectedTab=tab.dataset.hubTab;$('#hub-status').textContent='';render();return;}
+    const tab=event.target.closest('[data-hub-tab]');if(tab){
+      fitting='';
+      selectedTab=tab.dataset.hubTab;
+      $('#hub-status').textContent='';
+      render();
+      $('.hub-view:not([hidden])').scrollTop=0;
+      return;
+    }
     if(event.target.closest('.hub-close')){dialog.close();return;}
-    const select=event.target.closest('[data-festival-select]');if(select){selectedId=select.dataset.festivalSelect;renderStories();dialog.scrollTop=0;return;}
+    const select=event.target.closest('[data-festival-select]');if(select){selectedId=select.dataset.festivalSelect;renderStories();$('#hub-stories').scrollTop=0;$('#hub-stories [data-festival-enter]')?.focus({preventScroll:true});return;}
     const enter=event.target.closest('[data-festival-enter]');if(enter){onLaunch?.(enter.dataset.festivalEnter);return;}
     const welcome=event.target.closest('[data-festival-welcome]');if(welcome){claim(tracker.claimWelcome(welcome.dataset.festivalWelcome,new Date()));return;}
     if(event.target.closest('[data-reward-supply]')){claim(tracker.claimSupply());return;}
     const base=event.target.closest('[data-reward-base]');if(base){claim(tracker.claimBase(base.dataset.rewardBase));return;}
     const tier=event.target.closest('[data-reward-event]');if(tier){claim(typeof tracker.claimFestivalKey==='function'?tracker.claimFestivalKey(tier.dataset.eventKey,tier.dataset.rewardEvent):tracker.claimFestival(tier.dataset.festivalId,tier.dataset.rewardEvent,new Date()));return;}
-    const costume=event.target.closest('[data-outfit]');if(costume){if(equipFestivalOutfit(save,costume.dataset.outfit)){commitFestival();onOutfit?.(outfit());renderWardrobe();publishSummary(true);}return;}
+    const costume=event.target.closest('[data-outfit]');if(costume){if(equipFestivalOutfit(save,costume.dataset.outfit)){fitting='';commitFestival();onOutfit?.(outfit());renderWardrobe();publishSummary(true);}return;}
     const buy=event.target.closest('[data-buy-reward]');if(buy){const result=tracker.purchase(buy.dataset.buyReward);renderRewards();publishSummary(true);announce(result.ok?'已兑换 '+itemName(buy.dataset.buyReward):result.reason);return;}
     const use=event.target.closest('[data-use-reward]');if(use){
       const id=use.dataset.useReward;
@@ -552,8 +595,11 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
       if(getFestival(festivalId))selectedId=festivalId;
       else if(tab==='stories')selectedId=active[0]?.id || selectedId;
       wardrobeYaw = 0.55;
+      fitting = '';
       render();$('#hub-status').textContent='';dialog.scrollTop=0;
       if(onOpen)onOpen('#festival-hub');else dialog.showModal();
+      $('.hub-view:not([hidden])').scrollTop=0;
+      if (selectedTab === 'wardrobe') startWardrobePreview();
     },
     tick({sessionId,time,playing,usable:canUse=false}) {
       usable=canUse;
@@ -584,6 +630,6 @@ export function createFestivalHub({ gameId='dream', onOpen, onClose, onLaunch, o
     summary:()=>{publishSummary(true);},
     flush:()=>tracker.flush(),
     close:()=>dialog.close(),
-    destroy(){stopWardrobePreview();clearInterval(clockTimer);clearTimeout(statusTimer);tracker.flush();tracker.destroy?.();dialog.remove();document.removeEventListener('pointerdown',activity);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('keydown',activity);document.removeEventListener('keyup',up);window.removeEventListener('blur',blur);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',visibility);},
+    destroy(){motionMedia?.removeEventListener?.('change', syncWardrobeMotion);stopWardrobePreview();clearInterval(clockTimer);clearTimeout(statusTimer);tracker.flush();tracker.destroy?.();dialog.remove();document.removeEventListener('pointerdown',activity);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('keydown',activity);document.removeEventListener('keyup',up);window.removeEventListener('blur',blur);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',visibility);},
   };
 }

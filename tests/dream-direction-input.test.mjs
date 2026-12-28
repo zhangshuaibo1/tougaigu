@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDirectionInput } from '../dist/dream-direction-input.js';
+import { createDirectionInput, padDirections } from '../dist/dream-direction-input.js';
 import { DreamGame } from '../dist/dream-engine.js';
 
 const noop = () => {};
@@ -125,4 +125,43 @@ test('chapter replacement cancels old steps and a late pointer release cannot af
   h.pad.pressPointer(2, 'left'); stale(); h.pad.releasePointer(1); h.time.advance(500);
   assert.deepEqual(h.game.input, { x: -1, y: 0 });
   h.pad.releasePointer(2); assert.deepEqual(h.game.input, { x: 0, y: 0 }); h.close();
+});
+
+test('one thumb can slide to a diagonal or rest in the middle without stealing another touch', () => {
+  const h = harness();
+  const pad = {left:8, top:10, width:134, height:134};
+  assert.deepEqual(padDirections(pad, 110, 40), ['right','up']);
+  assert.deepEqual(padDirections(pad, 75, 77), []);
+  assert.deepEqual(padDirections(pad, NaN, 77), []);
+  assert.ok(h.pad.pressPointer(1, 'right'));
+  assert.ok(h.pad.movePointer(1, padDirections(pad,110,40)));
+  assert.deepEqual(h.game.input,{x:1,y:-1});
+  for (let n=0;n<12;n++) h.pad.movePointer(1,['right','up']);
+  assert.equal(h.jumps, 1);
+  h.pad.pressPointer(2,'left');
+  assert.deepEqual(h.game.input,{x:0,y:-1});
+  h.pad.movePointer(1, []);
+  assert.deepEqual(h.game.input,{x:-1,y:0});
+  h.pad.releasePointer(2);
+  h.pad.releasePointer(1);
+  assert.equal(h.pad.movePointer(1,['up']),false);
+  assert.deepEqual(h.game.input,{x:0,y:0});
+  h.close();
+});
+
+test('short landscape controls accept a diagonal swipe and discard a gesture crossing pause', () => {
+  const h = harness(), row={left:8,top:80,width:192,height:44};
+  for(const [slot,dir] of ['left','up','down','right'].entries()) {
+    assert.deepEqual(padDirections(row,32+slot*48,102),[dir]);
+  }
+  assert.equal(h.game.toggleSoul(),true);
+  const axes=padDirections(row,172,60,'right');
+  assert.deepEqual(axes,['right','up']);
+  h.pad.pressPointer(5,'right');h.pad.movePointer(5,axes);h.tick(14);
+  assert.ok(h.game.soul.x>h.game.body.x+20 && h.game.soul.y<h.game.body.y-70);
+  assert.equal(h.jumps,0);
+  h.game.pause('manual');h.game.resume();
+  assert.equal(h.pad.movePointer(5,axes),false);
+  assert.deepEqual(h.game.input,{x:0,y:0});
+  h.close();
 });

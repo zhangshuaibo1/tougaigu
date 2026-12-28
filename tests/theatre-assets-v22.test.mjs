@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import {
   THEATRE_PAINT_URL, THEATRE_FALLBACK_URL, createTheatrePaintedAssets
 } from '../dist/dream-theatre-painted.js';
@@ -11,6 +12,13 @@ const greenhouse=Object.freeze({mode:'story',chapterIndex:1});
 const festival=Object.freeze({mode:'festival',chapterIndex:2});
 const painting=Object.freeze({complete:true,naturalWidth:3072,naturalHeight:1024});
 const svg=Object.freeze({complete:true,naturalWidth:2400,naturalHeight:750});
+test('剧场备用画布声明实际尺寸，浏览器不会回落到默认的 300 像素宽度', async()=>{
+  const source=await readFile(new URL(THEATRE_FALLBACK_URL),'utf8');
+  const root=source.match(/<svg\b[^>]*>/)[0];
+  assert.match(root,/\bwidth="2400"/);
+  assert.match(root,/\bheight="750"/);
+  assert.match(root,/\bviewBox="0 0 2400 750"/);
+});
 function deferred(){
   let resolve,reject;
   const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});

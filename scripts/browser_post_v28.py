@@ -633,6 +633,30 @@ async def play_route(page,output,label,driver,touch=False,paint='ready',full_sto
  # Keep the already verified real input evidence even if a later route fails.
  Path(output,label+'-post-route.json').write_text(json.dumps(route,ensure_ascii=False,indent=2))
  return route
+async def export_completed_journey(page, output, saved):
+ """在本地同一游客会话中通过设置导出通关记录，供跨版本、跨域导入回归使用。"""
+ if urlparse(page.url).hostname not in ('127.0.0.1','localhost'):
+  return None
+ tab=await page.context.new_page()
+ try:
+  await tab.goto(page.url,wait_until='load')
+  await tab.locator('[data-shell-action="settings"]').click()
+  async with tab.expect_download() as event:
+   await tab.locator('#dream-export').click()
+  download=await event.value
+  data=json.loads((await download.path()).read_text(encoding='utf-8'))
+  assert data['type']=='tougaigu-journey' and data['version']==2
+  assert data['story']['chapters']==saved['chapters']
+  assert data['story']['discoveredEndings']==saved['discoveredEndings']
+  assert len(saved['chapters'])==6 and all(c['completed'] for c in saved['chapters'])
+  assert all(key in data for key in ('capbook','capactivities','lostcases','festivals','rewards'))
+  # 文件只放在此次临时验收目录中，工作流不上传游客存档。
+  await download.save_as(Path(output,'completed-journey.json'))
+  return {'chapters':6,'version':data['version'],'endings':len(saved['discoveredEndings'])}
+ finally:
+  await tab.close()
+  await page.bring_to_front()
+
 async def exercise_post(page,output,label,driver):
  print(label,'verify sixth chapter post office earned from fifth',flush=True)
  start=await page.evaluate('window.__qaRead()')
@@ -660,9 +684,10 @@ async def exercise_post(page,output,label,driver):
  await page.screenshot(path=str(Path(output)/(label+'-post-ending.png')),full_page=True)
  after=await page.evaluate("JSON.parse(localStorage.getItem('tougaigu.dream.v1'))")
  assert len(after['discoveredEndings'])>=1
+ exported=await export_completed_journey(page,output,after)
  return {'normalFifthUnlock':True,'painted':image,'phoneEntries':touch,
          'primaryFailure':failure,'route':route,'outro':outro['portraits'],'ending':ending,
-         'exactlyOneChapterSettlement':True,'rewardGrantsUnchanged':True,
+         'exactlyOneChapterSettlement':True,'rewardGrantsUnchanged':True,'exported':exported,
          'expectedRequestFailures':failure['expectedRequestFailures']}
 
 async def reenter_completed_post(page,driver,touch=False,paint='ready'):

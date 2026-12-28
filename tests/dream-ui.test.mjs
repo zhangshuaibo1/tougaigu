@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { getStageObjective, getStageActions, formatControlHint } from '../dist/dream-ui.js';
 import { getCapBookMiniature } from '../dist/cap-book.js';
 import { getCapScene } from '../dist/dream-cap-story.js';
+import { DREAM_LEVELS } from '../dist/dream-levels.js';
 
 const first = changes => ({ mode: 'story', chapterIndex: 0, form: 'body', bodyX: 105, seals: 0, firstTicket: { phase: 'missing' }, ...changes });
 
@@ -64,6 +65,17 @@ test('pointer hints name actual buttons while keyboard hints preserve shortcuts'
   const lamp = getStageActions({ form: 'soul', target: { kind: 'lamp' } });
   assert.equal(formatControlHint('空格 / Q：与诗灯共鸣', 'buttons', lamp), '「解谜」：与诗灯共鸣');
   assert.match(formatControlHint('按 E 掀开头盖骨', 'buttons', getStageActions({ form: 'body' })), /点「掀开头盖骨」/);
+});
+
+test('触屏教程按目标动作显示正确按钮，切换形态前也不误导', () => {
+  const body = getStageActions({form:'body'});
+  for(const level of DREAM_LEVELS) {
+    const hint=formatControlHint(level.tutorial,'buttons',body);
+    assert.doesNotMatch(hint,/\b[EQ]\b|空格|「跳跃」/);
+  }
+  assert.match(formatControlHint(DREAM_LEVELS[0].tutorial,'buttons',body),/「掀开头盖骨」.*「解谜」/);
+  assert.match(formatControlHint(DREAM_LEVELS[4].tutorial,'buttons',body),/「定住危险」.*「回到身体」/);
+  assert.equal(getStageActions({form:'body',lostCase:{canOpen:true,opened:true}}).interact,'查看物证');
 });
 
 test('the greenhouse book needs the exact seed index and exact ticket evidence', () => {

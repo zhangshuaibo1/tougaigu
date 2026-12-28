@@ -20,7 +20,7 @@ const definitions = [
 function authorStage(definition) {
   const level = getDreamLevel(definition.base);
   Object.assign(level, {
-    id:'festival-'+definition.id, festivalId:definition.id, chapterIndex:0,
+    id:'festival-'+definition.id, festivalId:definition.id, chapterIndex:0, sceneryIndex:definition.base,
     title:definition.title, subtitle:definition.subtitle, tutorial:definition.hint,
     mechanic:definition.hint, theme:getFestivalTheme(definition.id),
     parTime:Math.max(180,level.parTime+80),

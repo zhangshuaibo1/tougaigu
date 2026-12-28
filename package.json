@@ -1,6 +1,6 @@
 {
   "name": "tougaigu",
-  "version": "382.1.0",
+  "version": "383.0.0",
   "private": true,
   "type": "module",
   "description": "快乐biubiubiu：3D 星际弹幕生存冒险与掀起你的头盖骨叙事解谜",
@@ -10,5 +10,8 @@
     "serve": "python3 -m http.server 8080 --directory dist",
     "version:assets": "node scripts/version-assets.mjs",
     "build:prod42": "node scripts/build-prod42.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

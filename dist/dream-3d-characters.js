@@ -80,7 +80,7 @@ export function draw3DCapDiorama(r, scene, openness = 1, time = 0, reduced = fal
   s.push().translate(0, -6.8, 0).rotateX(Math.PI * 0.5).rotateZ(reduced ? -0.3 : -t * 0.36).scale(20.8, 20.8, 1.4);
   r.draw('ringedDisc', accent, { alpha: 0.42 * alpha, emissive: 0.82, aniso: 0.92, doubleSided: true, depthWrite: false });
   s.pop();
-  s.push().translate(0, -7.2, 0).scale(21.2, 1.2, 21.2);
+  s.push().translate(0, -7.2, 0).rotateX(Math.PI * .5).scale(21.2, 21.2, 1.2);
   r.draw('torus', '#ebd094', { alpha: 0.84 * alpha, roughness: 0.22, emissive: 0.32 });
   s.pop();
   for (let fl = 0; fl < 4; fl++) {
@@ -230,7 +230,7 @@ export function draw3DCapDiorama(r, scene, openness = 1, time = 0, reduced = fal
     s.push().translate(0, -3.4, 0).scale(9.8, 11.8, 9.8);
     r.draw('taperCyl', potCol, { alpha, roughness: 0.52 });
     s.pop();
-    s.push().translate(0, 0.6, 0).scale(10.4, 1.2, 10.4);
+    s.push().translate(0, 0.6, 0).rotateX(Math.PI * .5).scale(10.4, 10.4, 1.2);
     r.draw('torus', '#f0cf92', { alpha, roughness: 0.26, emissive: gh.pot === 'ticket' ? 0.3 : 0.08 });
     s.pop();
     s.push().translate(0, 2.8, 0).scale(11.2, 2.8, 11.2);
@@ -302,7 +302,7 @@ export function draw3DCapDiorama(r, scene, openness = 1, time = 0, reduced = fal
     s.push().translate(0, -6.2, 0).rotateX(Math.PI * 0.5).scale(18, 12, 1.4);
     r.draw('ringedDisc', '#a8d4ff', { alpha: alpha * 0.66, emissive: 0.78, aniso: 0.88, depthWrite: false });
     s.pop();
-    s.push().translate(0, -4.5, 0).rotateX(Math.PI / 2).scale(16, 14, 15);
+    s.push().translate(0, -4.5, 0).scale(16, 15, 14);
     r.draw('arch', '#2c4a9e', { alpha, roughness: 0.42, rim: 0.52 });
     s.pop();
     s.push().translate(0, 11.4, 2.2).scale(2.4, 2.4, 2.4);
@@ -321,7 +321,7 @@ export function draw3DCapDiorama(r, scene, openness = 1, time = 0, reduced = fal
     s.pop();
     // Miniature brass moon-mirror reflecting light on stage apron
     s.push().translate(-7.8, -2.6, 4.6).rotateY(0.38).rotateZ(-0.22);
-    s.push().rotateX(Math.PI / 2).scale(3.6, 0.9, 3.6);
+    s.push().scale(3.6, 3.6, 0.9);
     r.draw('torus', '#e2be7e', { alpha, roughness: 0.18 });
     s.pop();
     s.push().scale(2.9, 2.9, 0.7);
@@ -552,7 +552,7 @@ export function draw3DCapDiorama(r, scene, openness = 1, time = 0, reduced = fal
     r.draw('twistedRibbon', '#e86878', { alpha: alpha * 0.9, emissive: 0.32, roughness: 0.32 });
     s.pop();
   } else if (motif === 'firework') {
-    s.push().translate(0, -2.5, 0).rotateX(Math.PI / 2).scale(11, 2.8, 11);
+    s.push().translate(0, -2.5, 0).scale(11, 11, 2.8);
     r.draw('torus', '#dec07c', { alpha, roughness: 0.24 });
     s.pop();
     s.push().translate(0, 1.8, 0).scale(2.6, 2.4, 2.6);
@@ -694,7 +694,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     r.draw('sphere', '#fffbf2', { alpha: clothMat.alpha, roughness: 0.30, emissive: 0.50, rim: 0.92, rimColor: '#ffffff' });
     s.pop();
     // Sunlit-gold crown piping & top button
-    s.push().translate(0, 2.2, 0.4).scale(16.5, 1.1, 16.1);
+    s.push().translate(0, 2.2, 0.4).rotateX(Math.PI * .5).scale(16.5, 16.1, 1.1);
     r.draw('torus', '#ffd84d', { alpha: clothMat.alpha, roughness: 0.18, emissive: 0.68 });
     s.pop();
     s.push().translate(0, 9.8, -0.8).scale(2.4, 1.4, 2.4);
@@ -704,7 +704,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.push().translate(0, -0.6, 12.6).rotateX(0.22).scale(13.6, 1.35, 7.6);
     r.draw('cylinder', '#1e2e62', { alpha: clothMat.alpha, roughness: 0.22, emissive: 0.22, rim: 0.75, rimColor: '#ffd84d' });
     s.pop();
-    s.push().translate(0, -0.5, 13.2).rotateX(0.22).scale(14.1, 0.75, 7.9);
+    s.push().translate(0, -0.5, 13.2).rotateX(0.22).rotateX(Math.PI * .5).scale(14.1, 7.9, 0.75);
     r.draw('torus', '#ffd84d', { alpha: clothMat.alpha, roughness: 0.18, emissive: 0.74 });
     s.pop();
     // Front Winged Brass Mail-Badge
@@ -730,7 +730,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.push().scale(20.5, 2.2, 20.5);
     r.draw('cylinder', '#1c3480', clothMat);
     s.pop();
-    s.push().translate(0, 2.5, 0).scale(12.2, 2.6, 12.2);
+    s.push().translate(0, 2.5, 0).rotateX(Math.PI * .5).scale(12.2, 12.2, 2.6);
     r.draw('torus', '#ffd86b', { ...clothMat, roughness: 0.24 });
     s.pop();
     s.push().translate(0.8, 10.2, -0.8).rotateZ(-0.14).scale(11.5, 18.5, 11.5);
@@ -755,7 +755,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.pop();
     s.pop();
   } else if (outfit === 'christmas') {
-    s.push().translate(0, 17.2, 0).scale(15.8, 4.0, 15.8);
+    s.push().translate(0, 17.2, 0).rotateX(Math.PI * .5).scale(15.8, 15.8, 4.0);
     r.draw('torus', '#f7f1e6', clothMat);
     s.pop();
     // Festive Holly Leaves & Ruby Berries on Santa Hat Brim
@@ -828,7 +828,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.push().scale(10.5, 16.5, 10.5);
     r.draw('cone', '#5e73a3', clothMat);
     s.pop();
-    s.push().translate(0, -6.5, 0).scale(11.0, 2.8, 11.0);
+    s.push().translate(0, -6.5, 0).rotateX(Math.PI * .5).scale(11.0, 11.0, 2.8);
     r.draw('torus', '#e5c07b', { ...clothMat, roughness: 0.25 });
     s.pop();
     s.push().translate(0, -5.2, 10.6).rotateZ(Math.PI * 0.5).scale(2.8, 2.8, 0.95);
@@ -850,7 +850,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.pop();
     s.pop();
   } else if (outfit === 'spring') {
-    s.push().translate(0, 16.5, 0.5).scale(16.2, 3.6, 15.8);
+    s.push().translate(0, 16.5, 0.5).rotateX(Math.PI * .5).scale(16.2, 15.8, 3.6);
     r.draw('torus', '#c44d5c', clothMat);
     s.pop();
     s.push().translate(0, 18.6, 14.6).rotateZ(Math.PI * 0.5).scale(3.0, 3.0, 1.0);
@@ -876,7 +876,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
       s.pop();
     }
   } else if (outfit === 'lantern') {
-    s.push().translate(0, 17.2, 0).scale(15.6, 3.4, 15.4);
+    s.push().translate(0, 17.2, 0).rotateX(Math.PI * .5).scale(15.6, 15.4, 3.4);
     r.draw('torus', '#d9486a', clothMat);
     s.pop();
     s.push().translate(0, 19.6, 12.3).rotateZ(Math.PI * 0.5).scale(2.8, 2.8, 0.95);
@@ -937,7 +937,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.push().translate(0, 6.2, 0).scale(2.8, 2.4, 2.8);
     r.draw('bellDome', '#f6d588', { alpha: clothMat.alpha, roughness: 0.18, emissive: 0.58 });
     s.pop();
-    s.push().translate(0, -5.2, 0).scale(23.8, 1.8, 23.8);
+    s.push().translate(0, -5.2, 0).rotateX(Math.PI * .5).scale(23.8, 23.8, 1.8);
     r.draw('torus', '#fff0be', clothMat);
     s.pop();
     for (const dSide of [-1, 1]) {
@@ -950,7 +950,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     s.pop();
     s.pop();
   } else if (outfit === 'qixi') {
-    s.push().translate(0, 17.5, 1.2).rotateX(-0.15).scale(15.4, 2.6, 15.0);
+    s.push().translate(0, 17.5, 1.2).rotateX(-0.15).rotateX(Math.PI * .5).scale(15.4, 15.0, 2.6);
     r.draw('torus', '#c7b5e6', { ...clothMat, roughness: 0.28 });
     s.pop();
     s.push().translate(-5.8, 21.2, 11.6).rotateZ(0.38).scale(3.6, 3.6, 1.2);
@@ -963,7 +963,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     r.draw('twistedRibbon', '#a8e4ff', { alpha: clothMat.alpha * 0.82, emissive: 0.65, depthWrite: false });
     s.pop();
   } else if (outfit === 'midautumn') {
-    s.push().translate(0, 16.8, 0.5).scale(15.6, 3.0, 15.2);
+    s.push().translate(0, 16.8, 0.5).rotateX(Math.PI * .5).scale(15.6, 15.2, 3.0);
     r.draw('torus', '#6b84c8', clothMat);
     s.pop();
     s.push().translate(0, 18.8, 14.2).rotateZ(0.35).scale(3.4, 3.4, 1.1);
@@ -991,7 +991,7 @@ function draw3DAshiHat(r, outfit, clothMat, time, reduced) {
     }
   } else if (outfit === 'starlight') {
     s.push().translate(0, 18.0, 0.8).rotateX(-0.12);
-    s.push().scale(14.8, 2.8, 14.5);
+    s.push().rotateX(Math.PI * .5).scale(14.8, 14.5, 2.8);
     r.draw('torus', '#e8ca82', { alpha: clothMat.alpha, roughness: 0.18, rim: 0.55 });
     s.pop();
     s.push().translate(0, 6.2, 0).rotateX(Math.PI * 0.5).rotateZ(t * 0.9).scale(12.5, 12.5, 1.4);
@@ -1047,9 +1047,10 @@ export function draw3DAshi(r, {
   const s = r.stack;
   const t = reducedMotion ? 0 : finite(time);
   const Everyday = !outfit || outfit === 'everyday' || outfit === 'auto' || dress?.coat === '#3d6f9d' || dress?.coat === '#ff9438' || dress?.coat === '#fffbf2';
-  const skinMat = { alpha: opacity, roughness: 0.53, subsurface: 0.48, emissive: 0.13, rim: 0.27, rimColor: '#ffe3c7' };
-  const clothMat = { alpha: opacity, roughness: 0.66, subsurface: 0.22, emissive: 0.12, rim: 0.23, rimColor: '#a2c2e3' };
-  const hairMat = { alpha: opacity, roughness: 0.58, subsurface: 0.16, emissive: 0.09, rim: 0.28, aniso: 0.48, rimColor: '#daa283' };
+  // 保护期只淡化颜色。实体表面仍要写入深度，否则后画的头发和背包会穿过脸和衣服。
+  const skinMat = { alpha: opacity, depthWrite: true, roughness: 0.53, subsurface: 0.48, emissive: 0.13, rim: 0.27, rimColor: '#ffe3c7' };
+  const clothMat = { alpha: opacity, depthWrite: true, roughness: 0.66, subsurface: 0.22, emissive: 0.12, rim: 0.23, rimColor: '#a2c2e3' };
+  const hairMat = { alpha: opacity, depthWrite: true, roughness: 0.58, subsurface: 0.16, emissive: 0.09, rim: 0.28, aniso: 0.48, rimColor: '#daa283' };
 
   const scaleY = clamp(finite(presentation.scaleY, 1), 0.72, 1.22);
   const hop = finite(presentation.hop, 0);
@@ -1156,11 +1157,13 @@ export function draw3DAshi(r, {
   for (let i = 0; i < 2; i++) {
     const leg = motion.legs?.[i];
     const side = i === 0 ? -4.6 : 4.6;
-    const strideZ = leg ? clamp(finite(leg.foot.x) - (i === 0 ? -7 : 7), -16, 16) * 0.94 : 0;
-    const liftY = leg ? clamp(-finite(leg.foot.y) + hop, -3, 16) : 0;
+    // 步态数据已扣除躯干起伏。脚掌反向补偿，着地脚不跟着上身再抬一次。
+    const travel = leg ? clamp(finite(leg.foot.x) - (i === 0 ? -7 : 7), -16, 16) : 0;
+    const strideZ = travel / Math.max(.82, Math.abs(Math.sin(yaw)));
+    const liftY = leg ? clamp(-finite(leg.foot.y), -4, 16) : -hop;
     const kneeForwardZ = strideZ * 0.54 + 4.3 + landing * 3.6 + rise * 2.8;
     const hipPos = [side, 22.5, 0];
-    const anklePos = [side * 1.04, 4.6 + liftY, strideZ];
+    const anklePos = [side * 1.04, 4.35 + liftY, strideZ];
     const kneePos = [side * 1.02, (hipPos[1] + anklePos[1]) * 0.52 - landing * 1.5, kneeForwardZ];
 
     const stockingColor = i === 0 ? '#f6f4ff' : '#fffdf9';
@@ -1170,10 +1173,10 @@ export function draw3DAshi(r, {
     s.pop();
     draw3DSegment(r, kneePos, anklePos, 3.3, stockingColor, clothMat, 'limb');
 
-    const pushOff = (!reducedMotion && strideZ < -3.5 && speed > 0.1) ? (-strideZ - 3.5) * 0.028 : 0;
+    const pushOff = (!reducedMotion && !leg?.planted && strideZ < -3.5 && speed > 0.1) ? (-strideZ - 3.5) * 0.028 : 0;
     const idleToeTap = (!reducedMotion && isIdle && i === 0) ? Math.max(0, Math.sin(t * 2.35) - 0.55) * 0.24 : 0;
     const footPitch = reducedMotion ? 0 : (leg ? finite(leg.foot.angle) * 0.85 : 0) + pushOff - idleToeTap;
-    s.push().translate(anklePos[0], anklePos[1] - 1.8, anklePos[2] + 2.2).rotateX(footPitch);
+    s.push().translate(anklePos[0], anklePos[1] - 1.8 + Math.abs(Math.sin(footPitch)) * 6.7, anklePos[2] + 2.2).rotateX(footPitch);
     // Vivid Crimson-Scarlet Boot Body
     s.push().translate(0, 1.0, 0.5).scale(7.2, 5.6, 12.6);
     r.draw('softBox', i === 0 ? '#e8264c' : '#ff3358', { alpha: opacity, roughness: 0.30, emissive: 0.44, rim: 0.88, rimColor: '#fff8e6' });
@@ -1183,7 +1186,7 @@ export function draw3DAshi(r, {
     r.draw('cylinder', '#ffd84d', { alpha: opacity, roughness: 0.22, emissive: 0.62 });
     s.pop();
     // Crisp Snow-Ivory Toe Cap & Sole
-    s.push().translate(0, -0.3, 5.2).scale(6.5, 2.9, 3.8);
+    s.push().translate(0, -0.3, 5.2).scale(5.2, 2.25, 3.5);
     r.draw('sphere', '#fffaf0', { alpha: opacity, roughness: 0.28, emissive: 0.46 });
     s.pop();
     s.push().translate(0, -1.5, 0.5).scale(7.5, 2.1, 13.4);
@@ -1240,10 +1243,10 @@ export function draw3DAshi(r, {
   s.pop();
 
   // Crimson-Scarlet Hem Trim & Sunlit-Gold Waist Belt + Center Star Buckle
-  s.push().translate(0, -10.6, 0.2).scale(14.8 + hemFlare * 0.28, 2.2, 12.2);
+  s.push().translate(0, -10.6, 0.2).rotateX(Math.PI * .5).scale(14.8 + hemFlare * 0.28, 12.2, 2.2);
   r.draw('torus', scarfColor, { alpha: opacity, roughness: 0.28, emissive: 0.48 });
   s.pop();
-  s.push().translate(0, -2.2, 0.5).scale(12.2, 2.4, 10.2);
+  s.push().translate(0, -2.2, 0.5).rotateX(Math.PI * .5).scale(12.2, 10.2, 2.4);
   r.draw('torus', '#ffd84d', { alpha: opacity, roughness: 0.20, emissive: 0.68 });
   s.pop();
   s.push().translate(0, -2.2, 10.6).scale(2.35);
@@ -1261,7 +1264,7 @@ export function draw3DAshi(r, {
   }
 
   // Iconic Vivid Crimson-Scarlet Sailor Postman Collar & Fluttering Twin Scarf Tails (ALL outfits incl. Everyday!)
-  s.push().translate(0, 9.8, 0.9).scale(11.6, 4.4, 10.6);
+  s.push().translate(0, 9.8, 0.9).rotateX(Math.PI * .5).scale(11.6, 10.6, 4.4);
   r.draw('torus', scarfColor, { alpha: opacity, roughness: 0.28, emissive: 0.50, rim: 0.88, rimColor: '#ffffff' });
   s.pop();
   const broochKey = (!Everyday && outfit) ? outfit : (stageKey ?? capScene?.id ?? 'story-0');
@@ -1410,7 +1413,7 @@ export function draw3DAshi(r, {
     s.pop();
     draw3DSegment(r, elbow, wrist, 3.15, jacket, clothMat, 'limb');
     const cuffY = wrist[1] + (wavingThisArm ? -1.0 : 1.2);
-    s.push().translate(wrist[0], cuffY, wrist[2]).scale(3.45, 1.5, 3.45);
+    s.push().translate(wrist[0], cuffY, wrist[2]).rotateX(Math.PI * .5).scale(3.45, 3.45, 1.5);
     r.draw('torus', cuffColor, { alpha: opacity, roughness: 0.28, emissive: 0.48 });
     s.pop();
     if (idx === 1) {
@@ -1657,6 +1660,94 @@ export function draw3DAshi(r, {
   s.pop(); // world root
 }
 
+// 章节和节日分别配一对上夹与一对发尾扣。普通衣橱、晨星装使用经典发夹。
+function drawHairPin(r, hairStageKey, hSide, alpha, t, reducedMotion, lower) {
+  switch (hairStageKey) {
+    case 'story-0':
+      if (lower && hSide < 0) return draw3DShiguangBackHairMidPyrheliometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairLowerMicrodensitometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairUpperNephoscopeClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexSelenographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'story-1':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownAstromicrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairZenithBarographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairSpireAnemographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairTipHygrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'story-2':
+      if (lower && hSide < 0) return draw3DShiguangBackHairSummitThermographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestPluviographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairApexActinographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairCrownSolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'story-3':
+      if (lower && hSide < 0) return draw3DShiguangBackHairApexAlbedometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestPyranometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownCeilometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexTransmissometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'story-4':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownLuxmeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairApexOzonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrestAerosolmeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairCrownPsychrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'story-5':
+      if (lower && hSide < 0) return draw3DShiguangBackHairApexEvaporimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestBarocyclonometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownElectrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexKeraunographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'halloween':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownMeteorospectrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestAuroragraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownMagnetometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexIonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'thanksgiving':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownCoronameterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestSpectropolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownRefractometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexPyrheliographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'christmas':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownInterferographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestBolidegraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownZodiacographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexTellurographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'newyear':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownSelenopolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestHeliopolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownCosmographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexEchellegraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'spring':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownAstropolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestZeemanographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownChronomicrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexHeliometrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'lantern':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownDopplerographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestEtalonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownChromospherographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexAberratographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'valentine':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownNutatographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestLibratographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownPrecessiographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexOccultographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'dragonboat':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownGranulographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestFaculographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownAsteroseismographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexAstroluminographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'qixi':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownSpiculographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestHeliotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownAstrotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexCoronascopographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    case 'midautumn':
+      if (lower && hSide < 0) return draw3DShiguangBackHairCrownPhotopolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (lower) return draw3DShiguangBackHairCrestPlageographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      if (hSide < 0) return draw3DShiguangBackHairCrownSelenotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+      return draw3DShiguangBackHairApexAstrogoniometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
+    default:
+      return draw3DShiguangBackHairRootClinometerBarrette(r, hairStageKey, hSide, alpha, t, reducedMotion);
+  }
+}
+
 /** 绘制 3D 立体伙伴拾光（悬浮轻盈摆动、星眸注视与陪伴互动姿态）。 */
 export function draw3DShiguang(r, {
   soul,
@@ -1670,6 +1761,7 @@ export function draw3DShiguang(r, {
   stageKey = null,
 }) {
   if (!soul || !Number.isFinite(soul.x) || !Number.isFinite(soul.y)) return;
+  const sceneKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? ('story-' + (game?.chapterIndex ?? 0));
   const size = clamp(finite(soul.scale, 1), 0, 4);
   const alpha = clamp(finite(soul.alpha, 1), 0, 1);
   if (size <= 0.01 || alpha <= 0.01) return;
@@ -1706,10 +1798,11 @@ export function draw3DShiguang(r, {
         : clamp(vy / 300, -1, 1) * 0.34 + speedNorm * 0.14 + 0.04);
   const bankZ = reducedMotion ? 0 : clamp(-vx / 380, -1, 1) * 0.08 * clamp(vy / 260, -1, 1);
 
-  const skinMat = { alpha, roughness: 0.52, subsurface: 0.52, emissive: 0.18, rim: 0.32, rimColor: '#ffe4cb' };
-  const coatMat = { alpha, roughness: 0.66, subsurface: 0.23, emissive: 0.16, rim: 0.38, rimColor: '#e7e8df' };
-  const hairMat = { alpha, roughness: 0.58, subsurface: 0.17, emissive: 0.10, rim: 0.35, aniso: 0.52, rimColor: '#cf9c85' };
-  const scarfMat = { alpha, roughness: 0.67, subsurface: 0.26, emissive: 0.15, rim: 0.31, rimColor: '#f0a393' };
+  // 出场和归位沿用同一遮挡规则。光晕与尾迹仍为透明图层。
+  const skinMat = { alpha, depthWrite: true, roughness: 0.52, subsurface: 0.52, emissive: 0.18, rim: 0.32, rimColor: '#ffe4cb' };
+  const coatMat = { alpha, depthWrite: true, roughness: 0.66, subsurface: 0.23, emissive: 0.16, rim: 0.38, rimColor: '#e7e8df' };
+  const hairMat = { alpha, depthWrite: true, roughness: 0.58, subsurface: 0.17, emissive: 0.10, rim: 0.35, aniso: 0.52, rimColor: '#cf9c85' };
+  const scarfMat = { alpha, depthWrite: true, roughness: 0.67, subsurface: 0.26, emissive: 0.15, rim: 0.31, rimColor: '#f0a393' };
 
   const worldZ = soul.layer === 'inside' ? 3 : 14;
   if (soul.layer === 'world' && typeof r.drawHalo === 'function') {
@@ -1769,7 +1862,7 @@ export function draw3DShiguang(r, {
     s.push().translate(0, 1.4, -8.1).scale(1.05, 0.85, 1.05);
     r.draw('bellDome', '#f6d588', { alpha: alpha * 0.88, roughness: 0.18, emissive: 0.64 });
     s.pop();
-    const dorsalStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const dorsalStageKey = sceneKey;
     s.push().translate(0, -0.4, -8.15);
     draw3DShiguangDorsalAstrolabePendant(r, dorsalStageKey, alpha, t, reducedMotion);
     s.pop();
@@ -1823,7 +1916,7 @@ export function draw3DShiguang(r, {
       r.draw('wing', '#fffaf0', { alpha: alpha * 0.88, emissive: 0.55 });
       s.pop();
     }
-    const resolvedStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const resolvedStageKey = sceneKey;
     draw3DShiguangChapterSeal(r, resolvedStageKey, alpha, t, reducedMotion);
     for (const sSide of [-1, 1]) {
       s.push().translate(sSide * 4.2, -1.6, 0.72);
@@ -1852,6 +1945,7 @@ export function draw3DShiguang(r, {
   const hairDark = '#3a2829';
   const hairMid = '#583b32';
   const hairWarm = '#7d5441';
+  const hairStageKey = sceneKey;
   const backPlumes = [
     { x: -8.6, col: hairMid, r: 4.5, spread: -3.4 },
     { x: -4.3, col: hairWarm, r: 5.2, spread: -1.6 },
@@ -1869,6 +1963,18 @@ export function draw3DShiguang(r, {
     draw3DSegment(r, root, upper, p.r, p.col, hairMat, 'thickLimb');
     draw3DSegment(r, upper, lower, p.r * 0.92, p.col, hairMat, 'thickLimb');
     draw3DSegment(r, lower, tip, p.r * 0.80, p.col, hairMat, 'hairLock');
+    // 发饰依附外侧发束的两个真实关节，随发束惯性移动，不能排成长线伸出头顶。
+    if (idx === 0 || idx === backPlumes.length - 1) {
+      const side = Math.sign(p.x);
+      s.push().translate(upper[0] + side * 2.4, upper[1], upper[2] - 1);
+      drawHairPin(r, hairStageKey, side, alpha, t, reducedMotion, false);
+      s.pop();
+      if (soul.layer === 'world') {
+        s.push().translate(lower[0] + side * 1.6, lower[1], lower[2] - 1).scale(.82);
+        drawHairPin(r, hairStageKey, side, alpha, t, reducedMotion, true);
+        s.pop();
+      }
+    }
     if (soul.layer === 'world' && (idx % 2 === 0)) {
       const motePulse = reducedMotion ? 0.82 : (0.65 + 0.35 * Math.sin(t * 4.4 + idx));
       s.push().translate(tip[0], tip[1] - 1.2, tip[2] - 1.4).scale(1.15 * motePulse);
@@ -1885,205 +1991,6 @@ export function draw3DShiguang(r, {
       }
     }
   }
-  const hairStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
-  for (const hSide of [-1, 1]) {
-    s.push().translate(hSide * 8.6, 12.6, -6.2);
-    draw3DShiguangBackHairRootClinometerBarrette(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 6.8, -1.8 + trailLift * 0.4, -11.4 - speedNorm * 4.2);
-    draw3DShiguangBackHairMidPyrheliometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 7.8, -11.6 + trailLift * 0.72, -14.8 - speedNorm * 7.4);
-    draw3DShiguangBackHairLowerMicrodensitometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 7.2, 5.4 + trailLift * 0.2, -8.8 - speedNorm * 2.1);
-    draw3DShiguangBackHairUpperNephoscopeClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 7.6, 8.9 + trailLift * 0.14, -7.6 - speedNorm * 1.4);
-    draw3DShiguangBackHairApexSelenographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 7.9, 10.6 + trailLift * 0.10, -6.9 - speedNorm * 1.0);
-    draw3DShiguangBackHairCrownAstromicrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 8.2, 12.1 + trailLift * 0.06, -6.2 - speedNorm * 0.8);
-    draw3DShiguangBackHairZenithBarographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 8.5, 13.4 + trailLift * 0.04, -5.6 - speedNorm * 0.6);
-    draw3DShiguangBackHairSpireAnemographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 8.8, 14.6 + trailLift * 0.02, -5.0 - speedNorm * 0.4);
-    draw3DShiguangBackHairTipHygrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 9.1, 15.8 + trailLift * 0.01, -4.4 - speedNorm * 0.2);
-    draw3DShiguangBackHairSummitThermographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 9.4, 17.0 + trailLift * 0.01, -3.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestPluviographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 9.7, 18.2 + trailLift * 0.01, -3.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexActinographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 10.0, 19.4 + trailLift * 0.01, -2.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownSolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 10.3, 20.6 + trailLift * 0.01, -2.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexAlbedometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 10.6, 21.8 + trailLift * 0.01, -1.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestPyranometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 10.9, 23.0 + trailLift * 0.01, -0.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownCeilometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 11.2, 24.2 + trailLift * 0.01, -0.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexTransmissometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 11.5, 25.4 + trailLift * 0.01, 0.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownLuxmeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 11.8, 26.6 + trailLift * 0.01, 1.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexOzonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 12.1, 27.8 + trailLift * 0.01, 1.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestAerosolmeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 12.4, 29.0 + trailLift * 0.01, 2.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownPsychrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 12.7, 30.2 + trailLift * 0.01, 2.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexEvaporimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 13.0, 31.4 + trailLift * 0.01, 3.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestBarocyclonometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 13.3, 32.6 + trailLift * 0.01, 4.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownElectrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 13.6, 33.8 + trailLift * 0.01, 4.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexKeraunographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 13.9, 35.0 + trailLift * 0.01, 5.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownMeteorospectrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 14.2, 36.2 + trailLift * 0.01, 5.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestAuroragraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 14.5, 37.4 + trailLift * 0.01, 6.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownMagnetometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 14.8, 38.6 + trailLift * 0.01, 7.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexIonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 15.1, 39.8 + trailLift * 0.01, 7.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownCoronameterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 15.4, 41.0 + trailLift * 0.01, 8.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestSpectropolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 15.7, 42.2 + trailLift * 0.01, 8.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownRefractometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 16.0, 43.4 + trailLift * 0.01, 9.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexPyrheliographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 16.3, 44.6 + trailLift * 0.01, 10.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownInterferographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 16.6, 45.8 + trailLift * 0.01, 10.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestBolidegraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 16.9, 47.0 + trailLift * 0.01, 11.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownZodiacographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 17.2, 48.2 + trailLift * 0.01, 11.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexTellurographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 17.5, 49.4 + trailLift * 0.01, 12.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownSelenopolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 17.8, 50.6 + trailLift * 0.01, 13.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestHeliopolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 18.1, 51.8 + trailLift * 0.01, 13.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownCosmographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 18.4, 53.0 + trailLift * 0.01, 14.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexEchellegraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 18.7, 54.2 + trailLift * 0.01, 14.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownAstropolarimeterClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 19.0, 55.4 + trailLift * 0.01, 15.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestZeemanographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 19.3, 56.6 + trailLift * 0.01, 16.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownChronomicrometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 19.6, 57.8 + trailLift * 0.01, 16.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexHeliometrographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 19.9, 59.0 + trailLift * 0.01, 17.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownDopplerographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 20.2, 60.2 + trailLift * 0.01, 17.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestEtalonographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 20.5, 61.4 + trailLift * 0.01, 18.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownChromospherographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 20.8, 62.6 + trailLift * 0.01, 19.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexAberratographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 21.1, 63.8 + trailLift * 0.01, 19.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownNutatographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 21.4, 65.0 + trailLift * 0.01, 20.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestLibratographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 21.7, 66.2 + trailLift * 0.01, 20.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownPrecessiographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 22.0, 67.4 + trailLift * 0.01, 21.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexOccultographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 22.3, 68.6 + trailLift * 0.01, 22.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownGranulographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 22.6, 69.8 + trailLift * 0.01, 22.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestFaculographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 22.9, 71.0 + trailLift * 0.01, 23.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownAsteroseismographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 23.2, 72.2 + trailLift * 0.01, 23.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexAstroluminographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 23.5, 73.4 + trailLift * 0.01, 24.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownSpiculographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 23.8, 74.6 + trailLift * 0.01, 25.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestHeliotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 24.1, 75.8 + trailLift * 0.01, 25.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownAstrotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 24.4, 77.0 + trailLift * 0.01, 26.2 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexCoronascopographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 24.7, 78.2 + trailLift * 0.01, 26.8 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownPhotopolarigraphClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 25.0, 79.4 + trailLift * 0.01, 27.4 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrestPlageographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 25.3, 80.6 + trailLift * 0.01, 28.0 - speedNorm * 0.1);
-    draw3DShiguangBackHairCrownSelenotachographClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-    s.push().translate(hSide * 25.6, 81.8 + trailLift * 0.01, 28.6 - speedNorm * 0.1);
-    draw3DShiguangBackHairApexAstrogoniometerClasp(r, hairStageKey, hSide, alpha, t, reducedMotion);
-    s.pop();
-  }
-
   // --- 2. 3D Human Legs, Warm Stockings & Strapped Mary-Jane Shoes with Gentle Mid-Air Flutter ---
   for (const side of [-1, 1]) {
     const legSwing = reducedMotion ? 0 : Math.sin(t * 3.5 + side * 1.1) * (1.85 + speedNorm * 1.2);
@@ -2093,7 +2000,7 @@ export function draw3DShiguang(r, {
     const ankle = [side * 5.0, -32.2 + trailLift * 0.5, -5.2 - speedNorm * 6.5 + legSwing];
     draw3DSegment(r, hip, knee, 2.68, '#e8dac6', coatMat, 'thickLimb');
     draw3DSegment(r, knee, ankle, 2.28, '#f0e4d4', coatMat, 'limb');
-    const kneeStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const kneeStageKey = sceneKey;
     s.push().translate(knee[0] + side * 1.35, knee[1] + 0.6, knee[2] + 1.85);
     draw3DShiguangKneeGarterTriquetrumClasp(r, kneeStageKey, side, alpha, t, reducedMotion);
     s.pop();
@@ -2128,7 +2035,7 @@ export function draw3DShiguang(r, {
     s.push().translate(side * 3.1, 1.85, 0.5).rotateZ(side * -0.32).scale(side * 1.95, 1.05, 0.85);
     r.draw('wing', '#ffe8a8', { alpha, roughness: 0.22, emissive: 0.46 });
     s.pop();
-    const ankleStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const ankleStageKey = sceneKey;
     s.push().translate(side * 2.75, 2.95, -0.4);
     draw3DShiguangAnkleWingedClaspCharm(r, ankleStageKey, side, alpha, t, reducedMotion);
     s.pop();
@@ -2154,13 +2061,13 @@ export function draw3DShiguang(r, {
   }
 
   // --- 3. 3D Beige Outer Coat + Delicate Cream Pleated Inner-Skirt Ruffle ---
-  s.push().translate(0, -15.4, 0.2).scale(10.8, 2.2, 9.0);
+  s.push().translate(0, -15.4, 0.2).rotateX(Math.PI * .5).scale(10.8, 9.0, 2.2);
   r.draw('torus', '#fcf3e3', coatMat);
   s.pop();
   s.push().translate(0, -16.6, 0.2).rotateX(Math.PI * 0.5).scale(11.1, 9.3, 1.3);
   r.draw('thinTorus', '#efd298', { alpha: alpha * 0.86, roughness: 0.28, emissive: 0.16 });
   s.pop();
-  const ruffleStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+  const ruffleStageKey = sceneKey;
   for (const rSide of [-1, 1]) {
     s.push().translate(rSide * 10.6, -15.8, 0.4);
     draw3DShiguangSkirtRuffleAnalemmaDrop(r, ruffleStageKey, rSide, alpha, t, reducedMotion);
@@ -2211,7 +2118,7 @@ export function draw3DShiguang(r, {
     s.pop();
   }
   s.pop();
-  const hemStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+  const hemStageKey = sceneKey;
   s.push().translate(5.8, -14.2, 6.0);
   draw3DShiguangCoatHemTasselCharm(r, hemStageKey, alpha, t, reducedMotion);
   s.pop();
@@ -2320,7 +2227,7 @@ export function draw3DShiguang(r, {
         : [side * (14.2 + (returning ? -3.2 : 1.2)), -8.4 - armSweep, (returning ? 4.2 : -2.6 - speedNorm * 3.5)];
     draw3DSegment(r, sh, el, 2.95, '#fffef8', coatMat, 'thickLimb');
     draw3DSegment(r, el, wr, 2.65, '#fff8e6', coatMat, 'limb');
-    const elbowStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const elbowStageKey = sceneKey;
     s.push().translate(el[0] + side * 1.35, el[1] + 0.5, el[2] + 0.65);
     draw3DShiguangElbowSleeveNocturnalRosette(r, elbowStageKey, side, alpha, t, reducedMotion);
     s.pop();
@@ -2334,7 +2241,7 @@ export function draw3DShiguang(r, {
     draw3DShiguangUpperArmSleeveMagnetographBadge(r, elbowStageKey, side, alpha, t, reducedMotion);
     s.pop();
     s.push().translate(wr[0], wr[1], wr[2]);
-    s.push().translate(0, 0.8, 0).scale(2.8, 1.1, 2.8);
+    s.push().translate(0, 0.8, 0).rotateX(Math.PI * .5).scale(2.8, 2.8, 1.1);
     r.draw('torus', '#ffd84d', { alpha, roughness: 0.20, emissive: 0.68 });
     s.pop();
     s.push().translate(side * 1.85, 1.55, 1.45);
@@ -2344,12 +2251,12 @@ export function draw3DShiguang(r, {
     draw3DShiguangInnerWristPhotochronographBuckle(r, elbowStageKey, side, alpha, t, reducedMotion);
     s.pop();
     if (side === 1) {
-      const wristStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+      const wristStageKey = sceneKey;
       s.push().translate(2.55, 0.75, 0.65);
       draw3DShiguangWristRibbonChime(r, wristStageKey, side, alpha, t, reducedMotion);
       s.pop();
     } else {
-      const wristStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+      const wristStageKey = sceneKey;
       s.push().translate(-2.55, 0.75, 0.65);
       draw3DShiguangLeftWristAzimuthCuff(r, wristStageKey, alpha, t, reducedMotion);
       s.pop();
@@ -2406,7 +2313,7 @@ export function draw3DShiguang(r, {
   // --- 5. Iconic 3D Red Scarf with Cute Fluffy Bow Knot & Knitted Cream Fringe Tassels ---
   const scarfRed = '#dc575e';
   const scarfDeep = '#a83c48';
-  s.push().translate(0, 6.2, 1.2).rotateX(0.14).scale(9.2, 4.5, 8.8);
+  s.push().translate(0, 6.2, 1.2).rotateX(0.14).rotateX(Math.PI * .5).scale(9.2, 8.8, 4.5);
   r.draw('torus', scarfRed, scarfMat);
   s.pop();
   s.push().translate(-2.4, 4.8, 7.8).scale(3.75, 3.15, 3.05);
@@ -2427,7 +2334,7 @@ export function draw3DShiguang(r, {
   s.push().translate(-1.9, 5.1, 10.95).rotateZ(reducedMotion ? 0.2 : t * 2.2).scale(0.95);
   r.draw('star3d', '#fff4c8', { alpha, emissive: 0.88 });
   s.pop();
-  const scarfStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+  const scarfStageKey = sceneKey;
   s.push().translate(-2.1, 6.2, 10.75);
   draw3DShiguangScarfKnotHeliometerBrooch(r, scarfStageKey, alpha, t, reducedMotion);
   s.pop();
@@ -2482,7 +2389,7 @@ export function draw3DShiguang(r, {
   r.draw('head', '#ffebd9', skinMat);
   s.pop();
 
-  const earStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+  const earStageKey = sceneKey;
   for (const side of [-1, 1]) {
     s.push().translate(side * 12.5, -0.8, -0.6).scale(2.2, 3.4, 2.4);
     r.draw('lowSphere', '#e5b29b', skinMat);
@@ -2607,7 +2514,7 @@ export function draw3DShiguang(r, {
     s.push().translate(side * 13.0, 1.85, 4.85).scale(0.86);
     r.draw('star3d', '#fff4be', { alpha, emissive: 0.86 });
     s.pop();
-    const lockStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+    const lockStageKey = sceneKey;
     s.push().translate(side * 12.2, 6.2, 5.75);
     draw3DShiguangSideLockEquinoxClasp(r, lockStageKey, side, alpha, t, reducedMotion);
     s.pop();
@@ -2644,7 +2551,7 @@ export function draw3DShiguang(r, {
   s.pop();
   s.pop();
 
-  const tiaraStageKey = stageKey ?? game?.level?.festivalId ?? game?.festivalId ?? (Number.isInteger(game?.chapterIndex) ? ('story-' + game.chapterIndex) : 'story-0');
+  const tiaraStageKey = sceneKey;
   s.push().translate(0, 10.6, 11.4);
   draw3DShiguangBrowCelestialTiara(r, tiaraStageKey, alpha, t, reducedMotion);
   s.pop();
@@ -2739,7 +2646,7 @@ export function draw3DCompanionCat(r, view, facing = 1, yawOffset = 0) {
   s.pop();
 
   // Single Clean Sunset-Coral Postman Bandana + Shining Brass Chime Bell + Gold Star Charm
-  s.push().translate(0, 26.2, 1.2).rotateX(0.16).scale(9.6, 2.2, 9.2);
+  s.push().translate(0, 26.2, 1.2).rotateX(0.16).rotateX(Math.PI * .5).scale(9.6, 9.2, 2.2);
   r.draw('torus', '#ff5468', { roughness: 0.36, emissive: 0.30, rim: 0.72, rimColor: '#fff4d2' });
   s.pop();
   s.push().translate(0, 25.4, 10.6).scale(2.85);
@@ -2925,16 +2832,16 @@ export function draw3DFestivalNPC(r, {
   const s = r.stack;
   const t = reducedMotion ? 0 : finite(time);
   const breathe = reducedMotion ? 0 : Math.sin(t * 1.8) * 1.4;
-  const npcDir = lookX >= 0 ? 1 : -1;
-  const yaw = npcDir * (near ? 1.06 : 1.18) + clamp(lookX, -1, 1) * 0.16 + finite(yawOffset, 0);
+  const yaw = Math.tanh(lookX * 2.4) * (near ? .52 : .89) + finite(yawOffset, 0);
   const coatCol = dress?.coat || '#fffbf2';
   const trimCol = dress?.trim || '#fffdf8';
   const scarfCol = dress?.scarf || '#ff2e55';
   const lightCol = theme?.light || '#ffe69c';
-  const clothMat = { roughness: 0.32, subsurface: 0.34, emissive: 0.46, rim: 0.92, rimColor: '#ffffff' };
-  const furMat = { roughness: 0.34, subsurface: 0.48, emissive: 0.44, rim: 0.90, rimColor: '#ffffff' };
+  const clothMat = { roughness:.5, subsurface:.29, emissive:.21, rim:.48, rimColor:'#ffebd5' };
+  const furMat = { roughness:.55, subsurface:.36, emissive:.16, rim:.42, rimColor:'#fff6de' };
 
   s.push().translate(x, -y + breathe, -8).rotateY(yaw);
+  if (festivalId === 'halloween' || festivalId === 'midautumn') s.scale(.90);
 
   // Permanent Dark-Velvet Contrast Moat + Warm Golden Host Spotlight Ring
   s.push().translate(0, 0.6, 0).scale(24.0, 0.55, 24.0);
@@ -2993,7 +2900,7 @@ export function draw3DFestivalNPC(r, {
   s.push().translate(0, 32, 0).scale(16.8, 40, 13.4);
   r.draw('coat', coatCol, clothMat);
   s.pop();
-  s.push().translate(0, 13.2, 0).scale(16.2, 2.2, 13.0);
+  s.push().translate(0, 13.2, 0).rotateX(Math.PI * .5).scale(16.2, 13.0, 2.2);
   r.draw('torus', trimCol, clothMat);
   s.pop();
   for (const hSide of [-1, 1]) {
@@ -3004,13 +2911,13 @@ export function draw3DFestivalNPC(r, {
     r.draw('crescent3d', '#ffe8a4', { roughness: 0.16, emissive: near ? 0.68 : 0.32 });
     s.pop();
   }
-  s.push().translate(0, 50, 1.2).scale(12.2, 4.4, 11.4);
+  s.push().translate(0, 50, 1.2).rotateX(Math.PI * .5).scale(12.2, 11.4, 4.4);
   r.draw('torus', scarfCol, clothMat);
   s.pop();
   for (const eSide of [-1, 1]) {
     const chimeTilt = near && !reducedMotion ? Math.sin(t * 4.2 + eSide) * 0.12 : 0;
     s.push().translate(eSide * 14.2, 48.2, 1.5).rotateZ(eSide * -0.24 + chimeTilt);
-    s.push().scale(3.6, 1.1, 3.2);
+    s.push().rotateX(Math.PI * .5).scale(3.6, 3.2, 1.1);
     r.draw('thinTorus', trimCol, { roughness: 0.22, emissive: 0.28 });
     s.pop();
     s.push().translate(eSide * 1.6, -2.2, 0).scale(1.85, 2.1, 1.85);
@@ -3191,7 +3098,7 @@ export function draw3DFestivalNPC(r, {
     s.push().scale(4.6, 6.8, 4.6);
     r.draw('cone', '#e8b45a', { roughness: 0.38, subsurface: 0.35 });
     s.pop();
-    s.push().translate(0, -1.0, 0).scale(4.2, 1.2, 4.2);
+    s.push().translate(0, -1.0, 0).rotateX(Math.PI * .5).scale(4.2, 4.2, 1.2);
     r.draw('torus', '#fff0be', { roughness: 0.26 });
     s.pop();
     s.push().translate(0, -5.2, 0).scale(1.4, 4.8, 1.2);
@@ -3222,18 +3129,22 @@ export function draw3DFestivalNPC(r, {
   }
 
   if (festivalId === 'halloween') {
-    for (let k = 0; k < 3; k++) {
-      s.push().rotateY((k * Math.PI) / 3).scale(18.5, 15.2, 14.5);
-      r.draw('sphere', '#ec9f5c', { roughness: 0.45, subsurface: 0.35 });
+    // 瓜瓣沿横向排开，让面部始终在表皮外。之前三个交叉球面会吞掉眼睛和笑口。
+    for (const k of [-1,0,1]) {
+      s.push().translate(k * 9,0,0).scale(10, k ? 13.6 : 15.2, k ? 12.4 : 15.8);
+      r.draw('sphere', k ? '#d96f38' : '#f59341', { roughness:.52, subsurface:.26 });
       s.pop();
     }
     for (const side of [-1, 1]) {
-      s.push().translate(side * 6.5, 2.2, 14.8).scale(3.2, 3.8, 1.5);
-      r.draw('cone', '#ffe79e', { emissive: 0.92 });
+      s.push().translate(side * 6.5, 2.2, 13.1).rotateZ(side * .14).scale(4.2, 8, 3);
+      r.draw('cone', '#4a2146', { roughness:.7 });
+      s.pop();
+      s.push().translate(side * 6.3, 1.5, 15.1).scale(1.45, 2.1, 1.2);
+      r.draw('lowSphere', '#ffe79e', { emissive:.82 });
       s.pop();
     }
-    s.push().translate(0, -4.8, 14.6).scale(7.5, 2.8, 1.5);
-    r.draw('arch', '#ffe79e', { emissive: 0.9 });
+    s.push().translate(0, -3.1, 15.2).rotateZ(Math.PI).scale(7, 4, 2.5);
+    r.draw('arch', '#5c264d', { roughness:.72 });
     s.pop();
     s.push().translate(0, 14.5, 0).rotateZ(-0.1);
     s.push().scale(22, 2.4, 22);
@@ -3329,7 +3240,7 @@ export function draw3DFestivalNPC(r, {
         draw3DSegment(r, [side * 9, 13, 0], [side * 15, 28, 1], 1.8, '#9d8768', clothMat);
         draw3DSegment(r, [side * 12, 21, 0.5], [side * 20, 26, 2], 1.4, '#9d8768', clothMat);
       }
-      s.push().translate(0, 13.8, 0).scale(16.2, 3.8, 16.2);
+      s.push().translate(0, 13.8, 0).rotateX(Math.PI * .5).scale(16.2, 16.2, 3.8);
       r.draw('torus', '#f5eee0', clothMat);
       s.pop();
       s.push().translate(2, 22, -1).rotateZ(-0.24).scale(12, 15, 12);
@@ -3339,7 +3250,7 @@ export function draw3DFestivalNPC(r, {
       r.draw('bellDome', '#f6d588', { roughness: 0.18, emissive: 0.52 });
       s.pop();
     } else if (festivalId === 'spring') {
-      s.push().translate(0, 13.5, 0).scale(15.5, 4.2, 15.5);
+      s.push().translate(0, 13.5, 0).rotateX(Math.PI * .5).scale(15.5, 15.5, 4.2);
       r.draw('torus', '#c24e62', clothMat);
       s.pop();
       s.push().translate(0, 14.8, 15.2).scale(2.2, 1.8, 2.2);
@@ -3398,13 +3309,18 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   const t = reducedMotion ? 0 : finite(time);
   const x = finite(view.x), y = finite(view.y);
   const lookDx = finite(view.look?.x, x) - x;
-  const npcDir = lookDx >= 0 ? 1 : -1;
-  const yaw = npcDir * (view.near ? 1.06 : 1.18) + clamp(lookDx / 180, -1, 1) * 0.16 + finite(yawOffset, 0);
+  // 近身交谈保留四分之三正脸。穿过同伴身边时用连续角度过渡，避免一帧掉头。
+  const greet = view.near && !reducedMotion ? .055 * Math.sin(t * 2.4) : 0;
+  const turn = Math.tanh(lookDx / 75);
+  const yaw = turn * (.82 + greet + .16 * Math.min(1, Math.abs(lookDx) / 220)) + finite(yawOffset, 0);
   const breathe = reducedMotion ? 0 : Math.sin(t * 1.6) * 0.9;
   const open = Boolean(view.near && (view.form === 'soul' || view.stationTicket?.phase === 'returning') && view.capOpen);
   const lift = (open ? 10 : view.talking ? 3.5 : 0);
 
-  s.push().translate(x, -y, -8);
+  // 首站的月台台阶紧挨着检票员，稍向旅人探身，避免帽檐与踏面相交。
+  const inspecting = view.motif === 'moth' && view.chapterIndex === 0;
+  s.push().translate(x - (inspecting ? 14 : 0), -y, -8);
+  if (inspecting) s.scale(.94);
   // v129.0.0: Permanent Dark-Velvet Contrast Moat + Warm Golden Story-Friend Spotlight Ring
   s.push().translate(0, 0.5, 0).scale(25.0, 0.55, 25.0);
   r.draw('cylinder', '#090e1c', { alpha: 0.54, roughness: 0.92, depthWrite: false });
@@ -3594,7 +3510,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
     s.push().translate(0, 29, 0).scale(13.8, 36, 11.2);
     r.draw('coat', theatre ? '#ff5278' : '#ff4d68', { roughness: 0.32, subsurface: 0.34, emissive: 0.46, rim: 0.92, rimColor: '#ffffff' });
     s.pop();
-    s.push().translate(0, 47.5, 1.2).rotateX(0.12).scale(12.4, 5.8, 11.6);
+    s.push().translate(0, 47.5, 1.2).rotateX(0.12).rotateX(Math.PI * .5).scale(12.4, 11.6, 5.8);
     r.draw('torus', '#fffdf8', { roughness: 0.38, subsurface: 0.48, emissive: 0.46, rim: 0.90, rimColor: '#ffffff' });
     s.pop();
     s.push().translate(0, 42.6, 10.8).rotateZ(Math.PI * 0.5).scale(2.6, 2.6, 1.1);
@@ -3633,7 +3549,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
     s.push().scale(10.8, 4.6, 10.6);
     r.draw('cylinder', '#fffbf2', { roughness: 0.30, emissive: 0.46, rim: 0.90, rimColor: '#ffffff' });
     s.pop();
-    s.push().translate(0, -1.2, 0.4).scale(11.1, 1.6, 10.9);
+    s.push().translate(0, -1.2, 0.4).rotateX(Math.PI * .5).scale(11.1, 10.9, 1.6);
     r.draw('torus', '#ff2e55', { roughness: 0.28, emissive: 0.48 });
     s.pop();
     s.push().translate(0, -1.8, 5.6).rotateX(0.18).scale(11.6, 1.2, 5.8);
@@ -3661,7 +3577,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
     const antSway = reducedMotion ? 0 : Math.sin(t * 3.1) * 1.4;
     for (const side of [-1, 1]) {
       s.push().translate(side * 6.2, 0.5, 13.2).rotateY(side * 0.2);
-      s.push().rotateX(Math.PI / 2).scale(5.2, 5.2, 5.2);
+      s.push().scale(5.2, 5.2, 5.2);
       r.draw('thinTorus', '#caa978', { roughness: 0.20 });
       s.pop();
       s.push().scale(2.4, 3.1, 1.4);
@@ -3789,7 +3705,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   s.push().translate(0, 28.5, 0).scale(16.4, 41.5, 12.8);
   r.draw('coat', '#fffaf2', { roughness: 0.28, subsurface: 0.36, emissive: 0.48, rim: 0.94, rimColor: '#ffffff' });
   s.pop();
-  s.push().translate(0, 9.2, 0.2).scale(16.6, 2.0, 13.0);
+  s.push().translate(0, 9.2, 0.2).rotateX(Math.PI * .5).scale(16.6, 13.0, 2.0);
   r.draw('torus', '#ff2e55', { roughness: 0.28, emissive: 0.48 });
   s.pop();
   s.push().translate(0, 31.0, 10.2).scale(4.6, 22.0, 2.0);
@@ -3815,7 +3731,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   s.push().translate(-5.2, 41.8, 11.4).scale(1.45);
   r.draw('star3d', '#ffe294', { roughness: 0.18, emissive: view.near ? 0.82 : 0.48 });
   s.pop();
-  s.push().translate(0, 47.5, 1.2).scale(12.4, 4.4, 11.2);
+  s.push().translate(0, 47.5, 1.2).rotateX(Math.PI * .5).scale(12.4, 11.2, 4.4);
   r.draw('torus', '#ff2e55', { roughness: 0.30, emissive: 0.48, rim: 0.88, rimColor: '#ffffff' });
   s.pop();
 
@@ -3838,7 +3754,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   s.push().scale(12.2, 4.8, 12.0);
   r.draw('cylinder', '#fffaf2', { roughness: 0.28, emissive: 0.48, rim: 0.92, rimColor: '#ffffff' });
   s.pop();
-  s.push().translate(0, -1.5, 0.2).scale(12.5, 1.6, 12.3);
+  s.push().translate(0, -1.5, 0.2).rotateX(Math.PI * .5).scale(12.5, 12.3, 1.6);
   r.draw('torus', '#ff2e55', { roughness: 0.28, emissive: 0.48 });
   s.pop();
   s.push().translate(0, -2.1, 7.2).rotateX(0.18).scale(11.4, 1.1, 5.6);
@@ -3855,7 +3771,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
     s.pop();
     s.pop();
   }
-  s.push().translate(5.8, 0.8, 13.6).rotateX(Math.PI / 2).scale(6.2, 6.2, 6.2);
+  s.push().translate(5.8, 0.8, 13.6).scale(6.2, 6.2, 6.2);
   r.draw('thinTorus', '#ffd84d', { roughness: 0.16, emissive: view.near ? 0.68 : 0.42 });
   s.pop();
   draw3DSegment(r, [8.6, -1.2, 13.0], [7.2, -14.5, 10.2], 0.45, '#ffd84d', { roughness: 0.18, emissive: 0.46 });
@@ -3913,7 +3829,7 @@ export function draw3DStoryNPC(r, view, time = 0, reducedMotion = false, yawOffs
   const handY = 29 + lift;
   for (const side of [-1, 1]) {
     draw3DSegment(r, [side * 13, 43, 0], [side * 10, handY, 12], 3.3, '#fffaf2', { roughness: 0.30, emissive: 0.46, rim: 0.90, rimColor: '#ffffff' });
-    s.push().translate(side * 9.8, handY + 1.2, 11.4).scale(3.4, 1.4, 3.4);
+    s.push().translate(side * 9.8, handY + 1.2, 11.4).rotateX(Math.PI * .5).scale(3.4, 3.4, 1.4);
     r.draw('torus', '#ff2e55', { roughness: 0.28, emissive: 0.48 });
     s.pop();
     s.push().translate(side * 9.5, handY, 12.5).scale(2.9);
@@ -4628,7 +4544,7 @@ export function draw3DNpcWelcomePedestalCrest(r, stageKey = 'story-0', near = fa
   s.push().scale(2.4, 1.35, 2.4);
   r.draw('cylinder', '#fffbf2', { roughness: 0.26, emissive: 0.56 });
   s.pop();
-  s.push().translate(0, 1.0, 0).scale(2.65, 0.55, 2.65);
+  s.push().translate(0, 1.0, 0).rotateX(Math.PI * .5).scale(2.65, 2.65, 0.55);
   r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: glowEmissive });
   s.pop();
 
@@ -6666,7 +6582,7 @@ export function draw3DCompanionForepawPostbellBracelet(r, stageKey = 'story-0', 
 
   s.push();
   // 1. 香槟金腕间星环、皇家蓝珐琅扣珠与雪象牙微翼
-  s.push().rotateX(0.18).scale(3.15, 0.62, 3.35);
+  s.push().rotateX(0.18).rotateX(Math.PI * .5).scale(3.15, 3.35, 0.62);
   r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: 0.68, rim: 0.64 });
   s.pop();
   s.push().translate(2.55, 0.15, 1.35).scale(0.72, 0.72, 0.58);

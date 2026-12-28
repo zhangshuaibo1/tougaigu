@@ -25,6 +25,7 @@ const TAU=Math.PI*2;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const mix=(a,b,t)=>a+(b-a)*clamp(t,0,1);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const insideWind=(point,area)=>point.x>=area.x&&point.x<=area.x+area.w&&point.y>=area.y&&point.y<=area.y+area.h;
 const approach=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d);
 const FONT='system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Source Han Sans SC", sans-serif';
 const FIXED_STEP=1/60;
@@ -78,6 +79,7 @@ export class DreamGame {
     this.dpr=Math.min(2,typeof window!=='undefined'?(window.devicePixelRatio||1):1);
     this.canvas.width=Math.round(this.cssWidth*this.dpr);this.canvas.height=Math.round(this.cssHeight*this.dpr);
     this.baseScale=this.cssHeight/640;this.viewHeight=640;this.updateViewport();
+    this.repaintOnPause=true;
   }
   updateViewport(){
     const wasFramed=this.activityFramed===true;
@@ -90,6 +92,16 @@ export class DreamGame {
     const moonSafeBottom=this.cssHeight-36;
     if(this.moonFramed&&this.cssWidth<=640)this.scale=Math.min(this.scale,Math.max(.25,(moonSafeBottom-150)/385));
     this.viewWidth=this.cssWidth/this.scale;this.viewportOffsetY=Math.max(0,(this.cssHeight-640*this.scale)/2);
+    // 短横屏裁掉部分空天，向上飞时再让出天空。借景、失物和月镜保留全景取景。
+    if(!this.activityFramed&&this.cssHeight<380&&this.cssWidth>=540&&this.cssWidth/this.cssHeight>1.64){
+      const zoom=clamp((380-this.cssHeight)/140,0,1);
+      const visibleHeight=640-zoom*144;
+      this.scale=this.cssHeight/visibleHeight;
+      this.viewWidth=this.cssWidth/this.scale;
+      const actorY=this.form==='soul'?this.soul?.y:this.body?.y;
+      const trim=clamp((actorY??560)-200,0,640-visibleHeight);
+      this.viewportOffsetY=-trim*this.scale;
+    }
     // The small phone HUD takes more of the sky than the wider layout. Slide
     // this optional tableau down within the canvas, keeping the feet visible.
     if(this.moonFramed&&this.cssWidth<=640)this.viewportOffsetY=Math.min(moonSafeBottom-565*this.scale,Math.max(this.viewportOffsetY,150-180*this.scale));
@@ -153,6 +165,7 @@ export class DreamGame {
     const now=Number(timestamp);
     const elapsed=Number.isFinite(now)&&Number.isFinite(this.lastFrame)?clamp((now-this.lastFrame)/1000,0,MAX_FRAME_ELAPSED):0;
     this.lastFrame=Number.isFinite(now)?now:null;
+    const paint=this.state==='playing'||this.repaintOnPause;
     if(this.state==='playing'){
       // Slow rendering must not slow walking or make the chapter clock drift.
       // Catch up in collision-safe steps, with a strict bound for suspended tabs.
@@ -164,7 +177,8 @@ export class DreamGame {
       }
       if(this.state!=='playing'||this.runId!==run)this.frameAccumulator=0;
     }else this.frameAccumulator=0;
-    this.render();
+    // 展台与关卡共享显卡资源。暂停期间只在画布尺寸或呈现选项改变时补画。
+    if(paint&&!this.destroyed){this.repaintOnPause=false;this.render();}
     if(typeof requestAnimationFrame==='function')this.raf=requestAnimationFrame(t=>this.frame(t));
   }
   setInput(input={}){this.input={x:clamp(Number(input.x)||0,-1,1),y:clamp(Number(input.y)||0,-1,1)};}
@@ -216,6 +230,7 @@ export class DreamGame {
   hasLostReadingLight(){return !!(this.lostCase?.isExpanded(this.lostCaseContext())&&this.lostCase.nearestTarget(this.soul));}
   setSound(value){this.options.sound=!!value;}
   setReducedMotion(value){
+    this.repaintOnPause=true;
     this.options.reducedMotion=!!value;
     // Settling is permanent for this run, including when motion is restored.
     if(value)for(const awakening of this.storyAwakenings)if(awakening)awakening.elapsed=awakening.cfg.duration;
@@ -463,7 +478,7 @@ export class DreamGame {
     if(!this.activityFramed){
       // A paused answer stops input, but the camera still settles and existing
       // wind can carry the soul. Keep the unfolding in their shared view.
-      const wind=this.form==='soul'?this.level.winds.filter(area=>actor.x>=area.x&&actor.x<=area.x+area.w&&actor.y>=area.y&&actor.y<=area.y+area.h).reduce((speed,area)=>speed+area.dx,0):0;
+      const wind=this.form==='soul'?this.level.winds.filter(area=>insideWind(actor,area)).reduce((speed,area)=>speed+area.dx,0):0;
       cameras.push(clamp(actor.x-viewport.width*.43,0,limit),clamp(actor.x+wind*duration-viewport.width*.43,0,limit));
     }
     const left=Math.max(0,...cameras),right=Math.min(worldWidth,...cameras.map(x=>x+viewport.width));
@@ -538,6 +553,8 @@ export class DreamGame {
     if(this.moonPlay?.interact(this.capActivityContext())){this.sound('soul');this.emitHud(true);return true;}
     if(this.capActivity?.replay(this.capActivityContext())){this.sound('soul');this.emitHud(true);return true;}
     const lost=this.lostCase;
+    // 开匣后再次互动可直接进入物证视角，不重复写入开匣记录，也不覆盖已解锁的下一件。
+    if(lost?.available&&lost.opened&&!lost.roundSolved&&lost.bodyInRange(this.body))return this.toggleSoul();
     if(lost?.open(this.lostCaseContext())){if(!this.destroyed&&this.lostCase===lost){this.sound('soul');this.emitHud(true);}return true;}
     this.event(this.getNearHint()||this.level.mechanic,'hint');return false;
   }
@@ -595,7 +612,7 @@ export class DreamGame {
     this.updatePlates();
     if(this.form==='soul'){
       const s=this.soul;let nx=this.input.x,ny=this.input.y;const length=Math.hypot(nx,ny);if(length>1){nx/=length;ny/=length;}
-      let wx=0,wy=0;for(const wind of this.level.winds){if(s.x>=wind.x&&s.x<=wind.x+wind.w&&s.y>=wind.y&&s.y<=wind.y+wind.h){wx+=wind.dx;wy+=wind.dy;}}
+      let wx=0,wy=0;for(const wind of this.level.winds){if(insideWind(s,wind)){wx+=wind.dx;wy+=wind.dy;}}
       s.vx=mix(s.vx,nx*DREAM_PHYSICS.soulSpeed+wx,dt*7);s.vy=mix(s.vy,ny*DREAM_PHYSICS.soulSpeed+wy,dt*7);
       const sx=s.x,sy=s.y;s.x=clamp(s.x+s.vx*dt,16,this.level.width-16);s.y=clamp(s.y+s.vy*dt,32,545);
       for(const gate of this.level.barriers.filter(g=>g.plateId&&!this.barrierOpen(g))){
@@ -689,7 +706,11 @@ export class DreamGame {
     if(this.pads.some(p=>Math.abs(this.body.x-p.x-p.w/2)<140))return '踩上蘑菇，保持方向，借力跳上高台';
     if(activityHint)return activityHint;
     if(lostHint)return lostHint;
-    if(Math.abs(this.body.x-this.level.exit.x)<160)return this.exitReady()?'带着身体走进门，送出这一封信':this.mode==='festival'&&this.lanterns.every(l=>l.lit)?'还差 '+this.memories.filter(m=>!m.collected).length+' 份节日礼物':'还需要点亮两盏诗灯';
+    if(Math.abs(this.body.x-this.level.exit.x)<160){
+      if(this.exitReady())return '带着身体走进门，送出这一封信';
+      const unlit=this.lanterns.filter(l=>!l.lit).length;
+      return unlit?'还需点亮 '+unlit+' 盏诗灯':'还差 '+this.memories.filter(m=>!m.collected).length+' 份节日礼物';
+    }
     return '';
   }
   getSnapshot(){
@@ -698,7 +719,17 @@ export class DreamGame {
     const lampIndex=this.form==='soul'?this.lanterns?.findIndex(l=>!l.lit&&dist(l,this.soul)<=DREAM_PHYSICS.pulseRadius):-1;
     const target=npc?{kind:'npc',id:this.festival?.npc?.id||npc.id,name:this.getNPCName(npc),action:'talk'}:lampIndex>=0?{kind:'lamp',id:this.lanterns[lampIndex].id,name:'诗灯',action:'puzzle',index:lampIndex}:this.form==='soul'&&this.hazards?.some(h=>this.isPulseHazard(h))?{kind:'hazard',action:'freeze'}:null;
     const greenhousePlant=this.greenhousePlant?{...this.greenhousePlant,knownSeals:[...this.greenhousePlant.knownSeals]}:null;
-    return {chapterIndex:this.chapterIndex||0,mode:this.mode||'story',festivalId:this.festivalId||null,time:this.time||0,bodyX:this.body?.x||0,memories,gifts:memories,totalMemories:3,seals,totalSeals:2,energy:this.energy||0,maxEnergy:DREAM_PHYSICS.maxEnergy,form:this.form,deaths:this.deaths||0,objective:this.mode==='festival'?(seals===2&&memories===3?'礼物齐了，回到身体寄出节日包裹':`谜灯 ${seals} / 2 · 礼物 ${memories} / 3`):(seals===2?'回到身体，走向发光的出口':`点亮诗灯 ${seals} / 2 · 找回记忆 ${memories} / 3（可选）`),nearHint:this.getNearHint(),target,state:this.state,buffs:{compass:Math.ceil(this.compassTime||0),feather:this.featherCharges||0},cap:{phase:this.cap?.phase||'closed',progress:this.cap?.progress??1,opens:this.cap?.opens||0},capActivity:this.capActivity?.getSnapshot()||null,lostCase:this.lostCase?.getSnapshot()||null,moonPlay:this.moonPlay?.getSnapshot()||null,firstTicket:this.mode==='story'&&this.chapterIndex===0?{...this.firstTicket}:null,greenhousePlant,journey:this.mode==='story'?this.getJourneyContext():null};
+    // 使用与屏障、解谜相同的状态，不能凭横坐标猜测是否踩稳，或假设灯按序点亮。
+    const plate=this.level?.plates?.[0];
+    const plateActive=plate?this.plateState?.get(plate.id)===true:undefined;
+    const nextLamp=this.lanterns?.findIndex(l=>!l.lit)??-1;
+    const traveler=this.form==='soul'?this.soul:this.body;
+    const inWind=this.form==='soul'&&this.level.winds.some(area=>insideWind(traveler,area));
+    const lampDx=nextLamp<0?0:this.lanterns[nextLamp].x-traveler.x;
+    const lampDy=nextLamp<0?0:this.lanterns[nextLamp].y-traveler.y;
+    return {chapterIndex:this.chapterIndex||0,mode:this.mode||'story',festivalId:this.festivalId||null,time:this.time||0,bodyX:this.body?.x||0,
+      inWind,
+      plateActive,nextLamp,lampDx,lampDy,atBorrowingRing:this.capActivity?.bodyInRange(this.body)??false,memories,gifts:memories,totalMemories:3,seals,totalSeals:2,energy:this.energy||0,maxEnergy:DREAM_PHYSICS.maxEnergy,form:this.form,deaths:this.deaths||0,objective:this.mode==='festival'?(seals===2&&memories===3?'礼物齐了，回到身体寄出节日包裹':`谜灯 ${seals} / 2 · 礼物 ${memories} / 3`):(seals===2?'回到身体，走向发光的出口':`点亮诗灯 ${seals} / 2 · 找回记忆 ${memories} / 3（可选）`),nearHint:this.getNearHint(),target,state:this.state,buffs:{compass:Math.ceil(this.compassTime||0),feather:this.featherCharges||0},cap:{phase:this.cap?.phase||'closed',progress:this.cap?.progress??1,opens:this.cap?.opens||0},capActivity:this.capActivity?.getSnapshot()||null,lostCase:this.lostCase?.getSnapshot()||null,moonPlay:this.moonPlay?.getSnapshot()||null,firstTicket:this.mode==='story'&&this.chapterIndex===0?{...this.firstTicket}:null,greenhousePlant,journey:this.mode==='story'?this.getJourneyContext():null};
   }
   emitHud(){this.callbacks.onHud?.(this.getSnapshot());}
   event(text,type='hint',force=false){if(!force&&this.eventCooldown>0)return;this.eventCooldown=3.3;this.callbacks.onEvent?.({type,text});}
@@ -744,11 +775,13 @@ export class DreamGame {
     for(const cp of this.level.checkpoints)this.drawCheckpoint(c,cp,t);
     for(const gate of this.level.barriers)this.drawVeil(c,gate,t);
     drawFestivalProps(this,c,t);
-    drawCapActivity(c,this.capActivity?.getView(),t,this.options.reducedMotion);
-    drawLostCase(c,this.lostCase?.getView(),t,this.options.reducedMotion);
-    drawMoonPlay(c,this.moonPlay?.getView(),t,this.options.reducedMotion);
-    this.drawExit(c,t);
     const stereo=Boolean(this.stage3D?.isEnabled?.());
+    if(!stereo){
+      drawCapActivity(c,this.capActivity?.getView(),t,this.options.reducedMotion);
+      drawLostCase(c,this.lostCase?.getView(),t,this.options.reducedMotion);
+      drawMoonPlay(c,this.moonPlay?.getView(),t,this.options.reducedMotion);
+    }
+    this.drawExit(c,t);
     for(const memory of this.memories)if(!memory.collected){if(this.mode==='festival'){if(!stereo)drawFestivalGift(this,c,memory,t);}else this.drawMemory(c,memory,t);}
     for(let i=0;i<this.lanterns.length;i++)this.drawLantern(c,this.lanterns[i],i,t);
     for(const hazard of this.hazards)this.drawHazard(c,hazard,t);
@@ -1034,7 +1067,7 @@ export class DreamGame {
     const vignette=c.createRadialGradient(w*.5,h*.5,h*.18,w*.5,h*.5,Math.max(w,h)*.7);vignette.addColorStop(0,'#060d2800');vignette.addColorStop(1,'#060d2868');c.fillStyle=vignette;c.fillRect(0,-this.viewportOffsetY/this.scale,w,this.cssHeight/this.scale);
     for(let i=0;i<5;i++){const x=((i*377-this.camera*.95)%(w+220)+w+220)%(w+220)-100;this.drawPlant(c,x,666,75+i%2*40,'#0b1740e6',.75);}
     if(this.form==='soul'){
-      const bx=this.body.x-this.camera;if(bx<20||bx>w-20){const edge=bx<20?18:w-18;c.save();c.fillStyle=th.light;c.font=`12px ${FONT}`;c.textAlign=bx<20?'left':'right';c.fillText(bx<20?'← 身体 · E 回去':'身体 · E 回去 →',edge,530);c.restore();}
+      const bx=this.body.x-this.camera;if(bx<20||bx>w-20){const edge=bx<20?18:w-18;c.save();c.fillStyle=th.light;c.font=`12px ${FONT}`;c.textAlign=bx<20?'left':'right';const recall=this.canvas.parentElement?.dataset?.input==='buttons'?'回到身体':'身体 · E 回去';c.fillText(bx<20?'← '+recall:recall+' →',edge,530);c.restore();}
     }
   }
 }

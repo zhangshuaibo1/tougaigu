@@ -4369,7 +4369,7 @@ test('v89.0.0 Edition: Ashi Festive Hats/Feather Chimes & Hero Back Regalia, Wha
   const { SYNERGIES, SYNERGY_CONSTELLATION_EPIGRAPHS, getSynergyConstellationEpigraph } = await import('../dist/content.js');
 
   // 1. Ashi Festive Hats (`halloween`, `lantern`, `qixi`), Feather Talisman Bell-Chimes & 3 Heroes Regalia
-  for (const [outfit, expectedWingCol] of [['halloween', '#f5c982'], ['lantern', '#ffeab4'], ['qixi', '#fff6de']]) {
+  for (const outfit of ['halloween','lantern','qixi']) {
     const rHat = createMockRenderer();
     draw3DAshi(rHat, {
       body: { x: 220, y: 520, vx: 0, vy: 0, grounded: true, face: 1 },
@@ -4950,7 +4950,7 @@ test('v93.0.0 Edition: Thanksgiving Hat/Moss-Ball Cat & Astral Shrine Pylons, Hi
   }
 
   // 2. High-Sky Chapter Celestial Wonders (Chapters 2..5) & Deep-Space Hoag's Object / Red Supergiant
-  for (const [chIdx, expectedWing] of [[1, '#c8fae4'], [2, '#f2dcff'], [3, '#fff6de'], [4, '#fff8e8']]) {
+  for (const chIdx of [1,2,3,4]) {
     const rChSky = createMockRenderer();
     draw3DChapterArchitecture(
       rChSky,
@@ -8599,7 +8599,7 @@ test('v116.0.0 edition upgrades Moss-Cat/3-Hero brooches & hem bells, Ch.2/4/5 a
   }
 
   // 2. Scene Wonders: Ch.2/4/5 Foreground Landmarks (completing 6/6 Chapters) + Gravitational Einstein-Ring Lensing Quasar
-  for (const [chIdx, bellCol] of [[1, '#f6d588'], [3, '#f5d284'], [4, '#f6d588']]) {
+  for (const chIdx of [1,3,4]) {
     const rArch = createMockRenderer();
     draw3DChapterArchitecture(
       rArch,
@@ -11021,7 +11021,6 @@ test("v132.0.0: Hero astral waist-sash buckle, Moth & Keeper golden crown halos,
 
 test("v133.0.0: Arena screen-aligned AWSD at 360° camera angles + hero freedom window, and Dream zero-green uncluttered Midnight-Sapphire overhaul with high foreground contrast", async () => {
   const fsMod = await import("node:fs");
-  const { ArenaGame } = await import("../dist/engine.js");
   const { attachArena3DStage } = await import("../dist/arena-3d-stage.js");
   const { DREAM_LEVELS } = await import("../dist/dream-levels.js");
   const { getFestivalTheme, getOutfitPalette, FESTIVAL_VISUAL_IDS } = await import("../dist/dream-festival-art.js");
@@ -11281,7 +11280,7 @@ test('v137.0.0: 6-Chapter & 10-Festival Nocturne Royal-Indigo palettes, 11 Warm 
   }
   for (const fid of FESTIVAL_VISUAL_IDS) {
     const spec = getFestivalTheme(fid);
-    const [r, g, b] = parseHexColor(spec.sky[0]);
+    const [, g, b] = parseHexColor(spec.sky[0]);
     assert.ok(b >= g, `Festival ${fid} sky[0] (${spec.sky[0]}) must stay cool nocturne-indigo`);
   }
 
@@ -11646,7 +11645,7 @@ test("v140.0.0: Midnight Royal-Sapphire UI & Miniature Canvas Overhaul, Zero-Gre
 });
 
 test("v141.0.0: 6-Chapter 2D Finish/Art Modules, Navigation & Festival CSS Zero-Green Contrast, 3D Checkpoint Proximity Welcome Beacon, 12 Wardrobe Mirror Twirl Whispers", async () => {
-  const { drawStationBackdrop, drawStationArchitecture, drawStationPlatform, drawStationSignal, drawStationCharacter, drawStationLantern } = await import("../dist/dream-station-art.js");
+  const { drawStationBackdrop, drawStationArchitecture, drawStationPlatform, drawStationSignal, drawStationLantern } = await import("../dist/dream-station-art.js");
   const { drawGreenhousePlatform, drawGreenhouseMushroom } = await import("../dist/dream-greenhouse-finish.js");
   const { drawTheatrePlatform, drawTheatreRigging } = await import("../dist/dream-theatre-art.js");
   const { drawLibraryPlatform } = await import("../dist/dream-library-finish.js");
@@ -18195,7 +18194,8 @@ test("v212.0.0: Cloud-Sea Musicbox Gazebo, Trail Signpost Shaft Milepost Collar,
   assert.match(hubSrc, /data-locked-outfit=/, "Festival hub locked wardrobe card wires musicbox canticle and Wardrobe Tailor rank");
   assert.match(hubSrc, /\[data-hub-stardust-unit\],\[data-claimed-welcome\],\[data-locked-outfit\]/, "Festival hub keydown appends claimed welcome and locked outfit controls");
   assert.match(appSrc, /data-locked-chapter=/, "Map dialog locked chapter card wires musicbox canticle and Chapter Crown Scholar rank");
-  assert.match(appSrc, /#map-title\[data-map-heading\],\[data-locked-chapter\]/, "Map dialog keydown appends data-locked-chapter");
+  assert.match(appSrc, /<button type="button" class="chapter-card locked" data-locked-chapter=/, "Native locked chapter buttons support keyboard activation");
+  assert.doesNotMatch(appSrc, /#map-title\[data-map-heading\],\[data-locked-chapter\]/, "Native activation cannot dispatch a second click");
 });
 
 test("v213.0.0 900th-Test Milestone: Cloud-Sea Tide-Bell Archway, Exit Portal Pillar Waist Garlands, Shiguang Left Hem Bell Chime Signet, 16 Ballads & 3 UI Parity Controls", async () => {

@@ -1,5 +1,6 @@
+import { BESTIARY_GROUPS, createPortraitLoop, previewPose } from './portrait-showcase.js';
 import { WALLET_MUTATION_LOCK } from './paid-delivery.js';
-import { ArenaGame, drawSkull, renderEnemyPortrait2D } from './engine.js';
+import { ArenaGame, drawCastOrbit2D, drawSkull, renderEnemyPortrait2D } from './engine.js';
 import { mountGameShell } from './game-shell.js';
 import { createRewardTracker, getRewardOverview } from './play-rewards.js';
 import { SURVIVOR_TACTICAL_ITEMS, loadCommerceSave, persistCommerceSave, consumeTacticalItem, getStarPassStatus, getStorePromoBadge } from './commerce.js';
@@ -54,6 +55,7 @@ import {
   HERO_SKILL_AWAKENINGS,
   QUAD_HYPER_APOTHEOSIS,
   getEnemyElementProfile,
+  getInfiniteBossProfile,
   ENEMY_LORE,
   getEnemyCounterTactic,
   getEnemyDawnOriginStory,
@@ -112,9 +114,9 @@ const RELIC_ICON_MAP = {
 };
 
 const modes = {
-  standard: { name: '星海突围', title: '远征', description: '穿越八大星域，击败第三位首领取得破晓勋章后可继续远航。' },
-  endless: { name: '无尽星潮', title: '生存挑战', description: '普通怪潮刷新加快 20%，挑战最高分和生存时间，不计胜场。' },
-  daily: { name: '每日试炼', title: '每日同场', description: '固定小骨，每日使用相同种子。工坊强化、月卡与道具停用。' },
+  standard: { name: '星海突围', description: '击败第三位首领，赢取破晓勋章。' },
+  endless: { name: '无尽星潮', description: '怪潮快 20%，挑战生存纪录，不计胜场。' },
+  daily: { name: '每日试炼', description: '固定小骨，工坊、月卡与道具停用。' },
 };
 
 let save = loadSave();
@@ -143,6 +145,8 @@ let menuLease = null;
 let shellOverlayOpen = false;
 let shellExpanded = false;
 let hudDrawerExpanded = false;
+let currentShrinePills = [];
+const renderedShrinePills = new WeakMap();
 let shell = null;
 let festivalHub = null;
 let festivalHubPromise = null;
@@ -155,13 +159,17 @@ const STEREO_3D_KEY = 'tougaigu-stereo-3d-v1';
 let stereo3DEnabled = (() => {
   try { return localStorage.getItem(STEREO_3D_KEY) !== '0'; } catch { return true; }
 })();
-let showcaseRaf = 0;
-let showcaseStart = 0;
-const heroShowcaseBurstUntil = Object.create(null);
-let heroShowcaseHover = '';
+let previewElapsed = Infinity;
+let lastPreviewFrame = null;
+let previewTimer = 0;
+let hoveredHero = '';
+let hoverYaw = 0;
 const portraitYaw = Object.fromEntries(CHARACTERS.map((c) => [c.id, 0]));
 const enemyYaw = Object.create(null);
 let pinnedBossStage = 0;
+const bossForms = Array.from({length:3 + INFINITE_BOSS_LINEAGES.length}, (_, i) => getInfiniteBossProfile(i + 1));
+const bossNumbers = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ'];
+let bossCycleStart = null;
 let arena3DModule = null;
 let arena3DPromise = null;
 const keys = new Set();
@@ -185,12 +193,15 @@ function ensureArena3DModule(onReady) {
       if (av) mod.render3DSurvivorPortrait(av, activeRun.characterId, h.color, .12, -.12);
     }
     if ($('#prep-dialog')?.open && stereo3DEnabled) {
-      drawPortraitFrame();
-      drawEnemyPortraits();
+      portraitLoop.redraw();
       syncPrepShowcaseLoop();
     }
     return mod;
-  }).catch(() => null);
+  }).catch(() => {
+    arena3DPromise = null;
+    if (stereo3DEnabled) toast('3D 舞台未载入，已使用二维画面。可在设置里重试。');
+    return null;
+  });
   if (onReady) {
     arena3DPromise.then((mod) => { if (mod) onReady(mod); });
   }
@@ -230,6 +241,7 @@ const touchControls = () => matchMedia('(pointer: coarse), (max-width: 960px), (
 /** 同步 body 上的模态框打开标记，以便移动端战斗中自动收起底栏腾出全幅视野。 */
 function syncBodyModalClass() {
   document.body.classList.toggle('has-dialog-open', $$('dialog[open]').length > 0);
+  syncPrepShowcaseLoop();
 }
 
 /** 在不遮挡核心视线的位置弹出轻量反馈气泡并自动收起。 */
@@ -294,74 +306,58 @@ function persist() {
   return ok;
 }
 
-const visibleShowcaseCanvases = new Set();
+const portraitLoop = createPortraitLoop({ paint: paintPortrait, reduced: reduceMotion });
 let showcaseObserver = null;
-let showcaseCursor = 0;
-let showcaseLastTick = 0;
+const observedPortraits = new Set();
 
-/** 为备战弹窗内的 3D 英雄与怪物画布绑定可见性观察器，仅对视口内卡片持续驱动动画。 */
-function observeShowcaseCanvases() {
-  visibleShowcaseCanvases.clear();
-  if (showcaseObserver) {
-    showcaseObserver.disconnect();
-    showcaseObserver = null;
-  }
-  const nodes = currentPage === 'home' ? $$('[data-portrait]') : $$('[data-enemy-portrait]');
-  if (!nodes.length) return;
-  if (typeof IntersectionObserver !== 'function') {
-    nodes.forEach((el) => visibleShowcaseCanvases.add(el));
-    if (currentPage === 'journal') drawEnemyPortraits();
-    return;
-  }
-  const rootEl = $('#prep-dialog') || null;
-  showcaseObserver = new IntersectionObserver((entries, observer) => {
-    if (observer !== showcaseObserver) return;
-    const newlyVisible = [];
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        visibleShowcaseCanvases.add(entry.target);
-        newlyVisible.push(entry.target);
-      } else visibleShowcaseCanvases.delete(entry.target);
-    }
-    if (currentPage === 'journal' && newlyVisible.length) drawEnemyPortraits(0, false, newlyVisible);
-    if (!visibleShowcaseCanvases.size) stopPrepShowcaseLoop();
-    else if (!showcaseRaf) syncPrepShowcaseLoop();
-  }, { root: rootEl, rootMargin: '60px 0px' });
-  nodes.forEach((el) => showcaseObserver.observe(el));
-  // 图鉴首帧先绘制轻量 2D 兜底，避免异步 3D 模块尚未就绪时出现空头像。
-  // IntersectionObserver 回调随后只接管视口内卡片，继续保持可见区域动画预算。
-  if (currentPage === 'journal') drawEnemyPortraits(0, false, nodes);
-}
-
-/** 停止备战弹窗内 3D 角色与怪物图鉴的实时旋转渲染循环。 */
-function stopPrepShowcaseLoop() {
-  if (showcaseRaf) {
-    cancelAnimationFrame(showcaseRaf);
-    showcaseRaf = 0;
-  }
-}
-
-/** 在备战弹窗开启且启用 3D 且未开启减少动态效果时按可见卡片预算驱动 3D 展台动画帧。 */
+/** 弹层盖住展台或切到后台时，停止读回共享图形缓冲区。 */
 function syncPrepShowcaseLoop() {
-  stopPrepShowcaseLoop();
-  if (!$('#prep-dialog')?.open || !visibleShowcaseCanvases.size || !stereo3DEnabled || reduceMotion() || document.hidden || currentPage === 'workshop') return;
-  showcaseStart = performance.now();
-  showcaseLastTick = 0;
-  /** 按帧以可见区域分批预算更新当前活动分页内的 3D 角色或怪物肖像画布。 */
-  const step = (now) => {
-    if (!$('#prep-dialog')?.open || !visibleShowcaseCanvases.size || !stereo3DEnabled || reduceMotion() || document.hidden || currentPage === 'workshop') {
-      showcaseRaf = 0;
-      return;
-    }
-    if (now - showcaseLastTick >= 50) {
-      showcaseLastTick = now;
-      const elapsed = (now - showcaseStart) * 0.001 + 0.42;
-      if (currentPage === 'home') drawPortraitFrame(elapsed, true);
-      else if (currentPage === 'journal') drawEnemyPortraits(elapsed, true);
-    }
-    showcaseRaf = requestAnimationFrame(step);
-  };
-  showcaseRaf = requestAnimationFrame(step);
+  const prep = $('#prep-dialog');
+  const active = prep.open && currentPage !== 'workshop' && !document.hidden &&
+    !document.querySelector('dialog[open]:not(#prep-dialog)');
+  portraitLoop.enable(active);
+}
+
+function stopPrepShowcaseLoop() {
+  showcaseObserver?.disconnect();
+  showcaseObserver = null;
+  observedPortraits.clear();
+  portraitLoop.reset();
+  clearHeroPreview();
+  endTurntableDrag();
+  hoveredHero = '';
+  hoverYaw = 0;
+}
+
+/** 首次用矢量肖像占位。换人不重建已载入的卡片，只有可见画布进入 3D 队列。 */
+function observeShowcaseCanvases() {
+  const root = $('#prep-dialog');
+  if (!root.open) return;
+  const next = new Set(currentPage === 'home' ? $$('[data-portrait]') :
+    currentPage === 'journal' ? $$('.enemy-card:not([hidden]) [data-enemy-portrait]') : []);
+  if (!showcaseObserver && typeof IntersectionObserver === 'function') {
+    showcaseObserver = new IntersectionObserver((entries, observer) => {
+      if (observer !== showcaseObserver) return;
+      for (const entry of entries) {
+        if (observedPortraits.has(entry.target)) portraitLoop.setVisible(entry.target, entry.isIntersecting);
+      }
+    }, { root, rootMargin: '24px 0px' });
+  }
+  for (const old of observedPortraits) {
+    if (next.has(old)) continue;
+    showcaseObserver?.unobserve(old);
+    observedPortraits.delete(old);
+    portraitLoop.setVisible(old, false);
+  }
+  if (stereo3DEnabled && !arena3DModule && next.size) ensureArena3DModule();
+  for (const node of next) {
+    if (observedPortraits.has(node)) continue;
+    observedPortraits.add(node);
+    if (!node.dataset.rendered) paintPortrait(node, 0, true, true);
+    if (showcaseObserver) showcaseObserver.observe(node);
+    else portraitLoop.setVisible(node, true);
+  }
+  syncPrepShowcaseLoop();
 }
 
 /** 以模态方式打开指定选择器弹窗并同步模态状态标记。 */
@@ -369,10 +365,7 @@ function openDialog(id) {
   const dialog = $(id);
   if (dialog && !dialog.open) dialog.showModal();
   syncBodyModalClass();
-  if (id === '#prep-dialog') {
-    if (currentPage === 'home') drawPortraitFrame();
-    syncPrepShowcaseLoop();
-  }
+  if (id === '#prep-dialog') observeShowcaseCanvases();
 }
 
 /** 关闭指定选择器模态弹窗并按需释放 3D 展台动画循环。 */
@@ -380,7 +373,6 @@ function closeDialog(id) {
   const dialog = $(id);
   if (dialog?.open) dialog.close();
   syncBodyModalClass();
-  if (id === '#prep-dialog') stopPrepShowcaseLoop();
 }
 
 /** 关闭页面上所有已打开的 dialog 模态层。 */
@@ -434,12 +426,129 @@ function setShellExpanded(next, managePause = true) {
   }
 }
 
-/** 切换微胶囊战局 HUD 的折叠详情抽屉展开或收起状态。 */
+/** 按优先级排列进行中的事件和本局增益。 */
+function getShrinePills(hud) {
+  const pills = [];
+  if (hud.activeCovenant && hud.activeCovenant.remaining > 0.05) {
+    const covDur = Math.max(1, Number(hud.activeCovenant.duration) || 14);
+    const covDone = Math.max(0, Math.min(covDur, covDur - hud.activeCovenant.remaining));
+    pills.push(`<span class="shrine-pill is-covenant-active" style="--shrine-col:${hud.activeCovenant.color || '#ff5e78'}"><span>❖ ${escapeHtml(hud.activeCovenant.shortTag || hud.activeCovenant.name)} ${hud.activeCovenant.remaining.toFixed(1)}s</span><progress class="covenant-progress" max="${covDur}" value="${covDone.toFixed(2)}" aria-label="${escapeHtml(hud.activeCovenant.name)}试炼进度"></progress></span>`);
+  }
+  if (hud.covenantsCompleted > 0) {
+    pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#ffe278">❖ 契成 ×${hud.covenantsCompleted}</span>`);
+  }
+  if (hud.apotheosisActive) {
+    pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${QUAD_HYPER_APOTHEOSIS.color}">${QUAD_HYPER_APOTHEOSIS.glyph} ${escapeHtml(QUAD_HYPER_APOTHEOSIS.shortTag)}</span>`);
+  }
+  if (hud.grandConvergenceActive) {
+    pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${ELEMENTAL_GRAND_CONVERGENCE.color}">${ELEMENTAL_GRAND_CONVERGENCE.glyph} ${escapeHtml(ELEMENTAL_GRAND_CONVERGENCE.shortTag)}</span>`);
+  }
+  if (hud.hyperDuets?.length) {
+    for (const did of hud.hyperDuets) {
+      const dSpec = HYPER_WEAPON_DUETS.find((x) => x.id === did);
+      if (dSpec) pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${dSpec.color}">${dSpec.glyph} ${escapeHtml(dSpec.shortTag)}</span>`);
+    }
+  }
+  if ((hud.astralReflexTimer || 0) > 0.05) {
+    pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#7ef9ff">✧ 极星洞察 ${hud.astralReflexTimer.toFixed(1)}s</span>`);
+  }
+  if (hud.expeditionMilestone) {
+    pills.push(`<span class="shrine-pill is-resonance ${hud.expeditionMilestone.tier >= 2 ? 'is-tier2' : ''}" style="--shrine-col:${hud.expeditionMilestone.color || '#7ee8ff'}">${escapeHtml(hud.expeditionMilestone.glyph || '◈')} ${escapeHtml(hud.expeditionMilestone.shortTag)}</span>`);
+  }
+  if ((hud.activeDrones || 0) > 0) {
+    pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#38bdf8">◈ 浮游翼炮 ×${hud.activeDrones}</span>`);
+  }
+  if (hud.shrineTrinityAwakened) {
+    pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${ASTRAL_SHRINE_TRINITY.color}">${ASTRAL_SHRINE_TRINITY.glyph} ${escapeHtml(ASTRAL_SHRINE_TRINITY.shortTag)}</span>`);
+  } else if ((hud.shrineKindsCount || 0) > 0) {
+    pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#7ad8ff">✧ 圣坛圣印 ${hud.shrineKindsCount}/3</span>`);
+  }
+  if (hud.championRegaliaAwakened) {
+    pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${CHAMPION_GRAND_REGALIA.color}">${CHAMPION_GRAND_REGALIA.glyph} ${escapeHtml(CHAMPION_GRAND_REGALIA.shortTag)}</span>`);
+  } else if ((hud.championSigilCount || 0) > 0) {
+    pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#fb923c">♛ 冠冕魂印 ${hud.championSigilCount}/4</span>`);
+  }
+  if (hud.familiar) {
+    const famLabel = hud.familiar.ascended ? `${hud.familiar.shortTag}·神化` : hud.familiar.shortTag;
+    pills.push(`<span class="shrine-pill is-resonance ${hud.familiar.ascended ? 'is-tier2' : ''}" style="--shrine-col:${hud.familiar.color || '#67e8f9'}">${escapeHtml(hud.familiar.glyph || '◈')} ${escapeHtml(famLabel)}</span>`);
+  }
+  if (hud.activeChampion) {
+    const wardTag = hud.activeChampion.wardHp > 0 ? '·护幕' : '·破甲';
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeChampion.color || '#38bdf8'}">${escapeHtml(hud.activeChampion.glyph || '♛')} ${escapeHtml(hud.activeChampion.shortTag)}${wardTag}</span>`);
+  }
+  if (hud.activeTurrets?.length) {
+    const tr0 = hud.activeTurrets[0];
+    pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:${tr0.color || '#fde047'}">${escapeHtml(tr0.glyph || '▲')} ${escapeHtml(tr0.shortTag)} ${tr0.remaining.toFixed(0)}s</span>`);
+  }
+  if (hud.nexusInfusion && hud.nexusInfusion.remaining > 0.05) {
+    pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:${hud.nexusInfusion.color || '#38bdf8'}">${escapeHtml(hud.nexusInfusion.glyph || '◈')} ${escapeHtml(hud.nexusInfusion.shortTag)} ${hud.nexusInfusion.remaining.toFixed(1)}s</span>`);
+  } else if (hud.activeNexuses?.length) {
+    const nx0 = hud.activeNexuses[0];
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${nx0.color || '#38bdf8'}">${escapeHtml(nx0.glyph || '◈')} ${escapeHtml(nx0.name)}</span>`);
+  }
+  if (hud.lastReaction) {
+    pills.push(`<span class="shrine-pill is-celestial" style="--shrine-col:${hud.lastReaction.color || '#67e8f9'}">${escapeHtml(hud.lastReaction.glyph || '✦')} ${escapeHtml(hud.lastReaction.name)} ×${number(hud.reactionCount || 1)}</span>`);
+  }
+  if (hud.celestial && hud.celestial.remaining > 0.05) {
+    pills.push(`<span class="shrine-pill is-celestial" style="--shrine-col:${hud.celestial.color || '#7ee8ff'}">✦ ${escapeHtml(hud.celestial.name)} ${hud.celestial.remaining.toFixed(0)}s</span>`);
+  }
+  if (hud.relicResonance?.activeNodes?.length) {
+    for (const node of hud.relicResonance.activeNodes) {
+      const badgeIcon = node.id === 'genesis_pantheon' ? '♛' : '❖';
+      pills.push(`<span class="shrine-pill is-resonance ${node.tier >= 2 ? 'is-tier2' : ''}" style="--shrine-col:${node.color || '#ffd468'}">${badgeIcon} ${escapeHtml(node.shortTag)}</span>`);
+    }
+  }
+  if (hud.relicBladeTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#ffd468">✦ 圣剑 ${hud.relicBladeTimer.toFixed(1)}s</span>`);
+  if (hud.relicPlumeTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#64f0c8">↗ 灵羽 ${hud.relicPlumeTimer.toFixed(1)}s</span>`);
+  if (hud.relicDrumTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#b892ff">ϟ 雷鼓 ${hud.relicDrumTimer.toFixed(1)}s</span>`);
+  if (hud.relicDragonTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#ff9f43">◉ 龙魂 ${hud.relicDragonTimer.toFixed(1)}s</span>`);
+  if (hud.frenzyTimer > 0.05) pills.push(`<span class="shrine-pill is-frenzy">星怒 ${hud.frenzyTimer.toFixed(1)}s</span>`);
+  if (hud.activeCovenantGates?.length) {
+    const cg0 = hud.activeCovenantGates[0];
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${cg0.color || '#ff5e78'}">❖ ${escapeHtml(cg0.name)}</span>`);
+  }
+  if (hud.activeRelics?.length) {
+    const rel0 = hud.activeRelics[0];
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${rel0.color || '#ffd468'}">✦ ${escapeHtml(rel0.name)}${hud.activeRelics.length > 1 ? ` ×${hud.activeRelics.length}` : ''}</span>`);
+  }
+  if (hud.activeGoblin) pills.push('<span class="shrine-pill is-shrine" style="--shrine-col:#ffd452">♛ 盗宝骨灵</span>');
+  if (hud.activeObelisks?.length) {
+    const ob0 = hud.activeObelisks[0];
+    const pct = Math.round((ob0.progress || 0) * 100);
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${ob0.color || '#7ee8ff'}">▲ 方尖碑${pct > 0 ? ` ${pct}%` : ''}</span>`);
+  }
+  if (hud.activeShrines?.length) {
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeShrines[0].color || '#ffe27a'}">${escapeHtml(hud.activeShrines[0].name)}</span>`);
+  }
+  if (hud.activePods?.length) {
+    pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:#ff9ec8">流星礼匣${hud.activePods.length > 1 ? ` ×${hud.activePods.length}` : ''}</span>`);
+  }
+  return pills;
+}
+
+// 收起时只展示四项，打开详情时同一组状态只出现一次。缓存上次写入值，
+// 避免每帧把两份 DOM 序列化，或为不可见的计时状态反复重建节点。
+function renderShrinePills(pills) {
+  const compact = $('#shrine-combo-hud');
+  const detailHud = $('#shrine-detail-list');
+  if (!compact || !detailHud) return;
+  compact.hidden = hudDrawerExpanded || !pills.length;
+  detailHud.hidden = !hudDrawerExpanded || !pills.length;
+  const target = hudDrawerExpanded ? detailHud : compact;
+  const compactHtml = pills.slice(0, 4).join('');
+  const html = hudDrawerExpanded && pills.length > 4 ? pills.join('') : compactHtml;
+  if (renderedShrinePills.get(target) === html) return;
+  target.innerHTML = html;
+  renderedShrinePills.set(target, html);
+}
+
+/** 展开或收起战局详情。 */
 function setHudDrawerExpanded(next) {
   hudDrawerExpanded = Boolean(next);
   $('#hud-corner-left')?.classList.toggle('is-expanded', hudDrawerExpanded);
   const drawer = $('#hud-fold-drawer');
   if (drawer) drawer.hidden = !hudDrawerExpanded;
+  renderShrinePills(currentShrinePills);
   const btn = $('#hud-fold-btn');
   if (btn) {
     btn.setAttribute('aria-expanded', String(hudDrawerExpanded));
@@ -488,6 +597,7 @@ async function ensureFestivalHub() {
     festivalHubPromise = import('./festival-hub.js').then(({ createFestivalHub }) => {
       liteRewardTracker.flush();
       festivalHub = createFestivalHub({
+        allow3D: () => stereo3DEnabled,
         gameId: 'survivor',
         /** 打开节日弹窗时托管暂停状态。 */
         onOpen: () => openMenuDialog('#festival-hub'),
@@ -740,21 +850,44 @@ function mutateAutoPriority(id, action) {
   renderAutoUpgradeDialog();
 }
 
-/** 将排行榜数据渲染为名次高亮表格，供账号弹窗与档案分页复用。 */
+// 标题与列名均为本地常量。姓名等外部字段先在各自的入口转义，再组合标签。
+function renderRecordsTable(leaderboard, rows) {
+  const headers = leaderboard
+    ? ['名次', '玩家', '角色', '生存', '击败', '得分']
+    : ['模式', '角色', '生存', '击败', '得分', '骨片'];
+  return `<table class="history-table ${leaderboard ? 'rankings' : 'results'}" aria-label="${leaderboard ? '全站星海排行榜' : '冒险战绩'}">
+    <thead><tr>${headers.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map((value, i) => `<td><span class="record-label">${headers[i]}</span>${value}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function renderRunHistory(runs, showLevel = false) {
+  return renderRecordsTable(false, runs.map(run => [
+    escapeHtml(modes[run.mode]?.name || run.mode) + (run.won ? ' <span class="won-tag">破晓</span>' : ''),
+    escapeHtml(heroFor(run.characterId).name) + ' · ' + (showLevel
+      ? 'Lv.' + (Number(run.level) || 1)
+      : `<small>${escapeHtml(getRunRankTitle(run))}</small>`),
+    formatTime(run.time), number(run.kills), number(run.score), '+' + number(run.earnedBones ?? run.earned),
+  ]));
+}
+
+/** 排行榜在账号和档案中共用，当前玩家和前三名使用不同标记。 */
 function renderLeaderboardHtml(entries, loading = false) {
-  if (loading) {
-    return '<div class="empty-state">正在从云端加载实时排行榜…</div>';
-  }
+  if (loading) return '<div class="empty-state">正在加载排行榜…</div>';
   if (!Array.isArray(entries) || !entries.length) {
-    return '<div class="empty-state">该模式暂无云端上榜记录，登录完赛即可抢占榜首席位。</div>';
+    return '<div class="empty-state">还没人上榜，登录完赛即可参与排名。</div>';
   }
-  const rows = entries.map((item, index) => {
+  return renderRecordsTable(true, entries.map((item, index) => {
     const rank = Number(item.rank) || (index + 1);
     const rankCls = rank <= 3 ? `r${rank}` : '';
     const isMe = Boolean(cloudUser?.id && item.userId && String(item.userId) === String(cloudUser.id));
-    return `<tr><td><span class="lb-rank-pill ${rankCls}">#${rank}</span></td><td>${escapeHtml(item.displayName || '星海旅人')}${isMe ? ' <span class="won-tag">我</span>' : ''}</td><td>${escapeHtml(heroFor(item.characterId).name)}${item.won ? ' · <span class="won-tag">破晓</span>' : ''}</td><td>${formatTime(item.time)}</td><td>${number(item.kills)}</td><td>${number(item.score)}</td></tr>`;
-  }).join('');
-  return `<table class="history-table"><thead><tr><th>名次</th><th>玩家</th><th>角色</th><th>生存</th><th>击败</th><th>得分</th></tr></thead><tbody>${rows}</tbody></table>`;
+    return [
+      `<span class="lb-rank-pill ${rankCls}">#${rank}</span>`,
+      escapeHtml(item.displayName || '星海旅人') + (isMe ? ' <span class="won-tag">我</span>' : ''),
+      escapeHtml(heroFor(item.characterId).name) + (item.won ? ' · <span class="won-tag">破晓</span>' : ''),
+      formatTime(item.time), number(item.kills), number(item.score),
+    ];
+  }));
 }
 
 /** 拉取指定模式的全站排行榜数据并同步刷新所有排行榜视图容器。 */
@@ -794,7 +927,7 @@ function renderCloudRunsPane() {
     box.innerHTML = '<div class="empty-state">当前账号尚无云端完赛记录，完成满 15 秒的战局后自动记录。</div>';
     return;
   }
-  box.innerHTML = `<table class="history-table"><thead><tr><th>模式</th><th>角色</th><th>生存</th><th>击败</th><th>得分</th><th>骨片</th></tr></thead><tbody>${cloudRuns.slice(0, 20).map((run) => `<tr><td>${escapeHtml(modes[run.mode]?.name || run.mode)} ${run.won ? '<span class="won-tag">破晓</span>' : ''}</td><td>${escapeHtml(heroFor(run.characterId).name)} · Lv.${Number(run.level) || 1}</td><td>${formatTime(run.time)}</td><td>${number(run.kills)}</td><td>${number(run.score)}</td><td>+${number(run.earnedBones)}</td></tr>`).join('')}</tbody></table>`;
+  box.innerHTML = renderRunHistory(cloudRuns.slice(0, 20), true);
 }
 
 /** 切换登录与注册表单视图，并清空旧错误提示。 */
@@ -1039,6 +1172,7 @@ function triggerTacticalItem(itemId) {
 /** 切换备战弹窗内的三个主分页（角色与模式 / 骨骼工坊 / 档案与排行）。 */
 function showPage(page) {
   if (!['home', 'workshop', 'journal'].includes(page)) return;
+  if (page !== currentPage) stopPrepShowcaseLoop();
   currentPage = page;
   $('#prep-title').textContent = page === 'journal' ? '档案与排行' : page === 'workshop' ? '骨骼工坊' : '备战';
   $$('.page-view').forEach((el) => { el.hidden = el.id !== `page-${page}`; });
@@ -1051,7 +1185,7 @@ function showPage(page) {
   renderLobby();
   if (page === 'journal') refreshLeaderboard(activeLeaderboardMode);
   $('#prep-dialog').scrollTop = 0;
-  syncPrepShowcaseLoop();
+  observeShowcaseCanvases();
 }
 
 /** 切换选定的游戏模式（星海突围 / 无尽星潮 / 每日试炼）并刷新规则徽章与角色卡片。 */
@@ -1063,7 +1197,6 @@ function selectMode(next) {
     el.setAttribute('aria-pressed', String(active));
   });
   const cfg = modes[mode];
-  $('#play-heading').textContent = cfg.title;
   $('#mode-description').textContent = cfg.description;
   $('#play-button>span').textContent = game && !finished ? '重开新局' : '开始新局';
   renderCharacters();
@@ -1095,82 +1228,119 @@ function renderSettings() {
   syncCameraControlBar();
 }
 
-/** 绘制备战页角色卡片内的实时 3D 立体动画肖像（支持按视口可见分批刷新，2D 模式自动回退矢量英雄）。 */
-function getHeroShowcaseBurst(id, now = performance.now()) {
-  const until = Number(heroShowcaseBurstUntil[id]) || 0;
-  if (until <= now) return 0;
-  if (reduceMotion()) return 1;
-  const elapsed = 900 - (until - now);
-  return Math.sin(Math.min(1, Math.max(0, elapsed / 900)) * Math.PI);
+function clearHeroPreview() {
+  clearTimeout(previewTimer);
+  previewElapsed = Infinity;
+  lastPreviewFrame = null;
+  $('#hero-preview-skill')?.classList.remove('is-firing');
 }
 
-/** 触发一次角色主动战技预览，使用与实战相同的 3D 关节、光环和元素爆发表现。 */
-function triggerHeroShowcaseBurst(id = resolveActiveHeroId()) {
-  if (!CHARACTERS.some((hero) => hero.id === id)) return;
-  heroShowcaseBurstUntil[id] = performance.now() + 900;
-  drawPortraitFrame(0.42);
-  if (!reduceMotion()) syncPrepShowcaseLoop();
-}
-
-function drawPortraitFrame(t = 0.12, staggered = false) {
-  const allCanvases = [...$$('[data-portrait]')];
-  if (!$('#prep-dialog')?.open) return;
-  if (!allCanvases.length) return;
-  let targets = allCanvases;
-  if (staggered) {
-    const visible = allCanvases.filter((c) => visibleShowcaseCanvases.has(c));
-    const chosenId = resolveActiveHeroId();
-    const priority = new Set();
-    for (const c of visible) {
-      const id = c.dataset.portrait;
-      if (id === chosenId || Math.abs(portraitYaw[id] || 0) > 0.01) priority.add(c);
-    }
-    const rest = visible.filter((c) => !priority.has(c));
-    const batch = Math.min(2, rest.length);
-    for (let i = 0; i < batch; i++) {
-      priority.add(rest[(showcaseCursor + i) % rest.length]);
-    }
-    showcaseCursor = rest.length ? (showcaseCursor + batch) % rest.length : 0;
-    targets = [...priority];
+/** 每次预览只驱动详情模型。即使用户开启减动，姿态也会在预览结束后还原。 */
+function triggerHeroShowcaseBurst() {
+  const canvas = $('[data-turntable]');
+  if (!canvas || !$('#prep-dialog').open || currentPage !== 'home') return;
+  clearHeroPreview();
+  previewElapsed = 0;
+  $('#hero-preview-skill')?.classList.add('is-firing');
+  portraitLoop.hover(null);
+  portraitLoop.redraw(canvas);
+  if (reduceMotion()) {
+    previewTimer = setTimeout(() => {
+      clearHeroPreview();
+      portraitLoop.redraw(canvas);
+    }, 1100);
   }
-  if (stereo3DEnabled && !arena3DModule) ensureArena3DModule();
-  targets.forEach((canvas) => {
-    const hero = heroFor(canvas.dataset.portrait);
-    const yaw = portraitYaw[hero.id] || 0;
-    const burst = getHeroShowcaseBurst(hero.id);
-    if (stereo3DEnabled && arena3DModule?.render3DSurvivorPortrait(canvas, hero.id, hero.color, t, yaw, null, burst)) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawSkull(ctx, canvas.width * 0.5, canvas.height * 0.53, Math.min(canvas.width, canvas.height) * 0.91, hero.color, hero.id, 0, Math.max(1, save.stats?.maxLevel || 1));
-  });
 }
 
-/** 绘制冒险档案怪物图鉴内的 36 相实时 3D 立体关节动画模型（视口可见分批刷新，首领轮播 1..6 阶形态）。 */
-function drawEnemyPortraits(t = 0, staggered = false, allCanvases = [...visibleShowcaseCanvases]) {
-  if (!allCanvases.length) return;
-  let targets = allCanvases;
-  if (staggered) {
-    const visible = allCanvases.filter((c) => visibleShowcaseCanvases.has(c));
-    if (!visible.length) return;
-    const batch = Math.min(5, visible.length);
-    targets = [];
-    for (let i = 0; i < batch; i++) {
-      targets.push(visible[(showcaseCursor + i) % visible.length]);
-    }
-    showcaseCursor = (showcaseCursor + batch) % visible.length;
+function drawHeroFallback(canvas, hero, t, yaw, burst, progress) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const size = Math.min(canvas.width, canvas.height);
+  const x = canvas.width / 2;
+  const y = canvas.height * .53;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (progress < 1) {
+    ctx.save();
+    ctx.globalAlpha = burst * .85;
+    ctx.strokeStyle = hero.color;
+    ctx.lineWidth = size * .025;
+    ctx.beginPath();
+    ctx.ellipse(x, y + size * .38, size * (.2 + .26 * progress), size * .10, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.translate(x, y + size * .38);
+    const scale = size / 152;
+    ctx.scale(scale, scale);
+    drawCastOrbit2D(ctx, hero.id, 33 + 27 * progress, progress, reduceMotion(), .36);
+    ctx.restore();
   }
-  if (stereo3DEnabled && !arena3DModule) ensureArena3DModule();
-  targets.forEach((canvas) => {
-    const id = canvas.dataset.enemyPortrait;
-    const stage = id === 'boss' ? (pinnedBossStage || ((Math.floor(t / 2.4) % 6) + 1)) : 1;
-    const yaw = enemyYaw[id] || 0;
-    const ok = (stereo3DEnabled && arena3DModule?.render3DEnemyPortrait(canvas, id, t, stage, null, yaw)) ||
-      renderEnemyPortrait2D(canvas, id, t, stage);
+  drawSkull(ctx, x, y - burst * size * .075, size * .86, hero.color, hero.id, t,
+    Math.max(1, save.stats?.maxLevel || 1), { facing: yaw < 0 ? -1 : 1 });
+}
+
+// 形态、招式、提示和画像共用游戏中的首领档案。只在真正换阶时更新文字。
+function previewBoss(canvas, now, still) {
+  if (!still) bossCycleStart ??= now;
+  // 回调时间戳可能略早于同一帧内点击「轮播」时的 performance.now()。
+  const elapsed = Math.max(0, now - (bossCycleStart ?? now));
+  const stage = pinnedBossStage || (still ? 1 : Math.floor(elapsed / 5400) % bossForms.length + 1);
+  const card = canvas.closest('.boss-preview');
+  const auto = card.querySelector('[data-boss-stage="0"]');
+  if (auto.disabled !== still) {
+    auto.disabled = still;
+    auto.title = still ? '减少动态效果已开启，可手动切换形态' : '自动切换形态';
+  }
+  if (canvas.dataset.stage !== String(stage)) {
+    const profile = bossForms[stage - 1];
+    canvas.dataset.stage = String(stage);
+    card.style.setProperty('--enemy-col', profile.color);
+    card.querySelector('.boss-preview-name').textContent = bossNumbers[stage - 1] + ' · ' + profile.name;
+    card.querySelector('.boss-preview-attack').textContent = profile.mechanicName;
+    card.querySelector('.boss-preview-counter').textContent = profile.counterTip;
+    for (const button of card.querySelectorAll('[data-boss-stage]')) {
+      if (Number(button.dataset.bossStage) === stage) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  return stage;
+}
+
+function paintPortrait(canvas, now, still, placeholder = false) {
+  const mod = !placeholder && stereo3DEnabled && arena3DModule;
+  const t = still ? 0 : now * .001;
+  const id = canvas.dataset.enemyPortrait;
+  if (id) {
+    const stage = id === 'boss' ? previewBoss(canvas, placeholder ? performance.now() : now, placeholder ? reduceMotion() : still) : 1;
+    const rendered = mod && mod.render3DEnemyPortrait(canvas, id, t, stage, null, enemyYaw[id] || 0);
+    const ok = rendered || renderEnemyPortrait2D(canvas, id, t, stage);
     canvas.hidden = !ok;
-    const fallback = canvas.nextElementSibling;
-    if (fallback) fallback.hidden = ok;
-  });
+    if (canvas.nextElementSibling) canvas.nextElementSibling.hidden = ok;
+    const mode = rendered ? '3d' : '2d';
+    if (canvas.dataset.rendered !== mode) canvas.dataset.rendered = mode;
+    return;
+  }
+
+  const hero = heroFor(canvas.dataset.portrait);
+  const detail = Boolean(canvas.dataset.turntable);
+  const yaw = detail ? portraitYaw[hero.id] : hoveredHero === hero.id ? hoverYaw : 0;
+  const playing = detail && !placeholder && Number.isFinite(previewElapsed);
+  if (playing) {
+    // 只计真正绘制的时间，慢设备加载、切后台或滚屏都不能把一次预览直接跳过。
+    if (lastPreviewFrame !== null) previewElapsed += Math.min(110, Math.max(0, now - lastPreviewFrame));
+    lastPreviewFrame = now;
+    if (previewElapsed >= 1100) clearHeroPreview();
+  }
+  const { burst, progress } = previewPose(playing ? previewElapsed : Infinity, still);
+  const rendered = mod && mod.render3DSurvivorPortrait(canvas, hero.id, hero.color, t, yaw, null, burst, progress);
+  if (!rendered) drawHeroFallback(canvas, hero, t, yaw, burst, progress);
+  const mode = rendered ? '3d' : '2d';
+  if (canvas.dataset.rendered === mode) return;
+  canvas.dataset.rendered = mode;
+  if (detail) {
+    const label = rendered ? '3D 角色展台，可拖动或按左右方向键旋转，Home 键复位' : '角色立绘，可用左右方向键切换朝向，Home 键复位';
+    canvas.setAttribute('aria-label', hero.name + ' ' + label);
+    canvas.title = label;
+    canvas.closest('.hero-stage-wrap').querySelector('.hero-turntable-hint').textContent = rendered ? '左右拖动旋转' : '左右滑动转身';
+  }
 }
 
 /** 选卡只更换出战角色；永久唤醒有独立价格和操作，防止余额变化导致误扣骨片。 */
@@ -1185,44 +1355,66 @@ function renderCharacters() {
   const famSpec = getHeroFamiliarSpirit(chosen);
   const wakeSpec = getHeroDashWake(chosen);
   const roster = $('#character-cards');
-  const previous = document.activeElement?.dataset.hero;
+  const focused = document.activeElement;
+  const detail = $('#hero-story-whisper');
+  const previousControl = detail.contains(focused) ? focused.id : '';
+  const wasOpen = detail.querySelector('details')?.open;
+  const previousHero = detail.querySelector('canvas')?.dataset.portrait;
   $('#character-count').textContent = daily ? '每日试炼固定小骨' : `${save.unlockedCharacters.length} / ${CHARACTERS.length} 已唤醒 · 全员可试玩`;
   const displayHeroes = [...CHARACTERS.filter((c) => c.supreme), ...CHARACTERS.filter((c) => !c.supreme)];
-  roster.innerHTML = displayHeroes.map((candidate) => {
+  // 保留每位英雄的原生按钮、焦点和已绘制的缩略图。
+  for (const candidate of displayHeroes) {
     const { id, name, tier } = candidate;
     const unlocked = save.unlockedCharacters.includes(id);
     const selected = chosen === id;
     const locked = daily && !selected;
     const action = locked ? '试炼不可用' : unlocked ? '已唤醒' : '免费试玩';
     const element = getHeroElementProfile(id);
-    return `<button type="button" class="character-card${selected ? ' selected' : ''}" data-hero="${id}"
-      style="--element:${element.color}" aria-pressed="${selected}" ${locked ? 'disabled' : ''}
-      aria-label="${escapeHtml([name, tier, candidate.role || '星海旅人', candidate.playstyle || '自由构筑', element.name, action].join('，'))}">
-      <canvas data-portrait="${id}" width="124" height="168" aria-hidden="true"></canvas>
-      <span class="character-tag">${escapeHtml(tier)}</span>
-      <span class="character-role">${escapeHtml(candidate.role || '星海旅人')}</span>
-      <span class="character-name">${escapeHtml(name)}</span>
-      <span class="character-playstyle">${escapeHtml(candidate.playstyle || '')}</span>
-    </button>`;
-  }).join('');
-  const detail = $('#hero-story-whisper');
+    let card = roster.querySelector(`[data-hero="${id}"]`);
+    if (!card) {
+      card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'character-card';
+      card.dataset.hero = id;
+      card.style.setProperty('--element', element.color);
+      card.innerHTML = `<canvas data-portrait="${id}" width="124" height="168" aria-hidden="true"></canvas>
+        <span class="character-tag">${escapeHtml(tier)}</span>
+        <span class="character-name">${escapeHtml(name)}</span>
+        <span class="character-role">${escapeHtml(candidate.role || '星海旅人')}</span>`;
+      roster.append(card);
+    }
+    card.disabled = locked;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-pressed', String(selected));
+    card.setAttribute('aria-label', [name, tier, candidate.role, candidate.playstyle, element.name, action].join('，'));
+  }
+  clearHeroPreview();
+  endTurntableDrag();
   detail.style.setProperty('--element', elem.color);
   const kitChips = !daily && famSpec && wakeSpec
     ? `<div class="hero-kit-chips" aria-label="本命星灵与冲刺星痕"><span class="hero-kit-chip" style="--kit-col:${famSpec.color}">${famSpec.glyph} ${escapeHtml(famSpec.name)}（Lv.${famSpec.awakenLevel} · 合击 ${escapeHtml(famSpec.unisonShortTag)}）</span><span class="hero-kit-chip" style="--kit-col:${wakeSpec.color}">${wakeSpec.glyph} ${escapeHtml(wakeSpec.shortTag)}</span></div>`
     : '';
-  detail.innerHTML = `<div class="hero-stage-wrap"><canvas data-portrait="${chosen}" data-turntable="1" width="304" height="412" role="img" tabindex="0" aria-label="${escapeHtml(hero.name)} 3D 角色展台，可拖动或按左右方向键旋转，Home 键复位" title="左右拖动或按左右方向键可 360° 旋转检视英雄与伴生星灵，Home 键复位"></canvas><small class="hero-turntable-hint">拖动或方向键旋转 · Home 复位</small></div>
+  detail.innerHTML = `<div class="hero-stage-wrap">
+      <canvas id="hero-model" data-portrait="${chosen}" data-turntable="1" width="304" height="412" role="img" tabindex="0" aria-label="${escapeHtml(hero.name)} 角色展台" aria-keyshortcuts="ArrowLeft ArrowRight Home"></canvas>
+      <button type="button" id="hero-reset-view" title="复位视角 · Home" aria-label="复位角色视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
+      <small class="hero-turntable-hint" aria-hidden="true">左右拖动旋转</small>
+    </div>
     <div class="hero-overview">
-      <span class="hero-element">${escapeHtml(elem.name)} · ${escapeHtml(hero.title)}</span>
+      <span class="hero-element">${escapeHtml(elem.name)}</span>
       <h3>${escapeHtml(hero.name)}</h3>
-      <div class="hero-role-line"><b>${escapeHtml(hero.role || '星海旅人')}</b><span>${escapeHtml(hero.playstyle || '自由构筑')}</span></div>
+      <div class="hero-role-line"><b>${escapeHtml(hero.role)}</b><span>${escapeHtml(hero.playstyle)}</span></div>
       <dl class="hero-stats">${[['生命', hero.health], ['攻击', hero.attack], ['移速', hero.speed]].map(([key,value]) =>
         `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
-      <b class="hero-weapon">${icon('weapon')}${escapeHtml(arsenal.weaponName)}</b>
-      ${kitChips}
+      <strong class="hero-skill-name">${escapeHtml(hero.skillName)}</strong>
+      <button type="button" id="hero-preview-skill" class="hero-preview-skill" aria-keyshortcuts="F" aria-label="预览战技，${escapeHtml(hero.skillName)}"><span aria-hidden="true">✦</span>预览战技 <kbd aria-hidden="true">F</kbd></button>
+    </div>
+    <details class="hero-loadout"${wasOpen && previousHero === chosen ? ' open' : ''}>
+      <summary><b class="hero-weapon">${icon('weapon')}${escapeHtml(arsenal.weaponName)}</b><span>战技与共鸣</span></summary>
       <p><strong>${escapeHtml(hero.skillName)}</strong> · ${escapeHtml(hero.skillDesc)}</p>
-      <button type="button" id="hero-preview-skill" class="hero-preview-skill" aria-label="预览${escapeHtml(hero.skillName)}的动作与元素爆发"><span aria-hidden="true">✦</span>预览战技 <kbd>F</kbd></button>
-      <details><summary>觉醒与共鸣</summary><p>${escapeHtml(hero.talent)} · ${escapeHtml(awakening.awakenedName)}</p><p>${escapeHtml(HERO_AFFINITIES[chosen]?.badge || '')}</p></details>
-    </div>`;
+      ${kitChips}
+      <p>${escapeHtml(hero.talent)} · ${escapeHtml(awakening.awakenedName)}</p><p>${escapeHtml(HERO_AFFINITIES[chosen]?.badge || '')}</p>
+    </details>`;
+  if (previousControl) document.getElementById(previousControl)?.focus({ preventScroll: true });
   const affordable = save.bones >= hero.unlockCost;
   const unlock = $('#unlock-hero');
   unlock.hidden = owned || daily;
@@ -1230,10 +1422,7 @@ function renderCharacters() {
   unlock.textContent = `唤醒 · ${number(hero.unlockCost)} 骨片`;
   unlock.setAttribute('aria-label', `永久唤醒${hero.name}，消耗 ${hero.unlockCost} 骨片`);
   $('#prep-run-note').textContent = `${hero.name} · ${owned ? modes[mode].name : '免费试玩'}`;
-  if (previous) roster.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   observeShowcaseCanvases();
-  if ($('#prep-dialog').open) drawPortraitFrame();
-  syncPrepShowcaseLoop();
 }
 
 // 与商城共用同源锁。锁内重读价格与解锁状态，写入成功前不替换当前页面的存档。
@@ -1319,35 +1508,27 @@ function renderGoal() {
 
 /** 渲染备战页的三段式出战简报，把模式节奏、首领节点和角色操作焦点压缩成一眼可读的选择依据。 */
 function renderPrepBrief() {
-  const hero = heroFor(resolveActiveHeroId());
+  const touch = matchMedia('(pointer: coarse)').matches;
   const brief = {
     standard: {
-      mode: '标准远征',
-      title: '跟着星光走',
-      loop: '移动收集星屑，升级构筑，躲开弹幕。',
+      loop: '收集星屑升级，穿越八大星域。胜利后可继续远航。',
       beat: '01:30 首领试探，05:00 破晓决战。',
-      controls: `SPACE 冲刺 · F ${hero.skillName} · U 自动升级`,
+      controls: touch ? '左侧拖动移动，右侧冲刺和战技。' : '空格冲刺 · F 战技 · U 自动升级',
     },
     endless: {
-      mode: '极限生存',
-      title: '越乱越要稳',
       loop: '用走位维持连斩，让每次升级都补上短板。',
       beat: '每 01:45 提升一阶星潮，别把冲刺交空。',
-      controls: `SPACE 保命 · F 清场 · V 调整视角`,
+      controls: touch ? '左侧控制走位，右侧调整视角和释放战技。' : '空格冲刺 · F 战技 · V 调整视角',
     },
     daily: {
-      mode: '今日同场',
-      title: '和今天的星象较量',
       loop: '固定小骨与种子，靠路线和取舍赢下同一张题。',
       beat: '工坊停用，首个首领前优先补足生存。',
-      controls: '方向键移动 · 1 / 2 / 3 选升级 · Esc 暂停',
+      controls: touch ? '左侧拖动移动，点选升级卡。' : '方向键移动 · 1 / 2 / 3 选升级 · Esc 暂停',
     },
   }[mode] || null;
   if (!brief) return;
   const root = $('#prep-brief');
   if (!root) return;
-  $('#prep-brief-title').textContent = brief.title;
-  $('#prep-brief-mode').textContent = `${brief.mode} · ${hero.role || '星海旅人'}`;
   $('#prep-brief-loop').textContent = brief.loop;
   $('#prep-brief-beat').textContent = brief.beat;
   $('#prep-brief-controls').textContent = brief.controls;
@@ -1487,7 +1668,15 @@ function renderWorkshop() {
   }
 }
 
-/** 渲染冒险档案的生涯核心指标、全站排行榜、最近战绩以及折叠式成就纪事与 9 相精雕怪物图鉴。 */
+function bossStageControls() {
+  return `<div class="boss-stage-pills" role="group" aria-label="首领形态">
+    <button type="button" class="boss-stage-btn" data-boss-stage="0" aria-pressed="${!pinnedBossStage}">轮播</button>
+    ${bossForms.map(({ stage, name }, i) => `<button type="button" class="boss-stage-btn" data-boss-stage="${stage}"
+      aria-label="${bossNumbers[i]} ${escapeHtml(name)}" aria-pressed="${pinnedBossStage === stage}">${bossNumbers[i]}</button>`).join('')}
+  </div><p class="boss-preview-counter"></p>`;
+}
+
+/** 渲染冒险档案、排行榜和怪物图鉴。 */
 function renderJournal() {
   const stats = [
     ['冒险场次', number(save.stats.runs)],
@@ -1517,40 +1706,52 @@ function renderJournal() {
     $('#chronicle-cards').innerHTML = chronicles.map((item) => `<article class="chronicle-card ${item.unlocked ? 'unlocked' : 'locked'}"><div class="chronicle-head"><span>${escapeHtml(item.chapter)}</span><small>${item.unlocked ? '已记录' : escapeHtml(item.unlockHint)}</small></div><h3>${escapeHtml(item.title)}</h3><p>${item.unlocked ? escapeHtml(item.body) : '达成里程碑后自动解锁该章节记录。'}</p></article>`).join('');
   }
 
-  const combinedRuns = cloudUser && cloudRuns.length
-    ? cloudRuns.map((r) => ({
-        mode: r.mode,
-        characterId: r.characterId,
-        time: r.time,
-        kills: r.kills,
-        score: r.score,
-        earned: r.earnedBones,
-        won: r.won,
-      }))
-    : save.history;
-
-  if (!combinedRuns.length) {
-    $('#history-list').innerHTML = '<div class="empty-state">尚无完赛记录，完成首局冒险后在此展示战绩。</div>';
-  } else {
-    $('#history-list').innerHTML = `<table class="history-table"><thead><tr><th>模式</th><th>角色</th><th>生存</th><th>击败</th><th>得分</th><th>骨片</th></tr></thead><tbody>${combinedRuns.slice(0, 10).map((run) => `<tr><td>${escapeHtml(modes[run.mode]?.name || run.mode)} ${run.won ? '<span class="won-tag">破晓</span>' : ''}</td><td>${escapeHtml(heroFor(run.characterId).name)} · <small>${escapeHtml(getRunRankTitle(run))}</small></td><td>${formatTime(run.time)}</td><td>${number(run.kills)}</td><td>${number(run.score)}</td><td>+${number(run.earned)}</td></tr>`).join('')}</tbody></table>`;
-  }
+  const combinedRuns = cloudUser && cloudRuns.length ? cloudRuns : save.history;
+  $('#history-list').innerHTML = combinedRuns.length
+    ? renderRunHistory(combinedRuns.slice(0, 10))
+    : '<div class="empty-state">完成首局冒险后会在这里展示战绩。</div>';
 
   $('#enemy-cards').innerHTML = ENEMIES.map((enemy) => {
     const minLvl = Number(enemy.minLevel) || 1;
-    const lvlBadge = enemy.id === 'boss' ? '多阶飞升' : `Lv.${minLvl}+`;
+    const isBoss = enemy.id === 'boss';
+    const size = isBoss ? 240 : 112;
     const elem = getEnemyElementProfile(enemy.id);
     const notes = [getEnemyCounterTactic(enemy.id), ENEMY_LORE[enemy.id], getEnemyDawnOriginStory(enemy.id),
       getBestiaryPedestalNote(enemy.id), getEnemyStarTrophyNote(enemy.id, save.stats), getEnemyPeaceEpilogue(enemy.id, save)];
-    const avatarVisual = `<canvas data-enemy-portrait="${enemy.id}" width="84" height="84" aria-hidden="true"></canvas><span class="enemy-glyph">${enemy.id === 'boss' ? '♛' : (elem.icon || '◉')}</span>`;
-    const bossStageBar = enemy.id === 'boss'
-      ? `<div class="boss-stage-pills" role="group" aria-label="首领六阶飞升形态预览"><button type="button" class="boss-stage-btn ${pinnedBossStage === 0 ? 'active' : ''}" data-boss-stage="0" aria-pressed="${pinnedBossStage === 0}">轮播</button>${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ'].map((lbl, idx) => `<button type="button" class="boss-stage-btn ${pinnedBossStage === idx + 1 ? 'active' : ''}" data-boss-stage="${idx + 1}" aria-pressed="${pinnedBossStage === idx + 1}">${lbl}</button>`).join('')}</div>`
-      : '';
-    return `<article class="enemy-card" data-enemy-id="${enemy.id}" data-elem-id="${elem.id}" style="--enemy-col:${enemy.color}"><div class="enemy-avatar" style="color:${enemy.color}">${avatarVisual}</div><div><h3>${escapeHtml(enemy.name)} <span class="enemy-level-pill">${escapeHtml(lvlBadge)}</span> <span class="enemy-elem-pill" style="--elem-col:${elem.color}">${escapeHtml(elem.shortTag)}</span><small>${escapeHtml(enemy.title)} · ${escapeHtml(elem.attackSkill)}</small></h3><p>${escapeHtml(enemy.tip)}</p>${bossStageBar}<details><summary>战术与故事</summary>${notes.filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</details></div></article>`;
+    const info = isBoss
+      ? `<div class="boss-preview-copy"><small>${escapeHtml(enemy.name)} · 首领</small>
+           <h3 class="boss-preview-name"></h3><strong class="boss-preview-attack"></strong></div>`
+      : `<div><h3>${escapeHtml(enemy.name)} <span class="enemy-level-pill">Lv.${minLvl}+</span>
+           <span class="enemy-elem-pill" style="--elem-col:${elem.color}">${escapeHtml(elem.shortTag)}</span>
+           <small>${escapeHtml(enemy.title)} · ${escapeHtml(elem.attackSkill)}</small></h3><p>${escapeHtml(enemy.tip)}</p></div>`;
+    return `<article class="enemy-card${isBoss ? ' boss-preview' : ''}" data-enemy-id="${enemy.id}" data-elem-id="${elem.id}" style="--enemy-col:${enemy.color}">
+      <div class="enemy-avatar" style="color:var(--enemy-col)">
+        <canvas data-enemy-portrait="${enemy.id}" width="${size}" height="${size}" aria-hidden="true"></canvas>
+        <span class="enemy-glyph">${isBoss ? '♛' : (elem.icon || '◉')}</span>
+      </div>${info}${isBoss ? bossStageControls() : ''}
+      <details><summary>战术与故事</summary>${notes.filter(Boolean).map(line=>`<p>${escapeHtml(line)}</p>`).join('')}</details>
+    </article>`;
   }).join('');
-  const activeEnemyCat = $('#bestiary-filter-bar .workshop-filter-btn.active')?.dataset.enemyCat || 'all';
+  const bar = $('#bestiary-filter-bar');
+  if (!bar.childElementCount) {
+    for (const group of [{ id: 'all', name: '全部' }, ...BESTIARY_GROUPS]) {
+      const button = document.createElement('button');
+      const all = group.id === 'all';
+      button.type = 'button';
+      button.className = 'workshop-filter-btn' + (all ? ' active' : '');
+      button.dataset.enemyCat = group.id;
+      button.setAttribute('aria-pressed', String(all));
+      button.textContent = group.name;
+      const total = document.createElement('small');
+      total.textContent = String(all ? ENEMIES.length : ENEMIES.filter(enemy =>
+        group.elements.includes(getEnemyElementProfile(enemy.id).id)).length);
+      button.append(total);
+      bar.append(button);
+    }
+  }
+  const activeEnemyCat = bar.querySelector('.active')?.dataset.enemyCat || 'all';
   applyBestiaryFilter(activeEnemyCat);
   observeShowcaseCanvases();
-  syncPrepShowcaseLoop();
 }
 
 /** 刷新备战大厅顶栏骨片钱包及当前活动分页视图。 */
@@ -1736,126 +1937,17 @@ function onHud(hud) {
     }
     const start = currentTier?.minCombo || 0;
     const end = nextTier?.minCombo || Math.max(start + 15, 15);
-    const pct = combo <= 0 ? 0 : Math.min(100, Math.max(8, ((combo - start) / Math.max(1, end - start)) * 100));
-    comboTempoHud.hidden = combo < 3;
+    const pct = nextTier ? Math.min(100, (combo - start) / (end - start) * 100) : 100;
+    comboTempoHud.hidden = combo < 3 || activeRun?.mode === 'daily';
     comboTempoHud.classList.toggle('is-hot', combo >= 10);
     comboTempoHud.style.setProperty('--tempo-col', currentTier?.color || '#ffd166');
-    $('#combo-tempo-label').textContent = currentTier?.shortTag || '连斩节奏';
-    $('#combo-tempo-next').textContent = nextTier ? `→ ${nextTier.shortTag} ${nextTier.minCombo}` : `×${number(combo)}`;
+    $('#combo-tempo-label').textContent = `${currentTier?.shortTag || '连斩'} ×${number(combo)}`;
+    $('#combo-tempo-next').textContent = nextTier ? `再斩 ${nextTier.minCombo - combo} · ${nextTier.shortTag}` : '最高阶';
     $('#combo-tempo-fill').style.width = `${pct}%`;
   }
 
-  const scHud = $('#shrine-combo-hud');
-  if (scHud) {
-    const pills = [];
-    if (hud.activeCovenant && hud.activeCovenant.remaining > 0.05) {
-      const covDur = Math.max(1, Number(hud.activeCovenant.duration) || 14);
-      const covDone = Math.max(0, Math.min(covDur, covDur - hud.activeCovenant.remaining));
-      pills.push(`<span class="shrine-pill is-covenant-active" style="--shrine-col:${hud.activeCovenant.color || '#ff5e78'}"><span>❖ ${escapeHtml(hud.activeCovenant.shortTag || hud.activeCovenant.name)} ${hud.activeCovenant.remaining.toFixed(1)}s</span><progress class="covenant-progress" max="${covDur}" value="${covDone.toFixed(2)}" aria-label="${escapeHtml(hud.activeCovenant.name)}试炼进度"></progress></span>`);
-    }
-    if (hud.covenantsCompleted > 0) {
-      pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#ffe278">❖ 契成 ×${hud.covenantsCompleted}</span>`);
-    }
-    if (hud.apotheosisActive) {
-      pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${QUAD_HYPER_APOTHEOSIS.color}">${QUAD_HYPER_APOTHEOSIS.glyph} ${escapeHtml(QUAD_HYPER_APOTHEOSIS.shortTag)}</span>`);
-    }
-    if (hud.grandConvergenceActive) {
-      pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${ELEMENTAL_GRAND_CONVERGENCE.color}">${ELEMENTAL_GRAND_CONVERGENCE.glyph} ${escapeHtml(ELEMENTAL_GRAND_CONVERGENCE.shortTag)}</span>`);
-    }
-    if (hud.hyperDuets?.length) {
-      for (const did of hud.hyperDuets) {
-        const dSpec = HYPER_WEAPON_DUETS.find((x) => x.id === did);
-        if (dSpec) pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${dSpec.color}">${dSpec.glyph} ${escapeHtml(dSpec.shortTag)}</span>`);
-      }
-    }
-    if ((hud.astralReflexTimer || 0) > 0.05) {
-      pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#7ef9ff">✧ 极星洞察 ${hud.astralReflexTimer.toFixed(1)}s</span>`);
-    }
-    if (hud.comboTempo) {
-      pills.push(`<span class="shrine-pill is-resonance ${hud.comboTempo.tier >= 3 ? 'is-tier2' : ''}" style="--shrine-col:${hud.comboTempo.color || '#ffd166'}">${escapeHtml(hud.comboTempo.glyph || '✦')} ${escapeHtml(hud.comboTempo.shortTag)}</span>`);
-    }
-    if (hud.expeditionMilestone) {
-      pills.push(`<span class="shrine-pill is-resonance ${hud.expeditionMilestone.tier >= 2 ? 'is-tier2' : ''}" style="--shrine-col:${hud.expeditionMilestone.color || '#7ee8ff'}">${escapeHtml(hud.expeditionMilestone.glyph || '◈')} ${escapeHtml(hud.expeditionMilestone.shortTag)}</span>`);
-    }
-    if ((hud.activeDrones || 0) > 0) {
-      pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#38bdf8">◈ 浮游翼炮 ×${hud.activeDrones}</span>`);
-    }
-    if (hud.shrineTrinityAwakened) {
-      pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${ASTRAL_SHRINE_TRINITY.color}">${ASTRAL_SHRINE_TRINITY.glyph} ${escapeHtml(ASTRAL_SHRINE_TRINITY.shortTag)}</span>`);
-    } else if ((hud.shrineKindsCount || 0) > 0) {
-      pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#7ad8ff">✧ 圣坛圣印 ${hud.shrineKindsCount}/3</span>`);
-    }
-    if (hud.championRegaliaAwakened) {
-      pills.push(`<span class="shrine-pill is-resonance is-tier2" style="--shrine-col:${CHAMPION_GRAND_REGALIA.color}">${CHAMPION_GRAND_REGALIA.glyph} ${escapeHtml(CHAMPION_GRAND_REGALIA.shortTag)}</span>`);
-    } else if ((hud.championSigilCount || 0) > 0) {
-      pills.push(`<span class="shrine-pill is-resonance" style="--shrine-col:#fb923c">♛ 冠冕魂印 ${hud.championSigilCount}/4</span>`);
-    }
-    if (hud.familiar) {
-      const famLabel = hud.familiar.ascended ? `${hud.familiar.shortTag}·神化` : hud.familiar.shortTag;
-      pills.push(`<span class="shrine-pill is-resonance ${hud.familiar.ascended ? 'is-tier2' : ''}" style="--shrine-col:${hud.familiar.color || '#67e8f9'}">${escapeHtml(hud.familiar.glyph || '◈')} ${escapeHtml(famLabel)}</span>`);
-    }
-    if (hud.activeChampion) {
-      const wardTag = hud.activeChampion.wardHp > 0 ? '·护幕' : '·破甲';
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeChampion.color || '#38bdf8'}">${escapeHtml(hud.activeChampion.glyph || '♛')} ${escapeHtml(hud.activeChampion.shortTag)}${wardTag}</span>`);
-    }
-    if (hud.activeTurrets?.length) {
-      const tr0 = hud.activeTurrets[0];
-      pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:${tr0.color || '#fde047'}">${escapeHtml(tr0.glyph || '▲')} ${escapeHtml(tr0.shortTag)} ${tr0.remaining.toFixed(0)}s</span>`);
-    }
-    if (hud.nexusInfusion && hud.nexusInfusion.remaining > 0.05) {
-      pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:${hud.nexusInfusion.color || '#38bdf8'}">${escapeHtml(hud.nexusInfusion.glyph || '◈')} ${escapeHtml(hud.nexusInfusion.shortTag)} ${hud.nexusInfusion.remaining.toFixed(1)}s</span>`);
-    } else if (hud.activeNexuses?.length) {
-      const nx0 = hud.activeNexuses[0];
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${nx0.color || '#38bdf8'}">${escapeHtml(nx0.glyph || '◈')} ${escapeHtml(nx0.name)}</span>`);
-    }
-    if (hud.lastReaction) {
-      pills.push(`<span class="shrine-pill is-celestial" style="--shrine-col:${hud.lastReaction.color || '#67e8f9'}">${escapeHtml(hud.lastReaction.glyph || '✦')} ${escapeHtml(hud.lastReaction.name)} ×${number(hud.reactionCount || 1)}</span>`);
-    }
-    if (hud.celestial && hud.celestial.remaining > 0.05) {
-      pills.push(`<span class="shrine-pill is-celestial" style="--shrine-col:${hud.celestial.color || '#7ee8ff'}">✦ ${escapeHtml(hud.celestial.name)} ${hud.celestial.remaining.toFixed(0)}s</span>`);
-    }
-    if (hud.relicResonance?.activeNodes?.length) {
-      for (const node of hud.relicResonance.activeNodes) {
-        const badgeIcon = node.id === 'genesis_pantheon' ? '♛' : '❖';
-        pills.push(`<span class="shrine-pill is-resonance ${node.tier >= 2 ? 'is-tier2' : ''}" style="--shrine-col:${node.color || '#ffd468'}">${badgeIcon} ${escapeHtml(node.shortTag)}</span>`);
-      }
-    }
-    if (hud.relicBladeTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#ffd468">✦ 圣剑 ${hud.relicBladeTimer.toFixed(1)}s</span>`);
-    if (hud.relicPlumeTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#64f0c8">↗ 灵羽 ${hud.relicPlumeTimer.toFixed(1)}s</span>`);
-    if (hud.relicDrumTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#b892ff">ϟ 雷鼓 ${hud.relicDrumTimer.toFixed(1)}s</span>`);
-    if (hud.relicDragonTimer > 0.05) pills.push(`<span class="shrine-pill is-relic-buff" style="--shrine-col:#ff9f43">◉ 龙魂 ${hud.relicDragonTimer.toFixed(1)}s</span>`);
-    if (hud.frenzyTimer > 0.05) pills.push(`<span class="shrine-pill is-frenzy">星怒 ${hud.frenzyTimer.toFixed(1)}s</span>`);
-    if (hud.combo >= 10) pills.push(`<span class="shrine-pill is-combo ${hud.combo >= 25 ? 'is-epic' : ''}">连斩 ×${number(hud.combo)}</span>`);
-    if (hud.activeCovenantGates?.length) {
-      const cg0 = hud.activeCovenantGates[0];
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${cg0.color || '#ff5e78'}">❖ ${escapeHtml(cg0.name)}</span>`);
-    }
-    if (hud.activeRelics?.length) {
-      const rel0 = hud.activeRelics[0];
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${rel0.color || '#ffd468'}">✦ ${escapeHtml(rel0.name)}${hud.activeRelics.length > 1 ? ` ×${hud.activeRelics.length}` : ''}</span>`);
-    }
-    if (hud.activeGoblin) pills.push('<span class="shrine-pill is-shrine" style="--shrine-col:#ffd452">♛ 盗宝骨灵</span>');
-    if (hud.activeObelisks?.length) {
-      const ob0 = hud.activeObelisks[0];
-      const pct = Math.round((ob0.progress || 0) * 100);
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${ob0.color || '#7ee8ff'}">▲ 方尖碑${pct > 0 ? ` ${pct}%` : ''}</span>`);
-    }
-    if (hud.activeShrines?.length) {
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:${hud.activeShrines[0].color || '#ffe27a'}">${escapeHtml(hud.activeShrines[0].name)}</span>`);
-    }
-    if (hud.activePods?.length) {
-      pills.push(`<span class="shrine-pill is-shrine" style="--shrine-col:#ff9ec8">流星礼匣${hud.activePods.length > 1 ? ` ×${hud.activePods.length}` : ''}</span>`);
-    }
-    scHud.hidden = pills.length === 0;
-    const html = pills.join('');
-    const compactHtml = pills.slice(0, 4).join('');
-    if (scHud.innerHTML !== compactHtml) scHud.innerHTML = compactHtml;
-    const detailHud = $('#shrine-detail-list');
-    if (detailHud) {
-      detailHud.hidden = !hudDrawerExpanded || pills.length === 0;
-      if (detailHud.innerHTML !== html) detailHud.innerHTML = html;
-    }
-  }
+  currentShrinePills = getShrinePills(hud);
+  renderShrinePills(currentShrinePills);
 
   const u = hud.upgrades || {};
   const evoFlags = {
@@ -2032,6 +2124,7 @@ function startPreparedRun() {
 function startRun() {
   menuLease = null;
   if (shellExpanded) setShellExpanded(false, false);
+  currentShrinePills = [];
   setHudDrawerExpanded(false);
   shell?.close();
   closeAllDialogs();
@@ -2084,11 +2177,6 @@ function startRun() {
   hint.textContent = matchMedia('(pointer: coarse)').matches
     ? '拖动左半屏移动 · 自动射击'
     : 'WASD 或方向键移动 · 自动射击';
-  if ($('#shrine-combo-hud')) {
-    $('#shrine-combo-hud').hidden = true;
-    $('#shrine-combo-hud').replaceChildren();
-  }
-
   try {
     game = new ArenaGame($('#game-canvas'), {
       onHud,
@@ -2507,7 +2595,13 @@ document.addEventListener('click', (event) => {
     }
     renderCharacters();
     renderPrepBrief();
-    triggerHeroShowcaseBurst(id);
+    const showcase = $('#hero-story-whisper');
+    const dialog = $('#prep-dialog');
+    // 触屏从下方名单切换时，让模型和预览按钮一起回到视口。
+    if (event.detail && showcase.getBoundingClientRect().top < dialog.getBoundingClientRect().top + 52) {
+      showcase.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    if (!reduceMotion()) triggerHeroShowcaseBurst();
     updateShell();
   }
   const buyButton = event.target.closest('[data-buy]');
@@ -2668,8 +2762,7 @@ $('#setting-3d')?.addEventListener('change', (event) => {
   stereo3DEnabled = Boolean(event.target.checked);
   try { localStorage.setItem(STEREO_3D_KEY, stereo3DEnabled ? '1' : '0'); } catch { /* 忽略隐私模式写入限制 */ }
   renderSettings();
-  if (currentPage === 'home') renderCharacters();
-  else if (currentPage === 'journal') renderJournal();
+  portraitLoop.redraw();
   syncPrepShowcaseLoop();
 });
 $('#setting-sound').addEventListener('change', (event) => {
@@ -2687,83 +2780,96 @@ $('#setting-quality')?.addEventListener('change', (event) => {
   toast(quality === 'high' ? '已切换到高画质，保留完整星域细节。' : quality === 'balanced' ? '已切换到平衡画质，减少环境微尘以提升流畅度。' : '已切换到自动画质，按设备能力动态调整。');
 });
 motionPreference.addEventListener('change', () => {
+  clearHeroPreview();
   renderSettings();
+  portraitLoop.redraw();
   syncPrepShowcaseLoop();
 });
 $('#setting-motion').addEventListener('change', (event) => {
+  clearHeroPreview();
   save.settings.reducedMotion = event.target.checked;
   persist();
   renderSettings();
+  portraitLoop.redraw();
   syncPrepShowcaseLoop();
 });
-$('#character-cards').addEventListener('pointermove', (event) => {
-  const card = event.target.closest('.character-card');
-  if (!card) return;
-  if (heroShowcaseHover !== card.dataset.hero) {
-    heroShowcaseHover = card.dataset.hero;
-    triggerHeroShowcaseBurst(heroShowcaseHover);
-  }
-  const rect = card.getBoundingClientRect();
-  portraitYaw[card.dataset.hero] = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 1.15;
-  if (reduceMotion() && stereo3DEnabled) drawPortraitFrame();
-});
-$('#character-cards').addEventListener('pointerleave', () => {
-  heroShowcaseHover = '';
-  const activeId = resolveActiveHeroId();
-  for (const key of Object.keys(portraitYaw)) {
-    if (!turntableDrag.active || key !== activeId) portraitYaw[key] = 0;
-  }
-  if (reduceMotion() && stereo3DEnabled) drawPortraitFrame();
-}, true);
+// 卡片偏航只属于当前悬停对象，不能覆盖玩家手动调整好的展台角度。
+function bindPortraitHover(root, selector) {
+  let last = null;
+  const leave = () => {
+    if (!last) return;
+    if (last.dataset.enemyPortrait) enemyYaw[last.dataset.enemyPortrait] = 0;
+    else hoveredHero = '';
+    portraitLoop.hover(null);
+    portraitLoop.redraw(last);
+    last = null;
+  };
+  root.addEventListener('pointerleave', leave);
+  root.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || event.buttons) return;
+    const card = event.target.closest(selector);
+    const canvas = card?.querySelector('canvas');
+    if (canvas !== last) leave();
+    if (!canvas || card.disabled) return;
+    last = canvas;
+    const rect = card.getBoundingClientRect();
+    const offset = (event.clientX - rect.left) / Math.max(1, rect.width) - .5;
+    if (canvas.dataset.enemyPortrait) enemyYaw[canvas.dataset.enemyPortrait] = offset * 1.35;
+    else {
+      hoveredHero = canvas.dataset.portrait;
+      hoverYaw = offset * 1.15;
+    }
+    portraitLoop.hover(canvas);
+    portraitLoop.redraw(canvas);
+  });
+}
+bindPortraitHover($('#character-cards'), '.character-card');
+bindPortraitHover($('#enemy-cards'), '.enemy-card');
 
-const turntableDrag = { active: false, pointerId: null, startX: 0, baseYaw: 0 };
-$('#hero-story-whisper')?.addEventListener('pointerdown', (event) => {
+let turntableDrag = null;
+const heroPanel = $('#hero-story-whisper');
+function endTurntableDrag(event) {
+  if (!turntableDrag || (event && event.pointerId !== turntableDrag.pointerId)) return;
+  const { canvas, pointerId } = turntableDrag;
+  turntableDrag = null;
+  if (canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
+}
+
+function rotateHero(canvas, value) {
+  const id = canvas.dataset.portrait;
+  portraitYaw[id] = canvas.dataset.rendered === '2d' ? Math.sign(value) * .09 : value % (Math.PI * 2);
+  portraitLoop.redraw(canvas);
+}
+
+heroPanel.addEventListener('pointerdown', event => {
   const canvas = event.target.closest('canvas[data-turntable]');
-  if (!canvas) return;
-  const heroId = canvas.dataset.portrait;
-  turntableDrag.active = true;
-  turntableDrag.pointerId = event.pointerId;
-  turntableDrag.startX = event.clientX;
-  turntableDrag.baseYaw = portraitYaw[heroId] || 0;
+  if (!canvas || event.button !== 0 || turntableDrag) return;
+  turntableDrag = { canvas, pointerId: event.pointerId, startX: event.clientX, baseYaw: portraitYaw[canvas.dataset.portrait] };
   canvas.setPointerCapture?.(event.pointerId);
 });
-
-$('#hero-story-whisper')?.addEventListener('click', (event) => {
-  const preview = event.target.closest('#hero-preview-skill');
-  if (!preview) return;
-  triggerHeroShowcaseBurst(resolveActiveHeroId());
-  preview.classList.remove('is-firing');
-  requestAnimationFrame(() => preview.classList.add('is-firing'));
+heroPanel.addEventListener('pointermove', event => {
+  if (!turntableDrag || event.pointerId !== turntableDrag.pointerId) return;
+  const { canvas, startX, baseYaw } = turntableDrag;
+  rotateHero(canvas, baseYaw + (event.clientX - startX) * .022);
 });
-$('#hero-story-whisper')?.addEventListener('pointermove', (event) => {
-  if (!turntableDrag.active || event.pointerId !== turntableDrag.pointerId) return;
-  const heroId = resolveActiveHeroId();
-  portraitYaw[heroId] = turntableDrag.baseYaw + (event.clientX - turntableDrag.startX) * 0.018;
-  if (reduceMotion() && stereo3DEnabled) drawPortraitFrame();
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) heroPanel.addEventListener(name, endTurntableDrag);
+window.addEventListener('blur', () => endTurntableDrag());
+heroPanel.addEventListener('click', event => {
+  if (event.target.closest('#hero-preview-skill')) triggerHeroShowcaseBurst();
+  if (event.target.closest('#hero-reset-view')) rotateHero($('#hero-model'), 0);
 });
-const endTurntableDrag = (event) => {
-  if (!turntableDrag.active || (event && event.pointerId !== turntableDrag.pointerId)) return;
-  turntableDrag.active = false;
-  turntableDrag.pointerId = null;
-};
-$('#hero-story-whisper')?.addEventListener('pointerup', endTurntableDrag);
-$('#hero-story-whisper')?.addEventListener('pointercancel', endTurntableDrag);
-$('#hero-story-whisper')?.addEventListener('dblclick', (event) => {
-  if (!event.target.closest('canvas[data-turntable]')) return;
-  portraitYaw[resolveActiveHeroId()] = 0;
-  drawPortraitFrame();
-});
-$('#hero-story-whisper')?.addEventListener('keydown', (event) => {
+heroPanel.addEventListener('dblclick', event => {
   const canvas = event.target.closest('canvas[data-turntable]');
-  if (!canvas) return;
-  const heroId = canvas.dataset.portrait || resolveActiveHeroId();
+  if (canvas) rotateHero(canvas, 0);
+});
+heroPanel.addEventListener('keydown', event => {
+  const canvas = event.target.closest('canvas[data-turntable]');
+  if (!canvas || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    portraitYaw[heroId] = (portraitYaw[heroId] || 0) + (event.key === 'ArrowLeft' ? -.18 : .18);
-    drawPortraitFrame();
+    rotateHero(canvas, portraitYaw[canvas.dataset.portrait] + (event.key === 'ArrowLeft' ? -.18 : .18));
     event.preventDefault();
   } else if (event.key === 'Home') {
-    portraitYaw[heroId] = 0;
-    drawPortraitFrame();
+    rotateHero(canvas, 0);
     event.preventDefault();
   }
 });
@@ -2773,6 +2879,14 @@ const WORKSHOP_GUIDE_CATEGORIES = Object.freeze({
   element: new Set(['elemental-reaction-grid', 'astral-dash-grid', 'combo-expedition-grid', 'shrine-sigil-grid', 'elemental-nexus-grid', 'familiar-spirit-grid']),
   realm: new Set(['guardian-turret-grid', 'elemental-champion-grid', 'infinite-boss-grid', 'relic-resonance-grid', 'covenant-trial-grid', 'astral-relic-grid', 'biome-ecology-grid', 'celestial-phenomenon-grid', 'astral-wonder-grid']),
 });
+function syncWorkshopExpand() {
+  const visible = $$('#page-workshop details.evolution-guide:not([hidden])');
+  const expanded = visible.length > 0 && visible.every(fold => fold.open);
+  const button = $('#workshop-expand-all');
+  button.setAttribute('aria-expanded', String(expanded));
+  button.textContent = expanded ? '收起全部' : '展开全部';
+}
+$('#page-workshop').addEventListener('toggle', syncWorkshopExpand, true);
 $('#workshop-guide-toolbar')?.addEventListener('click', (event) => {
   const filterBtn = event.target.closest('[data-guide-cat]');
   if (filterBtn) {
@@ -2787,6 +2901,7 @@ $('#workshop-guide-toolbar')?.addEventListener('click', (event) => {
       const gridId = fold.querySelector('.recipe-grid')?.id || '';
       fold.hidden = Boolean(allowed && !allowed.has(gridId));
     }
+    syncWorkshopExpand();
     return;
   }
   const expandBtn = event.target.closest('#workshop-expand-all');
@@ -2794,21 +2909,14 @@ $('#workshop-guide-toolbar')?.addEventListener('click', (event) => {
     const visibleFolds = $$('#page-workshop details.evolution-guide').filter((d) => !d.hidden);
     const shouldOpen = visibleFolds.some((d) => !d.open);
     for (const d of visibleFolds) d.open = shouldOpen;
-    expandBtn.setAttribute('aria-expanded', String(shouldOpen));
-    expandBtn.textContent = shouldOpen ? '收起全部' : '展开全部';
+    syncWorkshopExpand();
   }
 });
 
-const BESTIARY_ELEMENT_FAMILIES = Object.freeze({
-  hydro_cryo: new Set(['water', 'frost']),
-  pyro_electro: new Set(['flame', 'thunder']),
-  aero_radiant: new Set(['wind_nature', 'ki_beam']),
-  umbra_impact: new Set(['psychic_shadow', 'impact', 'rainbow_star']),
-});
 function applyBestiaryFilter(cat = 'all') {
-  const allowed = BESTIARY_ELEMENT_FAMILIES[cat] || null;
+  const allowed = BESTIARY_GROUPS.find(group => group.id === cat)?.elements;
   for (const card of $$('#enemy-cards .enemy-card')) {
-    card.hidden = Boolean(allowed && !allowed.has(card.dataset.elemId || ''));
+    card.hidden = Boolean(allowed && !allowed.includes(card.dataset.elemId));
   }
 }
 $('#bestiary-filter-bar')?.addEventListener('click', (event) => {
@@ -2822,37 +2930,26 @@ $('#bestiary-filter-bar')?.addEventListener('click', (event) => {
   }
   applyBestiaryFilter(cat);
   observeShowcaseCanvases();
-  drawEnemyPortraits();
 });
 $('#enemy-cards')?.addEventListener('click', (event) => {
   const stageBtn = event.target.closest('[data-boss-stage]');
   if (!stageBtn) return;
-  pinnedBossStage = Math.max(0, Math.min(6, Number(stageBtn.dataset.bossStage) || 0));
+  pinnedBossStage = bossForms[Number(stageBtn.dataset.bossStage) - 1]?.stage || 0;
+  bossCycleStart = null;
   for (const b of $$('#enemy-cards [data-boss-stage]')) {
     const on = b === stageBtn;
-    b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', String(on));
   }
   const bossCanvas = $('#enemy-cards canvas[data-enemy-portrait="boss"]');
-  if (bossCanvas) drawEnemyPortraits(performance.now() * 0.001, false, [bossCanvas]);
-});
-$('#enemy-cards')?.addEventListener('pointermove', (event) => {
-  const card = event.target.closest('.enemy-card');
-  if (!card) return;
-  const id = card.dataset.enemyId;
-  if (!id) return;
-  const rect = card.getBoundingClientRect();
-  enemyYaw[id] = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 1.35;
-  if (reduceMotion()) {
-    const c = card.querySelector('canvas[data-enemy-portrait]');
-    if (c) drawEnemyPortraits(0.6, false, [c]);
+  if (bossCanvas) {
+    previewBoss(bossCanvas, performance.now(), reduceMotion());
+    portraitLoop.redraw(bossCanvas);
+    // 横屏时可能只能看到切换按钮，选定形态后把整张首领头像带回导航下方。
+    if (bossCanvas.getBoundingClientRect().top < $('.prep-nav').getBoundingClientRect().bottom + 4) {
+      bossCanvas.closest('.boss-preview').scrollIntoView({block:'start',behavior:'instant'});
+    }
   }
 });
-$('#enemy-cards')?.addEventListener('pointerleave', () => {
-  for (const k of Object.keys(enemyYaw)) enemyYaw[k] = 0;
-  if (reduceMotion()) drawEnemyPortraits(0.6, false);
-}, true);
-
 $('#pause-button').addEventListener('click', pauseRun);
 $('#resume-button').addEventListener('click', resumeRun);
 $('#end-run-button').addEventListener('click', () => game?.finish(false));
@@ -2899,7 +2996,18 @@ document.addEventListener('keydown', (event) => {
     tabs[index].focus();
     return;
   }
-  if ($('#arena').hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  if (event.code === 'KeyF' && $('#prep-dialog').open && currentPage === 'home' &&
+      !document.querySelector('dialog[open]:not(#prep-dialog)') &&
+      !event.target.closest?.('input,textarea,select,[contenteditable]')) {
+    event.preventDefault();
+    if (!event.repeat) {
+      $('#hero-story-whisper').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      triggerHeroShowcaseBurst();
+    }
+    return;
+  }
+  if ($('#arena').hidden) return;
   if ($('#upgrade-dialog').open && !$('#auto-upgrade-dialog')?.open) {
     if (['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].includes(event.code)) {
       event.preventDefault();
@@ -3075,7 +3183,7 @@ for (const id of menuDialogIds) {
   if (id !== 'festival-hub' && id !== 'commerce-dialog') {
     $(`#${id}`)?.addEventListener('close', () => {
       syncBodyModalClass();
-      if (id === 'prep-dialog') stopPrepShowcaseLoop();
+      if (id === 'prep-dialog' && !$('#prep-dialog').open) stopPrepShowcaseLoop();
       if (id === 'account-dialog' && !cloudUser) {
         pendingPostAuthAction = null;
         const promptEl = $('#account-auth-prompt');

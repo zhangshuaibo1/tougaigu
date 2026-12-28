@@ -1,12 +1,11 @@
 /* Tougaigu — deterministic infinite-stage arena simulation and 2D fallback renderer. */
+import { castStance } from './hero-cast.js';
 import {
   ASTRAL_COVENANT_TRIALS,
   ASTRAL_FIELD_RELICS,
-  ASTRAL_SHRINE_BLESSINGS,
   ASTRAL_SHRINE_TRINITY,
   BIOME_SCENIC_WONDERS,
   CHAMPION_GRAND_REGALIA,
-  CHAMPION_TROPHY_SIGILS,
   CHAPTER_CELESTIAL_PHENOMENA,
   ELEMENTAL_CHAMPION_AFFIXES,
   ELEMENTAL_GRAND_CONVERGENCE,
@@ -1025,6 +1024,21 @@ function draw2DHeroShot(c, b, heroId = 'bone', time = 0, relicBlade = false) {
     ellipse(c, -8, -2.5, r * .65, r * .65, core); ellipse(c, -8, 2.5, r * .65, r * .65, core);
     ellipse(c, 7, -2.5, r * .65, r * .65, col); ellipse(c, 7, 2.5, r * .65, r * .65, col);
     star2D(c, 0, 0, 4, r * .85, r * .36, '#ffe885');
+  }
+  c.restore();
+}
+
+/** 二维战场与展台用同一组武器轮廓。只播放图形，不创建能命中敌人的子弹。 */
+export function drawCastOrbit2D(c, heroId, radius, progress, reduced = false, flatten = 1) {
+  const { marks } = castStance(heroId);
+  c.save();
+  c.scale(1, flatten);
+  const marker = { r: 5.4 };
+  for (let k = 0; k < marks; k++) {
+    marker.angle = k * TAU / marks + (reduced ? 0 : progress * 2.2);
+    marker.x = Math.cos(marker.angle) * radius;
+    marker.y = Math.sin(marker.angle) * radius;
+    draw2DHeroShot(c, marker, heroId);
   }
   c.restore();
 }
@@ -5149,7 +5163,7 @@ export class ArenaGame {
     const frostNova = allowBlast && this.evolutions.has('frost') && e.slow > 0;
     if (allowBlast && (frostNova || (this.upgrades.blast && this.rng() < .4 + this.upgrades.blast * .1))) {
       const radius = Math.round((38 + this.upgrades.blast * 13) * (frostNova ? 1.45 : 1));
-      this.rings.push({ x: e.x, y: e.y, r: 6, max: radius, life: frostNova ? .48 : .32, color: frostNova ? '#7ee4ff' : COLORS.orange });
+      this.rings.push({ x: e.x, y: e.y, r: 6, max: radius, life: frostNova ? .48 : .32, frostNova, color: frostNova ? '#7ee4ff' : COLORS.orange });
       if (frostNova) this.puff(e.x, e.y, '#9eeeff', 12, 115);
       const blastDmg = frostNova ? (18 + this.upgrades.blast * 11) : (12 + this.upgrades.blast * 8);
       for (const other of this.enemies) if (!other.dead && distance(other, e) < radius) {
@@ -5750,10 +5764,7 @@ export class ArenaGame {
       c.save(); c.translate(sb.x, sb.y); c.globalAlpha = (1 - prog) * .82;
       c.strokeStyle = sb.color || '#ffe278'; c.lineWidth = 2.5;
       c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.stroke();
-      for (let k = 0; k < 6; k++) {
-        const ka = (k / 6) * TAU + prog * 2.2;
-        star2D(c, Math.cos(ka) * rad, Math.sin(ka) * rad, 4, 5.5, 2.2, sb.color || '#ffe278');
-      }
+      drawCastOrbit2D(c, sb.kind, rad, prog, this.reducedMotion);
       if (sb.awakened) {
         const outerR = rad * 1.18;
         c.strokeStyle = '#ffe888'; c.lineWidth = 2.0;

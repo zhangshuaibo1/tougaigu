@@ -1,5 +1,5 @@
 """Real DOM/input smoke test. Run with Playwright installed (test-only dependency).
-python scripts/browser-smoke.py --url http://127.0.0.1:8080 --output verification/browser
+python scripts/browser-smoke.py --url http://127.0.0.1:8080/dream.html --two-d --output verification/browser
 A test-only read-only coordinate probe is appended in-memory to the app module.
 All movement and puzzles still use real keyboard/touch/DOM input: no teleportation,
 save injection, direct updates, or engine solving calls.
@@ -330,18 +330,24 @@ async def drive_to(page,x,y=None,touch=False,until=None,limit=10,observe=None):
     session=await page.context.new_cdp_session(page) if touch else None
     held=None
     keys={'up':'ArrowUp','down':'ArrowDown','left':'ArrowLeft','right':'ArrowRight'}
+    # 同一段移动中视口与控制盘位置不变。按住时直接在真实按键中心之间滑动，
+    # 避免换向时反复测量布局、松手和重新按下，导致短距离刹车晚于观测帧。
+    centers={}
+    if touch:
+        centers=await page.locator('[data-direction]').evaluate_all("""buttons=>Object.fromEntries(buttons.map(b=>{
+            const {x,y,width,height}=b.getBoundingClientRect();
+            return [b.dataset.direction,{x:x+width/2,y:y+height/2,id:1}];
+        }))""")
     async def change(direction):
         nonlocal held
         if direction==held:return
-        if held:
-            if touch:await session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-            else:await page.keyboard.up(keys[held])
+        if touch:
+            kind='touchEnd' if not direction else 'touchMove' if held else 'touchStart'
+            await session.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[centers[direction]] if direction else []})
+        else:
+            if held:await page.keyboard.up(keys[held])
+            if direction:await page.keyboard.down(keys[direction])
         held=direction
-        if held:
-            if touch:
-                box=await page.locator(f'[data-direction="{held}"]').bounding_box()
-                await session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':box['x']+box['width']/2,'y':box['y']+box['height']/2,'id':1}]})
-            else:await page.keyboard.down(keys[held])
     try:
         end=time.monotonic()+limit
         while time.monotonic()<end:
@@ -360,7 +366,8 @@ async def drive_to(page,x,y=None,touch=False,until=None,limit=10,observe=None):
             direction=None
             if abs(ey)>12 and abs(ey)>abs(ex):direction='down' if ey>0 else 'up'
             elif abs(ex)>12:direction='right' if ex>0 else 'left'
-            await change(direction);await page.wait_for_timeout(30)
+            await change(direction)
+            await page.wait_for_timeout(10 if touch and abs(dx)<75 and abs(dy)<75 else 30)
         raise AssertionError('Could not steer to '+str((x,y))+'; '+str(await page.evaluate('window.__qaRead()')))
     finally:
         await change(None)
@@ -1641,7 +1648,14 @@ async def finish_theatre_from_real_exit(page,output,label):
     await page.locator('#map-dialog[open]').wait_for()
     assert not await page.locator('#story-dialog[open],#choice-dialog[open],#ending-dialog[open]').count()
     assert await page.locator('#chapter-grid [data-chapter="3"]').is_enabled()
-    assert not await page.locator('#chapter-grid [data-chapter="4"]').is_enabled()
+    # 未解锁卡片只能查看解锁条件；不能出现可进入下一章的按钮。
+    locked = page.locator('#chapter-grid [data-locked-chapter="4"]')
+    await expect(locked).to_have_count(1)
+    await expect(locked).to_contain_text('未解锁')
+    await expect(page.locator('#chapter-grid [data-chapter="4"]')).to_have_count(0)
+    await locked.click()
+    await expect(page.locator('#map-dialog[open]')).to_be_visible()
+    assert (await page.evaluate('window.__qaRead()'))['chapterIndex'] == 2
     after_outro=await page.evaluate(read_save)
     assert after_outro['chapters']==settled['chapters'] and after_outro['choices']==settled['choices']
     assert after_outro['discoveredEndings']==settled['discoveredEndings']
@@ -1838,7 +1852,11 @@ async def main(args):
     output=Path(args.output);output.mkdir(parents=True,exist_ok=True)
     report={'url':args.url,'source':'served production HTML; app module has a read-only coordinate probe appended in-memory; all actions use DOM/input','cases':[]}
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True,executable_path=args.chromium or None,args=['--no-sandbox'])
+        # 绘本回归依赖二维图层的绘制、跳跃和故障时序，三维发布验收独立走未插桩的页面。
+        launch_args=['--no-sandbox']
+        if args.two_d: launch_args.append('--disable-webgl')
+        report['renderMode']='2d' if args.two_d else 'auto'
+        b=await p.chromium.launch(headless=True,executable_path=args.chromium or None,args=launch_args)
         for w,h,touch,full in [(1280,800,False,True),(390,844,True,False),(320,680,True,False)]:
             HUD_OBSERVATIONS.clear()
             context=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=1)
@@ -1987,4 +2005,4 @@ async def main(args):
     (output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--url',required=True);parser.add_argument('--output',default='verification/browser');parser.add_argument('--version');parser.add_argument('--chromium');asyncio.run(main(parser.parse_args()))
+    parser=argparse.ArgumentParser();parser.add_argument('--url',required=True);parser.add_argument('--output',default='verification/browser');parser.add_argument('--version');parser.add_argument('--chromium');parser.add_argument('--two-d', action='store_true');asyncio.run(main(parser.parse_args()))

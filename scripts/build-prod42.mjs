@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { verifyDynamicAssets } from './dynamic-assets.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -22,20 +23,18 @@ const PRECOMPRESS_EXTS = new Set([
   '.xml',
 ]);
 
-/** 解析本地可用的 esbuild 可执行二进制路径，优先读取环境变量，其次探测同工作区工具链。 */
-function resolveEsbuildBinary() {
-  const candidates = [
-    process.env.ESBUILD_BIN,
-    path.join(ROOT, 'node_modules/.bin/esbuild'),
-    path.resolve(ROOT, '../aifou/node_modules/.bin/esbuild'),
-    path.resolve(ROOT, '../bomberman/node_modules/.bin/esbuild'),
-    path.resolve(ROOT, '../open-zoo/node_modules/.bin/esbuild'),
-  ].filter(Boolean);
+// 旧绘本封面与站台原稿仅供历史美术回归。现役站台在两个渲染器共用 r70 景片。
+const SOURCE_ART = new Set(['assets/dream-cover.svg', 'assets/dream-cover-still.svg', 'assets/station-painted-v16.webp']);
 
-  for (const bin of candidates) {
-    if (fs.existsSync(bin)) return bin;
-  }
-  throw new Error('未找到 esbuild 可执行文件，请设置 ESBUILD_BIN 环境变量。');
+/** 从本仓锁文件核验构建工具，不借用其他项目可能随时升级的二进制。 */
+function resolveEsbuildBinary() {
+  const bin = process.env.ESBUILD_BIN || path.join(ROOT, 'node_modules/.bin/esbuild');
+  const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'));
+  const expected = lock.packages['node_modules/esbuild'].version;
+  if (!fs.existsSync(bin)) throw new Error('请先在项目根目录执行 npm ci，安装锁定的 esbuild。');
+  const version = execFileSync(bin, ['--version'], { encoding: 'utf8' }).trim();
+  if (version !== expected) throw new Error(`esbuild 版本与锁文件不符。需要 ${expected}，实际为 ${version}。`);
+  return bin;
 }
 
 /** 同一张依赖图使用一次 esbuild 调用。元数据只用于构建核对。 */
@@ -207,12 +206,26 @@ function buildStaticFrontend(esbuildBin, outRoot) {
 
   for (const { abs, rel } of files) {
     const ext = path.extname(rel).toLowerCase();
-    if (JS_SOURCE_EXTS.has(ext) || ['.html', '.css', '.map'].includes(ext)) continue;
+    if (JS_SOURCE_EXTS.has(ext) || ['.html', '.css', '.map'].includes(ext) || SOURCE_ART.has(rel)) continue;
     const dst = path.join(dstDir, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(abs, dst);
   }
   for (const page of pages) writeFrontendPage(page, outputs, entryPaths, srcDir, dstDir);
+  verifyDynamicAssets(dstDir);
+
+  // 核实拆包后仍可解析的静态与动态引用，包含脚本按 import.meta.url 解析的景片。
+  for (const [file, output] of outputs) {
+    for (const item of output.imports) {
+      if (item.external || !outputs.has(path.resolve(ROOT, item.path))) {
+        throw new Error(`产物引用未随包交付 ${item.path}`);
+      }
+    }
+    const code = fs.readFileSync(file, 'utf8');
+    for (const [, asset] of code.matchAll(/new URL\(["'](\.\/assets\/[^"']+)["'],import\.meta\.url\)/g)) {
+      if (!fs.existsSync(path.resolve(path.dirname(file), asset))) throw new Error(`景片未随包交付 ${asset}`);
+    }
+  }
 
   fs.writeFileSync(
     path.join(dstDir, 'payment-config.json'),

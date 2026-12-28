@@ -2,16 +2,16 @@
 const TAU=Math.PI*2;
 const FONT='system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Source Han Sans SC", sans-serif';
 const themes={
-  halloween:{sky:['#08102c','#182e68'],mist:'#bfd6ff',ground:'#0e1b40',edge:'#8cb6f8',light:'#ffd875',spirit:'#a8dcff',accent:'#ffb078',motif:'festival'},
-  thanksgiving:{sky:['#09112e','#1a316c'],mist:'#c6dcff',ground:'#0f1d44',edge:'#92bcf8',light:'#ffd878',spirit:'#ffe2b8',accent:'#ffa668',motif:'festival'},
-  christmas:{sky:['#07102a','#162d66'],mist:'#c2dcff',ground:'#0d1c42',edge:'#cce4ff',light:'#ffe498',spirit:'#a8e0ff',accent:'#ff7a92',motif:'festival'},
-  newyear:{sky:['#081130','#1b3270'],mist:'#c0d6ff',ground:'#0e1c46',edge:'#9cc2fc',light:'#ffe28a',spirit:'#bce2ff',accent:'#ffa8d2',motif:'festival'},
-  spring:{sky:['#09102e','#1c306a'],mist:'#c8dcff',ground:'#101c44',edge:'#9ec0fa',light:'#ffe088',spirit:'#ffe4be',accent:'#ff7488',motif:'festival'},
-  lantern:{sky:['#08112e','#1a316e'],mist:'#c4daff',ground:'#0f1d44',edge:'#98befa',light:'#ffe092',spirit:'#c8e2ff',accent:'#ff9ab8',motif:'festival'},
-  valentine:{sky:['#091130','#1c3270'],mist:'#c8dcff',ground:'#101d46',edge:'#a2c4fc',light:'#ffe2b0',spirit:'#d8e8ff',accent:'#ff8eb4',motif:'festival'},
-  dragonboat:{sky:['#07122e','#17326c'],mist:'#bad8ff',ground:'#0d1e44',edge:'#96c2fc',light:'#ffe092',spirit:'#a4dcff',accent:'#ffa87c',motif:'festival'},
-  qixi:{sky:['#081030','#1a2f70'],mist:'#c0d6ff',ground:'#0e1b46',edge:'#9ec2fc',light:'#ffe4a2',spirit:'#c4e6ff',accent:'#ffb4dc',motif:'festival'},
-  midautumn:{sky:['#08122e','#19336e'],mist:'#c2dcff',ground:'#0e1e46',edge:'#9ec4fc',light:'#ffe498',spirit:'#c2e4ff',accent:'#ffba8c',motif:'festival'},
+  halloween:{sky:['#0e0b29','#39235e'],horizon:'#9c5269',mist:'#bfd6ff',ground:'#0e1b40',edge:'#8cb6f8',light:'#ffd875',spirit:'#a8dcff',accent:'#ffb078',motif:'festival'},
+  thanksgiving:{sky:['#10102a','#43345f'],horizon:'#ac6b52',mist:'#c6dcff',ground:'#0f1d44',edge:'#92bcf8',light:'#ffd878',spirit:'#ffe2b8',accent:'#ffa668',motif:'festival'},
+  christmas:{sky:['#06132c','#1d416f'],horizon:'#638db3',mist:'#c2dcff',ground:'#0d1c42',edge:'#cce4ff',light:'#ffe498',spirit:'#a8e0ff',accent:'#ff7a92',motif:'festival'},
+  newyear:{sky:['#060e2b','#1c316a'],horizon:'#6d5182',mist:'#c0d6ff',ground:'#0e1c46',edge:'#9cc2fc',light:'#ffe28a',spirit:'#bce2ff',accent:'#ffa8d2',motif:'festival'},
+  spring:{sky:['#150d2d','#522349'],horizon:'#b95446',mist:'#c8dcff',ground:'#101c44',edge:'#9ec0fa',light:'#ffe088',spirit:'#ffe4be',accent:'#ff7488',motif:'festival'},
+  lantern:{sky:['#0b0f2a','#38245b'],horizon:'#ba6364',mist:'#c4daff',ground:'#0f1d44',edge:'#98befa',light:'#ffe092',spirit:'#c8e2ff',accent:'#ff9ab8',motif:'festival'},
+  valentine:{sky:['#190f32','#542b61'],horizon:'#ac5e89',mist:'#c8dcff',ground:'#101d46',edge:'#a2c4fc',light:'#ffe2b0',spirit:'#d8e8ff',accent:'#ff8eb4',motif:'festival'},
+  dragonboat:{sky:['#04112a','#123e64'],horizon:'#397c9d',mist:'#bad8ff',ground:'#0d1e44',edge:'#96c2fc',light:'#ffe092',spirit:'#a4dcff',accent:'#ffa87c',motif:'festival'},
+  qixi:{sky:['#0c0c37','#312771'],horizon:'#7568a9',mist:'#c0d6ff',ground:'#0e1b46',edge:'#9ec2fc',light:'#ffe4a2',spirit:'#c4e6ff',accent:'#ffb4dc',motif:'festival'},
+  midautumn:{sky:['#0b1231','#213266'],horizon:'#aa7a60',mist:'#c2dcff',ground:'#0e1e46',edge:'#9ec4fc',light:'#ffe498',spirit:'#c2e4ff',accent:'#ffba8c',motif:'festival'},
 };
 /** 根据节庆 ID 返回对应的午夜皇家蓝天空与暖光主题色盘副本。 */
 export function getFestivalTheme(id){return {...(themes[id]||themes.halloween),sky:[...(themes[id]||themes.halloween).sky]};}

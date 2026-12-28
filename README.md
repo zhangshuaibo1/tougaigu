@@ -1,3 +1,5 @@
+【2026-12-28 · v383.0.0 角色展台与梦境指引】12 位英雄可拖动转身和预览专属战技，图鉴按九系筛选 36 种精怪，并展示七种首领形态和应对招式。重做六章和十个节日的场景细节，加入借景环、失物匣和借月追光的地图指引。支持单指斜飞和衣橱试穿，修复保护期面部遮挡、风廊操控和横屏触控偏移。
+
 【2026-12-27 · v382.1.0 角色展台键盘与读屏交互优化】英雄 3D 展台从隐藏 Canvas 改为可聚焦语义图像，支持左右方向键旋转和 Home 复位，补充焦点样式与操作提示。
 
 【2026-12-27 · v382.0.0 梦境档案文案渲染安全整理】章节地图、记忆信、信物、邮戳、回信记录和结局档案统一转义动态文案，补齐动态按钮类型，避免后续内容扩展破坏档案界面结构。
@@ -261,28 +263,33 @@ v18 运行时代码：[ff385419](https://github.com/zhangshuaibo1/tougaigu/commi
 ## 运行与检查
 
 ```sh
-python3 -m http.server 8080 --directory dist
+npm ci
+npm --prefix payments ci
 npm test
+npm --prefix payments test
 npm run check
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-更改package版本后运行 `npm run version:assets`，统一三份入口、样式与模块的缓存版本。浏览器测试工具只用于验收，不是游戏依赖：
+更改版本后运行 `npm run version:assets`，统一三份入口、样式与模块的缓存版本。保持上面的本地服务运行，在另一个终端中执行浏览器回归。
 
 ```sh
-python -m pip install playwright==1.55.0
+python -m pip install playwright==1.60.0
 python -m playwright install chromium
-python scripts/browser-smoke.py --url http://127.0.0.1:8080/ --version 20.0.0 --output verification/browser
+python scripts/browser-smoke.py --url http://127.0.0.1:8080/dream.html --two-d --output verification/browser
 ```
 
-浏览器脚本在测试请求中追加只读坐标/状态查询。移动、跳跃、答题、剧情选择均使用正常键盘、触控与DOM按钮，不注入坐标、存档、完成状态或奖励。生产模块不包含测试查询接口。
+上面的回归在本地请求中附加只读坐标查询，验证二维绘本、剧情、资源故障恢复和触控。移动、跳跃、答题和剧情选择均使用键盘、触控与页面按钮。正式包不含查询接口。部署后运行 `python scripts/browser-release.py --url https://biu.tougaigu.cn/`，以全新游客会话验证两个游戏的公开界面和入口。
+
+在支持 WebGL 的验收机上，可以为上述正式站命令加上 `--journey verification/browser/completed-journey.json`。这是本地完整通关后由游戏界面导出的游客记录。脚本会在新的空白会话内测试取消导入、确认导入、刷新、六章重访、三维动画、记忆残页与结局回看，再通过导出核对通关成绩。验收结束后删除临时目录和游客记录。
 
 ## 源码、存档与持续迭代
 
-`main`保存源码、测试和文档；`gh-pages`根目录部署`dist/`内容（包含单行`tougaigu.com`的`CNAME`）并保留`.nojekyll`。每轮部署都保留自定义域名绑定，正式公网验收使用`https://tougaigu.com/`。更新分支前读取精确SHA并使用并发保护；发现其他会话已发布同一候选，继续其验证流程。
+`main` 保存可读源码、测试和锁文件。按 [生产部署手册](docs/DEPLOYMENT-PROD42.md) 运行 `npm run build:prod42`，逐文件校验后只发布生产制品。正式站为 [快乐biubiubiu](https://biu.tougaigu.cn/) 和 [掀起你的头盖骨](https://biu.tougaigu.cn/dream.html)。文中旧版 Pages 地址及记录仅供历史查证。
 
 原v14物理保留于`dream-engine-base.js`，前三章表现由`dream-engine.js`薄子类接入。信件演出在`dream-letter-echo.js`，NPC绘制在`dream-encounter-art.js`，第三章平台、提示和投影在`dream-theatre-art.js`、`dream-theatre-guidance.js`、`dream-ground-shadow.js`；全部使用原有更新循环。
 
-存档仍在当前浏览器本地保存，可由顶部设置导出旅途备份；不是账号云同步。v17–v19不清空或迁移旧存档，不新增奖励结算。
+梦境旅途进度保存在当前浏览器，可以从设置导出。星海生存另有游客本地战绩和登录后的云端战绩。
 
 ### 从旧地址迁移存档
 
@@ -290,7 +297,7 @@ python scripts/browser-smoke.py --url http://127.0.0.1:8080/ --version 20.0.0 --
 
 如果玩过“头盖骨·再活一局”，还需切换到该游戏，另行导出并导入它的生存存档；生存成长不包含在旅途备份中。域名绑定后旧入口可能直接跳转，建议在切换前完成导出。
 
-当前v21进度及发布依据详见 [QA-v21](docs/QA-v21.md)。下一轮建议 **v22「借月剧场·演员与月影」**：继续细化阿拾/拾光月光下的表情与动效，解决320px场景上方HUD信息拥挤，保证诗灯与月镜优先级；先读最新 [迭代交接](docs/ITERATION.md) 和远端分支/CI，勿重复发布。
+历史进度见 [QA-v21](docs/QA-v21.md) 和 [迭代交接](docs/ITERATION.md)。
 
 [完整v2–v14历史](docs/README-v14.md) · [v16验收](docs/QA-v16.md) · [素材来源](docs/CREDITS.md)
 

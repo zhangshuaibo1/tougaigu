@@ -11,6 +11,7 @@ import { getTravelerFaceView, hasSoulJoy } from './dream-traveler-face.js';
 import { isCompanionScene, getCompanionView } from './dream-companion-art.js';
 import { getGroundShadowView } from './dream-ground-shadow.js';
 import { getOutfitPalette } from './dream-festival-art.js';
+import { pointOnCapRoute } from './dream-cap-activity-engine.js';
 import { DREAM_PHYSICS } from './dream-engine-base.js';
 import { getTheatreEncoreView } from './dream-theatre-encore.js';
 
@@ -23,7 +24,7 @@ let sharedRenderer = null;
 /** getSharedDream3DRenderer：根据查询条件与状态安全解析并返回目标数据。 */
 export function getSharedDream3DRenderer() {
   if (sharedRenderer && !sharedRenderer.isLost()) return sharedRenderer;
-  sharedRenderer = createDioramaRenderer();
+  sharedRenderer = createDioramaRenderer(null, {ringPlane:'xy'});
   return sharedRenderer;
 }
 
@@ -463,7 +464,7 @@ export function draw3DMushroom(r, pad, game, time) {
   s.push().translate(0, 1.5, 0).rotateX(Math.PI * 0.5).scale(24.2, 24.2, 1.0);
   r.draw('thinTorus', '#9ecfff', { alpha: 0.56, emissive: 0.84, depthWrite: false });
   s.pop();
-  s.push().translate(0, 2.4, 0).scale(18.5, 2.6, 18.5);
+  s.push().translate(0, 2.4, 0).rotateX(Math.PI * .5).scale(18.5, 18.5, 2.6);
   r.draw('torus', '#e8a45c', { roughness: 0.44, subsurface: 0.36 });
   s.pop();
   s.push().translate(0, 21, 0).scale(14.8, 42, 14.8);
@@ -559,6 +560,15 @@ export function draw3DPlateAndSemaphore(r, plate, game) {
   const s = r.stack;
   const cx = plate.x + plate.w * 0.5;
   const sink = pressed ? 3.2 : 0;
+  if (!active && game.form === 'body' && !game.activityFramed) {
+    const wave = game.options?.reducedMotion ? 0 : Math.sin(finite(game.visualTime) * 3.6);
+    for (const side of [-1, 1]) {
+      s.push().translate(cx + side * 5, -plate.y + 37 + wave * 3, 12).rotateZ(side * .65).scale(15, 4, 3);
+      r.draw('softBox', '#ffdf96', { emissive:.9, roughness:.35 });
+      s.pop();
+    }
+    r.drawHalo?.(cx, -plate.y + 14, 4, plate.w * .58, 20, '#ffca7b', .34 + wave * .06);
+  }
   const glowCol = latched ? '#f5d48c' : pressed ? '#9ed0ff' : '#c7ab7c';
 
   s.push().translate(cx, -plate.y + 3, 0);
@@ -917,7 +927,7 @@ export function draw3DLantern(r, lamp, index, game, time) {
   s.push().translate(0, 24.5, 0).scale(19.5, 5.2, 19.5);
   r.draw('cylinder', '#dfc58c', { roughness: 0.20, rim: 0.52 });
   s.pop();
-  s.push().translate(0, 22.0, 0).scale(20.6, 1.6, 20.6);
+  s.push().translate(0, 22.0, 0).rotateX(Math.PI * .5).scale(20.6, 20.6, 1.6);
   r.draw('torus', '#f0d79e', { roughness: 0.18, emissive: lit ? 0.22 : 0.05 });
   s.pop();
   s.push().translate(0, 22.4, 0).rotateX(Math.PI * 0.5).scale(22.4, 22.4, 1.1);
@@ -947,7 +957,7 @@ export function draw3DLantern(r, lamp, index, game, time) {
   s.push().translate(0, -24.0, 0).scale(18.2, 5.2, 18.2);
   r.draw('cylinder', '#cbb27e', { roughness: 0.24 });
   s.pop();
-  s.push().translate(0, -21.6, 0).scale(19.2, 1.5, 19.2);
+  s.push().translate(0, -21.6, 0).rotateX(Math.PI * .5).scale(19.2, 19.2, 1.5);
   r.draw('torus', '#ecd298', { roughness: 0.20 });
   s.pop();
   draw3DLanternLowerRimWingedDrops(r, game, lit, nearSoul, t, reduced);
@@ -1113,7 +1123,7 @@ export function draw3DFestivalGift(r, m, index, game, time) {
     s.push().scale(11.2, 13.8, 11.2);
     r.draw('taperCyl', '#a67b5e', { roughness: 0.45 });
     s.pop();
-    s.push().translate(0, 6.4, 0).scale(11.8, 2.0, 11.8);
+    s.push().translate(0, 6.4, 0).rotateX(Math.PI * .5).scale(11.8, 11.8, 2.0);
     r.draw('torus', '#cfa274', { roughness: 0.38 });
     s.pop();
     s.push().translate(0, 11.2, 0).scale(2.4, 2.2, 2.4);
@@ -1205,7 +1215,7 @@ export function draw3DFestivalGift(r, m, index, game, time) {
     s.push().scale(15, 22, 15);
     r.draw('cone', '#e8a45c', { roughness: 0.42, subsurface: 0.34 });
     s.pop();
-    s.push().translate(0, -2, 0).scale(12.6, 2.6, 12.6);
+    s.push().translate(0, -2, 0).rotateX(Math.PI * .5).scale(12.6, 12.6, 2.6);
     r.draw('torus', '#f2dda8', { roughness: 0.32 });
     s.pop();
     s.push().translate(0, -5.2, 6.8).scale(2.4, 2.2, 2.4);
@@ -1218,7 +1228,7 @@ export function draw3DFestivalGift(r, m, index, game, time) {
     }
   } else if (id === 'qixi') {
     for (let k = 0; k < 3; k++) {
-      s.push().translate(0, -5 + k * 4.5, 0).scale(12.5 - k * 1.2, 3.2, 12.5 - k * 1.2);
+      s.push().translate(0, -5 + k * 4.5, 0).rotateX(Math.PI * .5).scale(12.5 - k * 1.2, 12.5 - k * 1.2, 3.2);
       r.draw('torus', k % 2 ? '#ebd8b8' : '#cbb8e8', { roughness: 0.32 });
       s.pop();
     }
@@ -1237,7 +1247,7 @@ export function draw3DFestivalGift(r, m, index, game, time) {
     s.push().scale(18, 9.5, 18);
     r.draw('cylinder', '#d9a264', { roughness: 0.38, rim: 0.48 });
     s.pop();
-    s.push().scale(18.6, 2.4, 18.6);
+    s.push().rotateX(Math.PI * .5).scale(18.6, 18.6, 2.4);
     r.draw('torus', '#e8b97c', { roughness: 0.34 });
     s.pop();
     s.push().translate(0, 5.2, 0).rotateX(Math.PI * 0.5).scale(4.6, 4.6, 1.2);
@@ -1265,7 +1275,7 @@ export function draw3DFestivalGift(r, m, index, game, time) {
     r.draw('bellDome', '#f6d588', { roughness: 0.18, emissive: 0.52, doubleSided: true });
     s.pop();
     for (const side of [-1, 1]) {
-      s.push().translate(side * 4.2, 10.6, 0).rotateZ(side * 0.45).scale(4.8, 2.4, 3.6);
+      s.push().translate(side * 4.2, 10.6, 0).rotateZ(side * 0.45).rotateX(Math.PI * .5).scale(4.8, 3.6, 2.4);
       r.draw('torus', '#ffd98e', { roughness: 0.22, emissive: 0.34 });
       s.pop();
       s.push().translate(side * 6.4, 11.2, 0).rotateZ(side * -0.28).scale(side * 3.8, 1.85, 1.1);
@@ -1510,6 +1520,93 @@ export function draw3DMemory(r, m, index, game, time) {
   s.pop();
 }
 
+// 锤与飞弹分用两套轮廓，冻结后换成对应的冰晶饰件。
+function drawHazardFinial(r, h, game, frozen, t, reduced, key) {
+  const hammer = h.kind === 'pendulum';
+  switch (key) {
+    case 'story-0':
+      if (hammer && frozen) return draw3DHazardHaloFlankNocturnalPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardLowerRimSiderostatPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardUpperCrownNephoscopePylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardUpperRimSelenographPylons(r, h, game, frozen, t, reduced);
+    case 'story-1':
+      if (hammer && frozen) return draw3DHazardHaloCrestAstromicrometerPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardZenithApexBarographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireCrestAnemographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardCrownPeakHygrographPylons(r, h, game, frozen, t, reduced);
+    case 'story-2':
+      if (hammer && frozen) return draw3DHazardHaloSummitThermographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakPluviographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardHaloCrestActinographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpireSummitSolarigraphPylons(r, h, game, frozen, t, reduced);
+    case 'story-3':
+      if (hammer && frozen) return draw3DHazardHaloCrestAlbedometerPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakPyranometerPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitCeilometerPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakTransmissometerPylons(r, h, game, frozen, t, reduced);
+    case 'story-4':
+      if (hammer && frozen) return draw3DHazardHaloCrestLuxmeterPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakOzonographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitAerosolmeterPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakPsychrometerPylons(r, h, game, frozen, t, reduced);
+    case 'story-5':
+      if (hammer && frozen) return draw3DHazardHaloCrestEvaporimeterPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakBarocyclonometerPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitElectrometerPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakKeraunographPylons(r, h, game, frozen, t, reduced);
+    case 'halloween':
+      if (hammer && frozen) return draw3DHazardHaloCrestMeteorospectrographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakAuroragraphPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitMagnetometerPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakIonographPylons(r, h, game, frozen, t, reduced);
+    case 'thanksgiving':
+      if (hammer && frozen) return draw3DHazardHaloCrestCoronameterPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakSpectropolarimeterPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitRefractometerPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakPyrheliographPylons(r, h, game, frozen, t, reduced);
+    case 'christmas':
+      if (hammer && frozen) return draw3DHazardHaloCrestInterferographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakBolidegraphPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitZodiacographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakTellurographPylons(r, h, game, frozen, t, reduced);
+    case 'newyear':
+      if (hammer && frozen) return draw3DHazardHaloCrestSelenopolarimeterPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakHeliopolarigraphPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitCosmographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakEchellegraphPylons(r, h, game, frozen, t, reduced);
+    case 'spring':
+      if (hammer && frozen) return draw3DHazardHaloCrestAstropolarimeterPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakZeemanographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitChronomicrometerPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakHeliometrographPylons(r, h, game, frozen, t, reduced);
+    case 'lantern':
+      if (hammer && frozen) return draw3DHazardHaloCrestDopplerographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakEtalonographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitChromospherographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakAberratographPylons(r, h, game, frozen, t, reduced);
+    case 'valentine':
+      if (hammer && frozen) return draw3DHazardHaloCrestNutatographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakLibratographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitPrecessiographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakOccultographPylons(r, h, game, frozen, t, reduced);
+    case 'dragonboat':
+      if (hammer && frozen) return draw3DHazardHaloCrestGranulographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakFaculographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitAsteroseismographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakAstroluminographPylons(r, h, game, frozen, t, reduced);
+    case 'qixi':
+      if (hammer && frozen) return draw3DHazardHaloCrestSpiculographPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakHeliotachographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitAstrotachographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakCoronascopographPylons(r, h, game, frozen, t, reduced);
+    case 'midautumn':
+      if (hammer && frozen) return draw3DHazardHaloCrestPhotopolarigraphPylons(r, h, game, frozen, t, reduced);
+      if (hammer) return draw3DHazardSpirePeakPlageographPylons(r, h, game, frozen, t, reduced);
+      if (frozen) return draw3DHazardSpireSummitSelenotachographPylons(r, h, game, frozen, t, reduced);
+      return draw3DHazardSpirePeakAstrogoniometerPylons(r, h, game, frozen, t, reduced);
+  }
+}
+
 /** draw3DHazard：执行当前视图或图元节点的纯表现层绘制渲染。 */
 export function draw3DHazard(r, h, time, reduced, game = null) {
   const s = r.stack;
@@ -1527,197 +1624,10 @@ export function draw3DHazard(r, h, time, reduced, game = null) {
   s.push().translate(h.px, -h.py + h.r + 7.2, 2.0);
   draw3DHazardFrostSanctuaryHaloCrown(r, h, game, frozen, t, reduced);
   s.pop();
-  s.push().translate(h.px, -h.py, 1.8);
-  draw3DHazardHaloFlankNocturnalPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py - ((Number(h?.r) || 14) + 5.8), 2.2);
-  draw3DHazardLowerRimSiderostatPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 5.8), 2.2);
-  draw3DHazardUpperCrownNephoscopePylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 7.4), 2.4);
-  draw3DHazardUpperRimSelenographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 9.0), 2.6);
-  draw3DHazardHaloCrestAstromicrometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 10.6), 2.8);
-  draw3DHazardZenithApexBarographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 12.2), 3.0);
-  draw3DHazardSpireCrestAnemographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 13.8), 3.2);
-  draw3DHazardCrownPeakHygrographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 15.4), 3.4);
-  draw3DHazardHaloSummitThermographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 17.0), 3.6);
-  draw3DHazardSpirePeakPluviographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 18.6), 3.8);
-  draw3DHazardHaloCrestActinographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 20.2), 4.0);
-  draw3DHazardSpireSummitSolarigraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 21.8), 4.2);
-  draw3DHazardHaloCrestAlbedometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 23.4), 4.4);
-  draw3DHazardSpirePeakPyranometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 25.0), 4.6);
-  draw3DHazardSpireSummitCeilometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 26.6), 4.8);
-  draw3DHazardSpirePeakTransmissometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 28.2), 5.0);
-  draw3DHazardHaloCrestLuxmeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 29.8), 5.2);
-  draw3DHazardSpirePeakOzonographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 31.4), 5.4);
-  draw3DHazardSpireSummitAerosolmeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 33.0), 5.6);
-  draw3DHazardSpirePeakPsychrometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 34.6), 5.8);
-  draw3DHazardHaloCrestEvaporimeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 36.2), 6.0);
-  draw3DHazardSpirePeakBarocyclonometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 37.8), 6.2);
-  draw3DHazardSpireSummitElectrometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 39.4), 6.4);
-  draw3DHazardSpirePeakKeraunographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 41.0), 6.6);
-  draw3DHazardHaloCrestMeteorospectrographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 42.6), 6.8);
-  draw3DHazardSpirePeakAuroragraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 44.2), 7.0);
-  draw3DHazardSpireSummitMagnetometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 45.8), 7.2);
-  draw3DHazardSpirePeakIonographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 47.4), 7.4);
-  draw3DHazardHaloCrestCoronameterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 49.0), 7.6);
-  draw3DHazardSpirePeakSpectropolarimeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 50.6), 7.8);
-  draw3DHazardSpireSummitRefractometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 52.2), 8.0);
-  draw3DHazardSpirePeakPyrheliographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 53.8), 8.2);
-  draw3DHazardHaloCrestInterferographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 55.4), 8.4);
-  draw3DHazardSpirePeakBolidegraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 57.0), 8.6);
-  draw3DHazardSpireSummitZodiacographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 58.6), 8.8);
-  draw3DHazardSpirePeakTellurographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 60.2), 9.0);
-  draw3DHazardHaloCrestSelenopolarimeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 61.8), 9.2);
-  draw3DHazardSpirePeakHeliopolarigraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 63.4), 9.4);
-  draw3DHazardSpireSummitCosmographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 65.0), 9.6);
-  draw3DHazardSpirePeakEchellegraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 66.6), 9.8);
-  draw3DHazardHaloCrestAstropolarimeterPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 68.2), 10.0);
-  draw3DHazardSpirePeakZeemanographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 69.8), 10.2);
-  draw3DHazardSpireSummitChronomicrometerPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 71.4), 10.4);
-  draw3DHazardSpirePeakHeliometrographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 73.0), 10.6);
-  draw3DHazardHaloCrestDopplerographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 74.6), 10.8);
-  draw3DHazardSpirePeakEtalonographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 76.2), 11.0);
-  draw3DHazardSpireSummitChromospherographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 77.8), 11.2);
-  draw3DHazardSpirePeakAberratographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 79.4), 11.4);
-  draw3DHazardHaloCrestNutatographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 81.0), 11.6);
-  draw3DHazardSpirePeakLibratographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 82.6), 11.8);
-  draw3DHazardSpireSummitPrecessiographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 84.2), 12.0);
-  draw3DHazardSpirePeakOccultographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 85.8), 12.2);
-  draw3DHazardHaloCrestGranulographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 87.4), 12.4);
-  draw3DHazardSpirePeakFaculographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 89.0), 12.6);
-  draw3DHazardSpireSummitAsteroseismographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 90.6), 12.8);
-  draw3DHazardSpirePeakAstroluminographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 92.2), 13.0);
-  draw3DHazardHaloCrestSpiculographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 93.8), 13.2);
-  draw3DHazardSpirePeakHeliotachographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 95.4), 13.4);
-  draw3DHazardSpireSummitAstrotachographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 97.0), 13.6);
-  draw3DHazardSpirePeakCoronascopographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 98.6), 13.8);
-  draw3DHazardHaloCrestPhotopolarigraphPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 100.2), 14.0);
-  draw3DHazardSpirePeakPlageographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 101.8), 14.2);
-  draw3DHazardSpireSummitSelenotachographPylons(r, h, game, frozen, t, reduced);
-  s.pop();
-  s.push().translate(h.px, -h.py + ((Number(h?.r) || 14) + 103.4), 14.4);
-  draw3DHazardSpirePeakAstrogoniometerPylons(r, h, game, frozen, t, reduced);
+  // 只显示本幕、当前危险类型和冻结状态的饰件，位置紧贴真实伤害圈。
+  const key = game?.mode === 'festival' ? game.festivalId : 'story-' + (game?.chapterIndex ?? 0);
+  s.push().translate(h.px, -h.py + h.r + 3.6, 2.2);
+  drawHazardFinial(r, h, game, frozen, t, reduced, key);
   s.pop();
 
   if (h.kind === 'pendulum') {
@@ -1768,7 +1678,7 @@ export function draw3DHazard(r, h, time, reduced, game = null) {
     s.push().rotateX(Math.PI / 2).scale(h.r * 0.94, 13, h.r * 0.94);
     r.draw('cylinder', frozen ? '#74dcff' : '#e01e48', { roughness: 0.22, emissive: frozen ? 0.54 : 0.44, rim: 0.90, rimColor: '#ffffff' });
     s.pop();
-    s.push().rotateX(Math.PI / 2).scale(h.r * 0.98, 14, h.r * 0.98);
+    s.push().scale(h.r * 0.98, h.r * 0.98, 14);
     r.draw('thinTorus', frozen ? '#ffffff' : '#ffd84d', { roughness: 0.16, emissive: 0.86 });
     s.pop();
 
@@ -2363,8 +2273,101 @@ export function draw3DWindCurrents(r, game, time, reduced) {
   }
 }
 
-/** draw3DStoryTableauxAccents：执行当前视图或图元节点的纯表现层绘制渲染。 */
-export function draw3DStoryTableauxAccents(r, game, time, reduced) {
+// 用升阶保持直线和二次贝塞尔的形状，四控制点的关卡路线直接沿用引擎数据。
+function routeCurve(points) {
+  if (!Array.isArray(points) || points.length < 2 || points.length > 4 ||
+      points.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y))) return null;
+  if (points.length === 4) return points;
+  const a = points[0], b = points.at(-1);
+  const mid = points.length === 3 ? points[1] : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const control = end => ({ x: (end.x + mid.x * 2) / 3, y: (end.y + mid.y * 2) / 3 });
+  return [a, control(a), control(b), b];
+}
+
+// 一个渲染帧共用同一份只读状态，让光轨、铃铛和文字始终指向同一分岔。
+function sideScenes(game) {
+  return {
+    actView: game?.capActivity?.getView?.(),
+    lostView: game?.lostCase?.getView?.(),
+    moonView: game?.moonPlay?.getView?.(),
+  };
+}
+
+// 失物匣的十二位认领者以小浮雕出现。每个头像沿用案件里的 motif，
+// 轮廓跟随角色而不是牌位，换题后不会把上一位认领者的特征留在原地。
+function drawClaimantCameo(r, person, time, reduced) {
+  const {motif, selected} = person;
+  const s = r.stack;
+  const facing = reduced ? 0 : Math.sin(time * 1.3 + person.x) * .16;
+  const bob = reduced || !selected ? 0 : Math.sin(time * 4) * 1.3;
+  const part = (mesh, color, x, y, z, sx, sy=sx, sz=sx, angle=0) => {
+    s.push().translate(x,y,z).rotateZ(angle).scale(sx,sy,sz);
+    r.draw(mesh,color,{roughness:.48,emissive:selected ? .19 : .08,rim:.4});
+    s.pop();
+  };
+  const gold = '#ffc668', paper = '#fff4de', ink = '#251d47';
+  const human = motif === 'ashi' || motif === 'light';
+  const fur = human ? '#ffdeb9' : motif === 'pumpkin' ? '#ff9446' : motif === 'squirrel' ? '#db884c'
+    : motif === 'whale' ? '#89bfff' : motif === 'bat' ? '#af95fb' : paper;
+  s.push().translate(0,bob,4).rotateY(facing);
+  if (motif === 'squirrel') {
+    part('lowSphere','#af563f',-13,3,0,10,14,4,-.47);
+    part('lowSphere',paper,-17,10,1,6,6,4);
+  }
+  for (const side of [-1,1]) {
+    if (motif === 'moth') {
+      part('wing','#f59b87',side*14,3,0,side*8,25,9,-side*.4);
+      part('limb','#7c5962',side*7,18,0,1.1,8,1.1,side*.25);
+      part('lowSphere',gold,side*8,18,0,2.4);
+    } else if (motif === 'rabbit') {
+      part('lowSphere',paper,side*7,12,0,4.5,11,4,-side*.22);
+      part('lowSphere','#ff9eaf',side*7,13,2,2.2,8,3,-side*.22);
+    } else if (motif === 'bat' || motif === 'squirrel') {
+      part('cone',fur,side*9,11,0,5,12,4,-side*.23);
+      if (motif === 'bat') part('wing','#7856cb',side*16,-1,0,side*8,16,9,side*.43);
+    } else if (motif === 'paper-crane' || motif === 'whale') {
+      part('wing',fur,side*14,0,0,side*9,13,11,side*(motif==='whale' ? -.56 : .68));
+    } else if (motif === 'light') {
+      part('hairLock','#784e51',side*13,-3,1,5,23,5,side*.32);
+      part('lowSphere','#77c6f8',side*14,-9,6,3);
+    } else if (motif === 'pumpkin') {
+      part('lowSphere','#e77138',side*9,0,0,7,11,8);
+    } else if (motif === 'sprout') {
+      part('wing',side<0?'#74b7f1':'#adceff',side*6,13,3,side*8,10,8,side*.62);
+    }
+  }
+  part('lowSphere',fur,0,-1,4,motif==='whale' ? 16 : 12,11,9);
+  if (human) {
+    part('lowSphere',motif==='ashi'?'#774330':'#673641',0,6,6,13,7,9);
+    part('hairLock','#9c6040',-3,5,12,4,8,3,-.61);
+    part('star3d',gold,9,6,11,3.6);
+    part('softBox',motif==='ashi'?'#df4666':'#66baff',0,-12,6,18,5,7);
+  } else if (motif === 'keeper') {
+    part('bellDome','#3d5390',0,8,5,12,9,10);
+    part('softBox',gold,0,7,11,25,2.5,4);
+    part('star3d',gold,0,12,12,3.4);
+  } else if (motif === 'mushroom') {
+    part('mushroom','#e94e63',0,7,6,17,12,14);
+    for (const side of [-1,1]) part('lowSphere',paper,side*6,10,16,2.7);
+  } else if (motif === 'pumpkin') {
+    part('cylinder','#865347',1,12,4,2.6,7,2.6,-.4);
+  } else if (motif === 'whale') {
+    part('softBox','#3b4f98',0,11,4,18,4,10,.16);
+    part('softBox',paper,0,13,4,17,2,9,.16);
+  }
+  const blink = !reduced && Math.sin(time*2.2+person.y)>.985;
+  for (const side of [-1,1]) {
+    part('lowSphere',ink,side*5,-1,12,2.15,blink ? .55 : 2.8,1.7);
+    if (!blink) part('lowSphere',paper,side*5-.55,.14,13.5,.73);
+    part('lowSphere','#f19087',side*8,-4,10.6,2.3,1,1);
+  }
+  if (motif === 'paper-crane') part('cone',gold,0,-4,14,2.5,5,2.5,Math.PI);
+  else part('arch',ink,0,-5,13,2.6,1.6,1.4,Math.PI);
+  s.pop();
+}
+
+/** 绘制支线的场景、角色、机关和实际送达状态。 */
+export function draw3DStoryTableauxAccents(r, game, time, reduced, {actView, lostView, moonView} = sideScenes(game)) {
   const s = r.stack;
   const t = reduced ? 0 : finite(time);
 
@@ -2395,7 +2398,7 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
     r.draw('taperCyl', potCol, { roughness: 0.44, rim: 0.4 });
     s.pop();
     if (isTicketPot) {
-      s.push().translate(0, 16.5, 0).scale(10.8, 1.4, 10.8);
+      s.push().translate(0, 16.5, 0).rotateX(Math.PI * .5).scale(10.8, 10.8, 1.4);
       r.draw('torus', '#fff0be', { roughness: 0.22, emissive: 0.28 });
       s.pop();
     }
@@ -2490,13 +2493,12 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
   }
 
   // 2. Cap-Activity Dual Astrolabe Rune-Rings & Crowned Brass Chime-Bells
-  const actView = game?.capActivity?.getView?.();
   if (actView && actView.anchor && Number.isFinite(actView.anchor.x)) {
     const ax = actView.anchor.x, ay = -actView.anchor.y;
     const rad = clamp(finite(actView.anchor.r, 24), 18, 40);
     const active = actView.phase === 'active' || actView.active;
     const showStage = active || Boolean(actView.completed);
-    s.push().translate(ax, ay + 1.5, -2).scale(rad, 3.5, 14);
+    s.push().translate(ax, ay + 1.5, -2).rotateX(Math.PI * .5).scale(rad, 14, 3.5);
     r.draw('torus', active || actView.anchor.inRange ? '#f6dfb2' : '#c9aa78', {
       alpha: 0.85,
       emissive: active ? 0.55 : 0.2,
@@ -2521,15 +2523,15 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
     if (showStage) {
       // 3D Luminous Pearl Route Tracks (`actView.routes`)
       for (const rt of actView.routes || []) {
-        if ((!rt.selected && !rt.active) || !Array.isArray(rt.points) || rt.points.length < 2) continue;
-        const p0 = rt.points[0], pN = rt.points[rt.points.length - 1];
-        const pMid = rt.points[Math.floor(rt.points.length * 0.5)];
-        for (const u of [0.25, 0.5, 0.75]) {
-          const inv = 1 - u;
-          const rx = inv * inv * p0.x + 2 * inv * u * pMid.x + u * u * pN.x;
-          const ry = -(inv * inv * p0.y + 2 * inv * u * pMid.y + u * u * pN.y);
-          s.push().translate(rx, ry, -7).scale(rt.active ? 2.1 : 1.45);
-          r.draw('lowSphere', rt.active ? '#ffe79e' : '#a0d0ff', { alpha: rt.active ? 0.86 : 0.48, emissive: 0.90, depthWrite: false });
+        if (!rt.selected && !rt.active) continue;
+        const curve = routeCurve(rt.points);
+        if (!curve) continue;
+        // 与真正的小主角共用三次曲线。原来的二次近似会把光点画到岔路另一侧。
+        for (let i = 1; i <= 5; i++) {
+          const u = reduced ? i / 6 : (i / 6 + t * .36) % 1;
+          const dot = pointOnCapRoute(curve, u);
+          s.push().translate(dot.x, -dot.y, -7).scale(rt.active ? 2.9 : 1.8);
+          r.draw('lowSphere', rt.active ? '#ffe79e' : '#a0d0ff', { alpha: rt.active ? .95 : .7, emissive: .9, depthWrite: false });
           s.pop();
         }
       }
@@ -2576,7 +2578,6 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
   }
 
   // 3. Brass-Bound Velvet-Lined Lost-and-Found Relic Chest (`lostCase`)
-  const lostView = game?.lostCase?.getView?.();
   if (lostView && lostView.visible !== false && lostView.available !== false && lostView.phase !== 'locked' && lostView.box) {
     const bx = lostView.box.x, by = -lostView.box.y;
     const open = Boolean(lostView.opened);
@@ -2688,12 +2689,17 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
         const sel = Boolean(person.selected);
         const seen = Boolean(person.seen);
         s.push().translate(px, py, -10);
-        s.push().scale(sel ? 41 : 38.5, sel ? 41 : 38.5, 1.8);
+        const radius = sel ? 35 : 32;
+        s.push().rotateX(Math.PI * .5).scale(radius - 2, 2, radius - 2);
+        r.draw('cylinder', sel ? '#573d59' : '#142452', { roughness:.52 });
+        s.pop();
+        s.push().scale(radius, radius, 8);
         r.draw('thinTorus', sel ? '#fffaf0' : '#ffd86b', { alpha: sel ? 0.92 : 0.72, emissive: sel ? 0.92 : 0.64, depthWrite: false });
         s.pop();
-        s.push().rotateZ(reduced ? 0.2 : t * 0.55).scale(34, 34, 1.2);
+        s.push().translate(0,0,1.3).scale(radius-2, radius-2, 1.2);
         r.draw('ringedDisc', sel ? '#ffe69c' : '#8ec8ff', { alpha: sel ? 0.34 : 0.22, emissive: 0.84, doubleSided: true, depthWrite: false });
         s.pop();
+        drawClaimantCameo(r, person, t, reduced);
         s.push().translate(0, 38.5 + (reduced ? 0 : Math.sin(t * 2.1 + px * 0.01) * 1.2), 1.2).scale(sel ? 3.2 : 2.5, sel ? 2.6 : 2.0, sel ? 3.2 : 2.5);
         r.draw('bellDome', sel ? '#ffd86b' : seen ? '#9ecfff' : '#ffaa5c', { roughness: 0.20, emissive: sel ? 0.88 : 0.56 });
         s.pop();
@@ -2710,7 +2716,7 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
       if (lostView.object && Number.isFinite(lostView.object.x) && Number.isFinite(lostView.object.y)) {
         const ox = lostView.object.x, oy = -lostView.object.y;
         const objSel = Boolean(lostView.object.selected);
-        s.push().translate(ox, oy - 30, -9).rotateX(Math.PI * 0.5).rotateZ(reduced ? 0.3 : -t * 0.8).scale(objSel ? 34 : 30, objSel ? 34 : 30, 1.3);
+        s.push().translate(ox, oy, -9).scale(objSel ? 30 : 25, objSel ? 30 : 25, 1.3);
         r.draw('ringedDisc', '#ffd86b', { alpha: objSel ? 0.42 : 0.28, emissive: 0.88, doubleSided: true, depthWrite: false });
         s.pop();
         if (!lostView.object.delivered && !lostView.handoff) {
@@ -2756,7 +2762,6 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
   }
 
   // 4. Chapter 3 Borrowed-Moon Brass Floor Stand, Degree-Indexed Mirror & 3D Moonbeam Pearl Ray (`moonPlay`)
-  const moonView = game?.moonPlay?.getView?.();
   if (moonView && moonView.mirror && Number.isFinite(moonView.mirror.x)) {
     const mx = moonView.mirror.x, my = -moonView.mirror.y;
     const ay = Number.isFinite(moonView.anchor?.y) ? -moonView.anchor.y : (my - 180);
@@ -2773,7 +2778,7 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
     r.draw('thinTorus', live ? '#dcd0f8' : '#a89878', { alpha: 0.72, emissive: live ? 0.86 : 0.22, depthWrite: false });
     s.pop();
     s.push().translate(mx, ay + 5.2, 6.6);
-    draw3DMoonMirrorPedestalEscutcheon(r, moonView.actIndex ?? moonView.act ?? 0, live, t, reduced);
+    draw3DMoonMirrorPedestalEscutcheon(r, moonView.variant ?? 0, live, t, reduced);
     s.pop();
     s.push().translate(mx, ay + 6 + standH * 0.5, -5).scale(3.2, standH, 3.2);
     r.draw('cylinder', '#b89560', { roughness: 0.28 });
@@ -2792,11 +2797,11 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
       s.pop();
     }
     s.push().translate(mx, my + 24.5, -4.5);
-    draw3DMoonMirrorActFinial(r, moonView.actIndex ?? moonView.act ?? 0, live, t, reduced);
+    draw3DMoonMirrorActFinial(r, moonView.variant ?? 0, live, t, reduced);
     s.pop();
     // Rotating Beveled Brass Mirror + 3 Degree-Index Star Studs
     s.push().translate(mx, my, -4).rotateZ(-finite(moonView.mirror.angle, Math.PI / 4));
-    s.push().rotateX(Math.PI / 2).scale(26.5, 4.6, 26.5);
+    s.push().scale(26.5, 26.5, 4.6);
     r.draw('torus', '#e2c288', { roughness: 0.18, rim: 0.58 });
     s.pop();
     for (const ia of [-0.75, 0, 0.75]) {
@@ -2821,11 +2826,17 @@ export function draw3DStoryTableauxAccents(r, game, time, reduced) {
       for (let seg = 0; seg < 2; seg++) {
         const pA = moonView.beam[seg], pB = moonView.beam[seg + 1];
         if (!pA || !pB) continue;
+        const length = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+        if (!(length > 0)) continue;
+        const midX = (pA.x + pB.x) * .5;
+        const midY = -(pA.y + pB.y) * .5;
+        const segAng = Math.atan2(-(pB.y - pA.y), pB.x - pA.x);
+        // 光束按引擎实际入射和反射端点连接。减动时保留光路，去除流动的缎带。
+        s.push().translate(midX,midY,1).rotateZ(segAng - Math.PI * .5).scale(1.6,length,1.6);
+        r.draw('cylinder', seg ? '#ffe292' : '#a4dfff', {alpha:.66, emissive:.96, depthWrite:false});
+        s.pop();
         if (!reduced) {
-          const midX = (pA.x + pB.x) * 0.5;
-          const midY = -((pA.y + pB.y) * 0.5);
-          const segAng = Math.atan2(-(pB.y - pA.y), pB.x - pA.x);
-          const segLen = Math.min(42, Math.hypot(pB.x - pA.x, pB.y - pA.y) * 0.34);
+          const segLen = Math.min(42, length * .34);
           s.push().translate(midX, midY, 1.5).rotateZ(segAng - Math.PI * 0.5).rotateY(t * 2.6).scale(1.85, segLen, 1.85);
           r.draw('twistedRibbon', seg === 1 ? '#fff4c8' : '#d8f2ff', { alpha: 0.48, emissive: 0.92, doubleSided: true, depthWrite: false });
           s.pop();
@@ -3392,7 +3403,7 @@ export function draw3DVeil(r, g, game, time, reduced) {
   const cx = g.x + g.w * 0.5;
   const cy = -(g.y + g.h * 0.5);
   const topY = -(Math.max(54, g.y + 18));
-  const alpha = open ? 0.14 : 0.44;
+  const alpha = open ? 0.025 : 0.22;
   const t = reduced ? 0 : finite(time);
 
   // v131.0.0: Dark-Velvet Threshold Cushion + Golden Proscenium Floor Rim & Rising Sparks at Spirit Veil Gate
@@ -3447,27 +3458,30 @@ export function draw3DVeil(r, g, game, time, reduced) {
     r.draw('bellDome', '#f2cf88', { roughness: 0.20, emissive: open ? 0.54 : 0.18, doubleSided: true });
     s.pop();
     // Draped Velvet Side Wings (parted wide with gold tiebacks when open!)
+    // 镜头朝向 Z 轴。门帘沿 X 向两侧收起，开门后中间的通道必须留白。
     const zPos = zSide * (open ? 16.5 : 10.5);
-    s.push().translate(cx, cy, zPos).scale(g.w * 0.48 + 4, g.h * 0.94, open ? 5.5 : 8.5);
-    r.draw('coat', open ? '#24469c' : '#c8244c', { alpha: open ? 0.62 : 0.88, roughness: 0.36, emissive: open ? 0.24 : 0.34, rim: 0.64, rimColor: '#ffd86b' });
+    const pleatX = cx + zSide * g.w * (open ? .95 : .4);
+    const pleatY = open ? topY - Math.min(48, g.h * .24) : cy;
+    s.push().translate(pleatX, pleatY, zPos).scale(g.w * .21, open ? Math.min(86, g.h * .36) : g.h * .94, 4);
+    r.draw('coat', open ? '#24469c' : '#c8244c', { alpha: open ? 0.4 : 0.58, roughness: 0.36, emissive: open ? 0.24 : 0.34, rim: 0.64, rimColor: '#ffd86b' });
     s.pop();
-    s.push().translate(cx + 4.8, cy - 12, zPos);
+    s.push().translate(pleatX, pleatY - 12, zPos);
     draw3DVeilTiebackChapterBrooch(r, game, zSide, open, t, reduced);
     s.pop();
     if (open) {
-      s.push().translate(cx, cy - 12, zPos).scale(5.2, 2.0, 6.2);
+      s.push().translate(pleatX, pleatY - 12, zPos).rotateX(Math.PI * .5).scale(5.2, 6.2, 2.0);
       r.draw('torus', '#f0cf8e', { roughness: 0.20, emissive: 0.35 });
       s.pop();
-      s.push().translate(cx, cy - 14.8, zPos).scale(2.2, 1.75, 2.2);
+      s.push().translate(pleatX, pleatY - 14.8, zPos).scale(2.2, 1.75, 2.2);
       r.draw('bellDome', '#f5d284', { roughness: 0.18, emissive: 0.74 });
       s.pop();
-      s.push().translate(cx, cy - 9.2, zPos).rotateZ(Math.PI * 0.5).scale(2.8, 2.8, 1.0);
+      s.push().translate(pleatX, pleatY - 9.2, zPos).rotateZ(Math.PI * 0.5).scale(2.8, 2.8, 1.0);
       r.draw('crescent3d', '#ffe8a2', { roughness: 0.18, emissive: 0.78 });
       s.pop();
-      s.push().translate(cx, cy - 8.4, zPos + zSide * 4.2).rotateX(zSide * 0.26).scale(2.8, 1.5, 3.4);
+      s.push().translate(pleatX, pleatY - 8.4, zPos + zSide * 4.2).rotateX(zSide * 0.26).scale(2.8, 1.5, 3.4);
       r.draw('wing', '#fff6de', { roughness: 0.20, emissive: 0.76 });
       s.pop();
-      s.push().translate(cx, cy + 6, zSide * 19.5).rotateY(reduced ? 0.3 : t * 1.4 * zSide).scale(3.4, g.h * 0.42, 3.4);
+      s.push().translate(pleatX, pleatY + 6, zSide * 19.5).rotateY(reduced ? 0.3 : t * 1.4 * zSide).scale(3.4, Math.min(64, g.h * .25), 3.4);
       r.draw('twistedRibbon', zSide > 0 ? lightHex : accent, { alpha: 0.48, emissive: 0.86, doubleSided: true, depthWrite: false });
       s.pop();
     }
@@ -3492,10 +3506,29 @@ export function draw3DVeil(r, g, game, time, reduced) {
     }
   }
 
-  s.push().translate(cx, cy, 0).scale(g.w + 8, g.h, 26);
+  s.push().translate(cx, cy, 0).scale(g.w, g.h, 14);
   r.draw('softBox', accent, { alpha, emissive: open ? 0.25 : 0.62, roughness: 0.22, depthWrite: false });
   s.pop();
   if (!open) {
+    // 锁眼、两道金线和明暗有别的帘边让屏障在静止画面里也能辨认。
+    for (const side of [-1, 1]) {
+      s.push().translate(cx + side * g.w * .54, cy, 14).scale(1.15, g.h - 6, 1.15);
+      r.draw('cylinder', lightHex, { emissive: .68, alpha: .68, depthWrite: false });
+      s.pop();
+    }
+    const lockY = baseY + Math.min(g.h * .54, 146);
+    s.push().translate(cx, lockY, 19).rotateZ(Math.PI / 4).scale(27, 27, 4);
+    r.draw('softBox', '#ffd491', { roughness:.27, emissive:.38 });
+    s.pop();
+    s.push().translate(cx, lockY, 22).rotateZ(Math.PI / 4).scale(23, 23, 4);
+    r.draw('softBox', '#482454', { roughness:.28, emissive:.22 });
+    s.pop();
+    s.push().translate(cx, lockY + 3, 25).scale(4.6, 4.6, 1.8);
+    r.draw('lowSphere', lightHex, { emissive:.87 });
+    s.pop();
+    s.push().translate(cx, lockY - 3, 25).scale(4.5, 8, 1.8);
+    r.draw('softBox', lightHex, { emissive:.87 });
+    s.pop();
     s.push().translate(cx, -(g.y + g.h - 9), 0).scale(g.w + 22, 16, 36);
     r.draw('softBox', '#182e72', { roughness: 0.42, rim: 0.52, rimColor: '#9ec8ff' });
     s.pop();
@@ -3538,22 +3571,108 @@ function drawStorybookPill(c, x, y, text, fg, bg = '#0c1840eb', border = '#ffd86
   c.fillText(text, x, y);
 }
 
-/** drawWorldTextOverlays：执行当前视图或图元节点的纯表现层绘制渲染。 */
-function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
+// 从第一章派生的节日场景在使者旁有低矮的跳台。只挪动展示位置，交谈距离仍按原场景判定。
+function festivalHostX(game, npc) {
+  return npc.x - (game.level.sceneryIndex === 0 ? 22 : 0);
+}
+
+/** 绘制与当前场景投影对齐的操作提示。 */
+function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight, scenes, shown) {
   const th = game.level?.theme || {};
   const viewW = game.viewWidth;
+  const controls = game.canvas?.parentElement?.dataset?.input === 'buttons';
+  const scale = Math.max(.25, finite(game.scale, 1));
+  const compact = scale < .56;
   const proj = (wx, wy, wz = 0) => projectWorldToViewport(vp, wx, wy, wz, viewW, canvasHeight, 0, canvasTop);
 
+  // 标签使用屏幕字号而非跟随世界无限缩小。离屏物件不贴边堆字。
+  const label = (pt, text, fg, bg, border) => {
+    if (pt[0] < 0 || pt[0] > viewW || pt[1] < canvasTop || pt[1] > canvasTop + canvasHeight) return;
+    const zoom = clamp(1 / scale, 1, 2.65);
+    const margin = (text.length * 5.7 + 12) * zoom;
+    c.save();
+    c.translate(clamp(pt[0], margin, viewW - margin), clamp(pt[1], canvasTop + 15 * zoom, canvasTop + canvasHeight - 8 * zoom));
+    c.scale(zoom, zoom);
+    drawStorybookPill(c, 0, 0, text, fg, bg, border);
+    c.restore();
+  };
   c.save();
   c.textAlign = 'center';
 
+  const { actView, lostView, moonView } = scenes;
+  if (actView?.active) {
+    // 只在借景中突出当前目的地。备用分路用短虚线，当前通路有连续的金色引导。
+    for (const route of actView.routes) {
+      if (route.kind === 'return') continue;
+      const curve = routeCurve(route.points);
+      if (!curve) continue;
+      const points = curve.map(point => proj(point.x, point.y, -7));
+      if (points.some(point => !point)) continue;
+      const [a,b,d,e] = points;
+      c.save();
+      c.beginPath();
+      c.moveTo(a[0],a[1]);
+      c.bezierCurveTo(b[0],b[1],d[0],d[1],e[0],e[1]);
+      c.lineWidth = (route.selected ? 2 : 1.3) / scale;
+      c.strokeStyle = route.selected ? '#ffdf84ce' : '#bddbff80';
+      if (!route.selected) c.setLineDash([3/scale,5/scale]);
+      c.stroke();
+      c.restore();
+    }
+    for (const destination of actView.destinations) {
+      const wanted = destination.index === actView.targetIndex;
+      if (compact && !wanted) continue;
+      const pt = proj(destination.x, destination.y - (compact ? 42 : 35), 0);
+      if (pt) label(pt, (destination.complete ? '✓ ' : (destination.index + 1) + ' ') + destination.label,
+        wanted ? '#fff3b7' : '#d9ebff', wanted ? '#462e12f5' : '#0c1840eb', wanted ? '#ffe086' : '#99d8ff80');
+    }
+    for (const sw of actView.switches) {
+      const output = sw.outputs?.[sw.selected];
+      if (!output) continue;
+      const to = output.targetIndex === undefined ? output.to.toUpperCase() : output.targetIndex + 1;
+      const pt = proj(sw.x, sw.y + (compact ? 58 : 43), -6);
+      if (pt) label(pt, sw.id.toUpperCase() + ' → ' + to, sw.nearby ? '#fff4b2' : '#d7eaff',
+        '#0b163ceb', sw.nearby ? '#ffdb7b' : '#8dc6ff99');
+    }
+    c.restore();
+    return;
+  }
+  if (lostView?.expanded) {
+    for (const item of [lostView.object, ...lostView.claimants]) {
+      const pt = proj(item.x, item.y + (item === lostView.object ? 36 : 48), 0);
+      if (pt) label(pt, item.name || '物证', item.selected ? '#ffe387' : '#e0efff');
+    }
+    c.restore();
+    return;
+  }
+  if (moonView?.active && game.moonFramed) {
+    for (const target of moonView.targets) {
+      const center = proj(target.x, target.y, -1);
+      if (!center) continue;
+      const amount = target.lit ? 1 : clamp(target.charge, 0, 1);
+      if (amount > 0) {
+        c.beginPath();
+        c.arc(center[0], center[1], Math.max(17, 11 / scale), -Math.PI / 2, amount * TAU - Math.PI / 2);
+        c.strokeStyle = target.lit ? '#ffda80' : '#fffae0';
+        c.lineWidth = 2.3 / scale;
+        c.stroke();
+      }
+      label([center[0], center[1] + Math.max(33, 26 / scale)],
+        (target.lit ? '✓ ' : '') + target.label, amount ? '#ffde91' : '#e2eeff');
+    }
+    const pt = proj(moonView.mirror.x, moonView.mirror.y + 42, 0);
+    if (pt) label(pt, moonView.canTurn ? '转月镜' : '月镜', moonView.canTurn ? '#ffe387' : '#e0efff');
+    c.restore();
+    return;
+  }
+
   for (const p of game.level?.plates || []) {
-    const pt = proj(p.x + p.w * 0.5, p.y + 31, 0);
+    const pt = proj(p.x + p.w * 0.5, p.y + (compact ? 46 : 31), 0);
     if (!pt) continue;
     const on = Boolean(game.plateState?.get(p.id));
-    const latched = game.mode === 'story' && game.chapterIndex === 0 && Boolean(game.lanterns?.[0]?.lit);
+    const latched = game.level.barriers?.some(g => g.plateId === p.id && game.lanterns?.[g.latchedBy]?.lit);
     const fg = latched ? '#f6d894' : on ? (th.spirit || '#9eceff') : (th.light || '#ecd598');
-    drawStorybookPill(c, pt[0], pt[1], latched ? '诗灯已留住门' : on ? '身体留住了门' : '身体踏板', fg, '#0c1840eb', latched || on ? '#9eceff88' : '#ffd86b66');
+    label(pt, latched ? '诗灯已留住门' : on ? '身体留住了门' : '身体踏板', fg, '#0c1840eb', latched || on ? '#9eceff88' : '#ffd86b66');
   }
 
   for (let i = 0; i < (game.memories?.length || 0); i++) {
@@ -3564,14 +3683,14 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
       const actor = game.form === 'soul' ? game.soul : { x: game.body.x, y: game.body.y - 35 };
       if (game.compassTime > 0 || Math.hypot(actor.x - m.x, actor.y - m.y) < 125) {
         const pt = proj(m.x, m.y + bob + 39, 10);
-        if (pt) drawStorybookPill(c, pt[0], pt[1], m.name || '节日礼物', th.light || '#ffe294', '#0c1840eb', '#ffd86b80');
+        if (pt) label(pt, m.name || '节日礼物', th.light || '#ffe294', '#0c1840eb', '#ffd86b80');
       }
     } else if (game.isFirstTicket?.(i)) {
       const pt = proj(m.x, m.y + bob + 34, 8);
-      if (pt) drawStorybookPill(c, pt[0], pt[1], '✦ 去程票', '#fae3b4', '#0c1840eb', '#ffd86b80');
+      if (pt) label(pt, '✦ 去程票', '#fae3b4', '#0c1840eb', '#ffd86b80');
     } else if (game.isGreenhouseSeed?.(i)) {
       const pt = proj(m.x, m.y + 34, 8);
-      if (pt) drawStorybookPill(c, pt[0], pt[1], '♧ 最后一粒种子', '#fff0c8', '#0c1840eb', '#ffd86b80');
+      if (pt) label(pt, '♧ 最后一粒种子', '#fff0c8', '#0c1840eb', '#ffd86b80');
     }
   }
 
@@ -3579,14 +3698,8 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
     const l = game.lanterns[i];
     const y = l.y + (game.options?.reducedMotion ? 0 : Math.sin(t * 1.2 + i) * 4);
     const pt = proj(l.x, y + 69, 0);
-    if (pt) {
-      drawStorybookPill(c, pt[0], pt[1], l.lit ? '✦ 已点亮' : `诗灯 · ${i + 1}`, l.lit ? (th.light || '#f6d692') : (th.spirit || '#98ceff'), '#0b163ce8', l.lit ? '#ffd86b73' : '#98ceff59', `10px ${FONT}`);
-    }
-    if (!l.lit && game.form === 'soul' && Math.hypot(l.x - game.soul.x, l.y - game.soul.y) <= DREAM_PHYSICS.pulseRadius) {
-      const hintPt = proj(l.x, y - 92, 0);
-      if (hintPt) {
-        drawStorybookPill(c, hintPt[0], hintPt[1], '空格 / Q 共鸣', th.light || '#ffe4a6', '#12245ef0', '#ffd86b99');
-      }
+    if (pt && (!compact || Math.abs(l.x - (game.form === 'soul' ? game.soul.x : game.body.x)) < 440)) {
+      label(pt, l.lit ? '✦ 已点亮' : `诗灯 · ${i + 1}`, l.lit ? (th.light || '#f6d692') : (th.spirit || '#98ceff'), '#0b163ce8', l.lit ? '#ffd86b73' : '#98ceff59', `10px ${FONT}`);
     }
   }
 
@@ -3630,6 +3743,7 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
       const view = game.getStoryNPCView?.(npc);
       const name = typeof view?.name === 'string' ? view.name.slice(0, 12) : '';
       if (!name) continue;
+      if (compact) continue;
       const pt = proj(view.x, view.y - 105, -8);
       if (!pt) continue;
       const talkable = view.near && view.form === 'body';
@@ -3655,27 +3769,11 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
     for (const npc of game.level?.npcs || []) {
       const name = game.festival?.npc?.name || '节日朋友';
       const near = game.form === 'body' && Math.abs(game.body.x - npc.x) < 98 && Math.abs(game.body.y - npc.y) < 90;
-      const namePt = proj(npc.x, npc.y - 118, -8);
-      if (namePt) {
-        c.font = `bold 12px ${FONT}`;
-        c.fillStyle = th.light || '#ffe0a2';
-        c.fillText(name, namePt[0], namePt[1]);
-      }
-      if (near) {
-        const nearPt = proj(npc.x, npc.y - 137, -8);
-        if (nearPt) {
-          c.beginPath();
-          c.roundRect(nearPt[0] - 38, nearPt[1] - 11, 76, 22, 10);
-          c.fillStyle = '#0c1840eb';
-          c.fill();
-          c.strokeStyle = '#ffd86b99';
-          c.lineWidth = 1;
-          c.stroke();
-          c.fillStyle = '#fff7e2';
-          c.font = `11px ${FONT}`;
-          c.fillText('Q · 聊一聊', nearPt[0], nearPt[1] + 4);
-        }
-      }
+      if (compact || game.form !== 'body') continue;
+      const nearbyGift = game.memories?.some(item => !item.collected && Math.abs(npc.x - item.x) < 84);
+      const pt = proj(festivalHostX(game,npc) - (nearbyGift ? 28 : 0), npc.y - 116, -8);
+      if (pt) label(pt, near ? (controls ? '交谈 · ' : 'Q · ') + name : name,
+        near ? '#fff7e2' : '#dceaff', '#0c1840eb', near ? '#ffd86b99' : '#7b9fd477');
     }
   }
 
@@ -3688,8 +3786,6 @@ function drawWorldTextOverlays(c, game, t, vp, canvasTop, canvasHeight) {
     }
   }
 
-  const charPose = game.getCharacterPresentation?.(t);
-  const shown = game.getSoulPresentation?.(charPose);
   if (shown && shown.layer === 'world' && shown.pose !== 'return' && finite(game.energy, 100) < 25) {
     const soulPt = proj(shown.x, shown.y, 14);
     if (soulPt) {
@@ -3776,6 +3872,8 @@ export function attachDream3DStage(game, options = {}) {
   let targetTumble = clamp(finite(options.tumble ?? options.elevation, 0), -1, 1);
   let smoothTumble = targetTumble;
   let compassHudTimer = 0;
+  let skyImage = null;
+  let skySince = 0;
   const dragState = { active: false, pointerId: null, lastX: 0 };
 
   const baseUpdate = game.update.bind(game);
@@ -3790,7 +3888,6 @@ export function attachDream3DStage(game, options = {}) {
   const baseDrawExit = game.drawExit.bind(game);
   const baseDrawMemory = game.drawMemory.bind(game);
   const baseDrawLantern = game.drawLantern.bind(game);
-  const baseDrawHazard = game.drawHazard.bind(game);
   const baseDrawCompanion = game.drawCompanion.bind(game);
   const baseDrawCharacter = game.drawCharacter.bind(game);
   const baseDrawSoul = game.drawSoul.bind(game);
@@ -3814,8 +3911,8 @@ export function attachDream3DStage(game, options = {}) {
   };
 
   // Mouse LEFT/RIGHT Drag -> 3D Horizontal Scene & Character Rotation
-  const endDrag = () => {
-    if (!dragState.active) return;
+  const endDrag = event => {
+    if (!dragState.active || (event?.pointerId != null && event.pointerId !== dragState.pointerId)) return;
     const pid = dragState.pointerId;
     dragState.active = false;
     dragState.pointerId = null;
@@ -3825,7 +3922,7 @@ export function attachDream3DStage(game, options = {}) {
 
   const onPointerDown = event => {
     if (!canInteractCamera()) return;
-    if (event.pointerType === 'touch') return;
+    if (dragState.active || event.pointerType === 'touch') return;
     if (event.button !== undefined && event.button !== 0) return;
     dragState.active = true;
     dragState.pointerId = event.pointerId ?? null;
@@ -3875,7 +3972,7 @@ export function attachDream3DStage(game, options = {}) {
 
   game.update = function updateWith3DYaw(dt) {
     baseUpdate(dt);
-    if (this.destroyed || this.state !== 'playing' || !this.body) return;
+    if (this.destroyed || this.state !== 'playing' || !this.body || !isActive()) return;
     const stepDt = Math.max(0, Number(dt) || 0);
     const faceSign = this.body.face === -1 ? -1 : 1;
     const moving = Math.abs(finite(this.body.vx, 0)) > 8 || !this.body.grounded;
@@ -3940,7 +4037,13 @@ export function attachDream3DStage(game, options = {}) {
   game.drawForeground = function draw3DAndForeground(c, w, h, t) {
     if (isActive() && this.level && this.body) {
       try {
-        renderDream3DPass(this, r, c, t, {
+        // 图片解码由原有章节资源管理。使用游戏时钟淡入，暂停、减动与失败回退不新建帧循环。
+        const image = this.mode === 'story' ? this[STORY_PAINTINGS[this.chapterIndex]]?.() : null;
+        if (image !== skyImage) { skyImage = image; skySince = t; }
+        if (this.options?.reducedMotion) skySince = t - 1;
+        const skyBlend = image?.naturalWidth && image.naturalHeight ? clamp((t - skySince) / .46, 0, 1) : 0;
+        const painted = renderDream3DPass(this, r, c, t, {
+          skyImage, skyBlend,
           yaw: smoothYaw,
           soulYaw: smoothSoulYaw,
           soulPitch: smoothSoulPitch,
@@ -3948,8 +4051,13 @@ export function attachDream3DStage(game, options = {}) {
           tumble: smoothTumble,
           compassTimer: compassHudTimer,
         });
-      } catch {
-        // Resilient fallback if WebGL encounters any unexpected driver state
+        if (!painted) throw new Error('无法开始 WebGL 帧');
+      } catch (error) {
+        enabled = false;
+        endDrag();
+        game.canvas?.parentElement?.classList?.remove('has-stereo-camera');
+        console.warn('梦境舞台已切换为二维绘制。', error);
+        return this.render();
       }
     }
     return baseDrawForeground(c, w, h, t);
@@ -3972,9 +4080,11 @@ export function attachDream3DStage(game, options = {}) {
 
   const controller = {
     isActive,
-    isEnabled: () => enabled,
+    isEnabled: isActive,
     setEnabled(value) {
+      if (enabled === Boolean(value)) return enabled;
       enabled = Boolean(value);
+      if (!enabled) endDrag();
       if (game.body) smoothYaw = (game.body.face === -1 ? -1 : 1) * restingYaw;
       if (!game.destroyed) game.render();
       return enabled;
@@ -4009,8 +4119,32 @@ export function attachDream3DStage(game, options = {}) {
   return controller;
 }
 
+const STORY_PAINTINGS = [
+  'getPaintedStationImage', 'getPaintedGreenhouseImage', 'getPaintedTheatreImage',
+  'getPaintedLibraryImage', 'getPaintedCoastImage', 'getPaintedPostImage',
+];
+
+/** 复用本章已加载的远景。等比裁切、慢速视差，平台、机关与角色仍由 3D 投影。 */
+function drawDistantSky(c, image, pixelW, pixelH, progress, opacity) {
+  const w = image?.naturalWidth;
+  const h = image?.naturalHeight;
+  if (!(w > 0 && h > 0)) return;
+  const zoom = Math.max(pixelW / w, pixelH / h);
+  const sw = pixelW / zoom;
+  const sh = pixelH / zoom;
+  c.save();
+  try {
+    c.globalAlpha = opacity;
+    c.drawImage(image, (w - sw) * (.14 + .72 * progress), (h - sh) * .36, sw, sh, 0, 0, pixelW, pixelH);
+  } finally {
+    c.restore();
+  }
+}
+
 /** renderDream3DPass：执行当前视图或图元节点的纯表现层绘制渲染。 */
 function renderDream3DPass(game, r, c2d, t, {
+  skyImage = null,
+  skyBlend = 0,
   yaw = 0.82,
   soulYaw = null,
   soulPitch = null,
@@ -4046,7 +4180,8 @@ function renderDream3DPass(game, r, c2d, t, {
     scenePitch,
   });
 
-  const preset = CHAPTER_LIGHTING[clamp(game.chapterIndex | 0, 0, 5)] || CHAPTER_LIGHTING[0];
+  const sceneryIndex = game.level?.sceneryIndex ?? game.chapterIndex;
+  const preset = CHAPTER_LIGHTING[clamp(sceneryIndex | 0, 0, 5)] || CHAPTER_LIGHTING[0];
   const theme = game.level?.theme || {};
   const rimColor = mixRgb([1.0, 0.95, 0.80], parseHexColor(theme.light, [1.0, 0.88, 0.64]), 0.35);
   // 远景保留本幕天空的冷暖关系，收住发光装饰亮度，给可登踏面和谜灯留出层次。
@@ -4092,12 +4227,13 @@ function renderDream3DPass(game, r, c2d, t, {
     rimColor,
     fogColor,
     fogStart: -72,
-    fogSpan: 196,
-    fogMax: 0.88,
+    fogSpan: 280,
+    fogMax: 0.57,
   })) return;
 
   // 0. 3D Per-Chapter Far / Mid / Near Architectural Parallax World
   draw3DChapterArchitecture(r, game, t, {
+    skyBlend,
     left: camLeft,
     width: game.viewWidth,
     camDist,
@@ -4114,7 +4250,8 @@ function renderDream3DPass(game, r, c2d, t, {
   for (const plate of game.level.plates) draw3DPlateAndSemaphore(r, plate, game);
   for (const cp of game.level.checkpoints) draw3DCheckpoint(r, cp, game, t);
   draw3DTrailSignposts(r, game, t, reduced);
-  draw3DStoryTableauxAccents(r, game, t, reduced);
+  const scenes = sideScenes(game);
+  draw3DStoryTableauxAccents(r, game, t, reduced, scenes);
   draw3DExitPortal(r, game, t);
   draw3DWindCurrents(r, game, t, reduced);
 
@@ -4146,16 +4283,17 @@ function renderDream3DPass(game, r, c2d, t, {
     const festDress = getOutfitPalette(festId);
     for (const npc of game.level.npcs || []) {
       const near = game.form === 'body' && Math.abs(game.body.x - npc.x) < 98 && Math.abs(game.body.y - npc.y) < 90;
+      const hostX = festivalHostX(game,npc);
       if (near) {
         nearAnyFriend = true;
-        draw3DNpcGreetingHalo(r, npc.x, npc.y, t, reduced, festId);
+        draw3DNpcGreetingHalo(r, hostX, npc.y, t, reduced, festId);
       }
-      r.drawShadow(npc.x, -npc.y + 0.6, -6, 26, 16, 0.36);
+      r.drawShadow(hostX, -npc.y + 0.6, -6, 26, 16, 0.36);
       draw3DFestivalNPC(r, {
         festivalId: festId,
-        x: npc.x,
+        x: hostX,
         y: npc.y,
-        lookX: (game.body.x - npc.x) / 160,
+        lookX: (game.body.x - hostX) / 160,
         near,
         dress: festDress,
         theme,
@@ -4238,10 +4376,10 @@ function renderDream3DPass(game, r, c2d, t, {
   faceView.light = theme.light || '#efd198';
   const opacity = getTravelerOpacity(game.body.invulnerable, reduced);
 
-  const lostStageView = game.lostCase?.getView?.();
+  const lostStageView = scenes.lostView;
   const nearMystery = (game.memories || []).some(m => !m.collected && Math.hypot(m.x - game.body.x, m.y - (game.body.y - 36)) < 135)
     || (game.lanterns || []).some(l => !l.lit && Math.hypot(l.x - game.body.x, l.y - (game.body.y - 40)) < 150)
-    || Boolean(game.capActivity?.getView?.()?.anchor?.inRange)
+    || Boolean(scenes.actView?.anchor?.inRange)
     || Boolean(lostStageView?.box?.nearby || lostStageView?.nearBox);
 
   draw3DAshi(r, {
@@ -4544,10 +4682,12 @@ function renderDream3DPass(game, r, c2d, t, {
       const worldW = Math.max(1200, finite(game.level?.width, 2200));
       const progress = clamp(finite(game.camera, 0) / Math.max(1, worldW - finite(game.viewWidth, 960)), 0, 1);
       const litSeals = (game.lanterns || []).filter(l => l?.lit).length;
+      drawDistantSky(c2d, skyImage, pixelW, pixelH, progress, (.62 + .045 * litSeals) * skyBlend);
       const moonX = pixelW * (0.30 - progress * 0.06);
       const moonY = pixelH * 0.22;
       const moonGlow = c2d.createRadialGradient(moonX, moonY, 0, moonX, moonY, pixelW * 0.46);
-      moonGlow.addColorStop(0, 'rgba(158, 207, 255, 0.20)');
+      moonGlow.addColorStop(0, game.mode === 'festival' && /^#[0-9a-f]{6}$/i.test(theme.spirit)
+        ? theme.spirit + '4d' : 'rgba(158, 207, 255, 0.20)');
       moonGlow.addColorStop(0.55, 'rgba(142, 200, 255, 0.07)');
       moonGlow.addColorStop(1, 'rgba(11, 17, 40, 0)');
       c2d.fillStyle = moonGlow;
@@ -4566,11 +4706,12 @@ function renderDream3DPass(game, r, c2d, t, {
   c2d.drawImage(r.canvas, 0, 0);
   c2d.restore();
 
-  drawWorldTextOverlays(c2d, game, t, r.viewProj, canvasTop, canvasHeight);
+  drawWorldTextOverlays(c2d, game, t, r.viewProj, canvasTop, canvasHeight, scenes, presentedSoul);
 
   if (compassTimer > 0.02) {
     draw3DGimbalOverlay(c2d, game, azimuth, tumble, compassTimer);
   }
+  return true;
 }
 
 /** 在失物物归原主返场阶段，于受赠伙伴头顶渲染 6 类专属 3D 重逢微缩雕塑。 */
@@ -4666,7 +4807,7 @@ export function draw3DLostEncoreSculpture(r, encore, time = 0, reduced = false) 
     s.push().translate(0, -3.2, 0).scale(5.8, 7.6, 5.8);
     r.draw('taperCyl', '#ffaa5c', { roughness: 0.34, emissive: 0.44 });
     s.pop();
-    s.push().translate(0, 1.0, 0).scale(6.4, 1.6, 6.4);
+    s.push().translate(0, 1.0, 0).rotateX(Math.PI * .5).scale(6.4, 6.4, 1.6);
     r.draw('torus', '#ffd86b', { roughness: 0.20, emissive: 0.64 });
     s.pop();
     s.push().translate(0, 5.2, 0).scale(1.2, 7.6, 1.2);
@@ -4976,7 +5117,7 @@ export function draw3DLostMysteryObject(r, objectView, time = 0, reduced = false
     s.push().translate(0, 7.8, 1.2).scale(11.6, 5.2, 1.8);
     r.draw('box', '#24489e', { roughness: 0.26, emissive: 0.48, rim: 0.78, rimColor: '#9ecfff' });
     s.pop();
-    s.push().translate(4.2, 7.8, 2.2).rotateX(Math.PI * 0.5).scale(2.1, 0.9, 2.1);
+    s.push().translate(4.2, 7.8, 2.2).scale(2.1, 2.1, 0.9);
     r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: 0.82 });
     s.pop();
   } else if (motif === 'candy-jar') {
@@ -5128,7 +5269,9 @@ export function draw3DMoonPlayTarget(r, tgt, live = false, time = 0, reduced = f
   const kind = String(tgt.kind || 'star');
   const charge = clamp(finite(tgt.charge, 0), 0, 1);
   const lit = Boolean(tgt.lit);
-  const unfold = lit ? clamp(finite(tgt.unfoldProgress, 1) || 1, 0.35, 1) : (0.72 + charge * 0.28);
+  // 蓄满后轻轻弹起再落稳。零进度是有效的首帧，不能在首帧跳到完成状态。
+  const reveal = clamp(finite(tgt.unfoldProgress, 1), 0, 1);
+  const unfold = lit ? (reduced ? 1 : 1 + .13 * Math.sin(reveal * Math.PI)) : (.76 + charge * .24);
   const warmProp = lit || charge > 0.25;
   const propMain = warmProp ? '#fffbf2' : '#8ec8ff';
   const propAcc = warmProp ? '#ffd86b' : '#24489e';
@@ -5178,7 +5321,7 @@ export function draw3DMoonPlayTarget(r, tgt, live = false, time = 0, reduced = f
     s.push().scale(4.4, 6.2, 4.4);
     r.draw('cylinder', warmProp ? '#ff2e55' : '#24489e', { roughness: 0.24, emissive: warmProp ? 0.78 : 0.38 });
     s.pop();
-    s.push().translate(0, 3.4, 0).scale(4.8, 1.4, 4.8);
+    s.push().translate(0, 3.4, 0).rotateX(Math.PI * .5).scale(4.8, 4.8, 1.4);
     r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: 0.76 });
     s.pop();
   } else if (kind === 'roof') {
@@ -5232,7 +5375,7 @@ export function draw3DMoonPlayTarget(r, tgt, live = false, time = 0, reduced = f
     s.push().translate(tx, ty, -2.4).scale(11.4 * pulse, 11.4 * pulse, 1.8);
     r.draw('thinTorus', '#8ec8ff', { alpha: live ? 0.56 : 0.34, emissive: 0.82, depthWrite: false });
     s.pop();
-    s.push().translate(tx, ty, -2.8).rotateX(Math.PI * 0.5).scale(9.2, 1.1, 9.2);
+    s.push().translate(tx, ty, -2.8).scale(9.2, 9.2, 1.1);
     r.draw('ringedDisc', '#ffd86b', { alpha: live ? 0.28 : 0.16, emissive: 0.78, depthWrite: false });
     s.pop();
   }
@@ -5554,7 +5697,7 @@ export function draw3DStoryAwakening(r, aw, time = 0, reduced = false, fallbackL
     s.push().translate(-3.4, 5.2, 0).rotateZ(-0.68).scale(5.6, 6.6, 5.6);
     r.draw('taperCyl', '#e8b878', { alpha: 0.94 * p, roughness: 0.38 });
     s.pop();
-    s.push().translate(-5.6, 7.6, 0).rotateZ(0.85).scale(5.0, 0.9, 5.0);
+    s.push().translate(-5.6, 7.6, 0).rotateZ(0.85).rotateX(Math.PI * .5).scale(5.0, 5.0, 0.9);
     r.draw('torus', '#ffd86b', { alpha: 0.92 * p, emissive: 0.62 });
     s.pop();
     for (const [dx, dy, col] of [[1.8, 1.6, '#8ec8ff'], [4.4, -1.8, '#dbeeff']]) {
@@ -5576,7 +5719,7 @@ export function draw3DStoryAwakening(r, aw, time = 0, reduced = false, fallbackL
     s.push().translate(4.2, 4.2, -1.4).rotateZ(reduced ? 0.3 : -t * 1.6).scale(5.2, 5.2, 1.2);
     r.draw('gear3d', '#ffaa5c', { alpha: 0.92 * p, emissive: 0.74 });
     s.pop();
-    s.push().translate(0, 11.2, 0).scale(2.6, 0.8, 2.6);
+    s.push().translate(0, 11.2, 0).rotateX(Math.PI * .5).scale(2.6, 2.6, 0.8);
     r.draw('torus', '#ffd86b', { alpha: 0.92 * p, emissive: 0.68 });
     s.pop();
     s.push().translate(1.8, 2.2, 2.2).rotateZ(-0.55).scale(0.95, 6.2, 0.95);
@@ -6856,7 +6999,7 @@ export function draw3DMoonTargetLitCrown(r, kind = 'star', time = 0, reducedMoti
     s.push().scale(1.45, 1.85, 1.45);
     r.draw('taperCyl', '#ff2e55', { alpha: 0.92, emissive: 0.88, depthWrite: false });
     s.pop();
-    s.push().translate(0, 1.35, 0).scale(1.65, 0.55, 1.65);
+    s.push().translate(0, 1.35, 0).rotateX(Math.PI * .5).scale(1.65, 1.65, 0.55);
     r.draw('torus', '#ffd86b', { alpha: 0.94, emissive: 0.9, depthWrite: false });
     s.pop();
   } else if (k === 'roof') {
@@ -8556,7 +8699,7 @@ export function draw3DTrailSignpostLanternCharm(r, game, near = false, index = 0
     s.push().scale(1.25, 1.42, 1.25);
     r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: em });
     s.pop();
-    s.push().scale(1.42, 0.35, 1.42);
+    s.push().rotateX(Math.PI * .5).scale(1.42, 1.42, 0.35);
     r.draw('thinTorus', '#ffd86b', { roughness: 0.18, emissive: em });
     s.pop();
   } else if (fid === 'valentine') {
@@ -8696,7 +8839,7 @@ export function draw3DPlateFrontPlinthRelief(r, game, active = false, t = 0, red
     s.push().scale(1.42, 1.32, 0.72);
     r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: em });
     s.pop();
-    s.push().translate(0, 0, 0.22).scale(1.68, 0.42, 0.52);
+    s.push().translate(0, 0, 0.22).rotateX(Math.PI * .5).scale(1.68, 0.52, 0.42);
     r.draw('thinTorus', '#ffd86b', { roughness: 0.18, emissive: em });
     s.pop();
   } else if (fid === 'valentine') {
@@ -8898,7 +9041,7 @@ export function draw3DCheckpointEavesBellCharm(r, game, active = false, side = 1
     s.push().scale(1.06, 1.18, 1.06);
     r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: em });
     s.pop();
-    s.push().scale(1.22, 0.32, 1.22);
+    s.push().rotateX(Math.PI * .5).scale(1.22, 1.22, 0.32);
     r.draw('thinTorus', '#ffd86b', { roughness: 0.18, emissive: em });
     s.pop();
   } else if (fid === 'valentine') {
@@ -9165,7 +9308,7 @@ export function draw3DExitSconceLanternPendant(r, game, open = false, side = 1, 
     s.push().scale(1.16, 1.32, 1.16);
     r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: em });
     s.pop();
-    s.push().scale(1.32, 0.34, 1.32);
+    s.push().rotateX(Math.PI * .5).scale(1.32, 1.32, 0.34);
     r.draw('thinTorus', '#ffd86b', { roughness: 0.18, emissive: em });
     s.pop();
   } else if (fid === 'valentine') {
@@ -9449,7 +9592,7 @@ export function draw3DLanternEaveCornerBell(r, game, lit = false, nearSoul = fal
     s.push().scale(0.96, 1.08, 0.96);
     r.draw('sphere', '#ff3860', { roughness: 0.20, emissive: em });
     s.pop();
-    s.push().scale(1.12, 0.28, 1.12);
+    s.push().rotateX(Math.PI * .5).scale(1.12, 1.12, 0.28);
     r.draw('thinTorus', '#ffd86b', { roughness: 0.18, emissive: em });
     s.pop();
   } else if (fid === 'valentine') {
@@ -11562,7 +11705,7 @@ export function draw3DMushroomStemNeckGirdleCharm(r, pad = { w: 72, boing: 0 }, 
 
   s.push();
   // 1. 伞下茎顶星环颈箍、侧翼皇家蓝扣珠与雪象牙微翼
-  s.push().scale(13.4, 1.12, 13.4);
+  s.push().rotateX(Math.PI * .5).scale(13.4, 13.4, 1.12);
   r.draw('torus', boingU > 0 ? '#ffd86b' : '#9ecfff', { roughness: 0.20, emissive: em });
   s.pop();
   s.push().translate(13.4, -0.2, 3.4);

@@ -301,6 +301,12 @@ export function buildShowcaseViewProj(vpOut, eyeOut, {
 /** Extract inverse-transpose 3x3 normal matrix from upper-left of model matrix. */
 /** 从 4×4 模型矩阵逆转置提取用于法线光照计算的 3×3 法线变换矩阵。 */
 export function mat3NormalFromMat4(out, m) {
+  writeNormalMatrix(out, m);
+  return out;
+}
+
+// GLSL 按列主序计算 N * n。这里写入逆转置，同时复用行列式的符号识别镜像模型。
+function writeNormalMatrix(out, m) {
   const a00 = m[0], a01 = m[1], a02 = m[2];
   const a10 = m[4], a11 = m[5], a12 = m[6];
   const a20 = m[8], a21 = m[9], a22 = m[10];
@@ -312,19 +318,19 @@ export function mat3NormalFromMat4(out, m) {
     out[0] = 1; out[1] = 0; out[2] = 0;
     out[3] = 0; out[4] = 1; out[5] = 0;
     out[6] = 0; out[7] = 0; out[8] = 1;
-    return out;
+    return false;
   }
   det = 1.0 / det;
   out[0] = b01 * det;
-  out[1] = (-a22 * a01 + a02 * a21) * det;
-  out[2] = (a12 * a01 - a02 * a11) * det;
-  out[3] = b11 * det;
+  out[1] = b11 * det;
+  out[2] = b21 * det;
+  out[3] = (-a22 * a01 + a02 * a21) * det;
   out[4] = (a22 * a00 - a02 * a20) * det;
-  out[5] = (-a12 * a00 + a02 * a10) * det;
-  out[6] = b21 * det;
-  out[7] = (-a21 * a00 + a01 * a20) * det;
+  out[5] = (-a21 * a00 + a01 * a20) * det;
+  out[6] = (a12 * a01 - a02 * a11) * det;
+  out[7] = (-a12 * a00 + a02 * a10) * det;
   out[8] = (a11 * a00 - a01 * a10) * det;
-  return out;
+  return det < 0;
 }
 
 export class MatrixStack {
@@ -472,7 +478,8 @@ function buildSculptedHeadMesh() {
     const cheek = Math.exp(-((y + 0.24) ** 2) / 0.15) * 0.09;
     const browRidge = Math.exp(-((y - 0.16) ** 2) / 0.05) * 0.025;
     const chinTaper = y < -0.35 ? 1 - ((-y - 0.35) / 0.65) * 0.17 : 1;
-    const front = Math.max(0, Math.cos(theta));
+    // 同一极点上的所有经线必须汇合，不能让脸颊和下巴的偏移在极点翻出一圈小三角。
+    const front = Math.max(0, Math.cos(theta)) * Math.min(1, Math.hypot(x, z) * 2);
     const sx = (x * chinTaper) * (1 + cheek);
     const sy = y * 1.04;
     const sz = (z * chinTaper * (z > 0 ? 0.94 : 1.02)) + front * (cheek * 0.62 + browRidge) - lower * front * 0.03;
@@ -560,7 +567,7 @@ function buildWingMesh() {
 
 /** Sculpted 3D miniature boat / gondola hull spanning X in [-1, 1], Y in [-0.4, 0.4]. */
 /** 生成书页小船、停表归舟与端午龙舟的弧形船体三维网格。 */
-function buildBoatHullMesh() {
+export function buildBoatHullMesh() {
   const rows = 14;
   const profile = [];
   for (let i = 0; i <= rows; i++) {
@@ -573,7 +580,8 @@ function buildBoatHullMesh() {
     const deck = Math.sin(theta);
     const sheer = (lx * lx) * 0.22;
     const hy = (deck > 0 ? 0.28 : deck * 0.48) + sheer;
-    const hz = Math.cos(theta) * (0.42 * Math.sqrt(Math.max(0.02, 1 - lx * lx * 0.88)));
+    // 船长从车削网格的 Y 轴转到 X 轴后，反转横向轴以维持外表面的绕序。
+    const hz = -Math.cos(theta) * (0.42 * Math.sqrt(Math.max(0.02, 1 - lx * lx * 0.88)));
     return [lx, hy, hz];
   });
 }
@@ -602,7 +610,7 @@ function phiFromY(y) { return Math.acos(clamp(y, -1, 1)); }
 
 /** Puffy 3D 5-pointed star centered in XY plane with soft bevelled Z thickness. */
 /** 生成五角饱满隆起的立体晨星与礼花星芒三维网格。 */
-function buildStar3DMesh(points = 5, innerRatio = 0.44) {
+export function buildStar3DMesh(points = 5, innerRatio = 0.44) {
   const verts = points * 2;
   const pos = [0, 0, 0.36, 0, 0, -0.36];
   const idx = [];
@@ -614,8 +622,8 @@ function buildStar3DMesh(points = 5, innerRatio = 0.44) {
   for (let i = 0; i < verts; i++) {
     const cur = 2 + i;
     const nxt = 2 + ((i + 1) % verts);
-    idx.push(0, cur, nxt);
-    idx.push(1, nxt, cur);
+    idx.push(0, nxt, cur);
+    idx.push(1, cur, nxt);
   }
   return computeSmoothNormals(new Float32Array(pos), new Uint16Array(idx), 0);
 }
@@ -663,7 +671,7 @@ function buildGableRoofMesh() {
 
 /** 3D Pointed Gothic / Conservatory Vault Arch standing in XY plane with Z depth. */
 /** 生成车站穹顶、书库长廊与折镜剧场专用的尖拱门廊三维网格。 */
-function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
+export function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
   const positions = [];
   const normals = [];
   const indices = [];
@@ -688,7 +696,8 @@ function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
       const cv = Math.cos(v), sv = Math.sin(v);
       const rx = 0.14, rz = 0.22;
       positions.push(cx + nx2d * cv * rx, cy + ny2d * cv * rx, sv * rz);
-      normals.push(nx2d * cv, ny2d * cv, sv);
+      const len = Math.hypot(cv / rx, sv / rz);
+      normals.push(nx2d * cv / rx / len, ny2d * cv / rx / len, sv / rz / len);
     }
   }
   const stride = minorSegs + 1;
@@ -696,7 +705,7 @@ function buildGothicArchMesh(majorSegs = 24, minorSegs = 10) {
     for (let j = 0; j < minorSegs; j++) {
       const a = i * stride + j;
       const b = a + stride;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint16Array(indices) };
@@ -753,7 +762,7 @@ function buildGear3DMesh(teeth = 12) {
 
 /** Bevelled 3D rounded box centered at origin spanning [-0.5, +0.5]^3. */
 /** 生成边缘带高光倒角的立体方盒、站台石砖与精装书册三维网格。 */
-function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
+export function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
   const n = 6 + segs * 2;
   const positions = [];
   const normals = [];
@@ -797,15 +806,16 @@ function buildBevelBoxMesh(bevel = 0.12, segs = 3) {
   }
   addFace(0, 1, 2, 1);
   addFace(0, 1, 2, -1);
-  addFace(2, 1, 0, -1);
-  addFace(2, 1, 0, 1);
-  addFace(0, 2, 1, -1);
-  addFace(0, 2, 1, 1);
-  return computeSmoothNormals(new Float32Array(positions), new Uint16Array(indices), 0);
+  // 局部 U × V 必须指向对应正轴，四个侧面才能在俯视与左右绕行时正确遮挡。
+  addFace(1, 2, 0, -1);
+  addFace(1, 2, 0, 1);
+  addFace(2, 0, 1, -1);
+  addFace(2, 0, 1, 1);
+  return { positions:new Float32Array(positions), normals:new Float32Array(normals), indices:new Uint16Array(indices) };
 }
 
 /** buildTorusMesh：创建并初始化模块实例或结构化数据对象。 */
-function buildTorusMesh(majorR = 0.78, minorR = 0.22, majorSegs = 26, minorSegs = 14, arc = TAU) {
+export function buildTorusMesh(majorR = 0.78, minorR = 0.22, majorSegs = 26, minorSegs = 14, arc = TAU) {
   const positions = [];
   const normals = [];
   const indices = [];
@@ -825,10 +835,27 @@ function buildTorusMesh(majorR = 0.78, minorR = 0.22, majorSegs = 26, minorSegs 
     for (let j = 0; j < minorSegs; j++) {
       const a = i * stride + j;
       const b = a + stride;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint16Array(indices) };
+}
+
+// 桥拱、门楣和面部弧线均以宽、高、厚度建模。半圆环的原生平面是 XZ，
+// 在上传前转到 XY 一次，保证拱脚在下、拱顶沿局部 +Y，无需逐帧纠正数百个调用点。
+export function orientRingToXY(mesh) {
+  for (const values of [mesh.positions, mesh.normals]) {
+    for (let i = 0; i < values.length; i += 3) {
+      const y = values[i + 1];
+      values[i + 1] = values[i + 2];
+      values[i + 2] = -y;
+    }
+  }
+  return mesh;
+}
+
+export function buildArchMesh() {
+  return orientRingToXY(buildTorusMesh(.86, .14, 28, 10, Math.PI));
 }
 
 /** buildCylinderMesh：创建并初始化模块实例或结构化数据对象。 */
@@ -1024,9 +1051,8 @@ function buildTwistedRibbonMesh(rows = 18, cols = 6) {
     const ct = Math.cos(twist), st = Math.sin(twist);
     for (let c = 0; c <= cols; c++) {
       const u = (c / cols) * 2 - 1;
-      const thickness = Math.sqrt(Math.max(0.02, 1 - u * u)) * 0.08;
       const lx = u * width;
-      const lz = (c <= cols / 2 ? thickness : -thickness);
+      const lz = -Math.sin(u * Math.PI) * Math.min(width * .24, .065);
       positions.push(swayX + lx * ct - lz * st, y, lx * st + lz * ct);
     }
   }
@@ -1286,8 +1312,8 @@ function force3DEnabled() {
   return false;
 }
 
-/** createDioramaRenderer：创建并初始化模块实例或结构化数据对象。 */
-export function createDioramaRenderer(existingCanvas = null) {
+/** 战斗按 XZ 平面构建光环，横版梦境与画册按 XY 平面构建。只在上传时处理一次。 */
+export function createDioramaRenderer(existingCanvas = null, { ringPlane = 'xz' } = {}) {
   // 已判定为软件渲染时走快速失败，避免每帧反复创建 WebGL 上下文。
   if (!existingCanvas && detectedSoftwareRasterizer === true && !force3DEnabled()) return null;
   const doc = typeof document !== 'undefined' ? document : null;
@@ -1360,6 +1386,7 @@ export function createDioramaRenderer(existingCanvas = null) {
     return { posBuf, normBuf, idxBuf, count: data.indices.length };
   }
 
+  const uploadRing = mesh => uploadMesh(ringPlane === 'xy' ? orientRingToXY(mesh) : mesh);
   const meshes = {
     sphere: uploadMesh(buildSphereMesh(26, 18)),
     lowSphere: uploadMesh(buildSphereMesh(14, 10)),
@@ -1380,15 +1407,15 @@ export function createDioramaRenderer(existingCanvas = null) {
     gear3d: uploadMesh(buildGear3DMesh(12)),
     box: uploadMesh(buildBevelBoxMesh(0.11, 3)),
     softBox: uploadMesh(buildBevelBoxMesh(0.22, 3)),
-    torus: uploadMesh(buildTorusMesh(0.78, 0.22, 26, 14)),
-    thinTorus: uploadMesh(buildTorusMesh(0.90, 0.085, 28, 10)),
-    arch: uploadMesh(buildTorusMesh(0.84, 0.16, 22, 12, Math.PI)),
+    torus: uploadRing(buildTorusMesh(0.78, 0.22, 26, 14)),
+    thinTorus: uploadRing(buildTorusMesh(0.90, 0.085, 28, 10)),
+    arch: uploadMesh(buildArchMesh()),
     cylinder: uploadMesh(buildCylinderMesh(1, 1, 20)),
     taperCyl: uploadMesh(buildCylinderMesh(0.72, 1.0, 20)),
     cone: uploadMesh(buildConeMesh(20)),
     mushroom: uploadMesh(buildMushroomCapMesh()),
     crescent3d: uploadMesh(buildCrescent3DMesh(24, 10)),
-    ringedDisc: uploadMesh(buildRingedDiscMesh(0.58, 36)),
+    ringedDisc: uploadRing(buildRingedDiscMesh(0.58, 36)),
     crystalSpire: uploadMesh(buildCrystalSpireMesh(6)),
     bellDome: uploadMesh(buildBellDomeMesh(24)),
     twistedRibbon: uploadMesh(buildTwistedRibbonMesh(18, 6)),
@@ -1684,7 +1711,9 @@ void main() {
       const a = clamp(alpha, 0, 1);
       if (doubleSided) gl.disable(gl.CULL_FACE);
       if (!depthWrite) gl.depthMask(false);
-      mat3NormalFromMat4(normalMat, stack.current);
+      const reflected = writeNormalMatrix(normalMat, stack.current);
+      // 左右翅膀、衣袖常用负缩放复用几何体，只在该次绘制反转正面。
+      if (reflected && !doubleSided) gl.frontFace(gl.CW);
       gl.uniformMatrix4fv(loc.uModel, false, stack.current);
       gl.uniformMatrix3fv(loc.uNormalMat, false, normalMat);
       gl.uniform4f(loc.uColor, rgb[0], rgb[1], rgb[2], a);
@@ -1694,6 +1723,7 @@ void main() {
       gl.uniform3f(loc.uRimColor, rc[0], rc[1], rc[2]);
       gl.uniform1f(loc.uShadowMode, mesh === meshes.arenaSurface ? 3 : 0);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+      if (reflected && !doubleSided) gl.frontFace(gl.CCW);
       if (!depthWrite) gl.depthMask(true);
       if (doubleSided) gl.enable(gl.CULL_FACE);
     },

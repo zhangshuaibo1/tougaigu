@@ -137,7 +137,7 @@ let capTurntableRenderer = null;
 /** getCapTurntableRenderer：根据查询条件与状态安全解析并返回目标数据。 */
 function getCapTurntableRenderer() {
   if (capTurntableRenderer && !capTurntableRenderer.isLost()) return capTurntableRenderer;
-  capTurntableRenderer = createDioramaRenderer();
+  capTurntableRenderer = createDioramaRenderer(null, {ringPlane:'xy'});
   return capTurntableRenderer;
 }
 
@@ -211,15 +211,16 @@ function drawNatural2DFallback(ctx, scene, miniature, time, reducedMotion) {
 }
 
 /** createCapBook：创建并初始化模块实例或结构化数据对象。 */
-export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNotice, getActivityRecord, getActivityStats, onPlayActivity, getLostRecord, getLostStats, onPlayLost, getStoryState } = {}) {
+export function createCapBook({ allow3D = () => true, onOpen, onClose, onReadLetter, onSummary, onNotice, getActivityRecord, getActivityStats, onPlayActivity, getLostRecord, getLostStats, onPlayLost, getStoryState } = {}) {
   let save = loadCapSave(), selected = 'story-0', reducedMotion = false, animation = null, lastDraw = 0, elapsed = 0, storageWarned = false;
+  let turned = false;
   let userYaw = 0.36, dragPointer = null, dragStartX = 0, dragStartYaw = 0, encoreReplayRaf = null;
 
   const dialog = document.createElement('dialog');
   dialog.id = 'cap-book-dialog';
   dialog.className = 'dream-dialog cap-book-dialog';
   dialog.setAttribute('aria-labelledby', 'cap-book-title');
-  dialog.innerHTML = '<button class="dream-dialog-close" data-cap-close aria-label="关闭脑洞画册">×</button><div class="dialog-eyebrow" data-cap-book-kicker="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听展台百八十颂与司匣总勋阶">阿拾的脑内小剧场</div><h2 id="cap-book-title" data-cap-book-heading="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望柱引跳箴言与司匣总勋阶">掀开一点，藏着一个世界。</h2><div class="cap-book-stats" id="cap-book-stats"></div><div class="cap-book-feature" id="cap-book-feature"></div><div class="cap-book-section-title"><h3 data-cap-grid-sub="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听踏板留门谣与剧作编修勋阶">一路打开的脑洞</h3><span data-cap-grid-count="0" data-gcount-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听观星两百二咏与帽兜司匣总勋阶">6 幕旅途 · 10 封节日来信</span></div><div class="cap-book-grid" id="cap-book-grid"></div>';
+  dialog.innerHTML = '<button class="dream-dialog-close" data-cap-close aria-label="关闭脑洞画册">×</button><div class="dialog-eyebrow" data-cap-book-kicker="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听展台百八十颂与司匣总勋阶">阿拾的脑内小剧场</div><h2 id="cap-book-title" data-cap-book-heading="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听望柱引跳箴言与司匣总勋阶">脑洞画册</h2><div class="cap-book-stats" id="cap-book-stats"></div><div class="cap-book-feature" id="cap-book-feature"></div><div class="cap-book-section-title"><h3 data-cap-grid-sub="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听踏板留门谣与剧作编修勋阶">一路打开的脑洞</h3><span data-cap-grid-count="0" data-gcount-step="0" tabindex="0" role="button" style="cursor:pointer" title="轻触聆听观星两百二咏与帽兜司匣总勋阶">6 幕旅途 · 10 封节日来信</span></div><div class="cap-book-grid" id="cap-book-grid"></div>';
   document.body.append(dialog);
   const $ = selector => dialog.querySelector(selector);
 
@@ -234,14 +235,14 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
 
   /** draw3DTurntable：执行当前视图或图元节点的纯表现层绘制渲染。 */
   function draw3DTurntable(ctx, dpr, scene, miniature, time) {
-    const r = getCapTurntableRenderer();
+    const r = allow3D() && getCapTurntableRenderer();
     if (!r) return false;
     const pw = Math.round(300 * dpr), ph = Math.round(248 * dpr);
     r.resize(pw, ph);
     buildShowcaseViewProj(r.viewProj, r.eyePos, {
       aspect: pw / ph,
       fovY: 0.62,
-      eye: [0, 62, 146],
+      eye: [0, 72, 228],
       target: [0, 52, 0],
     });
 
@@ -269,7 +270,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     s.push().scale(56, 6.2, 56);
     r.draw('cylinder', '#152864', { roughness: 0.40, rim: 0.52, rimColor: '#9ec8ff' });
     s.pop();
-    s.push().translate(0, 3.0, 0).scale(58, 2.4, 58);
+    s.push().translate(0, 3.0, 0).rotateX(Math.PI * .5).scale(58, 58, 2.4);
     r.draw('torus', '#ffd86b', { roughness: 0.18, emissive: 0.44, rim: 0.68 });
     s.pop();
     s.push().translate(0, 3.6, 0).rotateX(Math.PI * 0.5).rotateZ(reducedMotion ? 0.2 : t * 0.45).scale(50, 50, 1.6);
@@ -297,7 +298,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     const outfitId = scene.festivalId || null;
     const dress = getOutfitPalette(outfitId);
     draw3DAshi(r, {
-      body: { x: -8, y: 0, face: 1 },
+      body: { x: -14, y: 0, face: 1 },
       presentation: {
         scaleY: 1,
         hop: reducedMotion ? 0 : Math.sin(t * 1.8) * 0.8,
@@ -325,9 +326,9 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
         ],
       },
       faceView: {
-        kind: 'joy',
+        kind: !reducedMotion && Math.sin(t * 1.2) < -0.82 ? 'joy' : 'neutral',
         attentive: true,
-        blink: 1,
+        blink: !reducedMotion && t % 4.8 > 4.68 ? .12 : 1,
         lookX: 0.6,
         lookY: -1.4,
         light: scene.accent || '#ffe4a8',
@@ -338,7 +339,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
       capOpen: 1,
       time: t,
       reducedMotion,
-      yaw: orbitYaw * 0.65 + 0.42,
+      yaw: orbitYaw,
       featherCharges: 0,
       opacity: 1,
       stageKey: miniature?.id || scene?.id || 'story-0',
@@ -348,7 +349,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     if (typeof r.drawHalo === 'function') {
       r.drawHalo(2, 82, -6, 46, 46, scene.color || '#a8d4ff', 0.36);
     }
-    s.push().translate(2, 82, 4).scale(0.88);
+    s.push().translate(-8, 86, 4).scale(0.84);
     draw3DCapDiorama(r, miniature, 1, t, reducedMotion, {
       standalone: true,
       spinOffset: orbitYaw + (reducedMotion ? 0 : t * 0.45),
@@ -366,16 +367,16 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
       lookY: -0.8,
       blink: 1,
       attention: 0.85,
-      happy: true,
+      happy: !reducedMotion && Math.sin(t * 1.65) > 0.72,
       time: t,
       stageKey: miniature?.id || scene?.id || 'story-0',
-    }, -1, orbitYaw * 0.45);
+    }, -1, .52 + orbitYaw * .45);
 
     // 4. 3D Companion Girl Shiguang floating warmly beside the miniature!
     draw3DShiguang(r, {
       soul: {
-        x: 34,
-        y: -66,
+        x: 40,
+        y: -62,
         vx: -18,
         vy: reducedMotion ? 0 : Math.cos(t * 2.2) * 18,
         scale: 0.66,
@@ -390,7 +391,8 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
       },
       time: t,
       reducedMotion,
-      joyful: true,
+      joyful: !reducedMotion && (Math.cos(t * 1.45) < -0.71),
+      yaw: -0.68 + orbitYaw * 0.52,
       stageKey: miniature?.id || scene?.id || 'story-0',
     });
 
@@ -412,9 +414,10 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== 300 * dpr || canvas.height !== 248 * dpr) {
-      canvas.width = 300 * dpr;
-      canvas.height = 248 * dpr;
+    const width = Math.round(300 * dpr), height = Math.round(248 * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, 300, 248);
@@ -423,14 +426,22 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
       greenhouseRecord: getCapRecord(save, 'story-1'),
       ...(getStoryState?.() || {}),
     });
-    if (!draw3DTurntable(ctx, dpr, scene, miniature, time)) {
+    const stereo = !canvas.dataset.flat && draw3DTurntable(ctx, dpr, scene, miniature, time);
+    if (!stereo) {
+      if (!canvas.dataset.flat) {
+        canvas.dataset.flat = '1';
+        canvas.setAttribute('aria-label', scene.title + ' · 微缩剧场');
+        canvas.tabIndex = -1;
+        const button = $('[data-cap-windup]');
+        if (button) button.textContent = '聆听画册寄语';
+      }
       drawNatural2DFallback(ctx, scene, miniature, time, reducedMotion);
     }
   }
 
   /** animate：封装当前模块的子流程逻辑并维护边界安全。 */
   function animate(time) {
-    if (!dialog.open || reducedMotion) { stopAnimation(); draw(0); return; }
+    if (!dialog.open || reducedMotion) { stopAnimation(); if (dialog.open) draw(0); return; }
     if (!lastDraw || time - lastDraw >= 33) {
       elapsed += lastDraw ? Math.min(0.1, (time - lastDraw) / 1000) : 0;
       lastDraw = time;
@@ -439,7 +450,12 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     animation = requestAnimationFrame(animate);
   }
   /** runAnimation：封装当前模块的子流程逻辑并维护边界安全。 */
-  function runAnimation() { stopAnimation(); draw(elapsed); if (dialog.open && !reducedMotion) animation = requestAnimationFrame(animate); }
+  function runAnimation() {
+    stopAnimation();
+    if (!dialog.open || !$('#cap-book-canvas')) return;
+    draw(elapsed);
+    if (!reducedMotion) animation = requestAnimationFrame(animate);
+  }
 
   /** 生成当前场景借景小戏进度卡片 HTML 片段。 */
   function activityMarkup(scene, opened) {
@@ -588,7 +604,8 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
   // Interactive 360° pointer-drag rotation on #cap-book-canvas
   dialog.addEventListener('pointerdown', event => {
     const canvas = event.target.closest?.('#cap-book-canvas');
-    if (!canvas) return;
+    if (!canvas || canvas.dataset.flat || event.button !== 0 || dragPointer !== null) return;
+    turned = false;
     dragPointer = event.pointerId;
     dragStartX = event.clientX;
     dragStartYaw = userYaw;
@@ -596,6 +613,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
   });
   dialog.addEventListener('pointermove', event => {
     if (dragPointer === null || event.pointerId !== dragPointer) return;
+    turned ||= Math.abs(event.clientX - dragStartX) > 5;
     userYaw = dragStartYaw + (event.clientX - dragStartX) * 0.016;
     draw(elapsed);
   });
@@ -605,6 +623,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
   };
   dialog.addEventListener('pointerup', endDrag);
   dialog.addEventListener('pointercancel', endDrag);
+  dialog.addEventListener('lostpointercapture', endDrag);
   dialog.addEventListener('dblclick', event => {
     if (event.target.closest?.('#cap-book-canvas')) { userYaw = 0.36; draw(elapsed); }
   });
@@ -1020,6 +1039,7 @@ export function createCapBook({ onOpen, onClose, onReadLetter, onSummary, onNoti
     }
     const turntableEl = event.target.closest('[data-cap-turntable]');
     if (turntableEl) {
+      if (event.detail && turned) { turned = false; return; }
       const sid = turntableEl.dataset.capTurntable || selected;
       const step = Number(turntableEl.dataset.turntableStep || '0') % 2;
       turntableEl.dataset.turntableStep = String((step + 1) % 2);
